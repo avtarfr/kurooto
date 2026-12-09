@@ -81,7 +81,10 @@ def test_command_line_has_its_files_and_nothing_of_yours(app, tmp_path):
     c = ClaudeCode(exe="claude", app=app)
     t = Task(prompt="hi", effort="high", context="Who they are. " * 5000, mcp=["kurooto", "mcp"])
     a = c.args(t, tmp_path)
-    assert a[a.index("--setting-sources") + 1] == "" and a[a.index("--permission-mode") + 1] == "dontAsk"
+    assert a[a.index("--setting-sources") + 1] == ""
+    # (0.10.1, brain.claude.ask_permission on) what isn't allowed is asked of you through Kurooto's tool, not refused
+    assert a[a.index("--permission-mode") + 1] == "default"
+    assert a[a.index("--permission-prompt-tool") + 1] == "mcp__kurooto__ask_permission"
     assert "--no-session-persistence" in a and "--strict-mcp-config" in a
     assert a[a.index("--effort") + 1] == "high" and a[a.index("--model") + 1] == "sonnet"
     assert Path(a[a.index("--append-system-prompt-file") + 1]).read_text(encoding="utf-8").startswith("Who they are.")

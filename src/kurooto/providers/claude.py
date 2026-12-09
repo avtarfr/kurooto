@@ -5,7 +5,8 @@ Each run gets its permissions from Kurooto, the same folders and harmless comman
 the course files folder and your add-ons' skills; harmless commands; the web; Kurooto's tools, and your own GBrain's
 when gbrain.agy_mcp is on. A change request (core/scratch.py) runs in its scratch folder and may edit only there;
 the real folders are denied for editing, and files of keys or passwords for reading. Nothing else is allowed
-(`--permission-mode dontAsk`), and `kurooto` itself never runs from inside a request. Nothing is saved in Claude Code's
+(`--permission-mode dontAsk`) or, with brain.claude.ask_permission (0.10.1), it's asked of you first (core/permit.py),
+and `kurooto` itself never runs from inside a request. Nothing is saved in Claude Code's
 own settings, nor are its user, project or local settings, hooks or session history used: all of it is given for the run
 only, so there's nothing to undo.
 
@@ -244,6 +245,26 @@ def mcp_servers(app: App | None, task: Task) -> dict:
                 "env": {"GBRAIN_HOME": str(home)} if home is not None else {},
             }
     return servers
+
+
+PERMIT_TOOL = "ask_permission"  # (0.10.1) core/permit.py TOOL, through Kurooto's MCP server
+
+
+_FLAGS: dict[str, str] = {}  # (0.10.1) a Claude Code program -> its --help, read once
+
+
+def _has_flag(base: list, flag: str) -> bool:
+    """Does this Claude Code take `flag`? (its --help, read once per program; a failure counts as no)."""
+    from kurooto.core import proc
+
+    key = json.dumps(base)
+    if key not in _FLAGS:
+        try:
+            r = proc.run([*base, "--help"], timeout=15)
+            _FLAGS[key] = (r.out or "") + (r.err or "")
+        except Exception:
+            _FLAGS[key] = ""
+    return flag in _FLAGS[key]
 
 
 class Lines:
@@ -647,6 +668,11 @@ class ClaudeCode(Brain):
             "--permission-mode",
             "dontAsk",
         ]
+        if not task.text_only and task.mcp and self._asks():  # (0.10.1) what isn't allowed: asked of you, not refused
+            args[args.index("dontAsk")] = "default"  # deny rules still refuse outright, without asking
+            args += ["--permission-prompt-tool", f"mcp__kurooto__{PERMIT_TOOL}"]
+            if _has_flag(base, "--permission-prompts"):  # newer Claude Code: who answers a --print run's prompts
+                args += ["--permission-prompts", "host"]
         if task.text_only:
             args += ["--tools", ""]
         else:
@@ -672,6 +698,12 @@ class ClaudeCode(Brain):
         elif self.models.get(task.effort):
             args += ["--model", self.models[task.effort]]
         return args
+
+    def _asks(self) -> bool:
+        """(0.10.1, brain.claude.ask_permission) Does a run ask you (core/permit.py) for what it may not do?"""
+        from kurooto.core import permit
+
+        return self.app is not None and permit.on(self.app)
 
     def keeps(self) -> bool:
         """(brain.claude.session) Are a conversation's requests sent to a Claude Code kept running for it?"""

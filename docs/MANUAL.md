@@ -391,7 +391,9 @@ feature that's off has none. Nothing is sent to anyone but you.
   Claude Code gets the same reach as agy, for that request only: it may read your notes, course files, Documents,
   Downloads and Screenshots, write in your notes folder, course files folder and your add-ons' skills, read web pages,
   run harmless commands (ls, cat, grep, find, git, latexmk, pdftotext…), and use Kurooto's tools and, with your own
-  GBrain, its tools. Anything else is refused (`--permission-mode dontAsk`), `kurooto` itself never runs from a request,
+  GBrain, its tools. Anything else is refused (`--permission-mode dontAsk`), or (0.10.1, `brain.claude.ask_permission`,
+  on) for your own requests asked of you first: Allow / Allow for this run / Deny on your phone, Telegram or the
+  dashboard, no answer in 10 minutes being Deny. `kurooto` itself never runs from a request,
   and your own Claude Code settings, hooks and history aren't used or changed. Models: `brain.models.claude`
   (default haiku for quick, sonnet for the rest; any name Claude Code takes).
   agy gets it once, when you test agy on the setup page (the page says what it allows), or, if you set agy up

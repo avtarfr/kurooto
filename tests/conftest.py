@@ -95,6 +95,15 @@ def no_desktop_popups(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_real_claude_help(monkeypatch):
+    """(0.10.1) Building a Claude Code command never runs a developer's real `claude --help` (providers/claude.py
+    _has_flag): it knows no optional flags, unless a test says otherwise."""
+    from kurooto.providers import claude
+
+    monkeypatch.setattr(claude, "_has_flag", lambda base, flag: False)
+
+
+@pytest.fixture(autouse=True)
 def no_path_changes(monkeypatch):
     """Tests never edit a developer's real shell startup files or user PATH (core/pathfix.py)."""
     from kurooto.core import pathfix

@@ -84,6 +84,18 @@ tip = "How Kurooto talks to the agy program: through a pipe, or a pseudo-termina
 when = "Only if agy runs but Kurooto gets no output from it (some versions buffer when piped): try `pty`."
 needs = "agy as your main or fallback AI."
 
+[s."brain.claude.ask_permission"]
+tip = "When Claude Code wants to do something its run isn't allowed to, it asks you (Allow / Allow for this run / Deny)."
+what = "For your own requests only: the question reaches your phone, Telegram, the dashboard and your next call, and the run waits for it. What its rules forbid outright (key and password files, kurooto itself, the real folders while it works on a proposal) is refused without asking; automatic work never asks. Off: anything not allowed is refused, as before."
+when = "Turn it off if you'd rather runs never stop to ask."
+cost = "A question when it happens; the run waits up to brain.claude.ask_wait_min minutes."
+needs = "Claude Code as one of your AIs."
+
+[s."brain.claude.ask_wait_min"]
+tip = "How long a Claude Code run waits for your Allow or Deny before taking no answer as Deny."
+what = "Minutes, 10 by default. The question expires then."
+when = "Raise it if you often answer late; lower it if a waiting run holds up your queue."
+
 [s."brain.claude.session"]
 tip = "Keep Claude Code running between turns of a conversation, so each message doesn't start it again."
 what = """Your chat with Kurooto (Telegram, the phone app's chats, voice) keeps one Claude Code program running and sends

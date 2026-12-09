@@ -391,3 +391,14 @@ Dashboard → Settings → AI model (and quota, jobs, you):
 **What leaves your computer:** what you ask, and the notes and files the AI reads for it, go to the AI service you
 picked, under that service's terms. Ollama and an OpenAI-compatible server on your own computer keep it there. See
 [privacy.md](privacy.md).
+
+## When Claude Code wants to do more (0.10.1)
+
+With `brain.claude.ask_permission` on (the default), a Claude Code run of your own request that wants to do something
+its permissions don't allow by themselves (a command outside the harmless ones, writing outside its folders) asks you
+first instead of stopping: **Allow**, **Allow for this run** (the same kind of thing again in that request isn't
+asked), or **Deny**, as a question on your phone, Telegram, the dashboard or your next call. It waits up to
+`brain.claude.ask_wait_min` (10) minutes; no answer is Deny, and so is cancelling the request. What its rules forbid
+outright (files of keys or passwords, running `kurooto`, the real folders while it works on a proposal) is refused
+without asking. Automatic work nobody waits for never asks. agy can't ask this way: its allow-list holds, and what it
+was refused is said in its answer.

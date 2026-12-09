@@ -785,7 +785,32 @@ def _guest_job(app: App, job: str | None) -> bool:
     return bool(job and jobs is not None and hasattr(jobs, "audience") and jobs.audience(job) == "guest")
 
 
+def permit_tool(app: App, job: str) -> Tool:
+    """(0.10.1, brain.claude.ask_permission) Claude Code's permission prompts, asked of you (core/permit.py)."""
+    from kurooto.core import permit
+
+    return Tool(
+        permit.TOOL,
+        "Only for Claude Code's own permission prompts (its --permission-prompt-tool): asks the owner whether this "
+        "run may use a tool it isn't allowed by itself, and waits for Allow or Deny. Never call it yourself.",
+        lambda a: permit.decide(app, job, a),
+        {"tool_name": arg("the tool it wants to use"), "input": {"type": "object", "description": "that tool's input"}},
+        ("tool_name",),
+        writes=False,
+        asks=True,
+    )
+
+
 def tools_for(app: App, job: str | None = None) -> list[Tool]:
+    got = _tools_for(app, job)
+    from kurooto.core import permit
+
+    if job and got and permit.on(app):  # (0.10.1) within a request: Claude Code may ask you (core/permit.py)
+        got = [*got, permit_tool(app, job)]
+    return got
+
+
+def _tools_for(app: App, job: str | None = None) -> list[Tool]:
     """The tools one AI request gets. A change request (it works in a scratch folder, core/scratch.py): reading as
     always, writing only in that folder. Any other request: agent_tools(), with edit_note's changes to your notes
     becoming a proposal (proposals.notes_edits) instead of being made. A guest's request (Voice ID): none."""
@@ -837,7 +862,7 @@ def run_tool(app: App, name: str, args: dict, tools: list[Tool] | None = None, v
 
     act.record_asked(app, tool, args, "call" if via == "call" else "chat")
     take = getattr(getattr(app, "jobs", None), "take_nudges", None)
-    notes = take(job) if job and take is not None else []
+    notes = take(job) if job and take is not None and name != "ask_permission" else []  # (permit: its JSON as is)
     if notes:  # (0.10.0, jobs.nudge) what they added while this request runs, with this tool's result
         said = "\n".join(f"- {n}" for n in notes)
         extra = f"\n\n[Added by them while you work; take it into account from now on:\n{said}]"

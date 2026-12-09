@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 48 settings
+- [Your AI](#your-ai): 50 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -317,6 +317,29 @@ How Kurooto talks to the agy program: through a pipe, or a pseudo-terminal.
 - **When to change it:** Only if agy runs but Kurooto gets no output from it (some versions buffer when piped): try
   `pty`.
 - **Depends on:** agy as your main or fallback AI.
+
+### `brain.claude.ask_permission`
+
+When Claude Code wants to do something its run isn't allowed to, it asks you (Allow / Allow for this run / Deny).
+
+For your own requests only: the question reaches your phone, Telegram, the dashboard and your next call, and the run
+waits for it. What its rules forbid outright (key and password files, kurooto itself, the real folders while it works on
+a proposal) is refused without asking; automatic work never asks. Off: anything not allowed is refused, as before.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you'd rather runs never stop to ask.
+- **Costs and what leaves this computer:** A question when it happens; the run waits up to brain.claude.ask_wait_min
+  minutes.
+- **Depends on:** Claude Code as one of your AIs.
+
+### `brain.claude.ask_wait_min`
+
+How long a Claude Code run waits for your Allow or Deny before taking no answer as Deny.
+
+Minutes, 10 by default. The question expires then.
+
+- **Values:** A whole number. **Default:** `10`.
+- **When to change it:** Raise it if you often answer late; lower it if a waiting run holds up your queue.
 
 ### `brain.claude.session`
 

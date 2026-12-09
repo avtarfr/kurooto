@@ -89,7 +89,14 @@ The user's view (choosing an AI, limits, fallbacks): [../user/ai-brains.md](../u
   (permissions), `mcp.json` (servers) and `context.md` (`ClaudeCode.args`), and is started with
   `-p --output-format json --no-session-persistence --setting-sources "" --permission-mode dontAsk`, plus
   `--settings`, `--add-dir`, `--mcp-config ... --strict-mcp-config`, `--append-system-prompt-file`, `--effort`,
-  `--model`. The prompt goes on stdin.
+  `--model`. The prompt goes on stdin. (0.10.1, `brain.claude.ask_permission`) A run with Kurooto's MCP server and
+  tools uses `--permission-mode default --permission-prompt-tool mcp__kurooto__ask_permission` instead (plus
+  `--permission-prompts host` when its `--help` lists that flag, `_has_flag`, read once per program): anything the
+  allow rules don't cover calls core/permit.py `decide` through `kurooto mcp`, which asks the owner (core/ask.py
+  approval: Allow, Allow for this run, Deny; your own requests only, `brain.claude.ask_wait_min`, Deny on no answer or a
+  cancel) and answers `{"behavior": "allow", "updatedInput"}` or `{"behavior": "deny", "message"}`. Deny rules still
+  refuse outright. The tool is in `tools_for(app, job)` only within a request; `run_tool` never appends "add to it"
+  notes to it. agy has no such hook.
 - `permissions(app, task)`: `Edit(//path/**)` for every write root, `Read(//path/**)` for every read root
   (`rule_path()` converts Windows drive paths to `//c/...`), `Bash(<c>)` and `Bash(<c> *)` for agy's `COMMANDS`,
   `WebFetch`, `WebSearch`, `mcp__kurooto`, `mcp__gbrain` when applicable; `deny` always holds `Bash(kurooto)` and

@@ -899,6 +899,9 @@ class Jobs:
             self._stops.pop(jid, None)
             self.steps.pop(jid, None)
             self.nudges.pop(jid, None)
+            from kurooto.core import permit
+
+            permit.forget(jid)  # (0.10.1) "Allow for this run" ends with the run
             self.recalled.pop(jid, None)
             self.decided.pop(jid, None)
             self.hooks.pop(jid, None)

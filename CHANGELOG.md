@@ -4,6 +4,11 @@
 
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- **Claude Code asks you instead of stopping**: when a run of your own request wants to do something it isn't allowed
+  to by itself (a command outside the harmless ones, a file outside its folders), you get Allow / Allow for this run /
+  Deny on your phone, Telegram, the dashboard or your next call, and it carries on with your answer; no answer in 10
+  minutes is Deny (`brain.claude.ask_permission`, `brain.claude.ask_wait_min`). Its deny rules still refuse outright;
+  automatic work is refused as before; agy has no such hook.
 - **Usage and limits on the AI jobs page**: today's requests per AI, each limit's share with a bar and when it resets,
   and which AI (each Claude account apart) is sitting out a limit and until when, while the next takes its requests.
   The rotation itself was already there (`brain.fallback`, `brain.fallback_on`).
