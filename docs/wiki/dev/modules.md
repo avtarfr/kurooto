@@ -520,7 +520,10 @@ One line of purpose and the internals worth knowing. Commands are Telegram comma
 - **chat** (`modules/chat.py:Chat`): free text that isn't a command or intent becomes a job (`Chat.ask`), and so does
   a file nothing else took (`App.route`): its paths are added to the prompt for an agent program to open (no caption:
   "say what it is"); with Chat off, the reply names what to turn on. Within two hours, the last six turns are
-  prepended. `Chat.mine` / `Chat.owns(jid)`: only Chat's own jobs are recorded into
+  prepended. (0.10.0, `chat.pick_brain`) `Chat.pick(msg, sid)` decides the AI first: an `@name` at the message's start
+  (`MENTIONS`: claude, cc, gemini, agy, antigravity, ollama, local, custom, or any id in `providers.choices`, taken off
+  `msg.text`) for that message, else the session's `brain` / `effort` (calls/sessions.py `set_brain`, op
+  `session.brain`), else `(None, "auto")`; `ask` passes them to `jobs.submit` as `brain=` / `effort=` only when set. `Chat.mine` / `Chat.owns(jid)`: only Chat's own jobs are recorded into
   `chat/history.json` (see [core.md](core.md#jobs)); the set is in memory, so an answer finishing after a restart isn't
   recorded. Commands `/new`, `/clear`, `/brain`, `/usage`.
 - **cases** (`modules/cases.py`): the Wrong button on answers and a store of requests that fell through; a monthly

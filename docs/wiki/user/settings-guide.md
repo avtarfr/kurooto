@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 37 settings
+- [Your AI](#your-ai): 38 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -568,6 +568,20 @@ Kurooto recognised). Never a place unless chat.context_places is on.
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to send only what you typed.
 - **Costs and what leaves this computer:** One line more in each request to the AI you picked.
+
+### `chat.pick_brain`
+
+Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local.
+
+On the dashboard's Chat page, a chat of your own gets two lists at the top: which AI answers in it (the ones set up on
+this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (Telegram, the phone app, the
+dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra
+Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays
+in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to have every message go to your main AI.
+- **Costs and what leaves this computer:** Nothing new: the message goes to the AI you named instead of your main one.
 
 ### `chat.context_places`
 

@@ -463,6 +463,11 @@ it the page says so.
   buttons (a tap does exactly what a tap in the app does, so a question settles everywhere), Why? and Less of this
   where the app shows them, files as links (a file from Kurooto opens from your call line, as on the phone; one you
   sent from the phone stays on this computer), quoted replies, and "edited" and "pinned" marks.
+- **Which AI answers** (0.10.0, `chat.pick_brain`, on): a chat of your own has two lists at the top, the AI that
+  answers in it (the ones set up on this computer, your main AI first) and how hard it thinks (auto, low, medium,
+  high). In any chat, Telegram too, start a message with **@claude**, **@gemini**, **@agy** or **@local** to send just
+  that message to that AI (the @name is taken off; an @word that names no AI stays as you wrote it). Kurooto's own chat
+  is shared with Telegram, so it takes the @name only.
 - **Formatted answers** (0.10.0, `dashboard.chat_markdown`, on): Kurooto's messages show as they're meant to read:
   headings, lists, quotes, tables, bold and italics, links, code blocks with their language and a **copy** button, and
   maths typeset from LaTeX (`$...$` and `\(...\)` in a line, `$$...$$` and `\[...\]` on their own) with the KaTeX

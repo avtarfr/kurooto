@@ -31,8 +31,15 @@ register_defaults(
         "context_line": True,  # (0.9.0) each turn tells your AI how it came, in plain words (typed where, a call, away)
         # (0.9.0) and your phone's last saved place and Wi-Fi name (Brain's phone senses), off until you say so
         "context_places": False,
+        # (0.10.0) pick the AI per chat (the dashboard's chat header, op session.brain) and per message with @claude ...
+        "pick_brain": True,
     },
 )
+# (0.10.0, chat.pick_brain) "@claude what's ..." at the start of a message: that AI answers this one message. Names
+# people type -> the brain ids Kurooto offers (providers.choices: an extra Claude account by its own id too)
+MENTIONS = {"claude": "claude", "cc": "claude", "gemini": "gemini", "agy": "agy", "antigravity": "agy",
+            "ollama": "ollama", "local": "ollama", "custom": "custom"}  # fmt: skip
+MENTION = re.compile(r"^@([a-z][\w-]{0,30})\b[:,]?\s*", re.I)
 
 SHARED_S = 2 * 3600  # files shared from the phone this recently are mentioned to the AI when you talk of a file
 SESSION_KEEP = 40  # turns kept per phone app chat (session)
@@ -148,7 +155,30 @@ class Chat(Module):
         ok, why = brain.available() if brain else (False, "unknown brain")
         return (True, "") if ok else (False, f"{providers.label(main, main)}: {why}")
 
+    def pick(self, msg: Incoming, sid: str) -> tuple[str | None, str]:
+        """(0.10.0, chat.pick_brain) Which AI answers this message and how hard it thinks: an @name at its start (taken
+        off the message) wins, then the chat's own choice (calls/sessions.py), else (None, "auto"): your main AI and
+        effort decided as before."""
+        if self.setting("pick_brain") is False:
+            return None, "auto"
+        m = MENTION.match(msg.text or "")
+        if m:
+            name = m.group(1).lower()
+            offered = providers.choices(self.app)
+            bid = MENTIONS.get(name) or (name if name in offered else "")
+            if bid and bid in offered:
+                msg.text = msg.text[m.end() :]
+                return bid, "auto"
+        if sid:
+            calls = self.app.modules.get("calls")
+            row = calls.sessions.get(sid) if calls is not None and hasattr(calls, "sessions") else None
+            if row:
+                return (str(row.get("brain") or "") or None), (str(row.get("effort") or "") or "auto")
+        return None, "auto"
+
     def ask(self, msg: Incoming) -> str:
+        sid0 = str(getattr(msg, "session", "") or "")
+        brain, effort = self.pick(msg, "" if sid0 == MAIN else sid0)
         text = msg.text.strip()
         sid = str(getattr(msg, "session", "") or "")
         sid = "" if sid == MAIN else sid  # a phone app chat of its own, or "" (Telegram, main: as before)
@@ -232,6 +262,8 @@ class Chat(Module):
             offline=waits,
             images=self._pictures(msg.files) or None,
             **({"project": project} if project else {}),
+            **({"brain": brain} if brain else {}),
+            **({"effort": effort} if effort != "auto" else {}),
         )
         msg.job = jid
         if scoped:

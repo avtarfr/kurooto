@@ -536,6 +536,9 @@ used none; agy and Claude Code's own file tools aren't seen, so for them "did no
 remembered items" when it was told what's [remembered](#memory-open-threads-and-whats-remembered)). `/jobs` and the
 dashboard's AI jobs page show each finished request's AI and model too. Quiet background work gets none;
 `jobs.receipt` = `false` turns it off.
+**Pick the AI per chat or per message** (0.10.0): on the dashboard's Chat page a chat of your own picks its AI and
+effort at the top; anywhere, start a message with @claude, @gemini, @agy or @local to send that message to that AI.
+*Leaves:* the message, to the AI you named instead of your main one. *Undo:* `chat.pick_brain` = `false`.
 **Formatted answers on the Chat page** (0.10.0): headings, lists, tables, code blocks with Copy and LaTeX maths
 typeset locally. *Leaves:* nothing. *Undo:* `dashboard.chat_markdown` = `false` (plain text as before).
 **Files from the dashboard** (0.9.0): on the dashboard's Chat page, paste a picture (Ctrl+V), drop files or pick

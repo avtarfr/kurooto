@@ -76,7 +76,9 @@ SHARED_KEEP = 20  # files shared from the phone remembered for the chat's AI
 EDIT_S = 15 * 60  # your messages can be edited this long after they were sent
 QUOTE_MAX = 200  # a reply shows this much of the message it answers
 FID = re.compile(r"[\w-]{1,40}")  # a shared file's id (the upload's own)
-SESSION_OPS = ("session.new", "session.rename", "session.delete", "session.pin", "session.project", "read", "sync")
+SESSION_OPS = (
+    "session.new", "session.rename", "session.delete", "session.pin", "session.project", "session.brain", "read", "sync"
+)  # fmt: skip
 MSG_OPS = ("msg.edit", "msg.delete", "msg.pin")
 BEING_OPS = (
     "settings.set",
@@ -722,6 +724,8 @@ class PhoneChat:
             ok, note = ss.new(sid, str(a.get("title") or ""), str(a.get("project") or ""))
         elif op == "session.project":  # (0.10.0) a chat's project, or none with ""
             ok, note = ss.set_project(sid, str(a.get("project") or ""))
+        elif op == "session.brain":  # (0.10.0) the chat's AI and effort, "" for the defaults
+            ok, note = ss.set_brain(sid, str(a.get("brain") or ""), str(a.get("effort") or ""))
         elif op == "session.rename":
             ok, note = ss.rename(sid, str(a.get("title") or ""))
         elif op == "session.delete":

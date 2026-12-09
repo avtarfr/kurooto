@@ -2,6 +2,10 @@
 
 ## 0.10.0 (unreleased)
 
+- **Pick the AI per chat, or per message** (`chat.pick_brain`, on). A chat of your own on the dashboard picks which AI
+  answers in it and how hard it thinks; anywhere (Telegram too), "@claude ...", "@gemini ...", "@agy ..." or
+  "@local ..." sends that one message to that AI. The phone app gets the chat's choice through the call line (its
+  picker comes with the app update).
 - **Formatted answers on the dashboard's Chat page** (`dashboard.chat_markdown`, on). Headings, lists, quotes, tables,
   bold and italics, links, code blocks with their language and a **copy** button, and LaTeX maths (`$...$`, `$$...$$`,
   `\(...\)`, `\[...\]`) typeset with the KaTeX copy Kurooto ships. Prices like "$5" stay text; your own messages

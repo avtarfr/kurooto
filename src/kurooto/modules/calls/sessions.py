@@ -55,6 +55,9 @@ def first_words(text: str) -> str:
     return _clip(" ".join(words[:WORDS]), 40)
 
 
+EFFORTS = ("", "low", "medium", "high")  # (0.10.0) a chat's effort: "" lets Kurooto decide (providers/effort.py)
+
+
 class Sessions:
     def __init__(self, calls: Calls):
         self.calls = calls
@@ -136,6 +139,7 @@ class Sessions:
             slug = str(r.get("project") or "")
             o["project"] = slug if slug in titles else ""
             o["project_title"] = titles.get(slug, "")
+            o["brain"], o["effort"] = str(r.get("brain") or ""), str(r.get("effort") or "")  # (0.10.0) "" the default
         return out
 
     def _project_titles(self) -> dict[str, str]:
@@ -273,6 +277,24 @@ class Sessions:
         if why:
             return False, why
         return self._change(sid, {"project": slug}, "In that project." if slug else "Out of its project.")
+
+    def set_brain(self, sid: str, brain: str, effort: str) -> tuple[bool, str]:
+        """(0.10.0, op session.brain, chat.pick_brain) Which AI answers in this chat and how hard it thinks: a brain id
+        Kurooto offers (providers.choices) or "" for your main AI; "low", "medium", "high" or "" for "decide". Kurooto's
+        own chat is shared with Telegram, so it takes an @name per message instead."""
+        from kurooto import providers
+
+        if self.app.settings.get("chat.pick_brain") is False:
+            return False, "Picking the AI per chat is off (Settings: chat.pick_brain)."
+        if sid == MAIN:
+            return False, "Kurooto's own chat follows your main AI; start a message with @claude, @gemini ... instead."
+        brain, effort = str(brain or "").strip(), str(effort or "").strip().lower()
+        if brain and brain not in providers.choices(self.app):
+            return False, f"There's no AI {brain} to pick."
+        if effort not in EFFORTS:
+            return False, "How hard it thinks: low, medium, high, or empty to let it decide."
+        said = f"This chat: {providers.label(brain) if brain else 'your main AI'}" + (f", {effort}." if effort else ".")
+        return self._change(sid, {"brain": brain, "effort": effort}, said)
 
     def pin(self, sid: str, on: bool) -> tuple[bool, str]:
         if sid == MAIN:

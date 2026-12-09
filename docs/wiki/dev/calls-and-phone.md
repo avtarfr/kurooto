@@ -611,6 +611,7 @@ a refusal is `{"ok": false, "op", "note"}` with 400 (bad), 403 (not allowed / of
 | `session.delete` | `session` | same; `main` can't be deleted. The chat's AI context and its messages here and on the line go; files sent in it stay where they were saved |
 | `session.pin` | `session`, `on` | same |
 | `session.project` | `session`, `project` (a project's name or slug; `""` for none) | same (0.10.0); `main` can't be put in one (Telegram and `main` are scoped with `/project use`); unknown project or `projects.chat.on` off: 400 with the reason. The chat keeps its history; its next request is made in that project |
+| `session.brain` | `session`, `brain` (a brain id from `providers.choices`, `""` for the main AI), `effort` (`low`, `medium`, `high`, `""` to decide) | same (0.10.0, `chat.pick_brain`); `main` refuses (it takes `@name` per message); an unknown AI or effort, or the switch off: 400 with the reason. The list gains `brain` and `effort` (`""` for the defaults), and the Worker keeps both |
 | `read` | `session`, `upto` (a message id) | same; the list goes to the line quietly (no notification) |
 | `sync` | — | `{"ok", "op", "kind": "sessions", "srev", "sessions", "commands", "switches"}`, and the line gets the list too |
 | `msg.edit` | `target`, `text` | `{"ok", "op", "msg": message}`; yours only, within 15 minutes, not deleted. The AI isn't asked again |

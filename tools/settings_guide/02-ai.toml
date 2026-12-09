@@ -237,6 +237,12 @@ what = "Plain words only: typed on Telegram, in the phone app or on this compute
 when = "Turn it off to send only what you typed."
 cost = "One line more in each request to the AI you picked."
 
+[s."chat.pick_brain"]
+tip = "Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local."
+what = "On the dashboard's Chat page, a chat of your own gets two lists at the top: which AI answers in it (the ones set up on this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (Telegram, the phone app, the dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only."
+when = "Turn it off to have every message go to your main AI."
+cost = "Nothing new: the message goes to the AI you named instead of your main one."
+
 [s."chat.context_places"]
 tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."
 what = "From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."

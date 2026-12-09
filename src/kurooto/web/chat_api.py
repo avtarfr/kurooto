@@ -112,7 +112,27 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "attach": {"on": attach_on(app), "max": FILE_MAX, "count": FILES_MAX, "part": PART},
         "markdown": app.settings.get("dashboard.chat_markdown") is not False,  # (0.10.0) formatted answers
         "projects": _projects(app),
+        "brains": _brains(app),  # (0.10.0, chat.pick_brain) the AIs a chat may pick; [] with it off
     }
+
+
+def _brains(app: App) -> list[dict]:
+    """(0.10.0) The AIs a chat can be set to: those set up here (providers.choices, available now), main first."""
+    if app.settings.get("chat.pick_brain") is False:
+        return []
+    from kurooto import providers
+
+    main = str(app.settings.get("brain.main") or "")
+    out = []
+    for bid, label in providers.choices(app).items():
+        try:
+            b = providers.build(app, bid)
+            ok = b is not None and b.available()[0]
+        except Exception:
+            ok = False
+        if ok:
+            out.append({"id": bid, "label": label, "main": bid == main})
+    return sorted(out, key=lambda r: not r["main"])
 
 
 def post(app: App, path: str, b: dict) -> tuple[int, dict]:

@@ -21,7 +21,7 @@
   .cp .ss .ln{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cp .ss .un{background:var(--accent);color:var(--accent-contrast);border-radius:9px;padding:0 6px;font-size:11px;font-weight:600}
   .cp .ss .wk{color:var(--accent-text);font-size:11px}.cp .ss .new{margin-top:6px}
-  .cp .ss select.np,.cp .hd select.pj{font:inherit;font-size:12px;max-width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));border-radius:6px;padding:3px 4px}
+  .cp .ss select.np,.cp .hd select.pj,.cp .hd select.br{font:inherit;font-size:12px;max-width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));border-radius:6px;padding:3px 4px}
   .cp .th{display:flex;flex-direction:column;min-width:0;min-height:0}
   .cp .hd{display:flex;gap:8px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--rule,var(--line))}
   .cp .hd b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp .hd .d{font-size:12px}
@@ -254,7 +254,9 @@
     const own = s.id !== "main" && S.list.switches && S.list.switches.chat_sessions !== false;
     const projs = (S.list.projects || []);
     const pj = own && projs.length ? `<select class="pj" data-proj="1" aria-label="This chat's project" title="Which project this chat works in">${["", ...projs.map((p) => p.slug)].map((v) => `<option value="${esc(v)}"${(s.project || "") === v ? " selected" : ""}>${v ? esc((projs.find((p) => p.slug === v) || {}).title) : "no project"}</option>`).join("")}</select>` : "";
-    const tools = own ? `${pj}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "";
+    const brains = S.list.brains || [];
+    const bp = own && brains.length ? `<select class="br" data-brain="1" aria-label="Which AI answers in this chat" title="Which AI answers here (or start a message with @claude, @gemini ...)">${["", ...brains.map((b) => b.id)].map((v) => `<option value="${esc(v)}"${(s.brain || "") === v ? " selected" : ""}>${v ? esc((brains.find((b) => b.id === v) || {}).label) : "main AI"}</option>`).join("")}</select><select class="br" data-effort="1" aria-label="How hard it thinks" title="How hard it thinks">${["", "low", "medium", "high"].map((v) => `<option value="${v}"${(s.effort || "") === v ? " selected" : ""}>${v || "effort: auto"}</option>`).join("")}</select>` : "";
+    const tools = own ? `${pj}${bp}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "";
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
     S.body.innerHTML = `<div class="cp">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
@@ -372,6 +374,11 @@
   function projectPicked(e) {
     const t = e.target; if (!t.matches) return false;
     if (t.matches(".cp select.np")) { S.newProject = t.value; return true; }
+    if (t.matches(".cp select.br")) { // (0.10.0) the chat's AI and effort
+      const hd = t.closest(".hd"), brain = hd.querySelector("select[data-brain]").value, effort = hd.querySelector("select[data-effort]").value;
+      S.api("chat/op", { op: "session.brain", session: S.sid, brain, effort }).then((r) => { say(r.note || "", !r.ok); if (r.sessions && S.list) S.list.sessions = r.sessions.map((x) => ({ ...((S.list.sessions || []).find((y) => y.id === x.id) || {}), ...x })); render(); });
+      return true;
+    }
     if (t.matches(".cp select.pj")) {
       S.api("chat/op", { op: "session.project", session: S.sid, project: t.value }).then((r) => { say(r.note || "", !r.ok); if (r.sessions && S.list) S.list.sessions = r.sessions.map((x) => ({ ...((S.list.sessions || []).find((y) => y.id === x.id) || {}), ...x })); render(); });
       return true;
