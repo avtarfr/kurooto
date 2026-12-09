@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0 (unreleased)
+## 0.10.0 (2026-12-09)
 
 - **Answers show as they're written** on the dashboard's Chat page, with **stop** while the AI works
   (`dashboard.chat_stream`, on). From the AIs that stream (Claude Code and the API AIs); agy's answers come whole.
