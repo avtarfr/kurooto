@@ -478,6 +478,12 @@ it the page says so.
   in (characters / 4, an estimate), and the exact text it got: your message as the AI saw it (with the chat's earlier
   turns), the project's part, the remembered items, Kurooto's own docs, and the whole context, plus the tools it could
   use. Only the last 50 requests since Kurooto started are kept, in memory, never on disk.
+- **Your prompts** (0.10.0, `dashboard.chat_prompts`, on): `/` and a few letters in an empty message box offers the
+  prompts `/prompts` lists (your notes' `prompts` folder and your add-ons'); Enter or Tab puts one in the box with its
+  first `<fill this in>` selected.
+- **Artifacts** (0.10.0, `dashboard.chat_artifacts`, on): **open** on a code block shows it beside the chat. Its
+  versions are every block in that language in this chat's answers (earlier / later), with copy and download; HTML
+  and SVG get a preview in a sealed frame (no scripts, nothing from this computer).
 - **Compare** (0.10.0, `dashboard.chat_compare`, on): **compare** under your message lets you tick two or three AIs
   set up here; each gets the message, and their answers sit side by side, titled with the AI's name.
 - **Branch** (0.10.0, `dashboard.chat_branch`, on): **branch** under any message starts a new chat, "<name>

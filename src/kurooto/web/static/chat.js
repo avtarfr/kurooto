@@ -58,6 +58,8 @@
   .cp{position:relative}.cp .ins{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);overflow:auto;background:var(--panel);border-left:1px solid var(--rule,var(--line));padding:10px 14px;z-index:6}
   .cp .ins .ih{display:flex;justify-content:space-between;align-items:center}.cp .ins pre{white-space:pre-wrap;word-break:break-word;font-size:.85em;max-height:40vh;overflow:auto;background:var(--bg);padding:6px}
   .cp .ins summary{cursor:pointer;margin:6px 0}
+  .cp.noart [data-art]{display:none}.cp .art .artb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cp .art pre{max-height:none}
+  .cp .art .artf{width:100%;height:70vh;border:1px solid var(--rule,var(--line));background:#fff}
   .cp .in{position:relative}.cp .pk{position:absolute;bottom:100%;left:0;right:0;max-height:16em;overflow:auto;background:var(--panel);border:1px solid var(--rule,var(--line));z-index:5}
   .cp .pk button{display:block;width:100%;text-align:left;padding:4px 8px;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cp .pk button.on,.cp .pk button:hover{background:var(--rule,var(--line))}
@@ -92,7 +94,7 @@
     const keep = [], hold = (h) => `\u0000${keep.push(h) - 1}\u0000`;
     let t = String(text || "").replace(/\r\n?/g, "\n");
     t = t.replace(/```([^\n`]*)\n([\s\S]*?)(?:```|$(?![\s\S]))/g, (_, lang, code) => hold(
-      `<div class="cb"><div class="cbh"><span>${esc(lang.trim() || "code")}</span><button type="button" data-copy="1">copy</button></div><pre><code>${esc(code.replace(/\n$/, ""))}</code></pre></div>`));
+      `<div class="cb"><div class="cbh"><span>${esc(lang.trim() || "code")}</span><span><button type="button" data-art="1" title="Open it beside the chat: its versions, download, preview">open</button> <button type="button" data-copy="1">copy</button></span></div><pre><code>${esc(code.replace(/\n$/, ""))}</code></pre></div>`));
     const math = (tex, dsp) => {
       if (!window.katex) { mathWanted(); return hold(`<span class="tex">${esc(dsp ? `$$${tex}$$` : `$${tex}$`)}</span>`); }
       try {
@@ -190,7 +192,7 @@
     render(); markRead();
   }
   async function openThread(sid, draw = true) {
-    S.sid = sid; S.reply = null; S.inspect = null;
+    S.sid = sid; S.reply = null; S.inspect = null; S.art = null;
     try { localStorage.setItem("kurooto.chat.session", sid); } catch { /* fine */ }
     let r; try { r = await S.api(`chat/thread?session=${encodeURIComponent(sid)}`); } catch { r = null; }
     S.msgs = (r && r.msgs) || [];
@@ -298,10 +300,10 @@
     const extra = `${stop}${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
     const tools = (own ? `${pj}${bp}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "") + extra;
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
-    S.body.innerHTML = `<div class="cp">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
+    S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
       <div class="in">${re ? `<div class="re"><span>replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}${trayHtml()}
-      <form>${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files on the page)" aria-label="Attach pictures or files">${CLIP}</button>` : ""}<div class="pk" role="listbox" aria-label="Prompts" hidden></div><textarea rows="2" aria-label="Write to ${esc(S.list.name)}" placeholder="Write to ${esc(S.list.name)}: Enter sends, Shift+Enter a new line"></textarea><button class="primary" type="submit">Send</button></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}</div>`;
+      <form>${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files on the page)" aria-label="Attach pictures or files">${CLIP}</button>` : ""}<div class="pk" role="listbox" aria-label="Prompts" hidden></div><textarea rows="2" aria-label="Write to ${esc(S.list.name)}" placeholder="Write to ${esc(S.list.name)}: Enter sends, Shift+Enter a new line"></textarea><button class="primary" type="submit">Send</button></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}${artHtml()}</div>`;
     const log = S.body.querySelector(".cp .log");
     if (atEnd || !old) log.scrollTop = log.scrollHeight;
     const nta = S.body.querySelector(".cp textarea");
@@ -311,6 +313,38 @@
     say(S.note);
   }
 
+  // (0.10.0, dashboard.chat_artifacts) Artifacts: a code block opened beside the chat. Its versions are every block in
+  // the same language in this chat's answers, oldest first; download is a data: link, as the page's CSP wants;
+  // HTML and SVG preview in a sandboxed frame (no scripts, no same-origin).
+  const FENCE = /```([^\n`]*)\n([\s\S]*?)(?:```|$(?![\s\S]))/g;
+  const EXT = { python: "py", py: "py", javascript: "js", js: "js", typescript: "ts", ts: "ts", html: "html", svg: "svg", css: "css", json: "json", latex: "tex", tex: "tex", bash: "sh", sh: "sh", fish: "fish", r: "R", markdown: "md", md: "md", c: "c", cpp: "cpp", rust: "rs", go: "go", java: "java", yaml: "yaml", toml: "toml", sql: "sql" };
+  function artVersions(lang) {
+    const out = [];
+    for (const m of S.msgs) {
+      if (m.from === "you" || m.deleted) continue;
+      for (const f of String(m.text || "").replace(/\r\n?/g, "\n").matchAll(FENCE)) {
+        if ((f[1].trim() || "code").toLowerCase() === lang) out.push({ code: f[2].replace(/\n$/, ""), at: m.at || 0 });
+      }
+    }
+    return out;
+  }
+  function openArt(lang, code) {
+    const list = artVersions(lang);
+    let i = list.map((v) => v.code).lastIndexOf(code);
+    if (i < 0) { list.push({ code, at: 0 }); i = list.length - 1; }
+    S.art = { lang, list, i, view: "code" }; S.inspect = null; render();
+  }
+  function artHtml() {
+    const a = S.art; if (!a) return "";
+    const v = a.list[a.i], ext = EXT[a.lang] || "txt", name = `artifact-${a.i + 1}.${ext}`;
+    const href = `data:text/plain;charset=utf-8,${encodeURIComponent(v.code)}`;
+    const canSee = a.lang === "html" || a.lang === "svg";
+    const body = a.view === "preview" && canSee
+      ? `<iframe class="artf" sandbox="" title="Preview" srcdoc="${esc(a.lang === "svg" ? `<!doctype html><body style="margin:0">${v.code}</body>` : v.code)}"></iframe>`
+      : `<pre>${esc(v.code)}</pre>`;
+    return `<div class="ins art" role="dialog" aria-label="Artifact"><div class="ih"><b>${esc(a.lang)} <span class="d">version ${a.i + 1} of ${a.list.length}</span></b><button data-closeart="1" aria-label="Close">×</button></div>
+      <p class="artb"><button data-artv="-1"${a.i ? "" : " disabled"}>‹ earlier</button><button data-artv="1"${a.i < a.list.length - 1 ? "" : " disabled"}>later ›</button>${canSee ? `<button data-artview="${a.view === "preview" ? "code" : "preview"}">${a.view === "preview" ? "code" : "preview"}</button>` : ""}<button data-artcopy="1">copy</button><a href="${esc(href)}" download="${esc(name)}">download</a></p>${body}</div>`;
+  }
   // (0.10.0, jobs.inspect) "context": what one answer's request was sent, and what came of it (core/jobs.py inspect)
   function inspectHtml() {
     const r = S.inspect; if (!r) return "";
@@ -339,9 +373,9 @@
   const CLIP = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // -------------------------------------------------------------------------------------------- acting
-  // (0.10.0, chat.prompts.on) "/" and a few letters at the start of an empty box: your prompt library (core/promptlib.py),
+  // (0.10.0, dashboard.chat_prompts) "/" and a few letters at the start of an empty box: your prompt library (core/promptlib.py),
   // drawn in its own box so the page isn't redrawn while you type. Enter or Tab puts the prompt in the box to change or
-  // send; Esc closes it. "/p name text" sent as it is works too (the /p command).
+  // send; Esc closes it.
   async function promptPick() {
     const ta = S.body.querySelector(".cp textarea"), box = S.body.querySelector(".cp .pk");
     if (!ta || !box) return;
@@ -538,7 +572,7 @@
     if (d.inspect) {
       let r; try { r = await S.api(`chat/inspect?msg=${encodeURIComponent(d.inspect)}`); } catch { r = null; }
       if (!r || !r.ok) { say((r && r.message) || "Couldn't find what was sent.", true); return; }
-      S.inspect = r; render(); return;
+      S.inspect = r; S.art = null; render(); return;
     }
     if (d.closeins) { S.inspect = null; render(); return; }
     if (d.editagain) { // (0.10.0) change your message, then ask it again
@@ -570,6 +604,18 @@
       return;
     }
     if (d.arch) { const s = session(); const r = await S.api("chat/op", { op: "session.archive", session: S.sid, on: !(s && s.archived) }); say(r.note || "", !r.ok); if (r.sessions && S.list) S.list.sessions = r.sessions.map((x) => ({ ...((S.list.sessions || []).find((y) => y.id === x.id) || {}), ...x })); render(); return; }
+    if (d.art) { // (0.10.0) a code block opened as an artifact beside the chat
+      const cb = t.closest(".cb"); if (!cb) return;
+      openArt((cb.querySelector(".cbh > span").textContent || "code").trim().toLowerCase(), cb.querySelector("pre").textContent);
+      return;
+    }
+    if (d.closeart) { S.art = null; render(); return; }
+    if (d.artv && S.art) { S.art.i = Math.max(0, Math.min(S.art.list.length - 1, S.art.i + Number(d.artv))); render(); return; }
+    if (d.artview && S.art) { S.art.view = d.artview; render(); return; }
+    if (d.artcopy && S.art) {
+      try { await navigator.clipboard.writeText(S.art.list[S.art.i].code); say("Copied."); } catch { say("Couldn't copy: the browser refused the clipboard.", true); }
+      return;
+    }
     if (d.copy) { // (0.10.0) a code block's Copy
       const code = t.closest(".cb") && t.closest(".cb").querySelector("pre");
       try { await navigator.clipboard.writeText(code ? code.textContent : ""); t.textContent = "copied"; setTimeout(() => { t.textContent = "copy"; }, 1500); } catch { say("Couldn't copy: the browser refused the clipboard.", true); }

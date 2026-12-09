@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 43 settings
+- [Your AI](#your-ai): 41 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 42 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 44 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -615,27 +615,6 @@ in your message. Kurooto's own chat is shared with Telegram, so it takes the @na
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have every message go to your main AI.
 - **Costs and what leaves this computer:** Nothing new: the message goes to the AI you named instead of your main one.
-
-### `chat.prompts.on`
-
-Your prompt library: /prompts, /p <name> [text], and / in the dashboard's message box.
-
-Reads the Markdown prompts in your notes' prompts folder (chat.prompts.folder), one per file, named by their frontmatter
-skill or their file name. /p sends one as your message, with the text after the name where it says $ARGUMENTS. Kurooto
-only reads the folder.
-
-- **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off to hide the commands and the picker.
-- **Costs and what leaves this computer:** Nothing: a prompt goes to your AI only when you send it.
-
-### `chat.prompts.folder`
-
-Where your prompts are: a folder in your notes (prompts by default), or a full path inside what Kurooto may read.
-
-Every .md file in it and its subfolders is a prompt, except README.md and hidden files; up to 300 files of 64 KB each.
-
-- **Values:** Text. **Default:** `prompts`.
-- **When to change it:** Change it when your prompts live elsewhere in your notes.
 
 ### `chat.context_places`
 
@@ -9348,6 +9327,26 @@ titled with the AI's name. Words only, not files.
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to hide the compare button.
 - **Costs and what leaves this computer:** One request per AI you tick.
+
+### `dashboard.chat_prompts`
+
+On the Chat page, / and a few letters in an empty message box offers your prompt library.
+
+The same prompts /prompts lists: the Markdown files in your notes' prompts folder, and your add-ons' prompts. Enter or
+Tab puts the chosen one in the box, with its first <fill this in> selected, for you to change and send.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to type / without the list.
+
+### `dashboard.chat_artifacts`
+
+On the Chat page, open on a code block shows it beside the chat, with its versions, download and preview.
+
+Its versions are every code block in the same language in this chat's answers, oldest first. Download saves it as a
+file; HTML and SVG get a preview in a sealed frame (no scripts, nothing from this computer).
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to hide the open button.
 
 ### `dashboard.chat_branch`
 

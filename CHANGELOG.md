@@ -16,8 +16,9 @@
 - **See what was sent**: **context** under an answer on the dashboard's Chat page shows which AI and model answered,
   its tries, about how many tokens, and the exact context (project, remembered items, docs, tools) it was given
   (`jobs.inspect`; the last 50 requests, in memory only).
-- **Your prompt library**: Markdown prompts in your notes' `prompts` folder; `/prompts` lists them, `/p <name> [text]`
-  sends one, and `/` in the dashboard's message box offers them (`chat.prompts.on`, `chat.prompts.folder`).
+- **Prompts and artifacts on the Chat page**: `/` in the message box offers your prompt library (the one `/prompts`
+  lists; `dashboard.chat_prompts`), and **open** on a code block shows it beside the chat with its versions, download
+  and, for HTML and SVG, a sealed preview (`dashboard.chat_artifacts`).
 - **Ask again** on the dashboard's Chat page (`dashboard.chat_again`, on): **again** under an answer asks the same
   message once more, with the chat's AI as set now (so switching the AI first compares them), with no second copy.
 - **Search, export and archive chats** on the dashboard's Chat page (`dashboard.chat_search`, `chat_export`,

@@ -119,6 +119,16 @@ what = "Tick the AIs set up on this computer; each gets your message as a reques
 when = "Turn it off to hide the compare button."
 cost = "One request per AI you tick."
 
+[s."dashboard.chat_prompts"]
+tip = "On the Chat page, / and a few letters in an empty message box offers your prompt library."
+what = "The same prompts /prompts lists: the Markdown files in your notes' prompts folder, and your add-ons' prompts. Enter or Tab puts the chosen one in the box, with its first <fill this in> selected, for you to change and send."
+when = "Turn it off to type / without the list."
+
+[s."dashboard.chat_artifacts"]
+tip = "On the Chat page, open on a code block shows it beside the chat, with its versions, download and preview."
+what = "Its versions are every code block in the same language in this chat's answers, oldest first. Download saves it as a file; HTML and SVG get a preview in a sealed frame (no scripts, nothing from this computer)."
+when = "Turn it off to hide the open button."
+
 [s."dashboard.chat_branch"]
 tip = "On the Chat page, branch under a message starts a new chat that carries this one up to there."
 what = "The new chat is called after this one with (branch), keeps its project, AI and effort, and gets copies of its messages up to the one you picked; the AI remembers those turns, so the next message follows on from there. The original chat is unchanged. The copies stay on this computer: your phones get the new chat, and what's said in it from then on."

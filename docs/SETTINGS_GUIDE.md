@@ -285,8 +285,6 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `chat.context_line` | `true` | Each message carries one line for your AI on how it came: typed where, a call, stepped away from the desk. ([guide](wiki/user/settings-guide.md#chatcontextline)) |
 | `chat.context_places` | `false` | Add your phone's last saved place and the Wi-Fi's name you gave it to that line. ([guide](wiki/user/settings-guide.md#chatcontextplaces)) |
 | `chat.pick_brain` | `true` | Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local. ([guide](wiki/user/settings-guide.md#chatpickbrain)) |
-| `chat.prompts.folder` | `"prompts"` | Where your prompts are: a folder in your notes (prompts by default), or a full path inside what Kurooto may read. ([guide](wiki/user/settings-guide.md#chatpromptsfolder)) |
-| `chat.prompts.on` | `true` | Your prompt library: /prompts, /p <name> [text], and / in the dashboard's message box. ([guide](wiki/user/settings-guide.md#chatpromptson)) |
 
 ### `checkins`
 
@@ -334,11 +332,13 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 |---|---|---|
 | `dashboard.chat_again` | `true` | On the Chat page, again under a message asks it once more: under an answer, the message it answers. ([guide](wiki/user/settings-guide.md#dashboardchatagain)) |
 | `dashboard.chat_archive` | `true` | On the Chat page, archive takes a chat off the list without deleting it; a new message in it brings it back. ([guide](wiki/user/settings-guide.md#dashboardchatarchive)) |
+| `dashboard.chat_artifacts` | `true` | On the Chat page, open on a code block shows it beside the chat, with its versions, download and preview. ([guide](wiki/user/settings-guide.md#dashboardchatartifacts)) |
 | `dashboard.chat_attach` | `true` | On the Chat page: paste a picture (Ctrl+V), drop files or pick them with the paperclip to send with a message. ([guide](wiki/user/settings-guide.md#dashboardchatattach)) |
 | `dashboard.chat_branch` | `true` | On the Chat page, branch under a message starts a new chat that carries this one up to there. ([guide](wiki/user/settings-guide.md#dashboardchatbranch)) |
 | `dashboard.chat_compare` | `true` | On the Chat page, compare under your message asks two or three AIs and shows their answers side by side. ([guide](wiki/user/settings-guide.md#dashboardchatcompare)) |
 | `dashboard.chat_export` | `true` | On the Chat page, export downloads the open chat as a Markdown file: who said what and when, files by name. ([guide](wiki/user/settings-guide.md#dashboardchatexport)) |
 | `dashboard.chat_markdown` | `true` | On the Chat page, answers show formatted: headings, lists, tables, code blocks with Copy, and maths typeset. ([guide](wiki/user/settings-guide.md#dashboardchatmarkdown)) |
+| `dashboard.chat_prompts` | `true` | On the Chat page, / and a few letters in an empty message box offers your prompt library. ([guide](wiki/user/settings-guide.md#dashboardchatprompts)) |
 | `dashboard.chat_search` | `true` | On the Chat page, a box above the chats searches every chat's messages; a match opens its chat at that message. ([guide](wiki/user/settings-guide.md#dashboardchatsearch)) |
 | `dashboard.chat_stream` | `true` | On the Chat page, an answer shows as it's written (from an AI that can stream), and stop ends the request. ([guide](wiki/user/settings-guide.md#dashboardchatstream)) |
 

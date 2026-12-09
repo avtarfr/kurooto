@@ -557,8 +557,9 @@ tick. *Undo:* `dashboard.chat_compare` = `false`.
 **See what was sent** (0.10.0): **context** under an answer on the Chat page. *Leaves:* nothing (in memory, the
 last 50 requests). *Undo:* `jobs.inspect` = `false`.
 
-**Prompt library** (0.10.0): `/prompts`, `/p <name> [text]`, and `/` in the dashboard's message box, from the
-`prompts` folder in your notes. *Leaves:* the prompt, to your AI, when you send it. *Undo:* `chat.prompts.on` = `false`.
+**Prompt picker and artifacts** (0.10.0): `/` in the Chat page's message box offers the prompts `/prompts` lists;
+**open** on a code block shows it beside the chat. *Leaves:* nothing (a prompt goes to your AI only when you send
+it). *Undo:* `dashboard.chat_prompts` = `false`; `dashboard.chat_artifacts` = `false`.
 
 **Pick the AI per chat or per message** (0.10.0): on the dashboard's Chat page a chat of your own picks its AI and
 effort at the top; anywhere, start a message with @claude, @gemini, @agy or @local to send that message to that AI.

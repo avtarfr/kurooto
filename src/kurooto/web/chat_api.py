@@ -93,11 +93,11 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
     if no:
         return no
     pc, ss = calls.chat, calls.sessions
-    if path in ("chat/prompts", "chat/prompt"):  # (0.10.0, chat.prompts.on) the prompt library (core/promptlib.py)
+    if path in ("chat/prompts", "chat/prompt"):  # (0.10.0, dashboard.chat_prompts) your prompts (core/promptlib.py)
         from kurooto.core import promptlib
 
         if not promptlib.on(app):
-            return 403, {"ok": False, "message": "The prompt library is off (Settings: chat.prompts.on)."}
+            return 403, {"ok": False, "message": "The prompt picker is off (Settings: dashboard.chat_prompts)."}
         if path == "chat/prompts":
             return 200, {"ok": True, "prompts": promptlib.listing(app)}
         body = promptlib.text(app, str(q.get("name") or ""), str(q.get("args") or ""))
@@ -135,7 +135,7 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "brains": _brains(app),  # (0.10.0, chat.pick_brain) the AIs a chat may pick; [] with it off
         "tools": {
             k: app.settings.get(f"dashboard.chat_{k}") is not False
-            for k in ("search", "export", "archive", "again", "branch", "compare")
+            for k in ("search", "export", "archive", "again", "branch", "compare", "artifacts")
         }
         | {"inspect": app.settings.get("jobs.inspect") is not False},
     }
