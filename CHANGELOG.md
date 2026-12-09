@@ -4,6 +4,9 @@
 
 - **Answers show as they're written** on the dashboard's Chat page, with **stop** while the AI works
   (`dashboard.chat_stream`, on). From the AIs that stream (Claude Code and the API AIs); agy's answers come whole.
+- **Edit and ask again, and branch a chat** on the dashboard's Chat page: **edit** changes your message and asks the
+  new words; **branch** starts a new chat carrying this one up to a message, with the AI remembering those turns
+  (`dashboard.chat_branch`, on).
 - **Ask again** on the dashboard's Chat page (`dashboard.chat_again`, on): **again** under an answer asks the same
   message once more, with the chat's AI as set now (so switching the AI first compares them), with no second copy.
 - **Search, export and archive chats** on the dashboard's Chat page (`dashboard.chat_search`, `chat_export`,

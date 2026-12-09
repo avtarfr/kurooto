@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 40 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 41 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9283,6 +9283,18 @@ started). Only this computer's page sees the text as it comes; your phones get t
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to see answers only when they're done.
 - **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_branch`
+
+On the Chat page, branch under a message starts a new chat that carries this one up to there.
+
+The new chat is called after this one with (branch), keeps its project, AI and effort, and gets copies of its messages
+up to the one you picked; the AI remembers those turns, so the next message follows on from there. The original chat is
+unchanged. The copies stay on this computer: your phones get the new chat, and what's said in it from then on.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to hide the branch button.
+- **Depends on:** `look.chat_page` and `calls.chat_sessions` on.
 
 ### `dashboard.chat_again`
 

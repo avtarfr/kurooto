@@ -113,6 +113,12 @@ what = "A dashed bubble at the foot of the chat fills in about four times a seco
 when = "Turn it off to see answers only when they're done."
 needs = "`look.chat_page` on."
 
+[s."dashboard.chat_branch"]
+tip = "On the Chat page, branch under a message starts a new chat that carries this one up to there."
+what = "The new chat is called after this one with (branch), keeps its project, AI and effort, and gets copies of its messages up to the one you picked; the AI remembers those turns, so the next message follows on from there. The original chat is unchanged. The copies stay on this computer: your phones get the new chat, and what's said in it from then on."
+when = "Turn it off to hide the branch button."
+needs = "`look.chat_page` and `calls.chat_sessions` on."
+
 [s."dashboard.chat_again"]
 tip = "On the Chat page, again under a message asks it once more: under an answer, the message it answers."
 what = "It goes to Kurooto as if you'd just typed it, without a second copy in the chat, and the new answer comes in below. The chat's AI and effort apply as they're set now, so pick another AI at the top first to ask that one. A message sent with files is asked again by sending it again."

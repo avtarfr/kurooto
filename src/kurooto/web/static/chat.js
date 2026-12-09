@@ -247,7 +247,7 @@
     if (m.edited && !gone) marks.push("edited");
     if (m.pinned) marks.push("pinned");
     const againable = !gone && (S.list.tools || {}).again && (you ? !(m.file || m.files) && (m.text || "").trim() : m.re);
-    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}${againable ? `<button data-again="${esc(m.id)}" title="${you ? "Ask this once more" : "Ask the message this answers once more (with this chat's AI as set now)"}">again</button>` : ""}</div></div>`;
+    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}${againable ? `<button data-again="${esc(m.id)}" title="${you ? "Ask this once more" : "Ask the message this answers once more (with this chat's AI as set now)"}">again</button>` : ""}${againable && you ? `<button data-editagain="${esc(m.id)}" title="Change this message and ask it again">edit</button>` : ""}${!gone && (S.list.tools || {}).branch ? `<button data-branch="${esc(m.id)}" title="A new chat that carries this one up to here">branch</button>` : ""}</div></div>`;
     return h;
   }
   function threadHtml() {
@@ -443,6 +443,20 @@
       const r = await S.api("chat/op", { op: "msg.again", target: d.again });
       say(r.ok ? "Asking again…" : (r.note || "Couldn't ask again."), !r.ok);
       if (r.ok && r.said && r.said.length) { r.said.forEach(upsert); render(); }
+      return;
+    }
+    if (d.editagain) { // (0.10.0) change your message, then ask it again
+      const m = S.msgs.find((x) => x.id === d.editagain);
+      const v = prompt("Change your message:", (m && m.text) || ""); if (!v || !v.trim() || (m && v.trim() === m.text)) return;
+      const r = await S.api("chat/op", { op: "msg.edit", target: d.editagain, text: v.trim(), again: true });
+      say(r.ok ? "Changed; asking again…" : (r.note || "Couldn't change it."), !r.ok);
+      if (r.ok && r.said && r.said.length) { r.said.forEach(upsert); render(); }
+      return;
+    }
+    if (d.branch) { // (0.10.0) a new chat with this one up to that message
+      const sid = newId(), r = await S.api("chat/op", { op: "session.branch", target: d.branch, session: sid });
+      say(r.ok ? "Branched into a new chat." : (r.note || "Couldn't branch."), !r.ok);
+      if (r.ok) { await load(false); await openThread(sid); render(); }
       return;
     }
     if (d.hit) { // (0.10.0) a search match: its chat opens at that message

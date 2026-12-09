@@ -612,7 +612,12 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   `{"t": "chat", "kind": "stream", "session", "text"}` (at most every `STREAM_S`, 0.25 s, clipped to `SAY_MAX`) to this
   computer's pages only; `status` now carries `job`, which the page keeps (`S.jobs`) for **stop** (`jobs/cancel`).
   `S.streams[sid]` draws the dashed `.m.streaming` bubble, redrawn in place, and is dropped by the next Kurooto
-  message or the chat going idle. (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
+  message or the chat going idle. (0.10.0) `msg.edit` with `again: true` (dashboard only) edits through `_msg_op`
+  (calls.chat_edit, `EDIT_S`), then runs `again()`. `session.branch` {`target`, `session`: the new id}
+  (`PhoneChat.branch`, `dashboard.chat_branch`) makes the session with `Sessions.new` (same project), copies brain and
+  effort, copies the thread up to `target` with new ids (`re` remapped, no buttons; not pushed to phones), and writes
+  the copied you/answer pairs as the new chat's AI history (`Chat.session_file`, last `SESSION_KEEP`).
+  (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
   undeleted messages, newest first, `SEARCH_MAX` with a `SNIP` around the first word) feeds the list's search box
   (`finding`, 250 ms after typing; the matches replace the list; a match opens its chat with the message flashed);
   `chat/export?session=` returns `{name, text}` Markdown that the page saves as a download (nothing kept here);

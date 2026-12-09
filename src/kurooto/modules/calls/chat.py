@@ -110,6 +110,7 @@ def answers_app(msg: Message) -> bool:
     return isinstance(msg.reply_to, str) and msg.reply_to.startswith(PREFIX)
 
 
+SESSION_KEEP = 40  # (0.10.0) a branch's AI context: as modules/chat.py keeps per chat
 STREAM_S = 0.25  # (0.10.0, dashboard.chat_stream) at most this often, the answer so far to the Chat page
 
 
@@ -696,6 +697,61 @@ class PhoneChat:
             self.status(sid, "working", jid)
         return 200, {"ok": True, "op": "msg.again", "id": m["id"], "said": said}
 
+    def branch(self, target: str, new_sid: str) -> tuple[int, dict]:
+        """(0.10.0, dashboard.chat_branch) Branch: a new chat (id new_sid) with this chat's messages up to and including
+        `target`, copied on this computer (the phones get the new chat, empty, and what's said in it from then on), its
+        project, AI and effort, and an AI context made of those turns, so the next message follows on from there. The
+        original chat is unchanged."""
+
+        def no(note: str, code: int = 400):
+            return code, {"ok": False, "op": "session.branch", "note": note}
+
+        if self.app.settings.get("dashboard.chat_branch") is False:
+            return no("Branching chats is off (Settings: dashboard.chat_branch).", 403)
+        m = self._find(target)
+        if m is None or m.get("deleted"):
+            return no("That message isn't on this computer any more.", 404)
+        src = m.get("session") or MAIN
+        upto, msgs = [], [x for x in self._load() if (x.get("session") or MAIN) == src]
+        for x in msgs:
+            upto.append(x)
+            if x.get("id") == m["id"]:
+                break
+        ss = self.sessions
+        row = ss.get(src) or {}
+        title = _clip(f"{row.get('title') or 'Chat'} (branch)", 60)
+        ok, note = ss.new(new_sid, title, str(row.get("project") or ""))
+        if not ok:
+            return no(note)
+        if row.get("brain") or row.get("effort"):
+            ss.set_brain(new_sid, str(row.get("brain") or ""), str(row.get("effort") or ""))
+        ids, copied, history, said = {}, [], [], {}
+        for x in upto:
+            if x.get("deleted"):
+                continue
+            ids[x["id"]] = uuid.uuid4().hex[:16]
+            y = {k: v for k, v in x.items() if k not in ("buttons", "pinned", "_data", "pushed")}
+            y.update(id=ids[x["id"]], session=new_sid, buttons=[])
+            if y.get("re"):
+                y["re"] = ids.get(str(y["re"]), "")
+            copied.append(y)
+            if x.get("from") == "you":
+                said[x["id"]] = str(x.get("text") or "")
+            elif x.get("re") in said and str(x.get("text") or "").strip():
+                history.append({"user": said[x["re"]][:4000], "assistant": str(x["text"])[:4000], "at": x.get("at")})
+        with self._lock():
+            all_ = self._load()
+            all_.extend(copied)
+            jsave(self.file, {"msgs": self._trim(all_)})
+        chat = self.app.modules.get("chat")
+        if chat is not None and hasattr(chat, "session_file") and history:
+            jsave(chat.session_file(new_sid), history[-SESSION_KEEP:])
+        if copied:
+            self.sessions.touch(new_sid, copied[-1])
+        self.app.events.emit("chat_session", op="branch")
+        self.live("sessions")
+        return 200, {"ok": True, "op": "session.branch", "session": new_sid, "copied": len(copied)}
+
     # ----------------------------------------------------------------------------------------- ops
     def change(self, op: str, args: dict) -> tuple[int, dict]:
         """A chat or a message changed on the dashboard's Chat page: the app's own session and message ops (never the
@@ -704,6 +760,13 @@ class PhoneChat:
             return self._session_op(op, args)
         if op == "msg.again":  # (0.10.0) ask the same message once more
             return self.again(str(args.get("target") or ""))
+        if op == "session.branch":  # (0.10.0) a new chat that carries this one up to a message
+            return self.branch(str(args.get("target") or ""), str(args.get("session") or ""))
+        if op == "msg.edit" and args.get("again"):  # (0.10.0) edit your message, then ask it again
+            if self.app.settings.get("dashboard.chat_again") is False:
+                return 403, {"ok": False, "op": op, "note": "Asking again is off (Settings: dashboard.chat_again)."}
+            code, out = self._msg_op(op, args)
+            return self.again(str(args.get("target") or "")) if out.get("ok") else (code, out)
         if op in MSG_OPS:
             return self._msg_op(op, args)
         return 400, {"ok": False, "op": op[:20], "note": "The Chat page can't do that."}

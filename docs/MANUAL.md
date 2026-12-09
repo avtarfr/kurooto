@@ -539,6 +539,9 @@ dashboard's AI jobs page show each finished request's AI and model too. Quiet ba
 **Answers as they're written** (0.10.0): the Chat page fills in an answer while it's written, and **stop** cancels
 it. *Leaves:* nothing new (the text stays on this computer's page). *Undo:* `dashboard.chat_stream` = `false`.
 
+**Branch a chat** (0.10.0): **branch** under a message starts a new chat that carries this one up to there.
+*Leaves:* nothing (a copy on this computer). *Undo:* delete the branch chat; `dashboard.chat_branch` = `false`.
+
 **Ask again** (0.10.0): **again** under a message on the Chat page asks it once more (pick another AI at the top
 first to compare). *Leaves:* the message again, to the AI of that chat. *Undo:* `dashboard.chat_again` = `false`.
 **Search, export and archive chats** (0.10.0): on the dashboard's Chat page, search every chat, download one as

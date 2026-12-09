@@ -471,6 +471,12 @@ it the page says so.
   (under your own message, that message), without a second copy of it in the chat; the new answer comes in below. The
   chat's AI and effort apply as set at the top, so switch the AI first to ask another one. A message sent with files is
   asked again by sending it again.
+- **Edit and ask again** (0.10.0, with `dashboard.chat_again`): **edit** under your own message changes it (within
+  the 15 minutes messages can be edited, everywhere) and asks the new words again; the earlier answer stays above.
+- **Branch** (0.10.0, `dashboard.chat_branch`, on): **branch** under any message starts a new chat, "<name>
+  (branch)", with this chat's messages up to there, its project, AI and effort, and the AI remembering those turns, so
+  you can try another direction without losing this one. The copies stay on this computer; your phones get the new
+  chat and what's said in it from then on.
 - **Search, export and archive** (0.10.0): a box above the chats searches every chat's messages (all the words you
   type, any case, newest first; a match opens its chat at that message; `dashboard.chat_search`). **export** at the top
   of a chat downloads it as a Markdown file (`dashboard.chat_export`). **archive** takes one of your chats off the list

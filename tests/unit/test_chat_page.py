@@ -145,7 +145,7 @@ def test_new_messages_reach_the_open_page_live(page):
     send(page, op="session.new", args={"session": S1})
     assert live.chat("sessions")
     page.calls.chat.status(S1, "working", "j1")
-    assert live.chat("status")[-1] == {"t": "chat", "kind": "status", "session": S1, "state": "working"}
+    assert live.chat("status")[-1] == {"t": "chat", "kind": "status", "session": S1, "state": "working", "job": "j1"}
     pong = msgs[-1]
     send(page, op="msg.pin", args={"target": pong["id"], "on": True})
     assert live.chat("msg")[-1]["update"] is True and live.chat("msg")[-1]["msg"]["pinned"] is True
@@ -343,3 +343,36 @@ def test_the_answer_streams_to_the_page_as_its_written(page):
     app.handle = lambda msg: (getattr(jobs_mod._TURN, "opts", None) is None and msg.reply("plain")) or msg.reply("x")
     api.post("chat/send", {"session": "main", "text": "again?"})
     assert not [m for m in page.live.sent if m.get("kind") == "stream"]
+
+
+def test_edit_then_ask_again_and_branch_a_chat_from_a_message(page):
+    import json as json_
+
+    app, api = page.app, page.api
+    n = []
+    app.handle = lambda msg: n.append(msg.text) or msg.reply(f"answer {len(n)}")
+    send(page, op="session.new", args={"session": S1, "title": "Sums"})
+    api.post("chat/op", {"op": "session.brain", "session": S1, "brain": "", "effort": "high"})
+    one = api.post("chat/send", {"session": S1, "text": "what is 2+2?"})[1]
+    two = api.post("chat/send", {"session": S1, "text": "and 3+3?"})[1]
+    code, out = api.post("chat/op", {"op": "msg.edit", "target": one["id"], "text": "what is 2+5?", "again": True})
+    assert code == 200 and out["op"] == "msg.again" and n[-1] == "what is 2+5?"
+    thread = api.get("chat/thread", {"session": S1})[1]["msgs"]
+    assert [m["text"] for m in thread if m["from"] == "you"] == ["what is 2+5?", "and 3+3?"]
+    assert api.get("chat")[1]["tools"]["branch"] is True
+    new = "b" * 16
+    code, out = api.post("chat/op", {"op": "session.branch", "target": one["said"][0]["id"], "session": new})
+    assert code == 200 and out["copied"] == 2  # your first message and its answer, not what came after
+    branch = api.get("chat/thread", {"session": new})[1]["msgs"]
+    assert [(m["from"], m["text"]) for m in branch] == [("you", "what is 2+5?"), ("kurooto", "answer 1")]
+    assert branch[1]["re"] == branch[0]["id"] and branch[0]["id"] != one["id"]
+    rows = {r["id"]: r for r in api.get("chat")[1]["sessions"]}
+    assert rows[new]["title"] == "Sums (branch)" and rows[new]["effort"] == "high"
+    hist = json_.loads(app.modules["chat"].session_file(new).read_text())
+    assert [(h["user"], h["assistant"]) for h in hist] == [("what is 2+5?", "answer 1")]
+    assert len(api.get("chat/thread", {"session": S1})[1]["msgs"]) == 5  # the original is untouched
+    assert two["id"]
+    app.settings.set("dashboard.chat_branch", False)
+    assert api.post("chat/op", {"op": "session.branch", "target": one["id"], "session": "c" * 16})[0] == 403
+    app.settings.set("dashboard.chat_again", False)
+    assert api.post("chat/op", {"op": "msg.edit", "target": one["id"], "text": "x", "again": True})[0] == 403
