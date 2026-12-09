@@ -408,6 +408,27 @@ class PhoneChat:
         self.app.events.emit("chat_desk", how=how)
         return True
 
+    def mirror_turn(self, sid: str, you: str, reply: str, how: str) -> bool:
+        """(0.10.1, chat.handoff) A turn of this chat had elsewhere (how: "telegram" with /chat use; "call" after a call
+        about it): into its thread here and on your phones, quietly (no notification), marked with where it happened.
+        `you` may be "" (a call's transcript comes as Kurooto's one message). Its AI context is the caller's to keep.
+        True when it went in."""
+        reply = str(reply or "").strip()
+        if not reply or not self.sessions.get(sid):
+            return False
+        t, out = int(time.time()), []
+        if str(you or "").strip():
+            out.append({"id": uuid.uuid4().hex[:16], "from": "you", "text": _clip(str(you).strip(), TEXT_MAX), "at": t,
+                        "session": sid, "how": how})  # fmt: skip
+        out.append({"id": uuid.uuid4().hex[:16], "from": "kurooto", "text": _clip(reply, SAY_MAX), "at": t,
+                    "buttons": [], "reply": False, "session": sid, "quiet": True, "how": how, "_data": []})  # fmt: skip
+        for m in out:
+            self._add(m)
+            self._push(m)
+            self.sessions.touch(sid, m)
+        self.app.events.emit("chat_mirrored", how=how[:12])
+        return True
+
     def board_job(self, jid: str, text: str) -> None:
         """(0.9.1) The board's talk box started an AI request: its answer goes to the Desk chat and the "while you were
         away" summary when it ends, even if the page that asked is closed by then."""

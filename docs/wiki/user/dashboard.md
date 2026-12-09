@@ -493,6 +493,10 @@ it the page says so.
   **keep as a new version** adds your edit to its versions (on this page until you save, download or send it), and
   **send to the AI** puts it in the message box as a code block for the AI to work from. A Mermaid diagram gets a
   **preview**, drawn here (no scripts or links in diagrams) in the same sealed frame.
+- **Call me about this** (0.10.1, `chat.handoff`, on): **call** at the top of a chat of your own rings you now (held by
+  your no-call rules like any call you ask for); the call starts from that chat's last turns, and when it ends what was
+  said goes into the chat ("On the call: ...") and its AI context, so typing on afterwards follows on. On Telegram,
+  `/chat use <number>` carries a chat on there the same way.
 - **Continue in a terminal** (0.10.0, `dashboard.chat_handoff`, on; needs Terminals on): **terminal** at the top of a
   chat writes the chat so far to a file on this computer and opens a terminal tab running agy or Claude Code (the
   chat's AI when it's one of those, else the one you use first), told to read it and carry on. In a project it's also

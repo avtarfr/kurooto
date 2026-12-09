@@ -313,6 +313,11 @@ when = "Turn it off to leave the button out."
 cost = "One small request when you tap it."
 needs = "Quiz on (Features)."
 
+[s."chat.handoff"]
+tip = "Carry a chat elsewhere and back: /chat use on Telegram, and call on a dashboard chat."
+what = "On Telegram, /chat use <number> makes your messages turns of that app chat (its context, AI and project), each also landing in the chat, until /chat use none or 2 hours without a message. On the dashboard, call rings you with the call starting from that chat's last turns, and the call's transcript comes back into it."
+when = "Turn it off to keep Telegram and calls on Kurooto's own chat only."
+
 [s."chat.context_places"]
 tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."
 what = "From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."

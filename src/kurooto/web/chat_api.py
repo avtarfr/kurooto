@@ -54,6 +54,7 @@ POSTS = (
     "chat/handoff",
     "chat/artifact",
     "chat/keep",
+    "chat/call",
 )
 OFF = "The Chat page is off (Settings: look.chat_page)."
 ATTACH_OFF = "Attaching files on the Chat page is off (Settings: dashboard.chat_attach)."
@@ -146,7 +147,8 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
             k: app.settings.get(f"dashboard.chat_{k}") is not False
             for k in ("search", "export", "archive", "again", "branch", "compare", "artifacts", "handoff")
         }
-        | {"inspect": app.settings.get("jobs.inspect") is not False},
+        | {"inspect": app.settings.get("jobs.inspect") is not False}
+        | {"call": app.settings.get("chat.handoff") is not False},
     }
 
 
@@ -392,6 +394,13 @@ def post(app: App, path: str, b: dict) -> tuple[int, dict]:
     pc = calls.chat
     if path == "chat/upload":
         return upload(app, b)
+    if path == "chat/call":  # (0.10.1, chat.handoff) "call me about this": a call that starts from this chat
+        chat = app.modules.get("chat")
+        sid = calls.sessions.norm(b.get("session")) or ""
+        if chat is None or not hasattr(chat, "call_about") or not sid or sid == "main":
+            return 400, {"ok": False, "note": "Pick one of your own chats first."}
+        ok, note = chat.call_about(sid)
+        return (200 if ok else 400), {"ok": ok, "note": note}
     if path == "chat/keep":  # (0.10.1, dashboard.chat_export) the chat's Markdown kept in your files
         return keep(app, pc, calls.sessions, str(b.get("session") or ""))
     if path == "chat/artifact":  # (0.10.0, dashboard.chat_artifacts) save one, or make a PDF of LaTeX

@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 50 settings
+- [Your AI](#your-ai): 51 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -709,6 +709,17 @@ One short, text-only request writes 6 to 12 question-and-answer pairs from the r
 - **When to change it:** Turn it off to leave the button out.
 - **Costs and what leaves this computer:** One small request when you tap it.
 - **Depends on:** Quiz on (Features).
+
+### `chat.handoff`
+
+Carry a chat elsewhere and back: /chat use on Telegram, and call on a dashboard chat.
+
+On Telegram, /chat use <number> makes your messages turns of that app chat (its context, AI and project), each also
+landing in the chat, until /chat use none or 2 hours without a message. On the dashboard, call rings you with the call
+starting from that chat's last turns, and the call's transcript comes back into it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep Telegram and calls on Kurooto's own chat only.
 
 ### `chat.context_places`
 

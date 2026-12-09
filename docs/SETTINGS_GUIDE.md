@@ -289,6 +289,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `chat.deep` | `true` | /deep <question>: a research report from agy or Claude Code that searches the web and cites its sources. ([guide](wiki/user/settings-guide.md#chatdeep)) |
 | `chat.deep_cards` | `true` | Offer Make flashcards under a /deep report's note; they become cards /quiz asks. ([guide](wiki/user/settings-guide.md#chatdeepcards)) |
 | `chat.deep_note` | `true` | Keep each /deep report as a note in your inbox too. ([guide](wiki/user/settings-guide.md#chatdeepnote)) |
+| `chat.handoff` | `true` | Carry a chat elsewhere and back: /chat use on Telegram, and call on a dashboard chat. ([guide](wiki/user/settings-guide.md#chathandoff)) |
 | `chat.pick_brain` | `true` | Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local. ([guide](wiki/user/settings-guide.md#chatpickbrain)) |
 
 ### `checkins`

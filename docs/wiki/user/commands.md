@@ -65,6 +65,7 @@ More: [Talking to Kurooto](talking-to-kurooto.md).
 | `/new`, `/clear` | start a fresh conversation (forget the recent chat turns) |
 | `/brain` | which AI answers, and whether it's working |
 | `/usage`, `/usage 14` | AI requests per day (7 days by default, up to 60), limits hit, today's limits and when they reset |
+| `/chat`, `/chat use <number>`, `/chat use none` | (0.10.1) your app chats; carry one on here on Telegram (its context, and the turns go into it), or come back to Kurooto's own chat |
 | `/deep <question>` | (0.10.0) deep research: agy or Claude Code searches the web, cross-checks and writes a report citing its sources; also kept as a note in your inbox |
 
 More: [AI models](ai-brains.md), [Talking to Kurooto](talking-to-kurooto.md#chat-with-your-ai).

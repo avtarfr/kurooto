@@ -556,6 +556,9 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Carry a chat to Telegram or a call** (0.10.1): `/chat use <number>` on Telegram; **call** on a dashboard chat.
+*Leaves:* nothing new (your own Telegram and call line, as always). *Undo:* `/chat use none`; `chat.handoff` = `false`.
+
 **Continue in a terminal** (0.10.0): **terminal** on a chat. *Leaves:* the chat so far, to agy or Claude Code when
 it reads the file. *Undo:* `dashboard.chat_handoff` = `false`.
 

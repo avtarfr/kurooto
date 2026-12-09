@@ -130,6 +130,7 @@ with `jobs.plan_line` = `false`. See [ai-brains.md](ai-brains.md#the-plan-line).
 | `/new` or `/clear` (also just "new" or "clear") | start a fresh conversation: forgets the previous turns |
 | `/brain` | which AI answers (main and fallback), and whether each is ready |
 | `/usage`, `/usage 14` | AI requests per day (last 7 days, or the days you give, up to 60), limits hit, today's limits |
+| `/chat`, `/chat use <number>`, `/chat use none` | (0.10.1, `chat.handoff`) carry one of your app chats on here on Telegram: it remembers that chat, uses its AI and project, and each turn also lands in it (the app and the dashboard show it); answers end with "(in chat: <name>)". It ends with `/chat use none` or after 2 hours without a message |
 | `/deep <question>` | (0.10.0, `chat.deep`) a cited research report from agy or Claude Code (they search the web; another AI says it can't), at high effort, kept as a note in your inbox too (`chat.deep_note`); (0.10.1) **Make flashcards** under that note's message turns it into cards `/quiz research-<question>` asks (`chat.deep_cards`, needs Quiz) |
 | `/jobs`, `/jobs cancel <id>`, `/jobs cancel all` | what's running and waiting, with Cancel buttons |
 

@@ -1515,6 +1515,10 @@ class Jobs:
             if foot:
                 body = f"{body}\n\n{foot}"
                 buttons = [*(buttons or []), *undo] or None
+            chat = self.app.modules.get("chat")  # (0.10.1, /chat use) Telegram carrying on an app chat: which one
+            where = chat.tg_mark(job.id) if chat is not None and hasattr(chat, "tg_mark") else ""
+            if where:
+                body = f"{body}\n\n{where}"
         tail = self.receipt(job.id) or None  # the run receipt, last (Telegram shows it in italics)
         end = f"\n\n{tail}" if tail else ""
         if len(body) > LONG:

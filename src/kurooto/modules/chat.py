@@ -38,7 +38,10 @@ register_defaults(
         "pick_brain": True,
         "deep": True,  # (0.10.0) /deep <question>: a cited research report from an AI program that searches the web
         "deep_note": True,  # (0.10.0) ...also kept as a note in your inbox
-        "deep_cards": True,  # (0.10.1) "Make flashcards" under a /deep report's note (needs Quiz)
+        "deep_cards": True,
+        # (0.10.1) a chat carried elsewhere: /chat use <name> on Telegram, "call me about this" on the dashboard; its
+        # turns come back into the chat
+        "handoff": True,  # (0.10.1) "Make flashcards" under a /deep report's note (needs Quiz)
     },
 )
 # (0.10.0, chat.pick_brain) "@claude what's ..." at the start of a message: that AI answers this one message. Names
@@ -70,6 +73,9 @@ DEEP_PROMPT = (
     "short sections, every factual claim cited as [n], and at the end a numbered Sources list with each full URL. "
     "Say plainly what's uncertain, disputed or not found. Never invent a source."
 )
+TG_IDLE_S = 2 * 3600  # (0.10.1, /chat use) Telegram carries on an app chat until this long without a message
+HANDOFF_CALL_S = 15 * 60  # a call about a chat starts from it if it rings within this long
+CALL_TURNS, CALL_CHARS = 6, 3000  # ...from its last turns, at most this much
 CARDS_THEN = "chat.deep_cards"  # (0.10.1) the follow-up that turns the flashcards' answer into quiz cards
 CARDS_SOURCE = 12000  # characters of the report the flashcards are made from
 CARDS_PROMPT = (
@@ -224,8 +230,121 @@ class Chat(Module):
         row = calls.sessions.get(sid) if calls is not None and hasattr(calls, "sessions") else None
         return str((row or {}).get("model") or "") if row and str(row.get("brain") or "") == brain else ""
 
+    # ---------------------------------------------------------------------- hand-off (0.10.1, chat.handoff)
+    def _tg_file(self):
+        return self.dir / "telegram-chat.json"
+
+    def tg_chat(self) -> str:
+        """The app chat Telegram continues (/chat use), or "" (Kurooto's own, shared with the app's main chat). It ends
+        TG_IDLE_S after the last message there, or with /chat use none."""
+        if self.setting("handoff") is False:
+            return ""
+        st = jload(self._tg_file(), {}) or {}
+        sid = str(st.get("sid") or "")
+        calls = self.app.modules.get("calls")
+        alive = sid and calls is not None and hasattr(calls, "sessions") and calls.sessions.get(sid)
+        if not alive or time.time() - float(st.get("at") or 0) > TG_IDLE_S:
+            return ""
+        return sid
+
+    def _chat_cmd(self, msg: Incoming, arg: str) -> str:
+        """/chat: your app chats; /chat use <number or name>: carry one on here on Telegram (its context, AI and
+        project; the turns go into it); /chat use none: back to Kurooto's own chat."""
+        if self.setting("handoff") is False:
+            return "Carrying chats between places is off (Settings: chat.handoff)."
+        calls = self.app.modules.get("calls")
+        if calls is None or not hasattr(calls, "sessions") or not self.app.is_on("calls"):
+            return "Your app chats come with Phone calls: turn it on in Features, then pair the app."
+        rows = [r for r in calls.sessions.listing() if r["id"] != MAIN and not r.get("archived")]
+        words = arg.split(None, 1)
+        if not words or words[0].lower() != "use":
+            if not rows:
+                return "No chats of your own yet: start one in the phone app or on the dashboard."
+            cur = self.tg_chat()
+            lines = [f"{i}. {r.get('title') or 'New chat'}{'  (here now)' if r['id'] == cur else ''}"
+                     for i, r in enumerate(rows[:20], 1)]  # fmt: skip
+            return "Your chats:\n" + "\n".join(lines) + "\n/chat use <number> carries one on here; /chat use none."
+        want = words[1].strip() if len(words) > 1 else ""
+        if want.lower() in ("none", "off", "main", ""):
+            self._tg_file().unlink(missing_ok=True)
+            return "Back to Kurooto's own chat here."
+        hit = (
+            rows[int(want) - 1]
+            if want.isdigit() and 0 < int(want) <= len(rows)
+            else next((r for r in rows if want.lower() in str(r.get("title") or "").lower()), None)
+        )
+        if hit is None:
+            return f"No chat {want!r}: /chat lists them."
+        jsave(self._tg_file(), {"sid": hit["id"], "at": time.time()})
+        self.app.events.emit("chat_handoff", to="telegram")
+        return (
+            f"Carrying on “{hit.get('title') or 'New chat'}” here: it remembers that chat, and what we say goes into "
+            "it (the app and the dashboard show it). /chat use none to come back; it ends after 2 hours without a "
+            "message."
+        )
+
+    def tg_mark(self, jid: str) -> str:
+        """(0.10.1) Under an answer on Telegram made in an app chat (/chat use): "(in chat: <title>)"; else ""."""
+        via, sid = self.job_via(jid)
+        if via != "telegram" or not sid or sid == MAIN:
+            return ""
+        calls = self.app.modules.get("calls")
+        row = calls.sessions.get(sid) if calls is not None and hasattr(calls, "sessions") else None
+        return f"(in chat: {row.get('title') or 'New chat'})" if row else ""
+
+    def call_brief(self) -> dict:
+        """(calls: Calls.pending) A call about a chat (call_about) starts from that chat's last turns."""
+        st = jload(self.dir / "call-handoff.json", {}) or {}
+        sid = str(st.get("sid") or "")
+        if self.setting("handoff") is False or not sid or time.time() > float(st.get("until") or 0):
+            return {}
+        history = (jload(self.session_file(sid), []) or [])[-CALL_TURNS:]
+        if not history:
+            return {}
+        said = "".join(f"They: {h['user']}\nYou: {h['assistant']}\n" for h in history)[-CALL_CHARS:]
+        return {"this_call_continues_their_chat": f"“{st.get('title') or 'a chat'}”. Its last turns:\n{said}"}
+
+    def call_about(self, sid: str) -> tuple[bool, str]:
+        """(0.10.1) "call me about this": a call now (held by the no-call rules like any you ask for) that starts from
+        this chat's last turns (call_brief, for HANDOFF_CALL_S), and whose transcript comes back into it."""
+        if self.setting("handoff") is False:
+            return False, "Carrying chats between places is off (Settings: chat.handoff)."
+        calls = self.app.modules.get("calls")
+        row = calls.sessions.get(sid) if calls is not None and hasattr(calls, "sessions") else None
+        if not row or not self.app.is_on("calls"):
+            return False, "That chat isn't here, or Phone calls is off."
+        title = str(row.get("title") or "your chat")
+        jsave(self.dir / "call-handoff.json", {"sid": sid, "title": title, "until": time.time() + HANDOFF_CALL_S})
+        self.app.events.emit("chat_handoff", to="call")
+        return True, calls.place(f"About your chat “{title[:60]}”", key=f"chat:{sid}", why="calls.own")
+
+    def call_transcript(self, key: str, lines: list[dict]) -> None:
+        """A call about a chat ended (modules/calls): what was said goes into that chat, and into its AI context, so
+        typing on afterwards follows on."""
+        sid = key.split(":", 1)[1] if ":" in key else ""
+        if not sid or self.setting("handoff") is False or not lines:
+            return
+        ai = self.app.name  # a transcript's lines are the assistant's (by its name), yours, and "(note)"s
+        text = "\n".join(
+            f"{ai if x.get('who') == ai else 'You'}: {x.get('text', '')}"
+            for x in lines
+            if str(x.get("text") or "").strip() and x.get("who") != "(note)"
+        )
+        if not text:
+            return
+        calls = self.app.modules.get("calls")
+        if calls is not None and hasattr(calls, "chat"):
+            calls.chat.mirror_turn(sid, "", f"On the call:\n{text}", "call")
+        self.session_turn(sid, "[We talked about this on a call. What was said:]", text[-4000:])
+        (self.dir / "call-handoff.json").unlink(missing_ok=True)
+
     def ask(self, msg: Incoming) -> str:
         sid0 = str(getattr(msg, "session", "") or "")
+        if msg.via == "telegram" and sid0 in ("", MAIN):  # (0.10.1, /chat use) Telegram carrying on an app chat
+            scoped = self.tg_chat()
+            if scoped:
+                jsave(self._tg_file(), {"sid": scoped, "at": time.time()})
+                msg.session = sid0 = scoped
         brain, effort = self.pick(msg, "" if sid0 == MAIN else sid0)
         model = self.model_of("" if sid0 == MAIN else sid0, brain)
         text = msg.text.strip()
@@ -524,6 +643,10 @@ class Chat(Module):
             history = jload(f, []) or []
             history.append({"user": user_text[:4000], "assistant": reply[:4000].strip(), "at": time.time()})
             jsave(f, history[-SESSION_KEEP:])
+            if self.job_via(jid)[0] == "telegram" and self.setting("handoff") is not False:  # (0.10.1, /chat use)
+                calls = self.app.modules.get("calls")
+                if calls is not None and hasattr(calls, "chat"):
+                    calls.chat.mirror_turn(sid, user_text, reply, "telegram")
             if len(history) == 1:  # the first answer in it: maybe an AI title (calls.chat_titles)
                 calls = self.app.modules.get("calls")
                 if calls is not None and hasattr(calls, "sessions"):
@@ -573,6 +696,7 @@ class Chat(Module):
             Command(
                 "deep", "deep research: a cited report on a question, kept as a note", self._deep, "/deep <question>"
             ),
+            Command("chat", "your app chats; /chat use <number> carries one on here, /chat use none", self._chat_cmd),
         ]
 
     def _deep(self, msg: Incoming, arg: str) -> str | None:

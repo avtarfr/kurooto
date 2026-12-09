@@ -161,3 +161,53 @@ def test_a_chat_keeps_a_model_of_its_ai_and_its_messages_ask_for_it(chat, monkey
     send(chat, op="session.brain", args={"session": S1, "brain": "agy", "effort": ""})
     send(chat, text="again", session=S1)
     assert "model" not in got[-1][1]  # another AI: its own default
+
+
+def test_telegram_carries_on_an_app_chat_and_its_turns_come_back_into_it(chat):  # noqa: F811
+    """(0.10.1, chat.handoff) /chat lists your app chats; /chat use 1 makes Telegram's messages turns of that chat
+    (its context; the answer marked with its name), and each turn also lands in that chat's thread; /chat use none
+    ends it."""
+    from kurooto.modules.base import Incoming
+
+    app = chat.app
+    send(chat, op="session.new", args={"session": S1, "title": "Lorenz-96"})
+    mod = app.modules["chat"]
+    assert "1. Lorenz-96" in mod._chat_cmd(Incoming("/chat", via="telegram"), "")
+    assert mod._chat_cmd(Incoming("/chat", via="telegram"), "use 1").startswith("Carrying on “Lorenz-96”")
+    got = asked(chat)
+    msg = Incoming("what was the forcing again?", via="telegram", message_id=7)
+    mod.ask(msg)
+    jid = f"j{len(got)}"
+    assert msg.session == S1 and mod._job_session(jid) == S1 and mod.job_via(jid)[0] == "telegram"
+    mod.record_turn("what was the forcing again?", "F = 20.", jid)
+    thread = chat.calls.chat.thread(S1)
+    assert [(m["from"], m["text"], m.get("how")) for m in thread[-2:]] == [
+        ("you", "what was the forcing again?", "telegram"),
+        ("kurooto", "F = 20.", "telegram"),
+    ]
+    assert mod.tg_mark(jid) == "(in chat: Lorenz-96)"
+    assert mod._chat_cmd(Incoming("/chat", via="telegram"), "use none") == "Back to Kurooto's own chat here."
+    msg2 = Incoming("hello", via="telegram", message_id=8)
+    mod.ask(msg2)
+    assert msg2.session in ("", None, "main")
+
+
+def test_a_call_about_a_chat_starts_from_it_and_its_transcript_comes_back(chat, monkeypatch):  # noqa: F811
+    app = chat.app
+    send(chat, op="session.new", args={"session": S1, "title": "Lorenz-96"})
+    mod = app.modules["chat"]
+    mod.session_turn(S1, "what forcing?", "F = 20.")
+    placed = []
+    monkeypatch.setattr(chat.calls, "place", lambda reason, **kw: placed.append((reason, kw)) or "Calling you now")
+    ok, note = mod.call_about(S1)
+    assert ok and placed[-1][0] == "About your chat “Lorenz-96”" and placed[-1][1]["key"] == f"chat:{S1}"
+    brief = mod.call_brief()["this_call_continues_their_chat"]
+    assert "Lorenz-96" in brief and "They: what forcing?" in brief and "You: F = 20." in brief
+    mod.call_transcript(f"chat:{S1}", [
+        {"who": "Sam", "text": "Make it F equals 8"}, {"who": "(note)", "text": "[tool]"},
+        {"who": app.name, "text": "Done: F = 8."},
+    ])  # fmt: skip
+    last = chat.calls.chat.thread(S1)[-1]
+    assert last["how"] == "call" and last["text"] == f"On the call:\nYou: Make it F equals 8\n{app.name}: Done: F = 8."
+    hist = mod.session_file(S1).read_text()
+    assert "Done: F = 8." in hist and mod.call_brief() == {}  # the hand-off is used up

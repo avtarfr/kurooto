@@ -537,6 +537,12 @@ One line of purpose and the internals worth knowing. Commands are Telegram comma
   `chat.deep_cards`): a quiet, text-only, low-effort request (`CARDS_PROMPT`, the note's first `CARDS_SOURCE`
   characters) whose JSON lines `_deep_cards` (`CARDS_THEN`) turns into modules/quiz.py `add_card`s in
   `research-<question>`, due today.
+  (0.10.1, `chat.handoff`) Hand-off: `/chat [use <n|name|none>]` (`_chat_cmd`) keeps `<state>/chat/telegram-chat.json`
+  ({sid, at}); `tg_chat()` (`TG_IDLE_S`) makes `ask` set a Telegram message's `session` to that chat, `record_turn`
+  then calls calls/chat.py `mirror_turn(sid, you, reply, "telegram")` (quiet messages with `how`), and core/jobs.py adds
+  `tg_mark(jid)` under the answer. `call_about(sid)` (`POST chat/call`) writes `call-handoff.json` ({sid, title, until:
+  `HANDOFF_CALL_S`}) and places a call with key `chat:<sid>`; `call_brief()` gives the call that chat's last
+  `CALL_TURNS` turns, and `call_transcript(key, lines)` mirrors "On the call: ..." into it and adds it to its history.
 - **cases** (`modules/cases.py`): the Wrong button on answers and a store of requests that fell through; a monthly
   review can turn one into a test case and teach a phrasing, only if the whole suite still passes. `cases/cases.json`,
   never backed up; cases that aren't test cases go after `cases.keep_days` (0: `privacy.keep_days`, via

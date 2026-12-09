@@ -4,6 +4,11 @@
 
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- **A chat goes where you are, and comes back**: on Telegram `/chat` lists your app chats and `/chat use <number>`
+  carries one on there (its context, AI and project; each turn also lands in that chat, and answers say which chat)
+  until `/chat use none` or 2 hours without a message; **call** on a dashboard chat rings you with the call starting
+  from that chat, and what's said on the call comes back into it (`chat.handoff`). The terminal hand-off came in
+  0.10.0.
 - **Pull requests from proposals**: a proposal for a git repository has **Pull request** (and `/proposals pr <id>`):
   one commit on a new branch made from yours without touching your checkout, pushed to origin, and a pull request
   opened with `gh` (a tap, never the AI: `proposal.pr`; `proposals.pull_requests`).
