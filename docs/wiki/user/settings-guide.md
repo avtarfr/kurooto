@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 38 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 39 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9266,6 +9266,18 @@ On the Chat page, export downloads the open chat as a Markdown file: who said wh
 
 The file is made on this computer and handed to your browser to save; Kurooto keeps no copy. Deleted messages are left
 out.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you don't want the button.
+- **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_again`
+
+On the Chat page, again under a message asks it once more: under an answer, the message it answers.
+
+It goes to Kurooto as if you'd just typed it, without a second copy in the chat, and the new answer comes in below. The
+chat's AI and effort apply as they're set now, so pick another AI at the top first to ask that one. A message sent with
+files is asked again by sending it again.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you don't want the button.

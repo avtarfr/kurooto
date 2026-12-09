@@ -463,6 +463,10 @@ it the page says so.
   buttons (a tap does exactly what a tap in the app does, so a question settles everywhere), Why? and Less of this
   where the app shows them, files as links (a file from Kurooto opens from your call line, as on the phone; one you
   sent from the phone stays on this computer), quoted replies, and "edited" and "pinned" marks.
+- **Ask again** (0.10.0, `dashboard.chat_again`, on): **again** under an answer asks the message it answers once more
+  (under your own message, that message), without a second copy of it in the chat; the new answer comes in below. The
+  chat's AI and effort apply as set at the top, so switch the AI first to ask another one. A message sent with files is
+  asked again by sending it again.
 - **Search, export and archive** (0.10.0): a box above the chats searches every chat's messages (all the words you
   type, any case, newest first; a match opens its chat at that message; `dashboard.chat_search`). **export** at the top
   of a chat downloads it as a Markdown file (`dashboard.chat_export`). **archive** takes one of your chats off the list

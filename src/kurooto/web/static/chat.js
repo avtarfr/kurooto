@@ -245,7 +245,8 @@
     const marks = [hhmm(m.at || 0)];
     if (m.edited && !gone) marks.push("edited");
     if (m.pinned) marks.push("pinned");
-    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}</div></div>`;
+    const againable = !gone && (S.list.tools || {}).again && (you ? !(m.file || m.files) && (m.text || "").trim() : m.re);
+    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}${againable ? `<button data-again="${esc(m.id)}" title="${you ? "Ask this once more" : "Ask the message this answers once more (with this chat's AI as set now)"}">again</button>` : ""}</div></div>`;
     return h;
   }
   function threadHtml() {
@@ -428,6 +429,12 @@
     const d = t.dataset;
     if (d.page) { e.preventDefault(); if (S.opts.open) S.opts.open(d.page); return; }
     if (d.showarch) { S.showArchived = !S.showArchived; render(); return; }
+    if (d.again) { // (0.10.0) the same message once more; its answer comes in live like any other
+      const r = await S.api("chat/op", { op: "msg.again", target: d.again });
+      say(r.ok ? "Asking again…" : (r.note || "Couldn't ask again."), !r.ok);
+      if (r.ok && r.said && r.said.length) { r.said.forEach(upsert); render(); }
+      return;
+    }
     if (d.hit) { // (0.10.0) a search match: its chat opens at that message
       S.flash = d.mid || ""; S.hits = null; S.find = "";
       await openThread(d.hit);

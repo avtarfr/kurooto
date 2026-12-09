@@ -182,6 +182,7 @@
 "commitments.hooks": "Words of yours that start a hold: \"gym\" alone holds calls for 90 minutes.",
 "commitments.items": "Your regular commitments (the gym, a shift, a standup), each on its days and hours.",
 "commitments.no_calls": "No calls while a commitment is on.",
+"dashboard.chat_again": "On the Chat page, again under a message asks it once more: under an answer, the message it answers.",
 "dashboard.chat_archive": "On the Chat page, archive takes a chat off the list without deleting it; a new message in it brings it back.",
 "dashboard.chat_attach": "On the Chat page: paste a picture (Ctrl+V), drop files or pick them with the paperclip to send with a message.",
 "dashboard.chat_export": "On the Chat page, export downloads the open chat as a Markdown file: who said what and when, files by name.",

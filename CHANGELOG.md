@@ -2,6 +2,8 @@
 
 ## 0.10.0 (unreleased)
 
+- **Ask again** on the dashboard's Chat page (`dashboard.chat_again`, on): **again** under an answer asks the same
+  message once more, with the chat's AI as set now (so switching the AI first compares them), with no second copy.
 - **Search, export and archive chats** on the dashboard's Chat page (`dashboard.chat_search`, `chat_export`,
   `chat_archive`, on): search every chat's messages (a match opens at that message), download a chat as Markdown,
   archive a chat out of the list (a new message brings it back). Nothing leaves the computer.

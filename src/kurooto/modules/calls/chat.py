@@ -636,12 +636,51 @@ class PhoneChat:
             self.status(sid, "working", jid)
         return 200, {"ok": True, "id": mid, "said": said}
 
+    def again(self, target: str) -> tuple[int, dict]:
+        """(0.10.0, dashboard.chat_again) Ask again: your message that Kurooto's message `target` answers (or `target`
+        itself, when it's yours) goes to Kurooto once more as if just typed, without a second copy of it in the chat.
+        The chat's AI and effort apply as they are now, so changing them first asks another AI; its history holds the
+        first answer. Text only: a message sent with files is asked again by sending it again."""
+
+        def no(note: str, code: int = 400):
+            return code, {"ok": False, "op": "msg.again", "note": note}
+
+        if self.app.settings.get("dashboard.chat_again") is False:
+            return no("Asking again is off (Settings: dashboard.chat_again).", 403)
+        m = self._find(target)
+        if m is not None and m.get("from") != "you":
+            m = self._find(str(m.get("re") or ""))
+        if m is None or m.get("from") != "you" or m.get("deleted"):
+            return no("There's no message of yours to ask again.", 404)
+        if m.get("file") or m.get("files"):
+            return no("That message came with files: send it again to ask with them.")
+        text = str(m.get("text") or "").strip()
+        if not text:
+            return no("That message has no words to ask again.")
+        sid, said = m.get("session") or MAIN, []
+
+        def respond(t, buttons=None):
+            r = self.say(str(t), buttons, re_id=m["id"], session=sid)
+            said.append(self.public(r))
+            return PREFIX + r["id"]
+
+        self.app.events.emit("chat_asked_again", chars=len(text))
+        inc = Incoming(text, via="app", message_id=PREFIX + m["id"], respond=respond, session=sid)
+        self.app.handle(inc)
+        jid = str(getattr(inc, "job", "") or "")
+        if jid:
+            self.working[jid] = (sid, time.time())
+            self.status(sid, "working", jid)
+        return 200, {"ok": True, "op": "msg.again", "id": m["id"], "said": said}
+
     # ----------------------------------------------------------------------------------------- ops
     def change(self, op: str, args: dict) -> tuple[int, dict]:
         """A chat or a message changed on the dashboard's Chat page: the app's own session and message ops (never the
         being's requests, which only the paired phone makes)."""
         if op in SESSION_OPS:
             return self._session_op(op, args)
+        if op == "msg.again":  # (0.10.0) ask the same message once more
+            return self.again(str(args.get("target") or ""))
         if op in MSG_OPS:
             return self._msg_op(op, args)
         return 400, {"ok": False, "op": op[:20], "note": "The Chat page can't do that."}

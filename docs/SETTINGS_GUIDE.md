@@ -330,6 +330,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
+| `dashboard.chat_again` | `true` | On the Chat page, again under a message asks it once more: under an answer, the message it answers. ([guide](wiki/user/settings-guide.md#dashboardchatagain)) |
 | `dashboard.chat_archive` | `true` | On the Chat page, archive takes a chat off the list without deleting it; a new message in it brings it back. ([guide](wiki/user/settings-guide.md#dashboardchatarchive)) |
 | `dashboard.chat_attach` | `true` | On the Chat page: paste a picture (Ctrl+V), drop files or pick them with the paperclip to send with a message. ([guide](wiki/user/settings-guide.md#dashboardchatattach)) |
 | `dashboard.chat_export` | `true` | On the Chat page, export downloads the open chat as a Markdown file: who said what and when, files by name. ([guide](wiki/user/settings-guide.md#dashboardchatexport)) |

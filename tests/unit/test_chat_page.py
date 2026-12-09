@@ -302,3 +302,22 @@ def test_archive_takes_a_chat_off_the_list_until_a_message_comes(page):
     assert next(r for r in api.get("chat")[1]["sessions"] if r["id"] == S1)["archived"] is False
     app.settings.set("dashboard.chat_archive", False)
     assert "off" in api.post("chat/op", {"op": "session.archive", "session": S1, "on": True})[1]["note"]
+
+
+def test_again_asks_the_same_message_once_more_without_a_second_copy(page):
+    app, api = page.app, page.api
+    n = []
+    app.handle = lambda msg: n.append((msg.text, msg.session)) or msg.reply(f"answer {len(n)}")
+    send(page, op="session.new", args={"session": S1, "title": "Sums"})
+    out = api.post("chat/send", {"session": S1, "text": "what is 2+2?"})[1]
+    first = out["said"][0]
+    assert first["re"] == out["id"] and api.get("chat")[1]["tools"]["again"] is True
+    code, again = api.post("chat/op", {"op": "msg.again", "target": first["id"]})  # from Kurooto's answer
+    assert code == 200 and again["ok"] and n[-1] == ("what is 2+2?", S1)
+    thread = api.get("chat/thread", {"session": S1})[1]["msgs"]
+    assert [m["text"] for m in thread if m["from"] == "you"] == ["what is 2+2?"]  # not a second copy
+    assert [m["text"] for m in thread if m["from"] == "kurooto"] == ["answer 1", "answer 2"]
+    assert api.post("chat/op", {"op": "msg.again", "target": out["id"]})[1]["ok"]  # from your own message too
+    assert api.post("chat/op", {"op": "msg.again", "target": "0" * 16})[0] == 404
+    app.settings.set("dashboard.chat_again", False)
+    assert api.post("chat/op", {"op": "msg.again", "target": out["id"]})[0] == 403

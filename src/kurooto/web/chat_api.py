@@ -118,7 +118,9 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "markdown": app.settings.get("dashboard.chat_markdown") is not False,  # (0.10.0) formatted answers
         "projects": _projects(app),
         "brains": _brains(app),  # (0.10.0, chat.pick_brain) the AIs a chat may pick; [] with it off
-        "tools": {k: app.settings.get(f"dashboard.chat_{k}") is not False for k in ("search", "export", "archive")},
+        "tools": {
+            k: app.settings.get(f"dashboard.chat_{k}") is not False for k in ("search", "export", "archive", "again")
+        },
     }
 
 

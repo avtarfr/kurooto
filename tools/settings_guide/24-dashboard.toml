@@ -107,6 +107,12 @@ what = "The file is made on this computer and handed to your browser to save; Ku
 when = "Turn it off if you don't want the button."
 needs = "`look.chat_page` on."
 
+[s."dashboard.chat_again"]
+tip = "On the Chat page, again under a message asks it once more: under an answer, the message it answers."
+what = "It goes to Kurooto as if you'd just typed it, without a second copy in the chat, and the new answer comes in below. The chat's AI and effort apply as they're set now, so pick another AI at the top first to ask that one. A message sent with files is asked again by sending it again."
+when = "Turn it off if you don't want the button."
+needs = "`look.chat_page` on."
+
 [s."dashboard.chat_archive"]
 tip = "On the Chat page, archive takes a chat off the list without deleting it; a new message in it brings it back."
 what = "Archived chats wait under \"archived (n)\" at the foot of the list, with their messages and their AI context kept. Kurooto's own chat and the Desk chat stay in the list. The phone app still lists them until its update."
