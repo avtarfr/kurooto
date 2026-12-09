@@ -322,3 +322,18 @@ def test_a_lane_runs_as_many_as_jobs_parallel_and_an_ai_no_more_than_its_limit(e
     assert jobs._claim("you") is None  # custom is at its limit
     app.settings.set("jobs.per_brain", {})
     assert jobs._claim("you") == ids[2]
+
+
+def test_usage_lists_an_ai_sitting_out_a_limit(env):
+    """(0.10.1) GET usage carries the AIs skipped for a usage limit and until when, for the AI jobs page's meter."""
+    import time as time_
+
+    from kurooto import providers
+    from kurooto.core.state import jsave
+    from kurooto.web.api import Api
+
+    app = env[0]
+    until = time_.time() + 3600
+    jsave(providers.fallback._file(app), {"custom": {"until": until, "src": "test", "hits": 1, "at": time_.time()}})
+    code, out = Api(app).get("usage", {"days": "1"})
+    assert code == 200 and [(x["id"], round(x["until"])) for x in out["limited"]] == [("custom", round(until))]

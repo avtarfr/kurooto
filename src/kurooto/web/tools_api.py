@@ -59,8 +59,22 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
             "agy": log_usage(days),
             "quota": app.quota.report(),
             "waiting": app.jobs.waiting(),
+            "limited": _limited(app),  # (0.10.1) AIs sitting out a usage limit now, and until when
         }
     return 404, {"error": "not found"}
+
+
+def _limited(app: App) -> list[dict]:
+    """(0.10.1) The AIs (each Claude account apart) skipped for a usage limit now (providers/fallback.py): id, name,
+    until when; another takes their requests meanwhile."""
+    from kurooto import providers
+
+    out = []
+    for bid in providers.choices(app):
+        until = providers.fallback.cooling(app, bid)
+        if until:
+            out.append({"id": bid, "label": providers.label(bid, bid), "until": until})
+    return out
 
 
 def post(app: App, path: str, b: dict) -> tuple[int, dict]:
