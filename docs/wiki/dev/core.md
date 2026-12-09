@@ -402,7 +402,13 @@ Every scheduled action takes the job's payload (`tests/unit/test_scheduled_actio
 `SENT_KEEP` newest): prompt, the exact `task.context`, its parts (`project`, `memory` from the assembler, `selfdoc`,
 `scratch`), tool names, image count, recalled count, `inherit`, and once the chain is arranged `order` (brain ids).
 `inspect(jid)` adds the jobs row (brain, model, effort, seconds, receipt, verdict) and the `attempts` rows, with
-`chars` and `tokens_about` (chars // 4). `for_reply(reply_to, at)` finds the latest job answering a message (the
+`chars` and `tokens_about` (chars // 4). (0.10.0, `jobs.nudge`) `nudge(jid, text)` keeps an instruction for a running request (status running and in
+`_stops`, `NUDGE_MAX`); core/tools.py `run_tool` appends `take_nudges(job)` to the next tool result as "[Added by
+them while you work ...]", once, so every brain that works through Kurooto's tools gets it; `_run_safe` drops what's
+left when the job ends. `live_steps(jid)` (`jobs.live_steps`) is the last six of `steps`; web/live.py sends it with each
+running job in the body feed, and the AI jobs page (home.js `runningRow`) draws it with the **Add to it** form
+(`POST jobs/nudge`), not redrawn while you type there.
+`for_reply(reply_to, at)` finds the latest job answering a message (the
 Chat page's `chat/inspect?msg=`, web/chat_api.py); `GET jobs/inspect?id=` (web/api.py) gives one by id.
 
 ```python

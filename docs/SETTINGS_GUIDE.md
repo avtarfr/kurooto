@@ -677,6 +677,8 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 |---|---|---|
 | `jobs.header` | `true` | A first line on each answer naming the AI and repeating what you asked. ([guide](wiki/user/settings-guide.md#jobsheader)) |
 | `jobs.inspect` | `true` | Keep what each recent AI request was sent, so context under an answer on the dashboard can show it. ([guide](wiki/user/settings-guide.md#jobsinspect)) |
+| `jobs.live_steps` | `true` | Show a running request's last tool uses on the AI jobs page as they happen. ([guide](wiki/user/settings-guide.md#jobslivesteps)) |
+| `jobs.nudge` | `true` | Add an instruction to a running request from the AI jobs page; it gets it with its next step. ([guide](wiki/user/settings-guide.md#jobsnudge)) |
 | `jobs.plan_line` | `true` | Before a long answer, one short line saying what it's about to do and roughly how long. ([guide](wiki/user/settings-guide.md#jobsplanline)) |
 | `jobs.receipt` | `true` | One quiet line under each answer: which AI, effort, time, limit used and what it did. ([guide](wiki/user/settings-guide.md#jobsreceipt)) |
 | `jobs.stuck_min` | `10` | Minutes a request may sit with no AI at work and no program running before the watchdog stops it. ([guide](wiki/user/settings-guide.md#jobsstuckmin)) |

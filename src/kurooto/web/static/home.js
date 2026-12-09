@@ -855,10 +855,26 @@ function renderPage(name, body) {
   if (!body) return;
   if (name === "activity") activity(body);
   else if (name === "jobs" && last) {
+    const typing = document.activeElement && body.contains(document.activeElement) && document.activeElement.closest("form[data-nudge]");
+    if (typing) return; // not while you write in "add to it"
+    // (0.10.0) a running request: its last tool uses as they happen (jobs.live_steps) and "add to it" (jobs.nudge)
+    const runningRow = (j, span) => {
+      const steps = (j.steps || []).map((s) => `<li><b>${esc(s.name)}</b> <span class="d">${esc(String(s.args || "").slice(0, 140))}</span></li>`).join("");
+      const keep = body.querySelector(`form[data-nudge="${j.id}"] input`), typed = keep ? keep.value : "";
+      return `<tr class="steps"><td colspan="${span}">${steps ? `<ol class="jsteps" style="margin:2px 0 4px;padding-left:1.4em;font-size:.9em">${steps}</ol>` : '<span class="d">No tool used yet.</span>'}<form data-nudge="${esc(j.id)}" class="jnudge" style="display:flex;gap:6px;align-items:center"><input style="flex:1" placeholder="Add to it: it gets this with its next step" aria-label="Add an instruction to this request" value="${esc(typed)}"><button>add</button><span class="d"></span></form></td></tr>`;
+    };
     // running and waiting requests get a Cancel button (a running agent program stops with what it started)
     // (0.9.0, look.jobs_source) where each came from; one from the phone app's chat opens that chat on the Chat page
     const src = last.jobs.some((j) => j.source), from = (j) => !j.source || !j.source.from ? "" : j.source.session ? `<a href="#" data-chat="${esc(j.source.session)}">${esc(j.source.from)}</a>` : esc(j.source.from);
-    body.innerHTML = last.jobs.length ? `<table><tr><th>when</th><th>request</th>${src ? "<th>from</th>" : ""}<th>effort</th><th>took</th><th>result</th><th></th></tr>${last.jobs.map((j) => `<tr><td>${ago(Date.now() / 1000 - j.created)} ago</td><td>${esc(j.title)}</td>${src ? `<td class="d">${from(j)}</td>` : ""}<td>${esc(j.effort || "")}</td><td>${j.seconds ? Math.round(j.seconds) + "s" : ""}</td><td class="${j.status === "ok" ? "ok2" : j.status === "failed" ? "bad2" : ""}" title="${esc(j.receipt || "")}">${esc(j.status)}${j.brain ? " · " + esc(j.brain) : ""}${j.model ? " " + esc(j.model) : ""}${j.verdict && j.verdict !== "ok" ? " · " + esc(j.verdict) : ""}</td><td>${j.status === "running" || j.status === "queued" ? `<button data-cancel="${esc(j.id)}">Cancel</button>` : ""}</td></tr>`).join("")}</table>` : "No AI requests yet.";
+    body.innerHTML = last.jobs.length ? `<table><tr><th>when</th><th>request</th>${src ? "<th>from</th>" : ""}<th>effort</th><th>took</th><th>result</th><th></th></tr>${last.jobs.map((j) => `<tr><td>${ago(Date.now() / 1000 - j.created)} ago</td><td>${esc(j.title)}</td>${src ? `<td class="d">${from(j)}</td>` : ""}<td>${esc(j.effort || "")}</td><td>${j.seconds ? Math.round(j.seconds) + "s" : ""}</td><td class="${j.status === "ok" ? "ok2" : j.status === "failed" ? "bad2" : ""}" title="${esc(j.receipt || "")}">${esc(j.status)}${j.brain ? " · " + esc(j.brain) : ""}${j.model ? " " + esc(j.model) : ""}${j.verdict && j.verdict !== "ok" ? " · " + esc(j.verdict) : ""}</td><td>${j.status === "running" || j.status === "queued" ? `<button data-cancel="${esc(j.id)}">Cancel</button>` : ""}</td></tr>${j.status === "running" ? runningRow(j, src ? 7 : 6) : ""}`).join("")}</table>` : "No AI requests yet.";
+    body.onsubmit = async (e) => { // (0.10.0, jobs.nudge) "add to it": the running request gets it with its next step
+      const f = e.target.closest("form[data-nudge]"); if (!f) return;
+      e.preventDefault();
+      const inp = f.querySelector("input"), text = inp.value.trim(); if (!text) return;
+      const r = await api("jobs/nudge", { id: f.dataset.nudge, text });
+      if (r.ok) inp.value = "";
+      f.querySelector(".d").textContent = r.message || "";
+    };
     body.onclick = async (e) => {
       const c = e.target.closest("[data-chat]");
       if (c) { e.preventDefault(); try { localStorage.setItem("kurooto.chat.session", c.dataset.chat); } catch { /* fine */ } openPage("chat"); return; }

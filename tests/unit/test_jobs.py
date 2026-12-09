@@ -204,3 +204,31 @@ def test_the_context_inspector_shows_what_a_request_was_sent(env):
     assert Api(app).get("jobs/inspect", {"id": jid})[0] == 403
     tg._update(tg.api(), {"update_id": 61, "message": fake.message("and of Spain?")}, {7})
     assert app.jobs.run_next() not in app.jobs.sent
+
+
+def test_an_instruction_added_mid_run_rides_on_the_next_tool_result(env):
+    """(0.10.0, jobs.nudge, jobs.live_steps) "Add to it" on the AI jobs page: kept for a running request and handed
+    over once, with its next tool use's result; refused for one that isn't running; the steps show as they happen."""
+    import threading
+
+    from kurooto.core.tools import Tool, run_tool
+    from kurooto.web.api import Api
+
+    app = env[0]
+    jid = app.jobs.submit("tidy my notes", title="tidy")
+    ok, note = app.jobs.nudge(jid, "also fix the links")
+    assert not ok and "isn't running" in note  # queued, not running
+    with app.jobs._lock:
+        app.jobs._db.execute("update jobs set status='running' where id=?", (jid,))
+    app.jobs._stops[jid] = threading.Event()
+    code, out = Api(app).post("jobs/nudge", {"id": jid, "text": "also fix the links"})
+    assert code == 200 and out["ok"]
+    tools = [Tool("look", "looks", lambda a: "looked")]
+    first = run_tool(app, "look", {}, tools, job=jid)
+    assert first.startswith("looked") and "also fix the links" in first
+    assert run_tool(app, "look", {}, tools, job=jid) == "looked"  # handed over once
+    assert [s["name"] for s in app.jobs.live_steps(jid)] == ["look", "look"]
+    app.settings.set("jobs.live_steps", False)
+    assert app.jobs.live_steps(jid) == []
+    app.settings.set("jobs.nudge", False)
+    assert Api(app).post("jobs/nudge", {"id": jid, "text": "x"})[0] == 400

@@ -547,6 +547,10 @@ first to compare). *Leaves:* the message again, to the AI of that chat. *Undo:* 
 **Search, export and archive chats** (0.10.0): on the dashboard's Chat page, search every chat, download one as
 Markdown, archive one out of the list. *Leaves:* nothing. *Undo:* `dashboard.chat_search`, `dashboard.chat_export`,
 `dashboard.chat_archive` = `false`; unarchive from **archived (n)**.
+**Add to a running request** (0.10.0): **Add to it** under a running request on the AI jobs page. *Leaves:* your
+words, to that request's AI with its next step. *Undo:* `jobs.nudge` = `false` (`jobs.live_steps` = `false` hides the
+steps).
+
 **Compare AIs** (0.10.0): **compare** under your message on the Chat page. *Leaves:* the message, to each AI you
 tick. *Undo:* `dashboard.chat_compare` = `false`.
 

@@ -506,6 +506,9 @@ class Api:
             return 200, prefs.console_edit(self.app, str(b.get("act") or ""), str(b.get("id") or ""))
         if path.startswith("brain/claude-accounts/"):  # the setup page's AI step, Settings → Claude accounts
             return self._claude_accounts_post(path[len("brain/claude-accounts/") :], b)
+        if path == "jobs/nudge":  # (0.10.0, jobs.nudge) "add to it" on the AI jobs page: with its next tool result
+            ok, note = self.app.jobs.nudge(str(b.get("id") or ""), str(b.get("text") or ""))
+            return (200 if ok else 400), {"ok": ok, "message": note}
         if path == "jobs/cancel":  # a Cancel button on the AI jobs page, `kurooto jobs --cancel ID|all` (core/jobs.py)
             ref = str(b.get("id") or "").strip()
             if not ref:

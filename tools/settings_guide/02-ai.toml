@@ -143,6 +143,17 @@ what = "For the last 50 requests since Kurooto started: your message as the AI g
 when = "Turn it off to keep nothing; context under answers goes away."
 cost = "Nothing leaves the computer; a little memory."
 
+[s."jobs.nudge"]
+tip = "Add an instruction to a running request from the AI jobs page; it gets it with its next step."
+what = "Add to it under a running request keeps what you type until the AI next uses one of Kurooto's tools, and hands it over with that tool's result, once. Every AI that works through Kurooto's tools gets it this way. One that takes no more steps never sees it."
+when = "Turn it off to hide the box."
+cost = "Your words go to the AI already working on that request."
+
+[s."jobs.live_steps"]
+tip = "Show a running request's last tool uses on the AI jobs page as they happen."
+what = "Up to six of its latest tool uses (the tool and what it was given), refreshed with the page every two seconds."
+when = "Turn it off for the plain list."
+
 [s."jobs.receipt"]
 tip = "One quiet line under each answer: which AI, effort, time, limit used and what it did."
 when = "Turn it off if you don't care which AI answered. Nothing else changes; the AI jobs page keeps the same record."

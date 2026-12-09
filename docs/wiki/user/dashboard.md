@@ -405,7 +405,7 @@ back to the board. In the roomy layout they're tabs under the panes.
 | Today | Alt+T | the day, with buttons |
 | Chat | Alt+H | the phone app's chat, live: Kurooto's messages and answers with their buttons, Waiting for you, and a box to write in it ([below](#chat-alth)) |
 | Activity | Alt+A | what happened, newest first (the last 80 events: names, counts and times, never message text) |
-| AI jobs | Alt+J | AI requests: when, what, effort, how long, result, and **Cancel** on running or waiting ones |
+| AI jobs | Alt+J | AI requests: when, what, effort, how long, result, and **Cancel** on running or waiting ones; a running one's steps live and **Add to it** |
 | Schedule | Alt+C | everything scheduled: reminders, check-ins, calls, syncs, digests |
 | Features | Alt+F | turn features on and off, set them up |
 | Phone | Alt+P | your call line, pairing a phone, a test ring |
@@ -536,6 +536,9 @@ as one sent on Telegram does. `look.chat_page` turns the page off.
 
 - **Activity** lists the last 80 events as they happen. Events never hold what you typed, only names, counts and
   times.
+- (0.10.0) A running request on **AI jobs** shows its last six tool uses as they happen (`jobs.live_steps`, on), and
+  an **Add to it** box (`jobs.nudge`, on): what you type there ("also update the tests") goes to the AI with its next
+  tool use's result, whatever AI it is. One that takes no more steps never sees it, so for a short answer just ask again.
 - **AI jobs** lists requests with **Cancel** on running and waiting ones (a running agent program is stopped with what
   it started). The same as `/jobs` on Telegram. Its **from** column (0.9.0, `look.jobs_source`, on) says where each
   came from: Telegram, the phone chat (a link that opens that chat on the Chat page), the talk box or terminal, voice

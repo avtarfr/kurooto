@@ -665,6 +665,8 @@ class Vitals:
                     "brain": j.brain,
                     "model": j.model,  # the model that answered, and the run receipt (who decided, who answered)
                     "receipt": j.receipt or "",
+                    # (0.10.0, jobs.live_steps) a running request's last tool uses, as they happen
+                    **({"steps": app.jobs.live_steps(j.id)} if j.status == "running" else {}),
                     **({"source": src(app, j)} if src else {}),
                 }
                 for j in jobs

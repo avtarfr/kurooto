@@ -82,6 +82,8 @@ register_defaults(
         "header": True,  # (0.8.17) a first line on each answer: "[AI · effort] what you asked"; off: the answer alone
         "plan_line": True,  # a short "Searching your notes, then answering" first, when a text answer will take 20 s+
         "inspect": True,  # (0.10.0) what each of the last SENT_KEEP requests was sent, in memory, for "context"
+        "nudge": True,  # (0.10.0) add an instruction to a running request: it gets it with its next tool result
+        "live_steps": True,  # (0.10.0) the AI jobs page shows a running request's last tool uses as they happen
     },
 )
 
@@ -98,6 +100,7 @@ FOLLOW_GRACE_S = 120  # (settled) a job that ended here this recently may still 
 RETRY = (Verdict.RATE_LIMITED, Verdict.AUTH, Verdict.ERROR, Verdict.DENIED, Verdict.EMPTY)  # the next brain tries
 GEMINI_KEY = "gemini.api_key"  # also what calls and voice notes use
 MAX_STEPS = 200  # tool uses kept per running request (its tool log)
+NUDGE_MAX = 1000  # (0.10.0, jobs.nudge) an instruction added mid-run, at most this long
 SENT_KEEP = 50  # (0.10.0, jobs.inspect) requests whose exact context is kept, in memory only, newest last
 DENIED_HELP = Agy.denied_help  # what an AI that was refused says (providers/agy.py); a brain's own is `denied_help`
 SHORT = {"agy": "agy", "gemini": "your Gemini key", "claude": "Claude Code"}
@@ -230,6 +233,7 @@ class Jobs:
         # (0.10.0, jobs.inspect) job -> what it was sent (context, its parts, tools, the AIs in order): memory only,
         # never written to disk (it holds memory lines and your profile), the last SENT_KEEP requests
         self.sent: dict[str, dict] = {}
+        self.nudges: dict[str, list[str]] = {}  # (0.10.0, jobs.nudge) job -> your notes not yet handed to it
         self.decided: dict[str, dict] = {}  # a running request's quick decision (its effort): who made it, its model
         # (0.8.14) the job gate: fn(info) -> a time to look again (epoch seconds), or None to let it run. Asked before
         # automatic work starts (never your own requests, nor one someone waits for); info: id, lane, why, title, brain
@@ -710,6 +714,35 @@ class Jobs:
         except Exception:
             return ""
 
+    def nudge(self, jid: str, text: str) -> tuple[bool, str]:
+        """(0.10.0, jobs.nudge) An instruction for a request that's running here ("also update the tests"): kept until
+        its next tool use, whose result carries it (core/tools.py run_tool), so it reaches any AI that works through
+        Kurooto's tools. A request that uses no more tools never sees it, and the answer says nothing of it."""
+        if self.app.settings.get("jobs.nudge") is False:
+            return False, "Adding to a running request is off (Settings: jobs.nudge)."
+        text = str(text or "").strip()[:NUDGE_MAX]
+        if not text:
+            return False, "What should it add?"
+        job = self.get(jid)
+        if job is None or job.status != "running" or jid not in self._stops:
+            return False, "That request isn't running here now."
+        with self._lock:
+            self.nudges.setdefault(jid, []).append(text)
+        self.app.events.emit("job_nudged", chars=len(text))
+        return True, "Noted: it gets this with its next step (if it takes no more steps, it won't see it)."
+
+    def take_nudges(self, jid: str) -> list[str]:
+        """Your notes for a running request, handed over once (core/tools.py run_tool)."""
+        with self._lock:
+            return self.nudges.pop(jid, [])
+
+    def live_steps(self, jid: str, n: int = 6) -> list[dict]:
+        """(0.10.0, jobs.live_steps) A running request's last n tool uses ({name, args}), for the AI jobs page."""
+        if self.app.settings.get("jobs.live_steps") is False:
+            return []
+        with self._lock:
+            return list(self.steps.get(jid, ()))[-n:]
+
     def _sent(self, jid: str, rec: dict) -> None:
         self.sent.pop(jid, None)
         self.sent[jid] = rec
@@ -775,6 +808,7 @@ class Jobs:
         finally:
             self._stops.pop(jid, None)
             self.steps.pop(jid, None)
+            self.nudges.pop(jid, None)
             self.recalled.pop(jid, None)
             self.decided.pop(jid, None)
             self.hooks.pop(jid, None)

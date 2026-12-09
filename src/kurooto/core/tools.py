@@ -34,6 +34,7 @@ import ast
 import datetime as dt
 import html
 import ipaddress
+import json
 import os
 import re
 import shutil
@@ -835,6 +836,12 @@ def run_tool(app: App, name: str, args: dict, tools: list[Tool] | None = None, v
     from kurooto.mind import act  # (0.9.0, mind.act.record_asked) a change you asked for, for the Sunday digest
 
     act.record_asked(app, tool, args, "call" if via == "call" else "chat")
+    take = getattr(getattr(app, "jobs", None), "take_nudges", None)
+    notes = take(job) if job and take is not None else []
+    if notes:  # (0.10.0, jobs.nudge) what they added while this request runs, with this tool's result
+        said = "\n".join(f"- {n}" for n in notes)
+        extra = f"\n\n[Added by them while you work; take it into account from now on:\n{said}]"
+        out = out + extra if isinstance(out, str) else f"{json.dumps(out, ensure_ascii=False, default=str)}{extra}"
     return out
 
 

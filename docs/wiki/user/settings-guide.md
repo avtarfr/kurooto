@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 41 settings
+- [Your AI](#your-ai): 43 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -410,6 +410,27 @@ and model answered, its tries, time and about how many tokens went in. Kept in m
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to keep nothing; context under answers goes away.
 - **Costs and what leaves this computer:** Nothing leaves the computer; a little memory.
+
+### `jobs.nudge`
+
+Add an instruction to a running request from the AI jobs page; it gets it with its next step.
+
+Add to it under a running request keeps what you type until the AI next uses one of Kurooto's tools, and hands it over
+with that tool's result, once. Every AI that works through Kurooto's tools gets it this way. One that takes no more
+steps never sees it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to hide the box.
+- **Costs and what leaves this computer:** Your words go to the AI already working on that request.
+
+### `jobs.live_steps`
+
+Show a running request's last tool uses on the AI jobs page as they happen.
+
+Up to six of its latest tool uses (the tool and what it was given), refreshed with the page every two seconds.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off for the plain list.
 
 ### `jobs.receipt`
 
