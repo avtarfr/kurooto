@@ -68,6 +68,7 @@ register_defaults(
         "chat_markdown": True,  # (0.10.0) the Chat page shows answers formatted: Markdown, code blocks, LaTeX
         "chat_search": True,  # (0.10.0) the Chat page's search through every chat's messages, on this computer
         "chat_export": True,  # (0.10.0) the Chat page's "export": a chat as a Markdown file you download
+        "chat_stream": True,  # (0.10.0) the Chat page shows an answer as it's written, with Stop while it runs
         "chat_again": True,  # (0.10.0) the Chat page's "again": ask Kurooto the same message once more
         "chat_archive": True,  # (0.10.0) the Chat page's "archive": a chat out of the list, kept, back any time
     },

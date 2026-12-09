@@ -336,6 +336,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `dashboard.chat_export` | `true` | On the Chat page, export downloads the open chat as a Markdown file: who said what and when, files by name. ([guide](wiki/user/settings-guide.md#dashboardchatexport)) |
 | `dashboard.chat_markdown` | `true` | On the Chat page, answers show formatted: headings, lists, tables, code blocks with Copy, and maths typeset. ([guide](wiki/user/settings-guide.md#dashboardchatmarkdown)) |
 | `dashboard.chat_search` | `true` | On the Chat page, a box above the chats searches every chat's messages; a match opens its chat at that message. ([guide](wiki/user/settings-guide.md#dashboardchatsearch)) |
+| `dashboard.chat_stream` | `true` | On the Chat page, an answer shows as it's written (from an AI that can stream), and stop ends the request. ([guide](wiki/user/settings-guide.md#dashboardchatstream)) |
 
 ### `date_offers`
 

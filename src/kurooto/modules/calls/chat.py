@@ -110,6 +110,9 @@ def answers_app(msg: Message) -> bool:
     return isinstance(msg.reply_to, str) and msg.reply_to.startswith(PREFIX)
 
 
+STREAM_S = 0.25  # (0.10.0, dashboard.chat_stream) at most this often, the answer so far to the Chat page
+
+
 class PhoneChat:
     """The `chat` notify channel (registered by Phone calls) and the messages you type in the phone app."""
 
@@ -372,7 +375,7 @@ class PhoneChat:
     def status(self, sid: str, state: str, job: str = "") -> bool:
         """`kind: "status"` for one chat (working while an AI request for it runs): to the phones connected to the
         call line, not kept, no notification. The dashboard's Chat page hears it too."""
-        self.live("status", session=sid, state=state)
+        self.live("status", session=sid, state=state, job=job)
         return self.calls.connector.admin_later("chat-status", session=sid, state=state, job=job)
 
     # ------------------------------------------------------------------------------- the Desk chat (0.9.1)
@@ -629,12 +632,32 @@ class PhoneChat:
             session=sid,
             quote={"from": quote["from"], "text": quote["text"]} if quote and not reply_to else None,
         )
-        self.app.handle(inc)
+        self._handle(inc, sid)
         jid = str(getattr(inc, "job", "") or "")
         if jid:  # an AI request for this chat: "working" till it ends (on_event)
             self.working[jid] = (sid, time.time())
             self.status(sid, "working", jid)
         return 200, {"ok": True, "id": mid, "said": said}
+
+    def _handle(self, inc, sid: str) -> None:
+        """app.handle(inc), with (0.10.0, dashboard.chat_stream) the answer's text as it's written going to the
+        dashboard's open Chat page ({"t": "chat", "kind": "stream"}, at most every STREAM_S), from a brain that can
+        stream (providers/base.py Task.on_text). Only this computer's pages: the phones get the finished answer."""
+        options = getattr(self.app.jobs, "turn_options", None)
+        if options is None or self.app.settings.get("dashboard.chat_stream") is False:
+            self.app.handle(inc)
+            return
+        last = {"at": 0.0}
+
+        def on_text(key, text):
+            now_ = time.monotonic()
+            if now_ - last["at"] < STREAM_S:
+                return
+            last["at"] = now_
+            self.live("stream", session=sid, text=_clip(str(text or ""), SAY_MAX))
+
+        with options(on_text=on_text):
+            self.app.handle(inc)
 
     def again(self, target: str) -> tuple[int, dict]:
         """(0.10.0, dashboard.chat_again) Ask again: your message that Kurooto's message `target` answers (or `target`
@@ -666,7 +689,7 @@ class PhoneChat:
 
         self.app.events.emit("chat_asked_again", chars=len(text))
         inc = Incoming(text, via="app", message_id=PREFIX + m["id"], respond=respond, session=sid)
-        self.app.handle(inc)
+        self._handle(inc, sid)
         jid = str(getattr(inc, "job", "") or "")
         if jid:
             self.working[jid] = (sid, time.time())

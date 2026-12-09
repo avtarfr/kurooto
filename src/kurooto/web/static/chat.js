@@ -9,7 +9,7 @@
 // message (chat/upload, then chat/send's files) and reach the AI as a file sent from the phone does.
 "use strict";
 (function () {
-  const S = { body: null, api: null, opts: {}, list: null, sid: "main", msgs: [], reply: null, note: "", busy: false, timer: 0, readAt: "", files: [], newProject: "", find: "", hits: null, showArchived: false, flash: "" };
+  const S = { body: null, api: null, opts: {}, list: null, sid: "main", msgs: [], reply: null, note: "", busy: false, timer: 0, readAt: "", files: [], newProject: "", find: "", hits: null, showArchived: false, flash: "", streams: {}, jobs: {} };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // .cp .log undoes style.css's .log (a 180 px box): the messages fill the page, the box to write in at its foot
   const CSS = `.cp{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:14px;height:100%;min-height:420px}
@@ -52,6 +52,7 @@
   .cp .at button{border:0;background:none;color:var(--dim);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px}.cp .at button:hover{color:var(--fg)}
   .cp.drop .th{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px}.cp input.pick{display:none}
   .cp .m .tx.md{white-space:normal}.cp .m .tx.md>:first-child{margin-top:0}.cp .m .tx.md>:last-child{margin-bottom:0}
+  .cp .m.streaming{border-style:dashed}
   .cp .ss input.fd{font:inherit;font-size:12px;width:100%;box-sizing:border-box;margin-bottom:6px;padding:4px 6px;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));border-radius:6px}
   .cp .ss .hit .ln{white-space:normal}.cp .m.flash{outline:2px solid var(--accent);outline-offset:2px}
   .cp .md p{margin:.45em 0}.cp .md h1,.cp .md h2,.cp .md h3,.cp .md h4{margin:.7em 0 .3em;line-height:1.25}.cp .md h1{font-size:1.25em}.cp .md h2{font-size:1.15em}.cp .md h3,.cp .md h4{font-size:1.02em}
@@ -256,6 +257,8 @@
       if (d !== day) { day = d; h += `<div class="day">${esc(d)}</div>`; }
       h += msgHtml(m);
     }
+    const sofar = S.streams[S.sid];
+    if (sofar) h += `<div class="m streaming"><div class="tx${mdOn() ? " md" : ""}">${mdOn() ? md(sofar) : rich(sofar)}</div><div class="meta"><span>writing…</span></div></div>`;
     return h || `<p class="d">Nothing here yet. ${S.sid === "main" ? "Kurooto's own messages land here; write below to start." : "Write below to start this chat."}</p>`;
   }
   function render() {
@@ -269,7 +272,9 @@
     const brains = S.list.brains || [];
     const bp = own && brains.length ? `<select class="br" data-brain="1" aria-label="Which AI answers in this chat" title="Which AI answers here (or start a message with @claude, @gemini ...)">${["", ...brains.map((b) => b.id)].map((v) => `<option value="${esc(v)}"${(s.brain || "") === v ? " selected" : ""}>${v ? esc((brains.find((b) => b.id === v) || {}).label) : "main AI"}</option>`).join("")}</select><select class="br" data-effort="1" aria-label="How hard it thinks" title="How hard it thinks">${["", "low", "medium", "high"].map((v) => `<option value="${v}"${(s.effort || "") === v ? " selected" : ""}>${v || "effort: auto"}</option>`).join("")}</select>` : "";
     const tl = S.list.tools || {};
-    const extra = `${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
+    const job = S.jobs[S.sid], busy = (S.list.working || []).includes(S.sid);
+    const stop = busy && job ? `<button data-stopjob="${esc(job)}" title="Stop the AI working on this chat">stop</button>` : "";
+    const extra = `${stop}${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
     const tools = (own ? `${pj}${bp}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "") + extra;
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
     S.body.innerHTML = `<div class="cp">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
@@ -429,6 +434,11 @@
     const d = t.dataset;
     if (d.page) { e.preventDefault(); if (S.opts.open) S.opts.open(d.page); return; }
     if (d.showarch) { S.showArchived = !S.showArchived; render(); return; }
+    if (d.stopjob) { // (0.10.0) Stop: the request is cancelled, a running AI program with everything it started
+      let r; try { r = await S.api("jobs/cancel", { id: d.stopjob }); } catch { r = null; }
+      say((r && r.message) || "Couldn't stop it.", !(r && r.ok)); delete S.streams[S.sid]; render();
+      return;
+    }
     if (d.again) { // (0.10.0) the same message once more; its answer comes in live like any other
       const r = await S.api("chat/op", { op: "msg.again", target: d.again });
       say(r.ok ? "Asking again…" : (r.note || "Couldn't ask again."), !r.ok);
@@ -489,11 +499,21 @@
   // "waiting" ask for the list again, "status" is a chat's "working"/"idle"
   function live(m) {
     if (!here()) return;
+    if (m.kind === "stream") { // (0.10.0, dashboard.chat_stream) the answer so far: one bubble, redrawn in place
+      S.streams[m.session] = m.text || "";
+      if (m.session !== S.sid) return;
+      const el = S.body.querySelector(".cp .log .m.streaming .tx");
+      if (el) { el.innerHTML = mdOn() ? md(m.text || "") : rich(m.text || ""); const log = S.body.querySelector(".cp .log"); if (log.scrollHeight - log.scrollTop - log.clientHeight < 80) log.scrollTop = log.scrollHeight; }
+      else render();
+      return;
+    }
     if (m.kind === "msg" && m.msg) {
+      if (m.msg.from !== "you") delete S.streams[m.msg.session || "main"];
       if (upsert(m.msg)) { render(); markRead(); }
       soon();
     } else if (m.kind === "status" && S.list) {
-      const w = new Set(S.list.working || []); if (m.state === "working") w.add(m.session); else w.delete(m.session);
+      const w = new Set(S.list.working || []);
+      if (m.state === "working") { w.add(m.session); if (m.job) S.jobs[m.session] = m.job; } else { w.delete(m.session); delete S.jobs[m.session]; delete S.streams[m.session]; }
       S.list.working = [...w]; render();
     } else soon();
   }

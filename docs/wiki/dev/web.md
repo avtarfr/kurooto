@@ -607,7 +607,12 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   two levels of indent, paragraphs) with inline bold, italics, strike and http(s)-only links; placeholders are put
   back last. Maths uses `window.katex` (home.js `loadKatex()`, the vendored copy); before it's loaded the TeX shows as
   text and the page draws again once it is. Copy on a code block is `data-copy` in `click`. tests/js/chatmd.mjs runs
-  `md()` under node for tests/unit/test_chat_page.py. (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
+  `md()` under node for tests/unit/test_chat_page.py. (0.10.0, `dashboard.chat_stream`) `PhoneChat._handle` runs
+  `app.handle` inside `jobs.turn_options(on_text=...)`, so the brain's `Task.on_text` sends
+  `{"t": "chat", "kind": "stream", "session", "text"}` (at most every `STREAM_S`, 0.25 s, clipped to `SAY_MAX`) to this
+  computer's pages only; `status` now carries `job`, which the page keeps (`S.jobs`) for **stop** (`jobs/cancel`).
+  `S.streams[sid]` draws the dashed `.m.streaming` bubble, redrawn in place, and is dropped by the next Kurooto
+  message or the chat going idle. (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
   undeleted messages, newest first, `SEARCH_MAX` with a `SNIP` around the first word) feeds the list's search box
   (`finding`, 250 ms after typing; the matches replace the list; a match opens its chat with the message flashed);
   `chat/export?session=` returns `{name, text}` Markdown that the page saves as a download (nothing kept here);

@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 39 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 40 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9269,6 +9269,19 @@ out.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you don't want the button.
+- **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_stream`
+
+On the Chat page, an answer shows as it's written (from an AI that can stream), and stop ends the request.
+
+A dashed bubble at the foot of the chat fills in about four times a second; the finished answer takes its place. Claude
+Code and the API AIs (a Gemini key, Ollama, an OpenAI-compatible service) stream; agy's answer comes whole. While the AI
+works on the open chat, stop at the top cancels the request (a running AI program is stopped with everything it
+started). Only this computer's page sees the text as it comes; your phones get the finished answer as before.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to see answers only when they're done.
 - **Depends on:** `look.chat_page` on.
 
 ### `dashboard.chat_again`

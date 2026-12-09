@@ -321,3 +321,25 @@ def test_again_asks_the_same_message_once_more_without_a_second_copy(page):
     assert api.post("chat/op", {"op": "msg.again", "target": "0" * 16})[0] == 404
     app.settings.set("dashboard.chat_again", False)
     assert api.post("chat/op", {"op": "msg.again", "target": out["id"]})[0] == 403
+
+
+def test_the_answer_streams_to_the_page_as_its_written(page):
+    from kurooto.core import jobs as jobs_mod
+
+    app, api = page.app, page.api
+
+    def handle(msg):  # what Chat.ask does: queue the request inside the page's turn options, then the brain streams
+        opts = getattr(jobs_mod._TURN, "opts", None) or {}
+        opts["on_text"]("0:k", "Compact means")
+        opts["on_text"]("0:k", "Compact means every open cover")  # too soon after the last: not sent
+        msg.reply("Compact means every open cover has a finite subcover.")
+
+    app.handle = handle
+    api.post("chat/send", {"session": "main", "text": "what is compact?"})
+    streamed = [m for m in page.live.sent if m.get("kind") == "stream"]
+    assert [m["text"] for m in streamed] == ["Compact means"] and streamed[0]["session"] == "main"
+    app.settings.set("dashboard.chat_stream", False)
+    page.live.sent.clear()
+    app.handle = lambda msg: (getattr(jobs_mod._TURN, "opts", None) is None and msg.reply("plain")) or msg.reply("x")
+    api.post("chat/send", {"session": "main", "text": "again?"})
+    assert not [m for m in page.live.sent if m.get("kind") == "stream"]

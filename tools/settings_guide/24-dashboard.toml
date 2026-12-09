@@ -107,6 +107,12 @@ what = "The file is made on this computer and handed to your browser to save; Ku
 when = "Turn it off if you don't want the button."
 needs = "`look.chat_page` on."
 
+[s."dashboard.chat_stream"]
+tip = "On the Chat page, an answer shows as it's written (from an AI that can stream), and stop ends the request."
+what = "A dashed bubble at the foot of the chat fills in about four times a second; the finished answer takes its place. Claude Code and the API AIs (a Gemini key, Ollama, an OpenAI-compatible service) stream; agy's answer comes whole. While the AI works on the open chat, stop at the top cancels the request (a running AI program is stopped with everything it started). Only this computer's page sees the text as it comes; your phones get the finished answer as before."
+when = "Turn it off to see answers only when they're done."
+needs = "`look.chat_page` on."
+
 [s."dashboard.chat_again"]
 tip = "On the Chat page, again under a message asks it once more: under an answer, the message it answers."
 what = "It goes to Kurooto as if you'd just typed it, without a second copy in the chat, and the new answer comes in below. The chat's AI and effort apply as they're set now, so pick another AI at the top first to ask that one. A message sent with files is asked again by sending it again."

@@ -463,6 +463,10 @@ it the page says so.
   buttons (a tap does exactly what a tap in the app does, so a question settles everywhere), Why? and Less of this
   where the app shows them, files as links (a file from Kurooto opens from your call line, as on the phone; one you
   sent from the phone stays on this computer), quoted replies, and "edited" and "pinned" marks.
+- **Answers as they're written, and Stop** (0.10.0, `dashboard.chat_stream`, on): while an AI that can stream
+  (Claude Code, a Gemini key, Ollama, an OpenAI-compatible service) answers, a dashed bubble at the foot of the chat
+  fills in; the finished answer takes its place. agy's answers come whole. **stop** at the top of a working chat
+  cancels the request, ending a running AI program with everything it started. Your phones get the finished answer.
 - **Ask again** (0.10.0, `dashboard.chat_again`, on): **again** under an answer asks the message it answers once more
   (under your own message, that message), without a second copy of it in the chat; the new answer comes in below. The
   chat's AI and effort apply as set at the top, so switch the AI first to ask another one. A message sent with files is
