@@ -276,7 +276,7 @@ class Jobs:
             ("yield_until", "real"),
             ("project", "text"),
             ("model_req", "text"),
-            ("priority", "integer default 0"),
+            ("bump", "integer default 0"),
         ):
             if col not in have:  # the lane; the agent program running it; the last sign of life; a try's deadline;
                 # the AI it was pinned to; the run receipt; what picked its effort and your words when you said its
@@ -571,7 +571,7 @@ class Jobs:
             rows = self._db.execute(
                 # one you moved up first (0.10.1), then a request with someone waiting for the answer (a reply target)
                 # before automatic work (0.7.3)
-                f"select id, lane, why, title, brain_req, reply_to, coalesce(priority, 0) from jobs "
+                f"select id, lane, why, title, brain_req, reply_to, coalesce(bump, 0) from jobs "
                 f"where {self._READY}{which} order by 7 desc, (reply_to is null), created limit 20",
                 (*self._ready_args(), *((lane,) if lane else ())),
             ).fetchall()
@@ -699,8 +699,8 @@ class Jobs:
             row = self._db.execute("select status from jobs where id=?", (jid,)).fetchone()
             if not row or row[0] != "queued":
                 return False, "That request isn't waiting."
-            top = self._db.execute("select coalesce(max(priority), 0) from jobs where status='queued'").fetchone()[0]
-            self._db.execute("update jobs set priority=? where id=?", (int(top or 0) + 1, jid))
+            top = self._db.execute("select coalesce(max(bump), 0) from jobs where status='queued'").fetchone()[0]
+            self._db.execute("update jobs set bump=? where id=?", (int(top or 0) + 1, jid))
         if self._loop is not None and self._wake is not None:
             self._loop.call_soon_threadsafe(self._wake.set)
         return True, "It runs next."

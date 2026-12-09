@@ -403,7 +403,7 @@ Every scheduled action takes the job's payload (`tests/unit/test_scheduled_actio
 `scratch`), tool names, image count, recalled count, `inherit`, and once the chain is arranged `order` (brain ids).
 `inspect(jid)` adds the jobs row (brain, model, effort, seconds, receipt, verdict) and the `attempts` rows, with
 `chars` and `tokens_about` (chars // 4). (0.10.1) The queue: `_lanes` holds a list of (job, thread) per lane; `_tick` starts jobs while `_busy(lane)` is false
-(`_running(lane)` below `parallel(lane)`: `jobs.parallel`, 1 to `PARALLEL_MAX`). `_claim` orders by `priority` (set by
+(`_running(lane)` below `parallel(lane)`: `jobs.parallel`, 1 to `PARALLEL_MAX`). `_claim` orders by `bump` (set by
 `first(jid)`, `POST jobs/first`: one above the queue's highest) before the reply-target rule, and skips a job whose
 AI (`brain_req`, else `brain.main`) is in `_brains_full()` (`jobs.per_brain` against running jobs' `brain`).
 (0.10.0, `jobs.nudge`) `nudge(jid, text)` keeps an instruction for a running request (status running and in
