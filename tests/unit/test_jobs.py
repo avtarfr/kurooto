@@ -286,3 +286,39 @@ def test_agy_and_claude_code_take_a_tasks_model():
         assert got[got.index("--model") + 1] == "opus"
         got = c.args(Task(prompt="p", effort="medium"), Path(tmp))
         assert got[got.index("--model") + 1] == "sonnet"
+
+
+def test_run_next_moves_a_waiting_request_first(env):
+    """(0.10.1) "run next" on the AI jobs page: that waiting request is claimed before older ones."""
+    from kurooto.web.api import Api
+
+    app = env[0]
+    a = app.jobs.submit("first in", title="a")
+    b = app.jobs.submit("second in", title="b")
+    assert Api(app).post("jobs/first", {"id": b})[1]["ok"]
+    assert app.jobs._claim("you") == b and app.jobs._claim("you") == a
+    assert Api(app).post("jobs/first", {"id": a})[0] == 400  # running, not waiting
+
+
+def test_a_lane_runs_as_many_as_jobs_parallel_and_an_ai_no_more_than_its_limit(env):
+    """(0.10.1, jobs.parallel, jobs.per_brain) Two of your requests at once with parallel 2; one AI capped at 1."""
+    app = env[0]
+    jobs = app.jobs
+    assert jobs.parallel("you") == 1 and not jobs._busy("you")
+    app.settings.set("jobs.parallel", {"you": 2, "bg": 9})
+    assert jobs.parallel("you") == 2 and jobs.parallel("bg") == 4  # at most PARALLEL_MAX
+    ids = [jobs.submit(f"q{i}", brain="custom") for i in range(3)]
+    jobs.run_next = None  # not used: _tick starts threads
+    jobs._tick()
+    running = [t for _, t in jobs._lanes["you"]]
+    assert len(running) == 2  # the third waits
+    for t in running:
+        t.join(timeout=30)
+    assert all(jobs.get(j).status in ("ok", "failed") for j in ids[:2]) and jobs.get(ids[2]).status == "queued"
+    app.settings.set("jobs.per_brain", {"custom": 1})
+    with jobs._lock:
+        jobs._db.execute("update jobs set status='running', brain='custom' where id=?", (ids[0],))
+        assert jobs._brains_full() == {"custom"}
+    assert jobs._claim("you") is None  # custom is at its limit
+    app.settings.set("jobs.per_brain", {})
+    assert jobs._claim("you") == ids[2]

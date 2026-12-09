@@ -4,6 +4,9 @@
 
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- **The queue as a board**: a waiting request on the AI jobs page has **run next**; the page lists what's scheduled
+  next (routines, digests, your `/every`); each lane can run more than one request at once (`jobs.parallel`, 1 each
+  as before until you raise it, at most 4) and an AI can be capped (`jobs.per_brain`, e.g. `{"agy": 1}`).
 - **Artifacts you can edit, and diagrams**: the artifact panel's **edit** keeps your change as a new version or sends
   it to the AI in the message box; Mermaid diagrams get a preview, drawn by a copy of Mermaid 11.4.1 shipped with
   Kurooto (strict: no scripts or links in a diagram) in the same sealed frame as HTML (`dashboard.chat_artifacts`).

@@ -869,7 +869,10 @@ function renderPage(name, body) {
     // running and waiting requests get a Cancel button (a running agent program stops with what it started)
     // (0.9.0, look.jobs_source) where each came from; one from the phone app's chat opens that chat on the Chat page
     const src = last.jobs.some((j) => j.source), from = (j) => !j.source || !j.source.from ? "" : j.source.session ? `<a href="#" data-chat="${esc(j.source.session)}">${esc(j.source.from)}</a>` : esc(j.source.from);
-    body.innerHTML = last.jobs.length ? `<table><tr><th>when</th><th>request</th>${src ? "<th>from</th>" : ""}<th>effort</th><th>took</th><th>result</th><th></th></tr>${last.jobs.map((j) => `<tr><td>${ago(Date.now() / 1000 - j.created)} ago</td><td>${esc(j.title)}</td>${src ? `<td class="d">${from(j)}</td>` : ""}<td>${esc(j.effort || "")}</td><td>${j.seconds ? Math.round(j.seconds) + "s" : ""}</td><td class="${j.status === "ok" ? "ok2" : j.status === "failed" ? "bad2" : ""}" title="${esc(j.receipt || "")}">${esc(j.status)}${j.brain ? " · " + esc(j.brain) : ""}${j.model ? " " + esc(j.model) : ""}${j.verdict && j.verdict !== "ok" ? " · " + esc(j.verdict) : ""}</td><td>${j.status === "running" || j.status === "queued" ? `<button data-cancel="${esc(j.id)}">Cancel</button>` : ""}</td></tr>${j.status === "running" ? runningRow(j, src ? 7 : 6) : ""}`).join("")}</table>` : "No AI requests yet.";
+    // (0.10.1) what's scheduled next (routines, digests, your /every), on the same board
+    const soon = (last.schedule || []).filter((s) => s.when).slice(0, 6);
+    const coming = soon.length ? `<h4 style="margin:12px 0 4px">Coming up</h4><table>${soon.map((s) => `<tr><td>${esc(new Date(s.when * 1000).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }))}</td><td>${esc(s.what || s.key)}</td><td class="d">${esc(s.module || s.kind || "")}</td></tr>`).join("")}</table><p class="d">All of it: the Schedule page.</p>` : "";
+    body.innerHTML = (last.jobs.length ? `<table><tr><th>when</th><th>request</th>${src ? "<th>from</th>" : ""}<th>effort</th><th>took</th><th>result</th><th></th></tr>${last.jobs.map((j) => `<tr><td>${ago(Date.now() / 1000 - j.created)} ago</td><td>${esc(j.title)}</td>${src ? `<td class="d">${from(j)}</td>` : ""}<td>${esc(j.effort || "")}</td><td>${j.seconds ? Math.round(j.seconds) + "s" : ""}</td><td class="${j.status === "ok" ? "ok2" : j.status === "failed" ? "bad2" : ""}" title="${esc(j.receipt || "")}">${esc(j.status)}${j.brain ? " · " + esc(j.brain) : ""}${j.model ? " " + esc(j.model) : ""}${j.verdict && j.verdict !== "ok" ? " · " + esc(j.verdict) : ""}</td><td>${j.status === "queued" ? `<button data-first="${esc(j.id)}" title="Run it before the rest of the queue">run next</button> ` : ""}${j.status === "running" || j.status === "queued" ? `<button data-cancel="${esc(j.id)}">Cancel</button>` : ""}</td></tr>${j.status === "running" ? runningRow(j, src ? 7 : 6) : ""}`).join("")}</table>` : "No AI requests yet.") + coming;
     body.onsubmit = async (e) => { // (0.10.0, jobs.nudge) "add to it": the running request gets it with its next step
       const f = e.target.closest("form[data-nudge]"); if (!f) return;
       e.preventDefault();
@@ -881,6 +884,8 @@ function renderPage(name, body) {
     body.onclick = async (e) => {
       const c = e.target.closest("[data-chat]");
       if (c) { e.preventDefault(); try { localStorage.setItem("kurooto.chat.session", c.dataset.chat); } catch { /* fine */ } openPage("chat"); return; }
+      const f = e.target.closest("[data-first]"); // (0.10.1) a waiting request runs next
+      if (f) { f.disabled = true; const r = await api("jobs/first", { id: f.dataset.first }); f.textContent = r.ok ? "next" : "started"; return; }
       const b = e.target.closest("[data-cancel]"); if (!b) return;
       b.disabled = true;
       const r = await api("jobs/cancel", { id: b.dataset.cancel });

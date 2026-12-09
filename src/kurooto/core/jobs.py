@@ -83,7 +83,11 @@ register_defaults(
         "plan_line": True,  # a short "Searching your notes, then answering" first, when a text answer will take 20 s+
         "inspect": True,  # (0.10.0) what each of the last SENT_KEEP requests was sent, in memory, for "context"
         "nudge": True,  # (0.10.0) add an instruction to a running request: it gets it with its next tool result
-        "live_steps": True,  # (0.10.0) the AI jobs page shows a running request's last tool uses as they happen
+        "live_steps": True,
+        # (0.10.1) how many requests each lane runs at once (you: your own; bg, chk: automatic work), and at most how
+        # many at once per AI ({"agy": 1}; an AI not named: no limit of its own)
+        "parallel": {"you": 1, "bg": 1, "chk": 1},
+        "per_brain": {},  # (0.10.0) the AI jobs page shows a running request's last tool uses as they happen
     },
 )
 
@@ -100,6 +104,7 @@ FOLLOW_GRACE_S = 120  # (settled) a job that ended here this recently may still 
 RETRY = (Verdict.RATE_LIMITED, Verdict.AUTH, Verdict.ERROR, Verdict.DENIED, Verdict.EMPTY)  # the next brain tries
 GEMINI_KEY = "gemini.api_key"  # also what calls and voice notes use
 MAX_STEPS = 200  # tool uses kept per running request (its tool log)
+PARALLEL_MAX = 4  # (0.10.1, jobs.parallel) a lane runs at most this many requests at once
 NUDGE_MAX = 1000  # (0.10.0, jobs.nudge) an instruction added mid-run, at most this long
 SENT_KEEP = 50  # (0.10.0, jobs.inspect) requests whose exact context is kept, in memory only, newest last
 DENIED_HELP = Agy.denied_help  # what an AI that was refused says (providers/agy.py); a brain's own is `denied_help`
@@ -271,6 +276,7 @@ class Jobs:
             ("yield_until", "real"),
             ("project", "text"),
             ("model_req", "text"),
+            ("priority", "integer default 0"),
         ):
             if col not in have:  # the lane; the agent program running it; the last sign of life; a try's deadline;
                 # the AI it was pinned to; the run receipt; what picked its effort and your words when you said its
@@ -280,7 +286,8 @@ class Jobs:
                 self._db.execute(f"alter table jobs add column {col} {kind}")
         self._stops: dict[str, threading.Event] = {}  # job -> set when it's cancelled or ended by the watchdog
         self._following: set[str] = set()  # jobs whose follow-up (then_action) is running in this process now
-        self._lanes: dict[str, tuple[str, threading.Thread]] = {}  # lane -> (job, the thread running it)
+        # lane -> [(job, the thread running it)]: up to jobs.parallel of them at once (0.10.1)
+        self._lanes: dict[str, list[tuple[str, threading.Thread]]] = {}
         # (0.8.16) job -> its hooks from turn_options: on_text(key, text so far) as the answer is written, on_start(
         # brain id) as each AI starts on it. Memory only; dropped when the job ends
         self.hooks: dict[str, dict] = {}
@@ -562,20 +569,26 @@ class Jobs:
         with self._lock:
             which = " and coalesce(lane, 'you')=?" if lane else ""
             rows = self._db.execute(
-                # a request with someone waiting for the answer (a reply target) goes before automatic work (0.7.3)
-                f"select id, lane, why, title, brain_req, reply_to from jobs where {self._READY}{which} "
-                "order by (reply_to is null), created limit 20",
+                # one you moved up first (0.10.1), then a request with someone waiting for the answer (a reply target)
+                # before automatic work (0.7.3)
+                f"select id, lane, why, title, brain_req, reply_to, coalesce(priority, 0) from jobs "
+                f"where {self._READY}{which} order by 7 desc, (reply_to is null), created limit 20",
                 (*self._ready_args(), *((lane,) if lane else ())),
             ).fetchall()
             if self.boosts and rows:  # (0.9.0) boosted ones first, each kind still oldest first (a stable sort)
                 rows.sort(
                     key=lambda r: (
+                        -r[6],
                         r[5] is None,
                         not self.boosted({"id": r[0], "lane": r[1] or "you", "why": r[2] or "", "title": r[3] or ""}),
                     )
                 )
+            rows = [r[:6] for r in rows]
+            full = self._brains_full()  # (0.10.1, jobs.per_brain) AIs already running as many as they may
             row = None
             for r in rows:
+                if full and (r[4] or self.app.settings.get("brain.main") or "") in full:
+                    continue
                 until = self._gated(r)
                 if until is None:
                     row = r
@@ -620,30 +633,77 @@ class Jobs:
             self._run_safe(jid)
         return jid
 
+    def _running(self, lane: str) -> list[tuple[str, threading.Thread]]:
+        """The jobs of this lane running now. One ended by a cancel or the watchdog doesn't count, even while its
+        thread is still finishing (stuck in a request): the lane goes on without it."""
+        live = []
+        for jid, t in self._lanes.get(lane, []):
+            if not t.is_alive():
+                continue
+            row = self._read("select status from jobs where id=?", (jid,))
+            if row and row[0] == "running":
+                live.append((jid, t))
+        self._lanes[lane] = live
+        return live
+
+    def parallel(self, lane: str) -> int:
+        """(0.10.1, jobs.parallel) How many jobs this lane may run at once (1 to PARALLEL_MAX)."""
+        try:
+            n = int((self.app.settings.get("jobs.parallel") or {}).get(lane, 1))
+        except (TypeError, ValueError, AttributeError):
+            n = 1
+        return max(1, min(PARALLEL_MAX, n))
+
     def _busy(self, lane: str) -> bool:
-        """Is a job of this lane running? One ended by a cancel or the watchdog doesn't count, even while its thread
-        is still finishing (stuck in a request): the lane goes on without it."""
-        cur = self._lanes.get(lane)
-        if cur is None or not cur[1].is_alive():
-            return False
-        row = self._read("select status from jobs where id=?", (cur[0],))
-        return bool(row and row[0] == "running")
+        """Is this lane running as many jobs as it may (jobs.parallel)?"""
+        return len(self._running(lane)) >= self.parallel(lane)
+
+    def _brains_full(self) -> set[str]:
+        """(0.10.1, jobs.per_brain) The AIs running as many requests as their limit allows."""
+        limits = self.app.settings.get("jobs.per_brain") or {}
+        if not isinstance(limits, dict) or not limits:
+            return set()
+        rows = self._db.execute(
+            "select coalesce(brain, brain_req, ''), count(*) from jobs where status='running' group by 1"
+        ).fetchall()
+        out = set()
+        for b, n in rows:
+            try:
+                if b in limits and n >= max(1, int(limits[b])):
+                    out.add(b)
+            except (TypeError, ValueError):
+                continue
+        return out
 
     def _start(self, lane: str, jid: str) -> None:
         t = threading.Thread(target=self._run_safe, args=(jid,), name=f"job-{lane}", daemon=True)
-        self._lanes[lane] = (jid, t)
+        self._lanes.setdefault(lane, []).append((jid, t))
         t.start()
 
     def _tick(self) -> None:
-        """One look at the queue: the watchdog, then a job for each lane that's free."""
+        """One look at the queue: the watchdog, then jobs for each lane while it has room (jobs.parallel)."""
         self.watchdog()
         if self.app.power.current == "paused":
             return
         for lane in LANES:
-            if not self._busy(lane):
+            while not self._busy(lane):
                 jid = self._claim(lane)
-                if jid:
-                    self._start(lane, jid)
+                if not jid:
+                    break
+                self._start(lane, jid)
+
+    def first(self, jid: str) -> tuple[bool, str]:
+        """(0.10.1) "run next" on the AI jobs page: a waiting request goes before the rest of the queue (when it may
+        run: power, limits and the internet still hold it as before)."""
+        with self._lock:
+            row = self._db.execute("select status from jobs where id=?", (jid,)).fetchone()
+            if not row or row[0] != "queued":
+                return False, "That request isn't waiting."
+            top = self._db.execute("select coalesce(max(priority), 0) from jobs where status='queued'").fetchone()[0]
+            self._db.execute("update jobs set priority=? where id=?", (int(top or 0) + 1, jid))
+        if self._loop is not None and self._wake is not None:
+            self._loop.call_soon_threadsafe(self._wake.set)
+        return True, "It runs next."
 
     async def worker(self, stop: asyncio.Event) -> None:
         self._loop = asyncio.get_running_loop()

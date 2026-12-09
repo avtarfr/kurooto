@@ -563,6 +563,10 @@ as one sent on Telegram does. `look.chat_page` turns the page off.
   0.10.1: how long it has run, and each step's time since it started), and
   an **Add to it** box (`jobs.nudge`, on): what you type there ("also update the tests") goes to the AI with its next
   tool use's result, whatever AI it is. One that takes no more steps never sees it, so for a short answer just ask again.
+- (0.10.1) A waiting request has **run next** (it goes before the rest of the queue, once power, limits and the
+  internet allow it), and **Coming up** under the list shows what's scheduled next (all of it on Schedule). How many
+  requests run at once: `jobs.parallel` (per lane: `you` your own, `bg` and `chk` automatic work; 1 each by default,
+  at most 4), and `jobs.per_brain` caps one AI (`{"agy": 1}`), in Settings.
 - **AI jobs** lists requests with **Cancel** on running and waiting ones (a running agent program is stopped with what
   it started). The same as `/jobs` on Telegram. Its **from** column (0.9.0, `look.jobs_source`, on) says where each
   came from: Telegram, the phone chat (a link that opens that chat on the Chat page), the talk box or terminal, voice

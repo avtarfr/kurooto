@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 44 settings
+- [Your AI](#your-ai): 48 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -431,6 +431,43 @@ Up to six of its latest tool uses (the tool and what it was given), refreshed wi
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off for the plain list.
+
+### `jobs.parallel.you`
+
+How many of your own requests run at once.
+
+With 2 or 3, compare's AIs, or a long request and a quick question, run side by side instead of one after another.
+
+- **Values:** A whole number. **Default:** `1`.
+- **When to change it:** Raise it when your AIs and their limits allow several at once; agy and a local model on one GPU
+  often don't.
+
+### `jobs.parallel.bg`
+
+How many automatic background requests (digests, the concept graph) run at once.
+
+Background work never holds up your own requests: they have their own lane.
+
+- **Values:** A whole number. **Default:** `1`.
+- **When to change it:** Leave it at 1 unless a lot of automatic work queues up.
+
+### `jobs.parallel.chk`
+
+How many of the second kind of automatic work (checks) run at once.
+
+A second lane, so two AI programs can each have automatic work running.
+
+- **Values:** A whole number. **Default:** `1`.
+- **When to change it:** Leave it at 1 unless checks queue up.
+
+### `jobs.per_brain`
+
+At most this many requests at once on one AI, across lanes, e.g. {"agy": 1}.
+
+A request for an AI at its limit waits for one of them to finish. An AI not named has no limit of its own.
+
+- **Values:** A JSON object. **Default:** none.
+- **When to change it:** When an AI can't run two at once (agy's session, Ollama's one model in memory).
 
 ### `jobs.receipt`
 

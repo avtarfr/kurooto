@@ -154,6 +154,29 @@ tip = "Show a running request's last tool uses on the AI jobs page as they happe
 what = "Up to six of its latest tool uses (the tool and what it was given), refreshed with the page every two seconds."
 when = "Turn it off for the plain list."
 
+[parent."jobs.parallel"]
+tip = "How many AI requests run at once in each lane (1 each by default, as before; at most 4)."
+
+[s."jobs.parallel.you"]
+tip = "How many of your own requests run at once."
+what = "With 2 or 3, compare's AIs, or a long request and a quick question, run side by side instead of one after another."
+when = "Raise it when your AIs and their limits allow several at once; agy and a local model on one GPU often don't."
+
+[s."jobs.parallel.bg"]
+tip = "How many automatic background requests (digests, the concept graph) run at once."
+what = "Background work never holds up your own requests: they have their own lane."
+when = "Leave it at 1 unless a lot of automatic work queues up."
+
+[s."jobs.parallel.chk"]
+tip = "How many of the second kind of automatic work (checks) run at once."
+what = "A second lane, so two AI programs can each have automatic work running."
+when = "Leave it at 1 unless checks queue up."
+
+[s."jobs.per_brain"]
+tip = "At most this many requests at once on one AI, across lanes, e.g. {\"agy\": 1}."
+what = "A request for an AI at its limit waits for one of them to finish. An AI not named has no limit of its own."
+when = "When an AI can't run two at once (agy's session, Ollama's one model in memory)."
+
 [s."jobs.receipt"]
 tip = "One quiet line under each answer: which AI, effort, time, limit used and what it did."
 when = "Turn it off if you don't care which AI answered. Nothing else changes; the AI jobs page keeps the same record."

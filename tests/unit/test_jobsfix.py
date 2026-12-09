@@ -77,7 +77,7 @@ def until(cond, secs: float = 10.0) -> bool:
 
 
 def thread_of(app, lane):
-    return app.jobs._lanes[lane][1]
+    return app.jobs._lanes[lane][-1][1]  # (0.10.1) a lane holds a list of (job, thread)
 
 
 # ------------------------------------------------------------------------------------------------ the lanes
