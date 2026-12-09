@@ -620,7 +620,12 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   (0.10.0) `msg.compare` {`target`, `brains`: 2 to `COMPARE_MAX` ids in `providers.choices`} (`PhoneChat.compare`,
   `dashboard.chat_compare`) asks your message once per AI through `_handle(..., brain=id, stream=False)` (turn
   options); answers get `cmp` (your message id), `cmpb` (the AI) and its label as title; chat.js groups them in
-  `.cmpg`, the latest per AI. (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
+  `.cmpg`, the latest per AI. (0.10.0, `dashboard.chat_artifacts`, `tools.artifacts`) `md()` gives each code block an
+  **open** button (hidden by `.cp.noart` when off, since `md()` has no page state); `openArt` collects the versions
+  (`artVersions`: every fenced block of that language in the chat's answers, `FENCE`) and `artHtml` draws the panel:
+  earlier / later, copy, a `data:` download named by `EXT`, and for html / svg an `<iframe sandbox="">` with `srcdoc`.
+  (0.10.0, `dashboard.chat_prompts`) the `/` picker reads core/promptlib.py, a view of modules/library.py's prompts
+  (`chat/prompts`, `chat/prompt?name=&args=`). (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
   undeleted messages, newest first, `SEARCH_MAX` with a `SNIP` around the first word) feeds the list's search box
   (`finding`, 250 ms after typing; the matches replace the list; a match opens its chat with the message flashed);
   `chat/export?session=` returns `{name, text}` Markdown that the page saves as a download (nothing kept here);
