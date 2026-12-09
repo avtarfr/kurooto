@@ -547,6 +547,9 @@ first to compare). *Leaves:* the message again, to the AI of that chat. *Undo:* 
 **Search, export and archive chats** (0.10.0): on the dashboard's Chat page, search every chat, download one as
 Markdown, archive one out of the list. *Leaves:* nothing. *Undo:* `dashboard.chat_search`, `dashboard.chat_export`,
 `dashboard.chat_archive` = `false`; unarchive from **archived (n)**.
+**Compare AIs** (0.10.0): **compare** under your message on the Chat page. *Leaves:* the message, to each AI you
+tick. *Undo:* `dashboard.chat_compare` = `false`.
+
 **See what was sent** (0.10.0): **context** under an answer on the Chat page. *Leaves:* nothing (in memory, the
 last 50 requests). *Undo:* `jobs.inspect` = `false`.
 

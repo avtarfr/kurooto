@@ -70,6 +70,7 @@ register_defaults(
         "chat_export": True,  # (0.10.0) the Chat page's "export": a chat as a Markdown file you download
         "chat_stream": True,  # (0.10.0) the Chat page shows an answer as it's written, with Stop while it runs
         "chat_again": True,  # (0.10.0) the Chat page's "again": ask Kurooto the same message once more
+        "chat_compare": True,  # (0.10.0) compare: one message to two or three AIs, answers side by side
         "chat_branch": True,  # (0.10.0) branch: a new chat carrying this one up to a message
         "chat_archive": True,  # (0.10.0) the Chat page's "archive": a chat out of the list, kept, back any time
     },

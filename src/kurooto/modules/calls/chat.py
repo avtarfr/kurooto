@@ -111,6 +111,7 @@ def answers_app(msg: Message) -> bool:
 
 
 SESSION_KEEP = 40  # (0.10.0) a branch's AI context: as modules/chat.py keeps per chat
+COMPARE_MAX = 3  # (0.10.0, dashboard.chat_compare) AIs one message is compared across, at most
 STREAM_S = 0.25  # (0.10.0, dashboard.chat_stream) at most this often, the answer so far to the Chat page
 
 
@@ -640,13 +641,20 @@ class PhoneChat:
             self.status(sid, "working", jid)
         return 200, {"ok": True, "id": mid, "said": said}
 
-    def _handle(self, inc, sid: str) -> None:
+    def _handle(self, inc, sid: str, **opts) -> None:
         """app.handle(inc), with (0.10.0, dashboard.chat_stream) the answer's text as it's written going to the
         dashboard's open Chat page ({"t": "chat", "kind": "stream"}, at most every STREAM_S), from a brain that can
-        stream (providers/base.py Task.on_text). Only this computer's pages: the phones get the finished answer."""
+        stream (providers/base.py Task.on_text). Only this computer's pages: the phones get the finished answer.
+        opts: more turn options for the request (core/jobs.py turn_options), e.g. brain (compare); stream=False
+        leaves the stream out."""
         options = getattr(self.app.jobs, "turn_options", None)
-        if options is None or self.app.settings.get("dashboard.chat_stream") is False:
+        stream = opts.pop("stream", True) and self.app.settings.get("dashboard.chat_stream") is not False
+        if options is None or not (stream or opts):
             self.app.handle(inc)
+            return
+        if not stream:
+            with options(**opts):
+                self.app.handle(inc)
             return
         last = {"at": 0.0}
 
@@ -657,7 +665,7 @@ class PhoneChat:
             last["at"] = now_
             self.live("stream", session=sid, text=_clip(str(text or ""), SAY_MAX))
 
-        with options(on_text=on_text):
+        with options(on_text=on_text, **opts):
             self.app.handle(inc)
 
     def again(self, target: str) -> tuple[int, dict]:
@@ -696,6 +704,53 @@ class PhoneChat:
             self.working[jid] = (sid, time.time())
             self.status(sid, "working", jid)
         return 200, {"ok": True, "op": "msg.again", "id": m["id"], "said": said}
+
+    def compare(self, target: str, brains: list) -> tuple[int, dict]:
+        """(0.10.0, dashboard.chat_compare) Compare: your message `target` (or the one Kurooto's message `target`
+        answers) is asked of each AI in `brains` (2 to COMPARE_MAX, ids Kurooto offers: providers.choices), as "again"
+        asks it, one request each. Their answers carry `cmp` (your message's id) and `cmpb` (the AI), so the Chat page
+        sets them side by side, and the AI's name as their title. Each one also goes into the chat's AI context."""
+        from kurooto import providers
+
+        def no(note: str, code: int = 400):
+            return code, {"ok": False, "op": "msg.compare", "note": note}
+
+        if self.app.settings.get("dashboard.chat_compare") is False:
+            return no("Comparing AIs is off (Settings: dashboard.chat_compare).", 403)
+        offered = providers.choices(self.app)
+        picked = list(dict.fromkeys(str(b) for b in brains or [] if str(b) in offered))
+        if not 2 <= len(picked) <= COMPARE_MAX:
+            return no(f"Pick 2 to {COMPARE_MAX} AIs that are set up here.")
+        m = self._find(target)
+        if m is not None and m.get("from") != "you":
+            m = self._find(str(m.get("re") or ""))
+        if m is None or m.get("from") != "you" or m.get("deleted"):
+            return no("There's no message of yours to compare answers to.", 404)
+        if m.get("file") or m.get("files"):
+            return no("That message came with files: compare works on words only.")
+        text = str(m.get("text") or "").strip()
+        if not text:
+            return no("That message has no words to ask.")
+        sid, said, jobs = m.get("session") or MAIN, [], []
+        for bid in picked:
+            label = _clip(providers.label(bid, bid), 40)
+
+            def respond(t, buttons=None, bid=bid, label=label):
+                r = self.say(str(t), buttons, re_id=m["id"], session=sid, title=label)
+                r = self._update(r["id"], lambda x: x.update(cmp=m["id"], cmpb=bid)) or r
+                self.live("msg", msg=self.public(r))
+                said.append(self.public(r))
+                return PREFIX + r["id"]
+
+            inc = Incoming(text, via="app", message_id=PREFIX + m["id"], respond=respond, session=sid)
+            self._handle(inc, sid, brain=bid, stream=False)
+            jid = str(getattr(inc, "job", "") or "")
+            if jid:
+                jobs.append(jid)
+                self.working[jid] = (sid, time.time())
+                self.status(sid, "working", jid)
+        self.app.events.emit("chat_compared", brains=len(picked))
+        return 200, {"ok": True, "op": "msg.compare", "id": m["id"], "brains": picked, "jobs": jobs, "said": said}
 
     def branch(self, target: str, new_sid: str) -> tuple[int, dict]:
         """(0.10.0, dashboard.chat_branch) Branch: a new chat (id new_sid) with this chat's messages up to and including
@@ -760,6 +815,8 @@ class PhoneChat:
             return self._session_op(op, args)
         if op == "msg.again":  # (0.10.0) ask the same message once more
             return self.again(str(args.get("target") or ""))
+        if op == "msg.compare":  # (0.10.0) the same message to two or three AIs, side by side
+            return self.compare(str(args.get("target") or ""), list(args.get("brains") or []))
         if op == "session.branch":  # (0.10.0) a new chat that carries this one up to a message
             return self.branch(str(args.get("target") or ""), str(args.get("session") or ""))
         if op == "msg.edit" and args.get("again"):  # (0.10.0) edit your message, then ask it again

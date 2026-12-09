@@ -53,6 +53,8 @@
   .cp.drop .th{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px}.cp input.pick{display:none}
   .cp .m .tx.md{white-space:normal}.cp .m .tx.md>:first-child{margin-top:0}.cp .m .tx.md>:last-child{margin-bottom:0}
   .cp .m.streaming{border-style:dashed}
+  .cp .cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;align-items:start}.cp .cmpg .m{max-width:none;margin:0}
+  .cp .cmpk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
   .cp{position:relative}.cp .ins{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);overflow:auto;background:var(--panel);border-left:1px solid var(--rule,var(--line));padding:10px 14px;z-index:6}
   .cp .ins .ih{display:flex;justify-content:space-between;align-items:center}.cp .ins pre{white-space:pre-wrap;word-break:break-word;font-size:.85em;max-height:40vh;overflow:auto;background:var(--bg);padding:6px}
   .cp .ins summary{cursor:pointer;margin:6px 0}
@@ -253,14 +255,27 @@
     if (m.edited && !gone) marks.push("edited");
     if (m.pinned) marks.push("pinned");
     const againable = !gone && (S.list.tools || {}).again && (you ? !(m.file || m.files) && (m.text || "").trim() : m.re);
-    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}${againable ? `<button data-again="${esc(m.id)}" title="${you ? "Ask this once more" : "Ask the message this answers once more (with this chat's AI as set now)"}">again</button>` : ""}${againable && you ? `<button data-editagain="${esc(m.id)}" title="Change this message and ask it again">edit</button>` : ""}${!gone && !you && m.re && (S.list.tools || {}).inspect ? `<button data-inspect="${esc(m.id)}" title="What the AI was sent for this answer, and which AI answered">context</button>` : ""}${!gone && (S.list.tools || {}).branch ? `<button data-branch="${esc(m.id)}" title="A new chat that carries this one up to here">branch</button>` : ""}</div></div>`;
+    if (S.cmpFor === m.id) { // (0.10.0) which AIs to compare: two or three of those set up here
+      h += `<div class="cmpk">${(S.list.brains || []).map((b) => `<label><input type="checkbox" data-cmpb="${esc(b.id)}"${(S.cmpPick || []).includes(b.id) ? " checked" : ""}> ${esc(b.label)}</label>`).join("")}<button data-cmpgo="${esc(m.id)}">ask these</button><button data-cmpfor="">cancel</button></div>`;
+    }
+    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}${againable ? `<button data-again="${esc(m.id)}" title="${you ? "Ask this once more" : "Ask the message this answers once more (with this chat's AI as set now)"}">again</button>` : ""}${againable && you ? `<button data-editagain="${esc(m.id)}" title="Change this message and ask it again">edit</button>` : ""}${againable && you && (S.list.tools || {}).compare && (S.list.brains || []).length > 1 ? `<button data-cmpfor="${esc(m.id)}" title="Ask two or three AIs this, side by side">compare</button>` : ""}${!gone && !you && m.re && (S.list.tools || {}).inspect ? `<button data-inspect="${esc(m.id)}" title="What the AI was sent for this answer, and which AI answered">context</button>` : ""}${!gone && (S.list.tools || {}).branch ? `<button data-branch="${esc(m.id)}" title="A new chat that carries this one up to here">branch</button>` : ""}</div></div>`;
     return h;
   }
   function threadHtml() {
     let h = "", day = "";
+    // (0.10.0, compare) the answers to one compared message sit side by side where the first came, the latest per AI
+    const groups = {};
+    for (const m of S.msgs) if (m.cmp) (groups[m.cmp] = groups[m.cmp] || new Map()).set(m.cmpb || m.id, m);
+    const drawn = new Set();
     for (const m of S.msgs) {
       const d = dayOf(m.at || 0);
       if (d !== day) { day = d; h += `<div class="day">${esc(d)}</div>`; }
+      if (m.cmp) {
+        if (drawn.has(m.cmp)) continue;
+        drawn.add(m.cmp);
+        h += `<div class="cmpg">${[...groups[m.cmp].values()].map(msgHtml).join("")}</div>`;
+        continue;
+      }
       h += msgHtml(m);
     }
     const sofar = S.streams[S.sid];
@@ -508,6 +523,18 @@
       return;
     }
     if (d.prompt) { usePrompt(d.prompt); return; }
+    if (d.cmpfor !== undefined) { // open or close the AI chooser under that message
+      S.cmpFor = d.cmpfor || null; S.cmpPick = S.cmpPick || (S.list.brains || []).slice(0, 2).map((b) => b.id); render(); return;
+    }
+    if (d.cmpgo) {
+      const picked = [...S.body.querySelectorAll(".cmpk input[data-cmpb]:checked")].map((x) => x.dataset.cmpb);
+      if (picked.length < 2 || picked.length > 3) { say("Pick two or three AIs.", true); return; }
+      S.cmpPick = picked; S.cmpFor = null;
+      const r = await S.api("chat/op", { op: "msg.compare", target: d.cmpgo, brains: picked });
+      say(r.ok ? `Asking ${picked.length} AIs…` : (r.note || "Couldn't compare."), !r.ok);
+      if (r.ok && r.said && r.said.length) r.said.forEach(upsert);
+      render(); return;
+    }
     if (d.inspect) {
       let r; try { r = await S.api(`chat/inspect?msg=${encodeURIComponent(d.inspect)}`); } catch { r = null; }
       if (!r || !r.ok) { say((r && r.message) || "Couldn't find what was sent.", true); return; }

@@ -391,3 +391,31 @@ def test_context_under_an_answer_finds_the_request_behind_it(page):
     assert api.get("chat/inspect", {"msg": out["id"]})[0] == 404  # your own message isn't an answer
     app.settings.set("jobs.inspect", False)
     assert api.get("chat/inspect", {"msg": out["said"][0]["id"]})[0] == 403
+
+
+def test_compare_asks_two_ais_and_marks_their_answers(page, monkeypatch):
+    from kurooto import providers
+    from kurooto.core import jobs as jobs_mod
+
+    app, api = page.app, page.api
+    monkeypatch.setattr(providers, "choices", lambda app: {"claude": "Claude Code", "agy": "agy", "ollama": "Ollama"})
+    seen = []
+
+    def handle(msg):
+        opts = getattr(jobs_mod._TURN, "opts", None) or {}
+        seen.append(opts.get("brain"))
+        msg.reply(f"from {opts.get('brain')}")
+
+    out = api.post("chat/send", {"session": "main", "text": "prove it"})[1]
+    app.handle = handle
+    code, got = api.post("chat/op", {"op": "msg.compare", "target": out["id"], "brains": ["claude", "agy"]})
+    assert code == 200 and seen == ["claude", "agy"] and got["brains"] == ["claude", "agy"]
+    cmp = [m for m in api.get("chat/thread", {"session": "main"})[1]["msgs"] if m.get("cmp")]
+    assert [(m["cmpb"], m["title"], m["text"]) for m in cmp] == [
+        ("claude", "Claude Code", "from claude"),
+        ("agy", "Antigravity (agy)", "from agy"),
+    ] and all(m["cmp"] == out["id"] for m in cmp)
+    assert api.post("chat/op", {"op": "msg.compare", "target": out["id"], "brains": ["claude"]})[0] == 400
+    assert api.post("chat/op", {"op": "msg.compare", "target": out["id"], "brains": ["claude", "nope"]})[0] == 400
+    app.settings.set("dashboard.chat_compare", False)
+    assert api.post("chat/op", {"op": "msg.compare", "target": out["id"], "brains": ["claude", "agy"]})[0] == 403

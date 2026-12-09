@@ -7,6 +7,8 @@
 - **Edit and ask again, and branch a chat** on the dashboard's Chat page: **edit** changes your message and asks the
   new words; **branch** starts a new chat carrying this one up to a message, with the AI remembering those turns
   (`dashboard.chat_branch`, on).
+- **Compare AIs**: **compare** under your message asks two or three AIs and sets their answers side by side
+  (`dashboard.chat_compare`, on).
 - **See what was sent**: **context** under an answer on the dashboard's Chat page shows which AI and model answered,
   its tries, about how many tokens, and the exact context (project, remembered items, docs, tools) it was given
   (`jobs.inspect`; the last 50 requests, in memory only).

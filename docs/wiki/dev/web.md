@@ -617,7 +617,10 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   (`PhoneChat.branch`, `dashboard.chat_branch`) makes the session with `Sessions.new` (same project), copies brain and
   effort, copies the thread up to `target` with new ids (`re` remapped, no buttons; not pushed to phones), and writes
   the copied you/answer pairs as the new chat's AI history (`Chat.session_file`, last `SESSION_KEEP`).
-  (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
+  (0.10.0) `msg.compare` {`target`, `brains`: 2 to `COMPARE_MAX` ids in `providers.choices`} (`PhoneChat.compare`,
+  `dashboard.chat_compare`) asks your message once per AI through `_handle(..., brain=id, stream=False)` (turn
+  options); answers get `cmp` (your message id), `cmpb` (the AI) and its label as title; chat.js groups them in
+  `.cmpg`, the latest per AI. (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
   undeleted messages, newest first, `SEARCH_MAX` with a `SNIP` around the first word) feeds the list's search box
   (`finding`, 250 ms after typing; the matches replace the list; a match opens its chat with the message flashed);
   `chat/export?session=` returns `{name, text}` Markdown that the page saves as a download (nothing kept here);

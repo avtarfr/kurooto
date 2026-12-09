@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 41 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 42 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9316,6 +9316,17 @@ started). Only this computer's page sees the text as it comes; your phones get t
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to see answers only when they're done.
 - **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_compare`
+
+On the Chat page, compare under your message asks two or three AIs and shows their answers side by side.
+
+Tick the AIs set up on this computer; each gets your message as a request of its own, and the answers sit side by side,
+titled with the AI's name. Words only, not files.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to hide the compare button.
+- **Costs and what leaves this computer:** One request per AI you tick.
 
 ### `dashboard.chat_branch`
 

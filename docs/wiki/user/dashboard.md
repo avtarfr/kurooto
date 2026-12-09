@@ -478,6 +478,8 @@ it the page says so.
   in (characters / 4, an estimate), and the exact text it got: your message as the AI saw it (with the chat's earlier
   turns), the project's part, the remembered items, Kurooto's own docs, and the whole context, plus the tools it could
   use. Only the last 50 requests since Kurooto started are kept, in memory, never on disk.
+- **Compare** (0.10.0, `dashboard.chat_compare`, on): **compare** under your message lets you tick two or three AIs
+  set up here; each gets the message, and their answers sit side by side, titled with the AI's name.
 - **Branch** (0.10.0, `dashboard.chat_branch`, on): **branch** under any message starts a new chat, "<name>
   (branch)", with this chat's messages up to there, its project, AI and effort, and the AI remembering those turns, so
   you can try another direction without losing this one. The copies stay on this computer; your phones get the new
