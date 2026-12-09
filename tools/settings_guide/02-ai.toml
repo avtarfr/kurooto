@@ -271,6 +271,13 @@ tip = "Keep each /deep report as a note in your inbox too."
 what = "The finished report, with its question, saved in your notes' inbox, and a message says where."
 when = "Turn it off to have the report only in the chat."
 
+[s."chat.deep_cards"]
+tip = "Offer Make flashcards under a /deep report's note; they become cards /quiz asks."
+what = "One short, text-only request writes 6 to 12 question-and-answer pairs from the report; each becomes a card Kurooto wrote (marked as such) in the subject research-<question>, due today, graded against its answer."
+when = "Turn it off to leave the button out."
+cost = "One small request when you tap it."
+needs = "Quiz on (Features)."
+
 [s."chat.context_places"]
 tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."
 what = "From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."

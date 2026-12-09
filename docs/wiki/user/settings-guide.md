@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 43 settings
+- [Your AI](#your-ai): 44 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -636,6 +636,18 @@ The finished report, with its question, saved in your notes' inbox, and a messag
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have the report only in the chat.
+
+### `chat.deep_cards`
+
+Offer Make flashcards under a /deep report's note; they become cards /quiz asks.
+
+One short, text-only request writes 6 to 12 question-and-answer pairs from the report; each becomes a card Kurooto wrote
+(marked as such) in the subject research-<question>, due today, graded against its answer.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to leave the button out.
+- **Costs and what leaves this computer:** One small request when you tap it.
+- **Depends on:** Quiz on (Features).
 
 ### `chat.context_places`
 

@@ -155,6 +155,7 @@
 "chat.context_line": "Each message carries one line for your AI on how it came: typed where, a call, stepped away from the desk.",
 "chat.context_places": "Add your phone's last saved place and the Wi-Fi's name you gave it to that line.",
 "chat.deep": "/deep <question>: a research report from agy or Claude Code that searches the web and cites its sources.",
+"chat.deep_cards": "Offer Make flashcards under a /deep report's note; they become cards /quiz asks.",
 "chat.deep_note": "Keep each /deep report as a note in your inbox too.",
 "chat.pick_brain": "Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local.",
 "checkins.ai_notes": "After a check-in call, your AI writes your journal and study logs from what you said.",

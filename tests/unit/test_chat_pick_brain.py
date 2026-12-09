@@ -113,3 +113,32 @@ def test_deep_research_asks_a_searching_ai_at_high_effort_and_keeps_a_note(chat,
     assert "no web search" in seen[-1][0]
     app.settings.set("chat.deep", False)
     assert "off" in mod._deep(Incoming("/deep z", via="app"), "z")
+
+
+def test_flashcards_from_a_deep_report_become_quiz_cards(chat, monkeypatch):  # noqa: F811
+    """(0.10.1, chat.deep_cards) The note's message offers Make flashcards; the button asks for Q/A lines (quiet,
+    text only, low effort), and each valid line becomes a card in research-<question>, due today."""
+    import datetime as dt
+    from types import SimpleNamespace
+
+    from kurooto.modules.chat import CARDS_THEN
+
+    app = chat.app
+    app.settings.set("modules.enabled", [*(app.settings.get("modules.enabled") or []), "quiz"])
+    mod, said, asked = app.modules["chat"], [], []
+    monkeypatch.setattr(app, "notify", lambda text, **kw: said.append((text, kw)))
+    mod._deep_saved(SimpleNamespace(id="jd1", title="t"), SimpleNamespace(text="Lyapunov exponents measure chaos."),
+                    {"q": "Is L96 chaotic?"})  # fmt: skip
+    text, kw = said[-1]
+    assert text.startswith("Kept the research") and kw["buttons"] == [[("Make flashcards", "dr:jd1:cards")]]
+    app.jobs.submit = lambda prompt, **k: asked.append((prompt, k)) or "j2"
+    assert mod.callbacks()["dr"]("jd1", "cards").startswith("Making flashcards")
+    prompt, k = asked[-1]
+    assert "Lyapunov exponents" in prompt and k["then"] == CARDS_THEN and k["quiet"] and k["text_only"]
+    answer = '{"q": "What does a positive Lyapunov exponent mean?", "a": "Nearby orbits separate: chaos."}\nnot json\n'
+    mod._deep_cards(SimpleNamespace(id="j2"), SimpleNamespace(text=answer), k["then_payload"])
+    assert said[-1][0].startswith("Made 1 flashcards") and "/quiz research-is-l96-chaotic" in said[-1][0]
+    quiz = app.modules["quiz"]
+    subj, items = quiz.due("research-is-l96-chaotic")
+    assert len(items) == 1 and items[0][1]["due"] == dt.date.today().isoformat()
+    assert mod.callbacks()["dr"]("gone", "cards") == "That report isn't here any more."

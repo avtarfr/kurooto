@@ -17,8 +17,11 @@ plain reasons for its last few messages that came by themselves (mind/records.py
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
 import time
+import uuid
+from pathlib import Path
 
 from kurooto import providers
 from kurooto.core.config import register_defaults
@@ -35,6 +38,7 @@ register_defaults(
         "pick_brain": True,
         "deep": True,  # (0.10.0) /deep <question>: a cited research report from an AI program that searches the web
         "deep_note": True,  # (0.10.0) ...also kept as a note in your inbox
+        "deep_cards": True,  # (0.10.1) "Make flashcards" under a /deep report's note (needs Quiz)
     },
 )
 # (0.10.0, chat.pick_brain) "@claude what's ..." at the start of a message: that AI answers this one message. Names
@@ -66,6 +70,13 @@ DEEP_PROMPT = (
     "short sections, every factual claim cited as [n], and at the end a numbered Sources list with each full URL. "
     "Say plainly what's uncertain, disputed or not found. Never invent a source."
 )
+CARDS_THEN = "chat.deep_cards"  # (0.10.1) the follow-up that turns the flashcards' answer into quiz cards
+CARDS_SOURCE = 12000  # characters of the report the flashcards are made from
+CARDS_PROMPT = (
+    "Make 6 to 12 flashcards from this research report, for spaced repetition: one fact, definition, result or "
+    "distinction each, the question answerable in a few lines. Output only lines of JSON, one per card, exactly "
+    '{{"q": "the question", "a": "the answer"}}, and nothing else.\n\nThe report:\n{report}'
+)
 DEEP_NO_WEB = (
     "\n\nYou may have no web search here. If you can't search, say so at the top, answer from what you know, and "
     "mark which claims need checking; give no URLs you didn't read."
@@ -92,6 +103,7 @@ class Chat(Module):
         jobs = getattr(app, "jobs", None)
         if jobs is not None and hasattr(jobs, "then_actions"):  # (0.10.0, chat.deep) the report kept as a note
             jobs.then_actions[DEEP_THEN] = self._deep_saved
+            jobs.then_actions[CARDS_THEN] = self._deep_cards
         self.mine: set[str] = set()  # the requests chat sent: only their answers become the conversation
         self.turns: dict[str, str] = {}  # (0.8.17) request -> its conversation ("main" or a session's id)
 
@@ -583,7 +595,73 @@ class Chat(Module):
             return
         q = str((payload or {}).get("q") or job.title or "research")
         f = capture(self.app, f"Question: {q}\n\n{text}", title=f"Research: {q[:80]}", source="deep research")
-        self.app.notify(f"Kept the research as a note: {layout.shown(self.app, f)}", why="asked")
+        ref = job.id if getattr(job, "id", None) else uuid.uuid4().hex[:8]
+        rows = jload(self._deep_file(), {}) or {}
+        rows[ref] = {"note": str(f), "q": q, "at": time.time()}
+        jsave(self._deep_file(), dict(list(rows.items())[-50:]))
+        cards = self.app.is_on("quiz") and self.app.settings.get("chat.deep_cards") is not False
+        self.app.notify(
+            f"Kept the research as a note: {layout.shown(self.app, f)}",
+            why="asked",
+            **({"buttons": [[("Make flashcards", f"dr:{ref}:cards")]]} if cards else {}),
+        )
+
+    def _deep_file(self):
+        return self.dir / "deep.json"
+
+    def callbacks(self):
+        return {"dr": self._deep_button}
+
+    def _deep_button(self, ref: str, act: str) -> str:
+        """(0.10.1, chat.deep_cards) "Make flashcards" under a /deep report's note: one short text-only request writes
+        question and answer pairs from it, which become cards Kurooto wrote (modules/quiz.py add_card) in the subject
+        research-<question>, due today: /quiz asks them, grading against the answer written with each."""
+        row = (jload(self._deep_file(), {}) or {}).get(ref)
+        if act != "cards" or not row:
+            return "That report isn't here any more."
+        if not self.app.is_on("quiz") or self.app.settings.get("chat.deep_cards") is False:
+            return "Flashcards need Quiz on (Features), and chat.deep_cards."
+        try:
+            text = Path(row["note"]).read_text(encoding="utf-8", errors="replace")[:CARDS_SOURCE]
+        except OSError:
+            return "The note isn't there any more."
+        self.app.jobs.submit(
+            CARDS_PROMPT.format(report=text),
+            title=f"Flashcards: {row['q'][:60]}",
+            effort="low",
+            quiet=True,
+            text_only=True,
+            then=CARDS_THEN,
+            then_payload={"ref": ref},
+        )
+        return "Making flashcards from it…"
+
+    def _deep_cards(self, job, result, payload: dict) -> None:
+        """The flashcards' request is done: each {"q", "a"} line becomes a card (modules/quiz.py add_card)."""
+        quiz = self.app.modules.get("quiz")
+        row = (jload(self._deep_file(), {}) or {}).get(str((payload or {}).get("ref") or ""))
+        if quiz is None or row is None:
+            return
+        subject = "research-" + re.sub(r"[^a-z0-9]+", "-", row["q"].lower()).strip("-")[:40]
+        made = 0
+        for line in str(getattr(result, "text", "") or "").splitlines():
+            line = line.strip().strip(",")
+            if not line.startswith("{"):
+                continue
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(d, dict) and d.get("q") and d.get("a"):
+                got = quiz.add_card(subject, str(d["q"])[:400], answer=str(d["a"])[:600], due=dt.date.today())
+                made += got is not None
+        self.app.events.emit("deep_cards", n=made)
+        self.app.notify(
+            f"Made {made} flashcards from the research. /quiz {subject} asks them."
+            if made
+            else "Couldn't make flashcards from that report.",
+            why="asked",
+        )
 
     def _cmd_new(self, msg: Incoming, arg: str) -> str:
         sid = str(getattr(msg, "session", "") or "")  # in a phone app chat: that chat starts over
