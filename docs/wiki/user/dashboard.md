@@ -482,7 +482,8 @@ it the page says so.
   `/memory forget`), so no later request gets it.
 - **Your prompts** (0.10.0, `dashboard.chat_prompts`, on): `/` and a few letters in an empty message box offers the
   prompts `/prompts` lists (your notes' `prompts` folder and your add-ons'); Enter or Tab puts one in the box with its
-  first `<fill this in>` selected.
+  first `<fill this in>` selected. (0.10.1) Then Tab and Shift+Tab move to the next and previous `<...>` spot, until you
+  send it.
 - **Artifacts** (0.10.0, `dashboard.chat_artifacts`, on): **open** on a code block shows it beside the chat. Its
   versions are every block in that language in this chat's answers (earlier / later), with copy and download; HTML
   and SVG get a preview in a sealed frame (no scripts, nothing from this computer). **save** keeps it in your files

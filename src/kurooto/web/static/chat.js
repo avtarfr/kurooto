@@ -401,11 +401,21 @@
     let r; try { r = await S.api(`chat/prompt?name=${encodeURIComponent(name)}`); } catch { r = null; }
     if (box) box.hidden = true; S.pk = null;
     if (!r || !r.ok || !ta) { say((r && r.message) || "Couldn't open that prompt.", true); return; }
-    ta.value = r.text; ta.focus();
+    ta.value = r.text; ta.focus(); S.filling = true; // (0.10.1) Tab / Shift+Tab: the next / previous <fill this in>
     const mark = /<[^<>\n]{1,40}>/.exec(r.text); // the first <fill this in>, selected
     if (mark) ta.setSelectionRange(mark.index, mark.index + mark[0].length); else ta.setSelectionRange(r.text.length, r.text.length);
   }
+  function nextMark(ta, back) { // (0.10.1, dashboard.chat_prompts) the prompt's next <fill this in>, selected
+    const marks = [...ta.value.matchAll(/<[^<>\n]{1,40}>/g)];
+    if (!marks.length) { S.filling = false; return false; }
+    const at = back ? ta.selectionStart : ta.selectionEnd;
+    const m = back ? [...marks].reverse().find((x) => x.index + x[0].length <= at) || marks[marks.length - 1]
+      : marks.find((x) => x.index >= at) || marks[0];
+    ta.setSelectionRange(m.index, m.index + m[0].length);
+    return true;
+  }
   function keys(e) {
+    if (S.filling && e.key === "Tab" && !S.pk && nextMark(e.target, e.shiftKey)) { e.preventDefault(); return; }
     if (S.pk && ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) {
       e.preventDefault();
       const n = S.pk.rows.length;
@@ -421,6 +431,7 @@
   async function submit(e) {
     e.preventDefault();
     const ta = S.body.querySelector(".cp textarea"); const text = ta.value.trim(); if ((!text && !S.files.length) || S.busy) return;
+    S.filling = false;
     S.busy = true; say("Sending…");
     let r;
     try {
