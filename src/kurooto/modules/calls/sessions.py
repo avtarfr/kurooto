@@ -3,13 +3,19 @@ Kurooto's own messages land), each session is a separate AI conversation whose c
 it lives (modules/chat.py keeps each one's turns), like an AI web app. Telegram and "main" keep the old 2-hour window.
 
 Kept in <state>/calls/sessions.json: {"rev", "sessions": {id: {id, title, created, updated, pinned, last, read,
-named}}}. An id is 16 hex characters the phone makes (so it can start a chat with the computer off) or "main";
+named, project}}}. An id is 16 hex characters the phone makes (so it can start a chat with the computer off) or "main";
 (0.9.1) the Desk chat (DESK, calls.chat_desk) has a fixed one of that shape and holds what you said at the desk. A
 session's title is its first message's first words, or with calls.chat_titles = "ai" a short title the AI writes
 after the first answer; a title you gave it (session.rename) is never replaced. The list, with the commands from
 /help, goes to the call line (op "chat-sessions") after each change, so a phone can catch up with the computer off;
 the call line keeps each session's last 50 messages (worker.js). calls.chat_sessions off: everything is "main" again
 and the session ops are refused (the sessions and their context stay until it's back on).
+
+(0.10.0) A session may belong to one project (core/projectspace.py): `project` is its slug, set when the chat is made
+(session.new with `project`) or later (session.project, "" clears it). The request of a chat in a project is told the
+project's instructions, memory and files and has its tools; chats are listed with `project` and `project_title`
+(both "" for a chat in none, and with projects.chat.on off, when a project chat is a normal chat again). The app
+changes for it come in 0.10.1; the field is in the protocol already.
 
 The protocol is in docs/wiki/dev/calls-and-phone.md ("The chat's protocol")."""
 
@@ -124,7 +130,24 @@ class Sessions:
             rows = [r for r in rows if r["id"] != DESK]
         rows.sort(key=lambda r: (r["id"] != MAIN, not r.get("pinned"), -int(r.get("updated") or 0)))
         keys = ("id", "title", "created", "updated", "pinned", "last", "read")
-        return [{k: r.get(k, "" if k in ("title", "last", "read") else 0) for k in keys} for r in rows]
+        out = [{k: r.get(k, "" if k in ("title", "last", "read") else 0) for k in keys} for r in rows]
+        titles = self._project_titles() if any(r.get("project") for r in rows) else {}
+        for o, r in zip(out, rows, strict=True):  # (0.10.0) the project a chat belongs to, "" for none
+            slug = str(r.get("project") or "")
+            o["project"] = slug if slug in titles else ""
+            o["project_title"] = titles.get(slug, "")
+        return out
+
+    def _project_titles(self) -> dict[str, str]:
+        """slug -> title of the projects chats may be in; {} with projects.chat.on off."""
+        from kurooto.core import projectspace
+
+        if not projectspace.on(self.app):
+            return {}
+        try:
+            return {k: v["title"] for k, v in projectspace.projects(self.app).items()}
+        except Exception:
+            return {}
 
     def commands(self) -> list[dict]:
         """The commands the "/" list offers, as Telegram's menu has them (/help, each feature's that's on, skills)."""
@@ -195,9 +218,24 @@ class Sessions:
             self.push()
         return new
 
-    def new(self, sid: str, title: str = "") -> tuple[bool, str]:
+    def valid_project(self, project: str) -> tuple[str, str]:
+        """(the slug, "") for a project a chat may be in, or ("", why not). "" asks for none."""
+        project = str(project or "").strip()
+        if not project:
+            return "", ""
+        from kurooto.core import projectspace
+
+        if not projectspace.on(self.app):
+            return "", "Projects are off (Settings: projects.chat.on)."
+        rec = projectspace.find(self.app, project)
+        return (rec["slug"], "") if rec else ("", f"There's no project {project}.")
+
+    def new(self, sid: str, title: str = "", project: str = "") -> tuple[bool, str]:
         if sid == MAIN or not SID.fullmatch(sid or ""):
             return False, "That isn't a new chat's id."
+        slug, why = self.valid_project(project)
+        if why:
+            return False, why
         with self._lock():
             d = self._load()
             rows = d["sessions"]
@@ -209,6 +247,8 @@ class Sessions:
             title = _clip(title, TITLE_MAX)
             rows[sid] = {"id": sid, "title": title, "created": t, "updated": t, "pinned": False, "last": "",
                          "read": "", "named": "you" if title else ""}  # fmt: skip
+            if slug:
+                rows[sid]["project"] = slug
             self._save(d)
         self.app.events.emit("chat_session", op="new")
         self.push()
@@ -223,6 +263,16 @@ class Sessions:
         if sid == DESK:
             return False, "The Desk chat keeps its name."
         return self._change(sid, {"title": title, "named": "you"}, "Renamed.")
+
+    def set_project(self, sid: str, project: str) -> tuple[bool, str]:
+        """(0.10.0, op session.project) The chat's project, or none with "". The chat keeps its history; its next
+        request is made in that project. Kurooto's own chat is scoped with /project use instead."""
+        if sid == MAIN:
+            return False, "Kurooto's own chat is scoped with /project use <name>."
+        slug, why = self.valid_project(project)
+        if why:
+            return False, why
+        return self._change(sid, {"project": slug}, "In that project." if slug else "Out of its project.")
 
     def pin(self, sid: str, on: bool) -> tuple[bool, str]:
         if sid == MAIN:

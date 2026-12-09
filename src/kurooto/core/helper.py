@@ -182,6 +182,19 @@ class Helper:
         self.app.events.emit("helper_decided", answered=got is not None)
         return got
 
+    def blurb(self, text: str, timeout: float = 20.0) -> str | None:
+        """(0.10.0) One line saying what a text is, from the model here (core/projectspace.py's file summaries), or None
+        when the helper isn't ready or says nothing. Only the local model: never a cloud call for a summary."""
+        if not self.ready() or not str(text or "").strip():
+            return None
+        q = (
+            "Say in one short line (at most 20 words, no quotes) what this file is about.\n\n"
+            f"{str(text)[:1500]}\n\nOne line:"
+        )
+        raw = self._generate(q, 48, timeout)
+        line = " ".join(str(raw or "").split())
+        return line[:160] or None
+
     def classifier(self):
         """For providers/effort.py: the helper's "how hard is this", or None when it isn't ready."""
         if not self.ready():

@@ -606,10 +606,11 @@ a refusal is `{"ok": false, "op", "note"}` with 400 (bad), 403 (not allowed / of
 
 | op | args | answer |
 |---|---|---|
-| `session.new` | `session` (16 hex, made by the phone), `title`? | `{"ok", "op", "session", "note", "sessions": [row…]}`; again with the same id: ok, the same chat |
+| `session.new` | `session` (16 hex, made by the phone), `title`?, `project`? (0.10.0: a project's name or slug) | `{"ok", "op", "session", "note", "sessions": [row…]}`; again with the same id: ok, the same chat. An unknown project, or `projects.chat.on` off, is a 400 and no chat is made |
 | `session.rename` | `session`, `title` (≤ 80) | same; `main` can't be renamed |
 | `session.delete` | `session` | same; `main` can't be deleted. The chat's AI context and its messages here and on the line go; files sent in it stay where they were saved |
 | `session.pin` | `session`, `on` | same |
+| `session.project` | `session`, `project` (a project's name or slug; `""` for none) | same (0.10.0); `main` can't be put in one (Telegram and `main` are scoped with `/project use`); unknown project or `projects.chat.on` off: 400 with the reason. The chat keeps its history; its next request is made in that project |
 | `read` | `session`, `upto` (a message id) | same; the list goes to the line quietly (no notification) |
 | `sync` | — | `{"ok", "op", "kind": "sessions", "srev", "sessions", "commands", "switches"}`, and the line gets the list too |
 | `msg.edit` | `target`, `text` | `{"ok", "op", "msg": message}`; yours only, within 15 minutes, not deleted. The AI isn't asked again |
@@ -652,7 +653,10 @@ ones only, forgotten after 3 hours). Working is sent when a message started an A
 (`job_done`, `job_ended`, `job_cancelled`).
 
 **`kind: "sessions"`**: `{"kind": "sessions", "srev", "sessions": [{"id", "title", "created", "updated", "pinned",
-"last", "read"}], "commands": [{"name", "help"}], "switches"}`. `main` first, then pinned, then latest. `commands` are
+"last", "read", "project", "project_title"}], "commands": [{"name", "help"}], "switches"}`. (0.10.0) `project` is the
+project's slug and `project_title` its name, both `""` for a chat in none, for a project that's gone and for every chat
+while `projects.chat.on` is off (a project chat is a normal chat then); the call line keeps both (`chatSessionsPut`'s
+`clean`, 60 characters each) and gives them back in `GET /chat?sessions=1`. The app doesn't use them yet (0.10.1). `main` first, then pinned, then latest. `commands` are
 Telegram's "/" menu (`/help`, each feature's commands that's on, the core ones, skills), at most 100. Sent to the line
 after every session change (`chat-sessions`); the line pushes `{"kind": "sessions", "srev", "sessions"?, "tags":
 ["stop", "sessions"]}` (the list inline when it's small; never `commands`: fetch `GET /chat?sessions=1`). A `read`

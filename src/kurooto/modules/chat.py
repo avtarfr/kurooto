@@ -100,6 +100,33 @@ class Chat(Module):
             jsave(f, dict(list(rows.items())[-JOBS_KEEP:]))
         return str(rows.get(jid) or ""), self._job_session(jid)
 
+    def _scope_file(self):
+        return self.dir / "job-scope.json"
+
+    def job_scope(self, jid: str) -> str:
+        """(0.10.0) The project a request was made in because the main chat was scoped to it (/project use), or "": its
+        answer ends with "(project: <name>)". Kept on disk like the session: an answer can come after a restart."""
+        return str((jload(self._scope_file(), {}) or {}).get(jid) or "")
+
+    def _project_of(self, msg: Incoming, sid: str) -> tuple[str, bool]:
+        """(0.10.0, projects.chat.on) The project this message is made in: a phone app or dashboard chat's own project
+        (calls/sessions.py), or for Telegram and the app's main chat the one /project use scoped it to (until
+        /project use none, or 2 hours without a message). (slug, scoped by /project use); ("", False) for none. Never a
+        spoken turn, the terminal or the Desk chat."""
+        from kurooto.core import projectspace as ps
+
+        if not ps.on(self.app) or msg.via in ("voice", "terminal", "setup"):
+            return "", False
+        if sid:
+            calls = self.app.modules.get("calls")
+            row = calls.sessions.get(sid) if calls is not None and hasattr(calls, "sessions") else None
+            slug = str((row or {}).get("project") or "")
+            return (slug, False) if slug and slug in ps.projects(self.app) else ("", False)
+        slug = ps.scope(self.app)
+        if slug:
+            ps.touch_scope(self.app)
+        return slug, bool(slug)
+
     def forget_session(self, sid: str) -> None:
         """A phone app chat was deleted: its context goes too."""
         if sid and sid != MAIN:
@@ -196,6 +223,7 @@ class Chat(Module):
                 return said
         title = msg.text.strip()[:80] or (msg.files[0].name if msg.files else "")
         waits = helper is not None and helper.holds() and not helper.here(self._main())  # said here, not again
+        project, scoped = self._project_of(msg, sid)
         jid = self.app.jobs.submit(
             prompt,
             title=title,
@@ -203,8 +231,13 @@ class Chat(Module):
             quiet=quiet,
             offline=waits,
             images=self._pictures(msg.files) or None,
+            **({"project": project} if project else {}),
         )
         msg.job = jid
+        if scoped:
+            rows = jload(self._scope_file(), {}) or {}
+            rows[jid] = project
+            jsave(self._scope_file(), dict(list(rows.items())[-JOBS_KEEP:]))
         self.mine = {*list(self.mine)[-50:], jid}
         if sid:
             self._job_session(jid, sid)

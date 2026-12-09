@@ -547,3 +547,14 @@ def test_kurooto_project_help_and_checks_type_the_same_command(monkeypatch):
     assert cli.main(["project", "checks", "thesis"]) == 0
     assert sent == ["/project help on thesis", "/project help thesis add footnotes to chapter 2",
                     "/project checks thesis make test", "/project checks thesis"]  # fmt: skip
+    sent.clear()
+    assert cli.main(["project", "new", "Ring", "Model"]) == 0
+    assert cli.main(["project", "instructions", "ring", "Be", "terse."]) == 0
+    assert cli.main(["project", "use", "none"]) == 0
+    assert cli.main(["project", "delete", "ring", "--yes"]) == 0
+    assert sent == [
+        "/project new Ring Model",
+        "/project instructions ring Be terse.",
+        "/project use none",
+        "/project delete ring yes",
+    ]  # fmt: skip  (0.10.0: a project's own context)

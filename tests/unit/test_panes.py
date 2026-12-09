@@ -35,6 +35,7 @@ def test_alt_keys_open_the_pages_but_a_terminal_keeps_its_own(page):
     tabs += ("settings", "face")  # 0.8.10: Face presence's page (Alt+E)
     tabs += ("chat",)  # 0.8.14: the Chat page (Alt+H)
     tabs += ("memory",)  # 0.9.0: the Memory page (Alt+U; Alt+M is Study mode)
+    tabs += ("projects",)  # 0.10.0: the Projects page (Alt+G)
     for tab in tabs:
         assert f"{tab}:" in keys, tab
     assert (

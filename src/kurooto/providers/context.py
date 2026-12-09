@@ -198,7 +198,10 @@ def call_context(app: App) -> str:
     return "\n".join(parts)
 
 
-def headless_context(app: App, extra: str = "", lane: str = "you") -> str:
+def headless_context(app: App, extra: str = "", lane: str = "you", bare: bool = False) -> str:
+    """bare (0.10.0, a project chat with its inherit_global off): only the frame, the first lines below (who, the time,
+    where the notes are, how to answer, the tool rules), then `extra`: none of the profile, how-to-help-me, Brain's
+    lines, the persona card or the add-ons' lines."""
     you = app.settings.get("you") or {}
     who = you.get("name") or "the user"
     tz = you.get("timezone") or app.scheduler.tz
@@ -227,6 +230,8 @@ def headless_context(app: App, extra: str = "", lane: str = "you") -> str:
         f"For a question about {app.name} itself (what's on, which AI or model, why something didn't happen), read "
         f"what it's running first: the tool kurooto_self, or the file {app.paths.state / 'reserve' / 'self.md'}.",
     ]
+    if bare:
+        return "\n".join([*lines, extra] if extra else lines)
     for part in (profile_part(app), help_part(app), not_interested_part(app)):
         if part:
             lines.append(part)

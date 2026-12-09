@@ -175,7 +175,7 @@ is the encrypted profile (`core/profile.py:KEEP`).
 | `jobs/<id>-result.md`, `jobs/told-<brain>-<verdict>` | long answers (kept `privacy.keep_days`); once-an-hour markers | `Jobs._deliver`, `Jobs._problem` |
 | `calm.db` | SQLite, table `sent`, kept 45 days (`text`/`title` only `privacy.keep_days`) | `core/calm.py:Calm` |
 | `calm.json`, `calm-undo.json` | bundle day and suggestion state; undo records | `Calm` |
-| `ledger.db` | SQLite, tables `rows` (kind, sub, at, upd, src, h, `blob` = AES-GCM sealed JSON), `seen`, `forgot` (WAL, 0600): the memory ledger, encrypted; gists, threads, rows read from notes. Not backed up unless `backups.memory` | `core/ledger.py:Ledger` |
+| `ledger.db` | SQLite, tables `rows` (kind, sub, at, upd, src, h, `blob` = AES-GCM sealed JSON, and since 0.10.0 `project`: "" for a row that belongs to no project, else the project's slug; kind `pmem` is a project's memory), `seen`, `forgot` (WAL, 0600): the memory ledger, encrypted; gists, threads, rows read from notes. Not backed up unless `backups.memory` | `core/ledger.py:Ledger` |
 | `gists.jsonl` | (0.5.17 only) the gists before the ledger; moved into it and removed on first use | `core/gists.py:_move` |
 | `dream-policy.json` | the day of the last tuning round and the last 30 decisions with their replay scores | `core/policy.py:tune` |
 | `dream-tuning.json` | Dream RSI part three: the day of the last night round, the last 60 decisions (every area's, with mirrors of applied message changes), outcomes per kind of change, the skill proposal | `core/tuning.py:night` |
@@ -187,6 +187,7 @@ is the encrypted profile (`core/profile.py:KEEP`).
 | `rhythm.json` | usual quiet hours, the last learned change and its Undo, lighter-day and absence marks, quiet week | `core/rhythm.py:Rhythm` |
 | `repair.json` | two-readings questions waiting for a tap (20, for 24 h) | `core/repair.py` |
 | `meetings.json` | minutes requests and their action-item offers (60; your words kept 2 days, for Not about the meeting), weekly briefs sent | `core/meetings.py` |
+| `projects/<slug>.json`, `projects/_use.json`, `projects/cache/<slug>/`, `projects/trash/` | (0.10.0) a project's own context: title, `settings` (`inherit_global`, `memory_auto`), the file index (`name`, `where` notes or files, `size`, `kind`, `summary`, `added`, `pinned`, `sensitive`), `links` (`path`, `label`), `trash` (a removed file's entry and where it waits, 30 days) and `ins` (the kept previous instructions and a hash of what Kurooto wrote); `_use.json` is `/project use`'s `{project, at}`; `cache/` the text read out of PDFs and office files; `trash/` a notes copy of a removed file, and a removed project's state | `core/projectspace.py` |
 | `repo-projects.json` | projects set up from repositories: `repos` by key (address or folder, the copy's folder, commit, tags, the rules' and the AI's summary, `pieces` = inferred ids, files' text hashes, graph item keys, milestones offered), `offers` (Set it up / Not now, 3 days) | `core/repoproject.py` |
 | `events.jsonl`, `events.jsonl.1` | JSON lines, append-only; past 10 MB it moves to `.1` (replacing the one before) | `core/events.py:Events` |
 | `focus-queue.jsonl` | JSON lines: messages held during focus | `core/notify.py:Notifier` |
@@ -543,7 +544,7 @@ Event kinds that something reads (not just the feed):
 Other kinds, by area (shown in the feed and counted by retro): lifecycle `started`, `stopped`, `module_failed`,
 `commands_failed`, `upgraded`, `brain_retired`, `claude_account_added`, `claude_account_removed`; jobs `job_queued`, `job_crashed`, `job_deferred`, `job_cancelled`,
 `job_ended`, `job_then_failed`, `jobs_failed`, `tool_used`, `tool_failed`, `tools_failed`, `note_written`,
-`quota_limit`, `quota_back`, `quota_reserve`, `agy_tools`; messages `notified`, `notify_queued`, `notify_failed`,
+`quota_limit`, `quota_back`, `quota_reserve`, `agy_tools`; projects (0.10.0, counts and a reason only, never a name or text) `project_file_added`, `project_file_removed`, `project_instructions`, `project_memory_kept`, `project_memory_forgotten`, `project_deleted`, `project_note_failed`, `project_context_failed`; messages `notified`, `notify_queued`, `notify_failed`,
 `notify_delayed`, `calm_*`, `rhythm_*`, `keep_asked`, `keep_answer`, `keep_failed`, `presence_online`, `presence_offline`, `question_hook_failed`, `question_hook_missing`;
 power `power_pause`, `power_resume`, `power_off`; health `health_checked`, `health_fixed`, `health_told`,
 `health_failed`, `fixme`; updates `update_found`, `update_waiting`, `update_held`, `update_yanked`, `update_check_failed`,

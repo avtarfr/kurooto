@@ -1083,11 +1083,18 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
+| `projects.chat.on` | `true` | A project's chats get its own instructions, files and memory (/project new, /project use, the Projects page). ([guide](wiki/user/settings-guide.md#projectschaton)) |
 | `projects.check_timeout_s` | `300` | Seconds a project check may run before it's stopped. ([guide](wiki/user/settings-guide.md#projectschecktimeouts)) |
 | `projects.checks` | `{}` | A command that checks a project (its tests, a LaTeX build), run after the AI's changes. ([guide](wiki/user/settings-guide.md#projectschecks)) |
 | `projects.effort` | `"high"` | How hard your AI thinks about project work. ([guide](wiki/user/settings-guide.md#projectseffort)) |
+| `projects.files_to_notes` | `"text"` | Where a project's text files go: your notes (small ones), or only the files folder. ([guide](wiki/user/settings-guide.md#projectsfilestonotes)) |
 | `projects.folders` | `{}` | More project folders of yours, by name. ([guide](wiki/user/settings-guide.md#projectsfolders)) |
 | `projects.help` | `[]` | The projects your AI may help with (none until you say so). ([guide](wiki/user/settings-guide.md#projectshelp)) |
+| `projects.inline_chars` | `24000` | A project's files go into each request in full while they fit this many characters; the rest is listed. ([guide](wiki/user/settings-guide.md#projectsinlinechars)) |
+| `projects.instructions_chars` | `6000` | At most this many characters of a project's instructions go with each request. ([guide](wiki/user/settings-guide.md#projectsinstructionschars)) |
+| `projects.memory.budget_chars` | `2000` | At most this many characters of a project's memory go with each request. ([guide](wiki/user/settings-guide.md#projectsmemorybudgetchars)) |
+| `projects.memory.on` | `true` | Projects keep their own memory lines (what the AI kept for them, or you added). ([guide](wiki/user/settings-guide.md#projectsmemoryon)) |
+| `projects.notes_file_kb` | `512` | A text file bigger than this many KB stays in the files folder, not your notes. ([guide](wiki/user/settings-guide.md#projectsnotesfilekb)) |
 
 ### `proposals`
 

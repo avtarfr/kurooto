@@ -260,12 +260,13 @@ class Jobs:
             ("images", "text"),
             ("scratch", "text"),
             ("yield_until", "real"),
+            ("project", "text"),
         ):
             if col not in have:  # the lane; the agent program running it; the last sign of life; a try's deadline;
                 # the AI it was pinned to; the run receipt; what picked its effort and your words when you said its
                 # answer missed (both for Dream RSI part three, core/tuning.py); when it first waited for the
                 # internet, and until when (core/helper.py); the model that answered; pictures it looks at (a JSON
-                # list of paths)
+                # list of paths); (0.10.0) the project a request was made in (core/projectspace.py)
                 self._db.execute(f"alter table jobs add column {col} {kind}")
         self._stops: dict[str, threading.Event] = {}  # job -> set when it's cancelled or ended by the watchdog
         self._following: set[str] = set()  # jobs whose follow-up (then_action) is running in this process now
@@ -293,6 +294,7 @@ class Jobs:
         images: list | None = None,
         scratch: str | None = None,
         audience: str = "",
+        project: str = "",
     ) -> str:
         """Queue an AI request. background=True: work nobody is waiting for, which waits for the charger when the
         laptop is on battery. text_only=True: the answer is just text (agent programs are told to use no tools).
@@ -306,7 +308,9 @@ class Jobs:
         for agent programs, which open them.
         scratch: the id of the scratch folder it works in (core/scratch.py): it may write there and nowhere else.
         audience: "guest" (Voice ID: someone else's voice, core/guest.py): a sealed run with none of your data, no
-        tools, no MCP, an empty working folder and a guest context; "" is you."""
+        tools, no MCP, an empty working folder and a guest context; "" is you.
+        project: (0.10.0) the slug of the project this request is made in (modules/chat.py): it gets that project's
+        instructions, memory and files and its tools (core/projectspace.py); never for a guest."""
         opts = getattr(_TURN, "opts", None)
         if opts is not None and "jid" not in opts:  # (turn_options) the first request queued on this thread only
             brain = opts.get("brain") or brain
@@ -326,8 +330,8 @@ class Jobs:
         with self._lock:
             self._db.execute(
                 "insert into jobs(id,title,prompt,effort_req,status,reply_to,quiet,created,then_action,then_payload,"
-                "background,text_only,why,lane,brain_req,held,held_until,images,scratch,audience) "
-                "values(?,?,?,?, 'queued',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "background,text_only,why,lane,brain_req,held,held_until,images,scratch,audience,project) "
+                "values(?,?,?,?, 'queued',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     jid,
                     (title or prompt_clean.split("\n")[0])[:80],
@@ -348,6 +352,7 @@ class Jobs:
                     json.dumps([str(p) for p in images]) if images else None,
                     scratch,
                     "guest" if audience == "guest" else "",
+                    "" if audience == "guest" else str(project or ""),
                 ),
             )
         self.app.events.emit("job_queued", job=jid, chars=len(prompt_clean), lane=lane)
@@ -406,6 +411,13 @@ class Jobs:
                 (str(jid),),
             )
         return True
+
+    def project_of(self, jid: str | None) -> str:
+        """(0.10.0) The slug of the project this request was made in (core/projectspace.py), or ""."""
+        if not jid:
+            return ""
+        row = self._read("select project from jobs where id=?", (str(jid),))
+        return (row[0] if row else "") or ""
 
     def scratch_of(self, jid: str) -> str | None:
         """The scratch folder this request works in (core/scratch.py), or None."""
@@ -722,6 +734,20 @@ class Jobs:
             self.hooks.pop(jid, None)
             self.poke()
 
+    def _project(self, job: Job) -> dict | None:
+        """(0.10.0) What a request made in a project is told and may read (core/projectspace.py:for_job), or None: not
+        in a project, projects.chat.on off, or something went wrong (never at the cost of the request)."""
+        slug = self.project_of(job.id)
+        if not slug:
+            return None
+        try:
+            from kurooto.core import projectspace
+
+            return projectspace.for_job(self.app, job, slug)
+        except Exception as e:
+            self.app.events.emit("project_context_failed", job=job.id, error=f"{type(e).__name__}: {e}"[:200])
+            return None
+
     def _run(self, jid: str) -> None:
         job = self.get(jid)
         stop = self._stops.get(jid) or threading.Event()
@@ -764,6 +790,7 @@ class Jobs:
         text_only = bool(text_only)
         from kurooto.core import assembler, scratch, selfdoc  # what's remembered that your message refers to
 
+        proj = None
         if guest:  # (voice id) none of your memory, notes, profile, tools or scratch; an empty folder
             sc, tools, text_only, pics = None, [], True, None
             memory, self.recalled[jid] = "", 0
@@ -771,10 +798,15 @@ class Jobs:
         else:
             sc = scratch.for_job(self.app, jid)
             sc = sc if sc is not None and not sc.lazy else None  # a change request: it writes in its scratch folder
-            memory, self.recalled[jid] = assembler.for_request(self.app, job)
+            proj = self._project(job)  # (0.10.0) made in a project: its instructions, memory and files
+            if proj is not None and not proj["inherit"]:  # its own context only: no recall of the rest
+                memory, self.recalled[jid] = "", 0
+            else:
+                memory, self.recalled[jid] = assembler.for_request(self.app, job)
             extra = "\n\n".join(
                 x
                 for x in (
+                    proj["block"] if proj is not None else "",
                     memory,
                     selfdoc.for_request(self.app, job.prompt),
                     scratch.context(self.app, sc) if sc else "",
@@ -787,9 +819,13 @@ class Jobs:
             title=job.title,
             cwd=guest_folder(self.app) if guest else sc.work if sc is not None else self.app.workspace,
             scratch=sc.work if sc is not None else None,
-            reads=[sc.src] if sc is not None else [],
+            reads=[sc.src] if sc is not None else (proj["reads"] if proj is not None else []),
             timeout_s=minutes * 60,
-            context=guest_context(self.app) if guest else headless_context(self.app, extra, lane=job.lane or "you"),
+            context=guest_context(self.app)
+            if guest
+            else headless_context(
+                self.app, extra, lane=job.lane or "you", bare=proj is not None and not proj["inherit"]
+            ),
             tools=[] if text_only else tools,  # text-only work gets no tools (and agent programs no MCP)
             run_tool=(lambda name, args: "Not allowed.")
             if guest
@@ -1284,6 +1320,16 @@ class Jobs:
         reply_to = int(job.reply_to) if job.reply_to and job.reply_to.isdigit() else job.reply_to
         cases = self.app.modules.get("cases") if self.app.is_on("cases") else None  # (wrong) a Wrong button on it
         buttons = cases.answer_buttons(job.id) if cases is not None else None
+        if result.ok:  # (0.10.0) a project request: what it kept for the project (Undo) and, scoped, its name
+            try:
+                from kurooto.core import projectspace
+
+                foot, undo = projectspace.footer(self.app, job)
+            except Exception:
+                foot, undo = "", []
+            if foot:
+                body = f"{body}\n\n{foot}"
+                buttons = [*(buttons or []), *undo] or None
         tail = self.receipt(job.id) or None  # the run receipt, last (Telegram shows it in italics)
         end = f"\n\n{tail}" if tail else ""
         if len(body) > LONG:

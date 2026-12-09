@@ -17,10 +17,12 @@ and gets a picture as a picture (modules/chat.py: Task.images). Limits as Telegr
 a message. A picture is told by its first bytes, not its name: it's saved with the suffix of what it really is, and a
 file named like a picture that isn't one is refused.
 
-GET chat: {on, name, sessions (with unread), working, waiting, switches, attach}. GET chat/thread?session=ID:
+GET chat: {on, name, sessions (with unread and, 0.10.0, project and project_title), working, waiting, switches, attach,
+projects: [{slug, title}] (the projects a chat can be in; none with projects.chat.on off)}. GET chat/thread?session=ID:
 {session, msgs}. POST chat/send {session, text, reply?, files?: [id]}, chat/upload {part, parts, size, name, data
 (base64), id (after the first part)}, chat/button {msg, n}, chat/answer {item, answer | button | dismiss}, chat/op
-{op, ...} (the app's session and message ops: read, session.new / rename / delete / pin, msg.edit / delete / pin)."""
+{op, ...} (the app's session and message ops: read, session.new / rename / delete / pin / project, msg.edit / delete /
+pin; session.new takes `project`, session.project sets or clears one)."""
 
 from __future__ import annotations
 
@@ -65,6 +67,19 @@ def _calls(app: App):
     return calls, None
 
 
+def _projects(app: App) -> list[dict]:
+    """(0.10.0) The projects a chat can be in, for the page's pickers: [{slug, title}]; none with projects off."""
+    from kurooto.core import projectspace
+
+    if not projectspace.on(app):
+        return []
+    try:
+        rows = sorted(projectspace.projects(app).values(), key=lambda r: r["title"].lower())
+        return [{"slug": r["slug"], "title": r["title"]} for r in rows]
+    except Exception:
+        return []
+
+
 def unread(msgs: list[dict], read: str) -> int:
     """Kurooto's messages after the last one read (the session's "read": the id the app or this page marked)."""
     ids = [m.get("id") for m in msgs]
@@ -95,6 +110,7 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "waiting": calls.phone.inbox()["items"],
         "switches": ss.message(commands=False)["switches"],
         "attach": {"on": attach_on(app), "max": FILE_MAX, "count": FILES_MAX, "part": PART},
+        "projects": _projects(app),
     }
 
 

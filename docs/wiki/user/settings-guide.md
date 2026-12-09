@@ -40,7 +40,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Notes brain (GBrain)](#notes-brain-gbrain): 19 settings
 - [Concept graph](#concept-graph): 27 settings
 - [Google: Classroom, Gmail, Calendar and Drive](#google-classroom-gmail-calendar-and-drive): 54 settings
-- [Research, projects and proposals](#research-projects-and-proposals): 48 settings
+- [Research, projects and proposals](#research-projects-and-proposals): 55 settings
 - [Teaching Kurooto and what it remembers](#teaching-kurooto-and-what-it-remembers): 68 settings
 - [Brain](#brain): 160 settings
 - [Voice and voice notes](#voice-and-voice-notes): 117 settings
@@ -4981,6 +4981,91 @@ How hard your AI thinks about project work.
 - **Values:** One of: `low`; `medium`; `high`; `auto`. **Default:** `high`.
 - **When to change it:** Lower it to spend less of your AI's limit on project help.
 - **Depends on:** Help with your project.
+
+### `projects.chat.on`
+
+A project's chats get its own instructions, files and memory (/project new, /project use, the Projects page).
+
+A project is a place with its own system prompt (instructions.md in your notes), its own files, its own memory and its
+own chats, on top of what Kurooto already tells your AI. A chat in a project, or the main chat after `/project use
+<name>`, sends that project's context with each request, and the AI gets search_project, read_project_file and
+remember_in_project there only. Off, a project's chat is a normal chat again: no project parts and none of those tools.
+The project's files, notes and memory stay where they are.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you don't use projects, or to make every chat plain again for a while.
+- **Costs and what leaves this computer:** A project's instructions, memory lines and files go to the AI you picked, in
+  requests made in that project only; nothing else leaves this computer. Guests never get any of it.
+- **Depends on:** Nothing: core. Chats in a project on the phone need Phone calls.
+
+### `projects.files_to_notes`
+
+Where a project's text files go: your notes (small ones), or only the files folder.
+
+- **Values:** `text` (a .md, .txt, .tex, .bib, .csv or source file up to `projects.notes_file_kb` goes in your notes,
+  under the project's `files/` folder) or `none` (everything stays in the files folder on this computer). **Default:**
+  `text`.
+- **When to change it:** Set `none` if you don't want project files in your notes or their sync. A file that looks like
+  it holds a health, money or password detail never goes to your notes, whatever this says.
+- **Costs and what leaves this computer:** Nothing leaves. In your notes they sync with the notes if you sync them.
+- **Depends on:** `projects.chat.on`.
+
+### `projects.notes_file_kb`
+
+A text file bigger than this many KB stays in the files folder, not your notes.
+
+- **Values:** A whole number. **Default:** `512`.
+- **When to change it:** Raise it to keep bigger text files in your notes; lower it to keep the notes light.
+- **Costs and what leaves this computer:** Nothing leaves.
+- **Depends on:** `projects.chat.on`, and `projects.files_to_notes` set to `text`.
+
+### `projects.inline_chars`
+
+A project's files go into each request in full while they fit this many characters; the rest is listed.
+
+Pinned files first, then the smallest text files. Every other file is listed with its name, size and one-line summary,
+and the AI reads on with search_project and read_project_file.
+
+- **Values:** A whole number. **Default:** `24000`.
+- **When to change it:** Lower it to spend less of your AI's limit on each request; raise it for a project of a few
+  small files you want always in view.
+- **Costs and what leaves this computer:** These characters go with every request made in the project, to the AI you
+  picked.
+- **Depends on:** `projects.chat.on`.
+
+### `projects.instructions_chars`
+
+At most this many characters of a project's instructions go with each request.
+
+- **Values:** A whole number. **Default:** `6000`.
+- **When to change it:** Raise it if your instructions are long; the rest of the file is left out with a note.
+- **Costs and what leaves this computer:** These characters go with every request made in the project.
+- **Depends on:** `projects.chat.on`.
+
+### `projects.memory.on`
+
+Projects keep their own memory lines (what the AI kept for them, or you added).
+
+A line is stored in the encrypted memory ledger, tagged with its project, never in your notes and never synced; health,
+money and password details are never kept. Off: no project memory is read, kept or offered, and the AI gets no
+remember_in_project tool. The lines stay where they are.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep every project to its instructions and files.
+- **Costs and what leaves this computer:** A project's lines go with requests made in that project, to the AI you
+  picked.
+- **Depends on:** `projects.chat.on`.
+
+### `projects.memory.budget_chars`
+
+At most this many characters of a project's memory go with each request.
+
+The lines that share words with your message first, then the newest.
+
+- **Values:** A whole number. **Default:** `2000`.
+- **When to change it:** Raise it for a project with a lot of kept decisions; lower it to keep requests short.
+- **Costs and what leaves this computer:** These characters go with every request made in the project.
+- **Depends on:** `projects.memory.on`.
 
 ### `proposals.notes_edits`
 

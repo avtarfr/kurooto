@@ -9,7 +9,7 @@
 // message (chat/upload, then chat/send's files) and reach the AI as a file sent from the phone does.
 "use strict";
 (function () {
-  const S = { body: null, api: null, opts: {}, list: null, sid: "main", msgs: [], reply: null, note: "", busy: false, timer: 0, readAt: "", files: [] };
+  const S = { body: null, api: null, opts: {}, list: null, sid: "main", msgs: [], reply: null, note: "", busy: false, timer: 0, readAt: "", files: [], newProject: "" };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // .cp .log undoes style.css's .log (a 180 px box): the messages fill the page, the box to write in at its foot
   const CSS = `.cp{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:14px;height:100%;min-height:420px}
@@ -21,6 +21,7 @@
   .cp .ss .ln{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cp .ss .un{background:var(--accent);color:var(--accent-contrast);border-radius:9px;padding:0 6px;font-size:11px;font-weight:600}
   .cp .ss .wk{color:var(--accent-text);font-size:11px}.cp .ss .new{margin-top:6px}
+  .cp .ss select.np,.cp .hd select.pj{font:inherit;font-size:12px;max-width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));border-radius:6px;padding:3px 4px}
   .cp .th{display:flex;flex-direction:column;min-width:0;min-height:0}
   .cp .hd{display:flex;gap:8px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--rule,var(--line))}
   .cp .hd b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp .hd .d{font-size:12px}
@@ -74,7 +75,7 @@
     S.body = body; S.api = api; S.opts = opts || {}; S.reply = null; S.note = "";
     try { S.sid = localStorage.getItem("kurooto.chat.session") || "main"; } catch { S.sid = "main"; }
     if (!document.getElementById("chat-css")) { const st = document.createElement("style"); st.id = "chat-css"; st.textContent = CSS; document.head.appendChild(st); }
-    body.onclick = click; body.onsubmit = submit; body.onchange = picked;
+    body.onclick = click; body.onsubmit = submit; body.onchange = (e) => { if (!projectPicked(e)) picked(e); };
     body.innerHTML = '<p class="d">Loading the chat…</p>';
     load(true);
   }
@@ -108,9 +109,11 @@
   // -------------------------------------------------------------------------------------------- render
   function sessionsHtml() {
     const L = S.list, working = new Set(L.working || []);
-    const rows = L.sessions.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${esc(r.last || "")}</span></button>`).join("");
+    const rows = L.sessions.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.project_title ? `${esc(r.project_title)} · ` : ""}${esc(r.last || "")}</span></button>`).join("");
     const canNew = L.switches && L.switches.chat_sessions !== false;
-    return `<nav class="ss" aria-label="chats">${rows}${canNew ? '<button class="new" data-new="1">+ new chat</button>' : ""}</nav>`;
+    const projs = L.projects || []; // (0.10.0) a new chat can start in a project
+    const pick = canNew && projs.length ? `<select class="np" data-newproj="1" aria-label="Project for a new chat" title="Start the new chat in a project (its instructions, memory and files)"><option value="">no project</option>${projs.map((p) => `<option value="${esc(p.slug)}"${p.slug === S.newProject ? " selected" : ""}>${esc(p.title)}</option>`).join("")}</select>` : "";
+    return `<nav class="ss" aria-label="chats">${rows}${canNew ? '<button class="new" data-new="1">+ new chat</button>' : ""}${pick}</nav>`;
   }
   function waitingHtml() {
     const items = (S.list && S.list.waiting) || [];
@@ -160,9 +163,11 @@
     const ta = S.body.querySelector(".cp textarea"), draft = ta ? ta.value : "", focused = ta && document.activeElement === ta;
     const s = session() || { id: "main", title: S.list.name };
     const own = s.id !== "main" && S.list.switches && S.list.switches.chat_sessions !== false;
-    const tools = own ? `<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "";
+    const projs = (S.list.projects || []);
+    const pj = own && projs.length ? `<select class="pj" data-proj="1" aria-label="This chat's project" title="Which project this chat works in">${["", ...projs.map((p) => p.slug)].map((v) => `<option value="${esc(v)}"${(s.project || "") === v ? " selected" : ""}>${v ? esc((projs.find((p) => p.slug === v) || {}).title) : "no project"}</option>`).join("")}</select>` : "";
+    const tools = own ? `${pj}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "";
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
-    S.body.innerHTML = `<div class="cp">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">the same chat as the phone app</span>${tools}</div>${waitingHtml()}
+    S.body.innerHTML = `<div class="cp">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
       <div class="in">${re ? `<div class="re"><span>replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}${trayHtml()}
       <form>${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files on the page)" aria-label="Attach pictures or files">${CLIP}</button>` : ""}<textarea rows="2" aria-label="Write to ${esc(S.list.name)}" placeholder="Write to ${esc(S.list.name)}: Enter sends, Shift+Enter a new line"></textarea><button class="primary" type="submit">Send</button></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div></div>`;
@@ -274,6 +279,16 @@
     add([...e.dataTransfer.files]);
   });
 
+  // (0.10.0) the pickers: which project the next new chat starts in, and which one the open chat works in
+  function projectPicked(e) {
+    const t = e.target; if (!t.matches) return false;
+    if (t.matches(".cp select.np")) { S.newProject = t.value; return true; }
+    if (t.matches(".cp select.pj")) {
+      S.api("chat/op", { op: "session.project", session: S.sid, project: t.value }).then((r) => { say(r.note || "", !r.ok); if (r.sessions && S.list) S.list.sessions = r.sessions.map((x) => ({ ...((S.list.sessions || []).find((y) => y.id === x.id) || {}), ...x })); render(); });
+      return true;
+    }
+    return false;
+  }
   function upsert(m) {
     if (!m || !m.id || (m.session || "main") !== S.sid) return false;
     const i = S.msgs.findIndex((x) => x.id === m.id);
@@ -300,7 +315,7 @@
       const r = await S.api("chat/answer", { item: d.wreply, answer: text.trim() }); say(r.note || "", !r.ok); load(false); return;
     }
     if (d.new) {
-      const sid = newId(), r = await S.api("chat/op", { op: "session.new", session: sid });
+      const sid = newId(), r = await S.api("chat/op", { op: "session.new", session: sid, ...(S.newProject ? { project: S.newProject } : {}) });
       if (!r.ok) { say(r.note || "No new chat.", true); return; }
       S.list.sessions = r.sessions || S.list.sessions; await openThread(sid); S.body.querySelector(".cp textarea").focus(); return;
     }

@@ -74,7 +74,11 @@ CORE: tuple[tuple[tuple[str, ...], str], ...] = (
         "your projects: /project lists them; /project add <github address | folder> [as <name>] sets one up from its "
         "repository, /project update <name>; /project help on|off <name>, /project help <name> <what to do> (a "
         'proposal comes back), /project checks <name> <command>|off; also "set up my project from '
-        'github.com/owner/name", "help with my thesis: fix the failing test"',
+        'github.com/owner/name", "help with my thesis: fix the failing test". A project has its own context too: '
+        "/project new <name>, /project instructions <name> [text] (its system prompt), /project add <name> as a reply "
+        "to a file, /project files <name>, /project link <name> <folder> (read in place), /project memory <name>, "
+        "/project use <name> | none (this chat works in it), /project settings <name>, /project remove <name> <file>, "
+        "/project delete <name>; the dashboard's Projects page does the same",
     ),
 )
 SYNC = (("sync",), "sync everything that's on (Classroom, calendar, research, notes brain)")  # while Notes sync is off

@@ -268,6 +268,10 @@ class Api:
 
         if path in chat_api.GETS:
             return chat_api.get(self.app, path, q)
+        from kurooto.web import projects_api  # the Projects page (projects.chat.on, 0.10.0)
+
+        if path in projects_api.GETS:
+            return projects_api.get(self.app, path, q)
         if path == "addons":  # the add-ons by link, their cards and what's kept for Undo (core/addons.py)
             return 200, self._addons()
         if path == "body":  # Brain's body map for the dashboard (mind/stimulation.py, 0.8.8): plain numbers only
@@ -485,6 +489,10 @@ class Api:
 
         if path in chat_api.POSTS:
             return chat_api.post(self.app, path, b)
+        from kurooto.web import projects_api
+
+        if path in projects_api.POSTS:
+            return projects_api.post(self.app, path, b)
         if path.startswith("addons/"):  # Features → Add-ons by link, `kurooto addons` (core/addons.py)
             return self._addons_post(path[len("addons/") :], b)
         if path == "brain/console":  # (0.9.0) Wrong / Forget on a row of the model of you (mind/tom/prefs.py)

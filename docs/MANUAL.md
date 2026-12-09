@@ -1152,6 +1152,59 @@ help per project: none can until you say so.
 *Turn it off:* Features → Help with your project, or `/project help off <name>` for one. *Leaves your computer:* the
 files the AI needs from the project go to the AI you picked, as any request does; nothing is pushed or sent.
 
+### Projects with their own context
+A project is a place with its own instructions (a system prompt), files, memory and chats, on top of everything
+Kurooto already tells your AI, like the "Projects" of the AI chat apps (0.10.0). One concept with the projects above: a
+repository is optional. On by default (`projects.chat.on`), and invisible until you make one. User guide:
+[Projects](wiki/user/projects.md).
+
+- **Make and fill one:** `/project new <name>`; `/project instructions <name> [text]` (no text shows them; `clear`
+  empties them); a file as a reply to `/project add <name>` (or sent with it as its caption; `/project add <github
+  address | folder>` still sets a repository up); `/project link <name> <folder>` reads a folder in place (only inside
+  the places the AI may read); `/project pin|unpin|remove <name> <file>`; `/project files <name>`; `/project memory
+  <name>`; `/project settings <name> [inherit on|off] [memory on|off]`; `/project delete <name>`. The dashboard's
+  **Projects** page (Alt+G) does all of it, with a drop zone for files.
+- **Where things are:** the instructions are `instructions.md` in the project's folder in your notes (the layout's
+  "project" place: `projects/<slug>/` in the zettelkasten layout, `research/<slug>/` in the default one), yours to edit
+  anywhere; Kurooto writes it only from the command or the editor and keeps the previous version beside it
+  (`instructions-<date>-<time>.md`, the last 5). Text files up to `projects.notes_file_kb` (512 KB) go in the notes under
+  `files/`, and the project note (`index.md`) gets only Kurooto's block listing them. PDFs, pictures, office files and big
+  text files go to the files folder's "project" place (on this computer only, never synced), or with no files folder to
+  `<data>/projects/<slug>/files/`. A text file whose name or first 4 KB look like a health, money or password detail goes
+  to the files folder, never the notes, and it isn't put into a request by itself. `projects.files_to_notes` = `none`
+  keeps every file in the files folder. Memory is rows of the encrypted ledger (kind `pmem`, tagged with the project):
+  never in the notes, never synced, seen by no request outside the project. Metadata (title, switches, the file index, links,
+  the trash) is `<state>/projects/<slug>.json`.
+- **What a project's chat tells your AI,** in order: the global context (or, with `inherit_global` off, only its first
+  lines: who you are, the time, the rules); `[Project: <name>]` and the instructions (`projects.instructions_chars`, 6000);
+  its memory, the lines sharing words with your message first (`projects.memory.budget_chars`, 2000); its files: pinned
+  ones then the smallest text files in full while they fit `projects.inline_chars` (24000), every other file listed with
+  kind, size and a one-line summary (the offline helper's model when it's ready, else the first heading or line: never a
+  cloud request); then Kurooto's usual recall (only with inherit on) and the chat's history.
+- **Tools, only in a project's requests:** `search_project` (BM25 over the project's text files and linked folders; PDFs
+  through the PDF reader, their text kept in state), `read_project_file` (a project file or a linked one, never
+  anything else) and, while `projects.memory.on` and the project's `memory_auto` are on, `remember_in_project`. A line
+  it keeps is said once under the reply ("Kept for <project>: ...") with **Undo**; health, money and password details are
+  never kept. Every brain works: agent programs over MCP (the project's folders are also their read roots), API brains
+  through Kurooto's own tool loop.
+- **Chats:** a phone app or dashboard chat can belong to one project (`session.new` with `project`, `session.project`;
+  the list carries `project` and `project_title`); `/project use <name>` scopes Telegram and the app's own chat to it
+  until `/project use none` or 2 hours without a message, and each reply then ends `(project: <name>)`. Calls and desk
+  voice don't use projects.
+- **Never without a tap:** removing a file (typed `/project remove`, or the page's Remove) or a project (`/project
+  delete`: **Remove it** / **Keep it**) is a tap (`data.delete`). Files wait 30 days in a `.trash` (the files folder's
+  copy beside the project's files, a notes copy in Kurooto's state) with **Undo**; a removed project keeps your notes as
+  they are and its memory lines are forgotten.
+- Settings (`projects.*`): `chat.on`, `files_to_notes` (text), `notes_file_kb` (512), `inline_chars` (24000),
+  `instructions_chars` (6000), `memory.on`, `memory.budget_chars` (2000); and per project `inherit_global` and
+  `memory_auto` (both on).
+
+*Turn it off:* `projects.chat.on` = false: a project's chat is a normal chat again, with no project parts and none of
+the tools (nothing is deleted); `projects.memory.on` = false for the memory alone. *Undo:* **Undo** under the instructions
+you changed (and `instructions-*.md` beside the file), under a line the AI kept, a removed file (**Undo**, 30 days) or
+a removed project. *Leaves your computer:* the project's instructions, memory and files go to the AI you picked, only
+in requests made in that project; never to a guest, a call or another chat.
+
 ### Skills
 Ready-made instructions for your AI, one command each. Type `/<skill>` and what it's about; the answer comes back as a
 reply, and you can **reply to that answer** to carry on (answer its questions, ask for a change). Files you send with

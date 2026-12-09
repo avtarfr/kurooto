@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.10.0 (unreleased)
+
+- **Projects with their own context** (`projects.chat.on`, on; invisible until you make a project). A project is a place
+  with its own **instructions** (a system prompt: `instructions.md` in your notes, yours to edit anywhere, the previous
+  version kept beside it, Undo), its own **files**, its own **memory** and its own **chats**, on top of everything Kurooto
+  already tells your AI. One concept: the `/project` you had, now with `/project new <name>` (a repository is optional),
+  `instructions`, `files`, `add <name>` (as a reply to a file), `pin`, `remove`, `link`, `unlink`, `memory`, `settings` and
+  `delete`, and `/project use <name>` | `none`, which scopes Telegram and the app's own chat to a project until `none` or
+  two hours without a message, each reply ending `(project: <name>)`.
+- **Where a project's things live:** text (instructions, `.md` `.txt` `.tex` `.bib` `.csv` and source files up to 512 KB,
+  `projects.notes_file_kb`) in your notes under the project's folder, the project note left alone except Kurooto's block
+  listing the files; PDFs, pictures, office files and big text files in your files folder, on this computer only (or Kurooto's
+  own data folder with none); a file that looks like it holds a health, money or password detail never in your notes, and
+  not put into a request by itself; memory in the encrypted ledger (a new `project` column; old rows stay global), never
+  in your notes, never synced. `projects.files_to_notes` = `none` keeps every file out of your notes. A folder can be
+  **linked** (`/project link <name> <folder>`): read in place, never copied, only inside what the AI may read.
+- **What a project's chat tells your AI**, in order: the global context (or, with the project's `inherit_global` off, only
+  the bare frame), the project's instructions (`projects.instructions_chars`, 6000), its memory lines that share words with
+  your message (`projects.memory.budget_chars`, 2000), its files (pinned, then the smallest, in full up to
+  `projects.inline_chars`, 24000; the rest listed with a one-line summary made by the model on this computer or from the first
+  line, never a cloud request), then Kurooto's usual recall and the chat's history. Three tools, only in a project's requests,
+  for every brain: `search_project` (local keyword search, nothing leaves), `read_project_file` (a project file or a linked
+  one, nothing else) and `remember_in_project`. A line it keeps is said once under the reply (`Kept for <project>: ...`) with
+  **Undo**; health, money and password details are never kept (`projects.memory.on`, and per project `memory_auto`).
+- **The dashboard's Projects page** (Alt+G): the list and New project; per project the instructions box, a drop zone for
+  files (pin, remove), linked folders, memory (edit, forget, add), its chats with **New chat here**, and its switches. The
+  Chat page shows a chat's project, changes it, and starts a new chat in one.
+- **Removing a file or a project is a tap** (typed or a button) and waits in a trash for 30 days with **Undo**; a removed
+  project leaves your notes as they are.
+- **Chats carry a project:** `session.new` takes `project`, a new op `session.project` sets or clears it, and the chat list
+  (`chat-sessions`, the call line's `GET /chat?sessions=1`) carries `project` and `project_title`. No phone app change in this
+  version (0.10.1 is app-only); the call line's worker keeps the two fields, so it redeploys with this update.
+- With `projects.chat.on` off a project's chat is a normal chat again: no project parts, none of the tools. A guest's turn,
+  calls and desk voice never get a project.
+
 ## 0.9.4 (2026-10-29)
 
 - **When it's your voice that cut in, it stops** (`voice.listen.barge_owner_stops`, on). A cut-in Voice ID knows is

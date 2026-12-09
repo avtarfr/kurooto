@@ -1,5 +1,8 @@
 # Projects and proposals
 
+(A project can also have its own instructions, files, memory and chats: see [Projects with their own
+context](projects.md). This page is about changes the AI proposes.)
+
 Kurooto's AI may think, draft and write freely, but only in a scratch folder of its own. Every change it wants to make
 to your real files (your notes, a project, one of your skills) comes to you as a **proposal**: a title, a few lines on
 what it changed and why, the files and the diff. Nothing of yours changes until you tap **Apply**.

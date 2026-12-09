@@ -15,6 +15,28 @@ core/proposals.py).
                                      with a time limit and no network; /project checks <name> off; /project checks
                                      <name> shows it and what Kurooto would suggest
 help and checks need this feature on; the rest works without it. `kurooto project ...` types the same (cli.py).
+
+Projects with their own context (0.10.0, projects.chat.on, core/projectspace.py): a project also holds instructions (its
+system prompt), files, memory and chats, like the "Projects" of the AI chat apps; a repository is optional.
+
+    /project new <name>              an empty project
+    /project instructions <name> [text]
+                                     show them; with text, replace them (Undo; "clear" empties them)
+    /project files <name>            its files and linked folders
+    /project add <name>              reply to a file with it (or send the file with it as its caption): the file is
+                                     filed in the project (a text file in your notes, the rest in the files folder);
+                                     /project add <github address | folder> still sets a repository up
+    /project pin|unpin <name> <file> a pinned file goes in full with every request
+    /project remove <name> <file>    take a file out (it waits in a trash for 30 days: Undo)
+    /project link <name> <folder>    read a folder in place, never copied (only inside what the AI may read)
+    /project unlink <name> <folder>
+    /project memory <name>           what was kept for it, each with Forget
+    /project use <name>              this chat (Telegram, the app's own chat) works in that project until /project use
+                                     none, or 2 hours without a message; every reply says (project: <name>)
+    /project settings <name> [inherit on|off] [memory on|off]
+                                     whether it also gets everything Kurooto tells your AI (inherit), and whether the
+                                     AI may keep lines for it by itself (memory)
+    /project delete <name>           remove the project (a tap: Remove it / Keep it; files wait in the trash, Undo)
 Plain words work too: "in my thesis add footnotes to chapter 2 citing refs.bib", "help with my thesis: fix the
 failing test" (this feature's intent), "set up my project from github.com/owner/name" (App.handle, repoproject's).
 The dashboard's Proposals page has the help part.
@@ -38,9 +60,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 from kurooto import providers
-from kurooto.core import proposals, scratch
+from kurooto.core import projectspace, proposals, scratch
 from kurooto.core.config import register_defaults
-from kurooto.modules.base import Incoming, Intent, Module
+from kurooto.modules.base import Answer, Incoming, Intent, Module
 
 register_defaults(
     "projects",
@@ -314,8 +336,17 @@ class Projects(Module):
 USAGE = (
     "/project lists your projects; /project add <github address | folder> [as <name>] sets one up from its repository "
     "(/project update <name> reads it again); /project help on|off <name>, then /project help <name> <what to do>; "
-    "/project checks <name> [<command> | off]"
+    "/project checks <name> [<command> | off]. Each project can also hold its own context: /project new <name>, "
+    "/project instructions <name> [text], /project files <name>, /project add <name> (reply to a file), /project link "
+    "<name> <folder>, /project memory <name>, /project use <name> | none, /project settings <name>, /project pin | "
+    "remove <name> <file>, /project delete <name>"
 )
+CONTEXT_WORDS = (
+    "new", "instructions", "files", "link", "unlink", "memory", "use", "settings", "pin", "unpin", "remove", "delete",
+)  # fmt: skip
+PATHLIKE = re.compile(r"[/\\]|^~|^[A-Za-z]:|github\.com|^git@|^https?:", re.I)
+OFF = "Projects with their own context are off (projects.chat.on in Settings)."
+SHARED_S = 2 * 3600  # /project add with no file named: the last file sent in this chat this recently
 
 
 def command(app, msg: Incoming | None, arg: str) -> str:
@@ -324,8 +355,13 @@ def command(app, msg: Incoming | None, arg: str) -> str:
 
     words = (arg or "").strip()
     first = words.split(None, 1)[0].lower() if words else ""
+    rest = words.split(None, 1)[1].strip() if len(words.split(None, 1)) > 1 else ""
     if first in ("", "list", "ls"):
         return listing(app)
+    if first == "add":  # a reply to a file: filed in a project; an address or a folder: set up from it
+        said = _add_file(app, msg, rest)
+        if said is not None:
+            return said
     if first in ("add", "update", "refresh"):  # set up from (or read again) a repository or a folder
         return repoproject.command(app, words)
     if first in ("help", "checks"):
@@ -338,7 +374,190 @@ def command(app, msg: Incoming | None, arg: str) -> str:
                 "lets the AI help with one."
             )
         return mod.help_cmd(msg, words)
+    if first in CONTEXT_WORDS:
+        if not projectspace.on(app):
+            return OFF
+        return context_cmd(app, first, rest)
     return USAGE
+
+
+def _shared_file(app, msg: Incoming | None) -> list[Path]:
+    """The files a message brings: sent with it, or (none sent) the last one shared in its chat in the last 2 hours."""
+    from kurooto.core.state import jload
+
+    if msg is not None and msg.files:
+        return [Path(f) for f in msg.files if Path(f).is_file()]
+    sid = str(getattr(msg, "session", "") or "main")
+    import time as _t
+
+    rows = [r for r in jload(app.paths.state / "calls" / "shared.json", []) or [] if isinstance(r, dict)]
+    rows = [r for r in rows if (r.get("session") or "main") == sid and _t.time() - float(r.get("at") or 0) < SHARED_S]
+    p = Path(rows[-1]["path"]) if rows and rows[-1].get("path") else None
+    return [p] if p is not None and p.is_file() else []
+
+
+def _add_file(app, msg: Incoming | None, rest: str) -> str | None:
+    """/project add <name> as a file's reply: file it into that project. None when the argument is a repository or a
+    folder (then it's core/repoproject.py's), or names nothing."""
+    target = re.split(r"\s+(?:as|called)\s+", rest, maxsplit=1)[0].strip()
+    if not target or PATHLIKE.search(target):
+        return None
+    rec, tail = projectspace.split_name(app, rest)
+    has_files = bool(msg is not None and msg.files)
+    if rec is None:
+        if not has_files and not _shared_file(app, msg):
+            return None  # not a project, no file: the usual "can't set up a project from that"
+        if not projectspace.on(app):
+            return OFF
+        return f'There is no project "{target}". /project new {target} makes one.'
+    if not projectspace.on(app):
+        return OFF
+    files = _shared_file(app, msg)
+    if not files:
+        return (
+            f"Reply to a file with /project add {rec['title']} (or send the file with it as its caption). On the phone "
+            "or the dashboard, send the file first, then /project add."
+        )
+    pin = tail.strip().lower() == "pin"
+    out = []
+    temp = Path(os.path.abspath(Path(app.paths.cache) / "project-add"))
+    for f in files[:10]:
+        r = projectspace.add_file(app, rec, f, pin=pin)
+        out.append(r["note"])
+        if r.get("ok") and temp in Path(os.path.abspath(f)).parents:  # Telegram's download for this: filed now
+            Path(f).unlink(missing_ok=True)
+    return "\n".join(out)
+
+
+def _need(app, words: str) -> tuple[dict | None, str, str]:
+    """A project name at the start of the words: (project, the rest, the answer when there is none)."""
+    rec, rest = projectspace.split_name(app, words)
+    if rec is None:
+        name = words.strip().split(None, 1)[0] if words.strip() else ""
+        return (
+            None,
+            "",
+            (f'No project "{name}". /project lists them; /project new <name> makes one.' if name else "Which project?"),
+        )
+    return rec, rest, ""
+
+
+def context_cmd(app, first: str, rest: str):
+    """The commands of a project's own context (new, instructions, files, link, memory, use, settings, pin, remove,
+    delete). A string, or an Answer with buttons."""
+    if first == "new":
+        rec, said = projectspace.create(app, rest)
+        return said
+    if first == "use":
+        return _use(app, rest)
+    rec, tail, none = _need(app, rest)
+    if rec is None:
+        return none
+    t = rec["title"]
+    if first == "instructions":
+        if not tail.strip():
+            ins = projectspace.instructions(app, rec["slug"])
+            return (
+                f"Instructions for {t}:\n{ins}\n\n/project instructions {t} <new text> replaces them (Undo)."
+                if ins
+                else f"{t} has no instructions yet: /project instructions {t} <text>."
+            )
+        ok, said = projectspace.set_instructions(app, rec, tail)
+        return Answer(said, [[("Undo", f"prj:{rec['slug']}:unins")]]) if ok and "saved" in said else said
+    if first == "files":
+        return projectspace.files_text(app, rec)
+    if first == "link":
+        return projectspace.link_folder(app, rec, tail)[1]
+    if first == "unlink":
+        return projectspace.unlink_folder(app, rec, tail)[1]
+    if first in ("pin", "unpin"):
+        return projectspace.pin_file(app, rec, tail, first == "pin")[1]
+    if first == "remove":
+        if not tail.strip():
+            return f"Remove which file? /project files {t} lists them."
+        ok, said, ref = projectspace.remove_file(app, rec, tail)
+        return Answer(said, [[("Undo", f"prj:{ref}:restore")]]) if ok else said
+    if first == "memory":
+        return _memory(app, rec)
+    if first == "settings":
+        return _settings(app, rec, tail)
+    if first == "delete" and tail.strip().lower() == "yes":  # typed with its yes (`kurooto project delete --yes`)
+        said, undo = projectspace.delete_project(app, rec)
+        return Answer(said, [[("Undo", f"prj:{undo}:undelete")]])
+    if first == "delete":
+        return Answer(
+            f"Remove the project {t}? Its files in the files folder go to a trash for 30 days (Undo brings them back), "
+            "its memory lines are forgotten, and your notes (its note, instructions.md, text files in them) stay as "
+            "they are.",
+            projectspace.delete_buttons(rec["slug"]),
+        )
+    return USAGE
+
+
+def _use(app, rest: str) -> str:
+    name = rest.strip().strip("\"'")
+    if not name:
+        slug = projectspace.scope(app)
+        rec = projectspace.projects(app).get(slug) if slug else None
+        return (
+            f"This chat works in {rec['title']} (until /project use none, or 2 hours without a message)."
+            if rec
+            else "This chat isn't in a project. /project use <name> puts it in one."
+        )
+    if name.lower() in ("none", "off", "no", "-"):
+        projectspace.set_scope(app, "")
+        return "Back to the usual chat, in no project."
+    rec = projectspace.find(app, name)
+    if rec is None:
+        return f'No project "{name}". /project lists them; /project new {name} makes one.'
+    projectspace.set_scope(app, rec["slug"])
+    return (
+        f"This chat works in {rec['title']} now: its instructions, memory and files go with each request, and each "
+        f"reply says (project: {rec['title']}). /project use none ends it, and so do 2 hours without a message."
+    )
+
+
+def _memory(app, rec: dict):
+    rows = projectspace.memory(app, rec["slug"])
+    if not rows:
+        return (
+            f"Nothing is kept for {rec['title']} yet. The AI keeps a line when a chat in the project settles something "
+            f"(unless /project settings {rec['title']} memory off); each comes with Undo."
+        )
+    shown = rows[:10]
+    lines = [f"{i}. {r['text'][:200]}" for i, r in enumerate(shown, 1)]
+    more = f"\n…and {len(rows) - 10} more (the dashboard's Projects page lists them all)" if len(rows) > 10 else ""
+    buttons = [[(f"Forget {i}", f"prj:{r['id']}:forget") for i, r in enumerate(shown[:5], 1)]]
+    if len(shown) > 5:
+        buttons.append([(f"Forget {i}", f"prj:{r['id']}:forget") for i, r in enumerate(shown[5:], 6)])
+    return Answer(
+        f"Kept for {rec['title']} ({len(rows)} lines, encrypted on this computer, never in your notes):\n"
+        + "\n".join(lines)
+        + more,
+        buttons,
+    )
+
+
+def _settings(app, rec: dict, tail: str) -> str:
+    m = re.fullmatch(r"(?i)(inherit|memory)(?:\s+(on|off))?", tail.strip())
+    if tail.strip() and not m:
+        return f"/project settings {rec['title']} [inherit on|off] [memory on|off]"
+    if m and m[2]:
+        key = projectspace.SETTING_WORDS[m[1].lower()]
+        projectspace.set_setting(app, rec, key, m[2].lower() == "on")
+    inh = projectspace.setting(app, rec["slug"], "inherit_global")
+    mem = projectspace.setting(app, rec["slug"], "memory_auto")
+    inherits = (
+        "it also gets everything Kurooto tells your AI: your profile, how you like to be helped, what it remembers"
+        if inh
+        else "only its own instructions, memory and files, and the bare frame: who you are, the time, the rules"
+    )
+    keeps = "the AI may keep a line for it by itself, each with Undo" if mem else "the AI keeps nothing by itself"
+    return (
+        f"{rec['title']}: inherit {'on' if inh else 'off'} ({inherits}); "
+        f"memory {'on' if mem else 'off'} ({keeps}). /project settings {rec['title']} inherit|memory on|off "
+        "changes them."
+    )
 
 
 def listing(app) -> str:
@@ -354,6 +573,7 @@ def listing(app) -> str:
     helps = {str(x).lower() for x in app.settings.get("projects.help") or []}
     checks = {str(k).lower(): str(v) for k, v in (app.settings.get("projects.checks") or {}).items() if v}
     rows = []
+    own = projectspace.projects(app)
     for name, folder in sorted(known.items(), key=lambda kv: kv[0].lower()):
         bits = [str(folder)]
         r = by_path.get(str(folder))
@@ -363,7 +583,11 @@ def listing(app) -> str:
             bits.append("helps" if name.lower() in helps else "off")
         if name.lower() in checks:
             bits.append(f"checks: {checks[name.lower()]}")
+        bits += _context_bits(app, projectspace.slug_of(name))
         rows.append(f"- {name}: " + " · ".join(bits))
+    for slug, rec in sorted(own.items(), key=lambda kv: kv[1]["title"].lower()):  # made with /project new: no folder
+        if rec["title"] not in known:
+            rows.append(f"- {rec['title']}: no repository · " + " · ".join(_context_bits(app, slug) or ["empty"]))
     copies = sorted(
         (r for r in recs if r.get("kind") == "github"), key=lambda r: str(r.get("updated") or ""), reverse=True
     )
@@ -372,7 +596,8 @@ def listing(app) -> str:
         rows.append(f"- {r.get('project') or r['label']} ← {r['label']} (updated {str(r.get('updated'))[:10]}; {w})")
     if not rows:
         return (
-            "No projects yet: /project add <github address | folder> [as <name>] sets one up from its repository; "
+            "No projects yet: /project new <name> makes one with its own instructions, files and memory; "
+            "/project add <github address | folder> [as <name>] sets one up from its repository; "
             "Research's /repos add <folder> works too."
         )
     tail = (
@@ -382,3 +607,23 @@ def listing(app) -> str:
         else "/project update <name> reads one again. Help with your project (Features) lets the AI help with one."
     )
     return "Your projects:\n" + "\n".join(rows) + "\n\n" + tail
+
+
+def _context_bits(app, slug: str) -> list[str]:
+    """What a project holds of its own, for the list: instructions, files, linked folders, memory lines, the scope."""
+    if not projectspace.on(app):
+        return []
+    st = projectspace.read(app, slug)
+    bits = []
+    if projectspace.instructions(app, slug):
+        bits.append("instructions")
+    if st["files"]:
+        bits.append(f"{len(st['files'])} file{'s' if len(st['files']) != 1 else ''}")
+    if st["links"]:
+        bits.append(f"{len(st['links'])} linked")
+    n = len(projectspace.memory(app, slug)) if projectspace.memory_on(app) else 0
+    if n:
+        bits.append(f"{n} memory line{'s' if n != 1 else ''}")
+    if projectspace.scope(app) == slug:
+        bits.append("this chat works in it")
+    return bits

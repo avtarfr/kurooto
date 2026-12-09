@@ -2396,6 +2396,22 @@ def ai_run(a) -> int | None:
     return 1
 
 
+PROJECT_CONTEXT = {  # `kurooto project <word> <name> ...` types "/project <word> <name> ..." (modules/projects.py)
+    "new": "make an empty project: new <name>",
+    "instructions": "show a project's instructions, or replace them: instructions <name> [text]",
+    "files": "a project's files and linked folders: files <name>",
+    "link": "read a folder in place for a project: link <name> <folder in your notes or files folder>",
+    "unlink": "stop reading a linked folder: unlink <name> <folder>",
+    "pin": "a file goes in full with every request: pin <name> <file>",
+    "unpin": "unpin <name> <file>",
+    "remove": "take a file out of a project (30 days in a trash): remove <name> <file>",
+    "memory": "what was kept for a project: memory <name>",
+    "use": "scope the main chat to a project (use <name>) or end it (use none)",
+    "settings": "settings <name> [inherit on|off] [memory on|off]",
+    "delete": "remove a project: delete <name> --yes",
+}
+
+
 def project_parsers(sub) -> None:
     pj = sub.add_parser(
         "project", help="your projects: list, add or update from a repository, the AI's help, checks (projects.py)"
@@ -2414,6 +2430,12 @@ def project_parsers(sub) -> None:
     ck = psub.add_parser("checks", help="<name> [<command> | off]: what runs after the AI's changes (tests, a build)")
     ck.add_argument("name", help="the project's name")
     ck.add_argument("command", nargs="*", help='e.g. "make test"; off removes it; nothing shows it')
+    # (0.10.0) a project's own context: the same words as /project in a chat (a file is filed from a chat, not here)
+    for word, what in PROJECT_CONTEXT.items():
+        cp = psub.add_parser(word, help=what)
+        cp.add_argument("words", nargs="*", help="the project's name, then what the command takes")
+        if word == "delete":
+            cp.add_argument("--yes", action="store_true", help="really remove it (typed here, that is the tap)")
 
 
 def project_run(a) -> int | None:
@@ -2422,6 +2444,16 @@ def project_run(a) -> int | None:
     if a.cmd != "project":
         return None
     cmd = a.project_cmd or "list"
+    if cmd in PROJECT_CONTEXT:
+        words = [str(w) for w in a.words]
+        if cmd in ("instructions", "link", "unlink", "pin", "unpin", "remove", "settings") and len(words) > 1:
+            words[0] = f'"{words[0]}"' if " " in words[0] else words[0]
+        text = " ".join(["/project", cmd, *words]) + (" yes" if cmd == "delete" and getattr(a, "yes", False) else "")
+        r = say(text)
+        if r is None:
+            return 1
+        print("\n".join(r.get("replies") or []) or "Done.")
+        return 0
     if cmd == "help":
         text = "/project help " + " ".join(a.words)
     elif cmd == "checks":

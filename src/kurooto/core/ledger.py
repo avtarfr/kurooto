@@ -10,6 +10,10 @@ and a way to forget it. Always encrypted at rest.
     dayrow    (0.9.0, memory.day_rows) one line a day, written each night: about how long you were at the desk
               (coarse, from Face presence), what you studied (study sessions) and the classes you said you skipped
               or attended (your own taps); never a place, never read from the senses
+    pmem      (0.10.0, core/projectspace.py) a line Kurooto keeps for one project (what the AI kept in a project chat,
+              or you added): the row's `project` column says which. Every other reader sees only the rows with no
+              project (rows() and counts() leave project rows out unless asked), so a project's memory reaches
+              nothing but requests made in that project. Never written to the notes, never synced
 
 Facts, days and meetings are read from your notes when a note changes (at most once a minute, and nightly), so your
 notes stay the source of truth: a row forgotten here stays forgotten here (a keyed hash of it is kept, so reading the
@@ -56,6 +60,7 @@ if TYPE_CHECKING:
 
 register_defaults("memory", {"day_rows": False})  # 0.9.0: a nightly row of the day (desk, study, classes) in the ledger
 
+PMEM = "pmem"  # (0.10.0) the kind of a project's memory row; its `project` column says which project
 KEY = "ledger.key"  # the secret's name (core/secrets.py); never in the profile (core/profile.py:NEVER)
 SCHEMA = """
 create table if not exists rows (
@@ -73,6 +78,7 @@ NAMES = {  # kind -> how a row is named to you
     "day": "daily note",
     "meeting": "meeting",
     "dayrow": "day summary",
+    "pmem": "project memory",
 }
 NOTES = ("fact", "day", "meeting")  # read from your notes
 REFRESH_S = 60  # notes are looked at again at most this often (and nightly)
@@ -131,6 +137,10 @@ class Ledger:
         owner_only(self.file)
         self._db.execute("pragma journal_mode=wal")
         self._db.executescript(SCHEMA)
+        if "project" not in [r[1] for r in self._db.execute("pragma table_info(rows)")]:
+            # (0.10.0) the project a row belongs to: "" for every row from before (they stay global), a project's slug
+            self._db.execute("alter table rows add column project text not null default ''")
+        self._db.execute("create index if not exists rows_project on rows(project, kind)")
         owner_only(self.file)  # and its -wal and -shm, now that they exist
         self._lock = threading.RLock()
         self._key: bytes | None = None
@@ -184,23 +194,29 @@ class Ledger:
         return out if isinstance(out, dict) else None
 
     # ------------------------------------------------------------------------------------------- rows
-    def add(self, kind: str, text: str, at: float | None = None, sub: str = "", src=None, h=None, **extra) -> int:
+    def add(
+        self, kind: str, text: str, at: float | None = None, sub: str = "", src=None, h=None, project: str = "", **extra
+    ) -> int:
         t = time.time()
         blob = self.seal(kind, {"text": str(text), **extra})
         with self._lock:
             cur = self._db.execute(
-                "insert into rows(kind, sub, at, upd, src, h, blob) values(?,?,?,?,?,?,?)",
-                (kind, sub, float(at or t), t, src, h, blob),
+                "insert into rows(kind, sub, at, upd, src, h, blob, project) values(?,?,?,?,?,?,?,?)",
+                (kind, sub, float(at or t), t, src, h, blob, project),
             )
         return int(cur.lastrowid)
 
-    def rows(self, kinds: tuple[str, ...] = (), lo=None, hi=None, sub: str | None = None) -> list[dict]:
-        """Rows (oldest first), decrypted: their payload plus id, kind, sub, at, upd, src."""
-        sql, args = "select id, kind, sub, at, upd, src, blob from rows where 1=1", []
+    def rows(
+        self, kinds: tuple[str, ...] = (), lo=None, hi=None, sub: str | None = None, project: str | None = ""
+    ) -> list[dict]:
+        """Rows (oldest first), decrypted: their payload plus id, kind, sub, at, upd, src, project. project: "" (the
+        default) only the rows that belong to no project, so nothing written for a project reaches a reader that
+        doesn't ask for it; a project's slug, only that project's rows; None, every row."""
+        sql, args = "select id, kind, sub, at, upd, src, blob, project from rows where 1=1", []
         if kinds:
             sql += f" and kind in ({','.join('?' * len(kinds))})"  # placeholders only
             args += list(kinds)
-        for col, op, v in (("at", ">=", lo), ("at", "<", hi), ("sub", "=", sub)):
+        for col, op, v in (("at", ">=", lo), ("at", "<", hi), ("sub", "=", sub), ("project", "=", project)):
             if v is not None:
                 sql += f" and {col} {op} ?"
                 args.append(v)
@@ -210,12 +226,12 @@ class Ledger:
             return []
         self.key()
         out, bad = [], 0
-        for rid, kind, s, at, upd, src, blob in got:
+        for rid, kind, s, at, upd, src, blob, proj in got:
             p = self.unseal(kind, blob)
             if p is None:
                 bad += 1
                 continue
-            out.append({**p, "id": rid, "kind": kind, "sub": s, "at": at, "upd": upd, "src": src})
+            out.append({**p, "id": rid, "kind": kind, "sub": s, "at": at, "upd": upd, "src": src, "project": proj})
         if bad:
             self.app.events.emit("ledger_unreadable", n=bad)
         return out
@@ -225,7 +241,7 @@ class Ledger:
             r = self._db.execute("select kind from rows where id=?", (rid,)).fetchone()
         if not r:
             return None
-        return next((x for x in self.rows((r[0],)) if x["id"] == rid), None)
+        return next((x for x in self.rows((r[0],), project=None) if x["id"] == rid), None)
 
     def update(self, rid: int, sub: str | None = None, **fields) -> bool:
         with self._lock:
@@ -270,8 +286,9 @@ class Ledger:
                 raise
 
     def counts(self) -> dict[str, int]:
+        """Rows per kind, not counting the ones that belong to a project."""
         with self._lock:
-            return dict(self._db.execute("select kind, count(*) from rows group by kind").fetchall())
+            return dict(self._db.execute("select kind, count(*) from rows where project='' group by kind").fetchall())
 
     # ---------------------------------------------------------------------------------- from your notes
     def refresh(self, force: bool = False) -> int:

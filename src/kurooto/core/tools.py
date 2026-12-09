@@ -21,6 +21,8 @@ sense in unattended work). Below, the ones that are always there:
   save_course_file, study_progress, and compile_latex when this build has no other (core/studyflow.py).
 Tools say whether they write (Tool.writes): text-only requests get none at all. A tool that sets an alarm, places a
 call or does anything else on core/tap.py's list says so (Tool.guarded): outside a live call it waits for your Approve.
+A request made in a project (0.10.0, core/projectspace.py) also has search_project, read_project_file and, with
+project memory on, remember_in_project, and only there.
 A request that changes files works in a scratch folder (core/scratch.py, tools_for()): its writing tools write only
 there, and the change reaches you as a proposal (core/proposals.py). In any other AI request, edit_note's change to
 your text becomes a proposal too (proposals.notes_edits).
@@ -794,6 +796,10 @@ def tools_for(app: App, job: str | None = None) -> list[Tool]:
     if sc is not None and not sc.lazy:
         return scratch.tools(app, sc, job)
     base = agent_tools(app)
+    if job:  # (0.10.0) a request made in a project also has that project's tools (core/projectspace.py)
+        from kurooto.core import projectspace
+
+        base = base + [t for t in projectspace.job_tools(app, job) if t.name not in {x.name for x in base}]
     if job and app.settings.get("proposals.notes_edits"):
         return scratch.lazy_tools(app, job, base)
     return base

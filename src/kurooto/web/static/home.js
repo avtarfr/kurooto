@@ -49,7 +49,7 @@ const denseFits = () => WANT() === "dense" && window.innerWidth >= 1280 && windo
 // browsers. The pages (activity … settings) open over the whole board, Alt and the underlined letter opens one, and
 // Esc goes back. Roomy (narrow windows) shows every pane, with the pages in its tabs.
 const PANES = { status: "#pane-status", systems: "#pane-systems", brain: "#pane-brain", notes: "#pane-vault", terminal: "#pane-tabs" };
-const PKEY = { brain: "b", console: "o", today: "t", chat: "h", activity: "a", jobs: "j", schedule: "c", features: "f", phone: "p", research: "r", about: "y", settings: "s", face: "e", memory: "u" };
+const PKEY = { brain: "b", console: "o", today: "t", chat: "h", activity: "a", jobs: "j", schedule: "c", features: "f", phone: "p", research: "r", about: "y", settings: "s", face: "e", memory: "u", projects: "g" };
 let HIDE = new Set(), MAX = null, PAGE = null; // hidden panes, the pane filling the board, the page over the board
 let STUDY = false; // Study mode: the NOTES map and the STUDY pane only (look.study_mode); HIDE and MAX wait untouched
 let HIDDEN_F = new Set(); // features taken off the Features page (look.hidden_features; only ones that are off)
@@ -801,8 +801,8 @@ function renderBoard(m) {
 
 const feed = [];
 const SEEN = new WeakMap(); // when each live event arrived (fresh ones are bright in SYSTEMS)
-const TABS = { brain: "Brain", console: "Brain console", today: "Today", chat: "Chat", activity: "Activity", jobs: "AI jobs", schedule: "Schedule", features: "Features", phone: "Phone", research: "Research", about: "About you", settings: "Settings", face: "Face", memory: "Memory" };
-const DLABEL = { brain: "brain", console: "console", today: "today", chat: "chat", activity: "activity", jobs: "jobs", schedule: "schedule", features: "features", phone: "phone", research: "research", about: "you", settings: "settings", face: "face", memory: "memory" };
+const TABS = { brain: "Brain", console: "Brain console", today: "Today", chat: "Chat", activity: "Activity", jobs: "AI jobs", schedule: "Schedule", features: "Features", phone: "Phone", research: "Research", about: "About you", settings: "Settings", face: "Face", memory: "Memory", projects: "Projects" };
+const DLABEL = { brain: "brain", console: "console", today: "today", chat: "chat", activity: "activity", jobs: "jobs", schedule: "schedule", features: "features", phone: "phone", research: "research", about: "you", settings: "settings", face: "face", memory: "memory", projects: "projects" };
 let tab = "activity"; // roomy: the tab below the panes
 let LEFT = null; // what the dense board showed when the window went narrow ({page}; null: a tab was picked since)
 let dtab = "kurooto"; // dense: the terminal pane shows "kurooto" (the chat) or a terminal; the pages open over the board
@@ -813,7 +813,7 @@ function showTab(name) {
   renderNav();
   try { localStorage.setItem("kurooto.dash.tab", name); } catch { /* fine */ }
   // the settings-like tabs get room (the canvases above shrink and redraw by themselves)
-  $(".grid").classList.toggle("tall", ["features", "phone", "research", "about", "settings", "terminals", "console", "chat", "memory"].includes(name));
+  $(".grid").classList.toggle("tall", ["features", "phone", "research", "about", "settings", "terminals", "console", "chat", "memory", "projects"].includes(name));
   renderTab();
 }
 function renderNav() {
@@ -880,6 +880,7 @@ function renderPage(name, body) {
   else if (name === "console") renderConsole(body);
   else if (name === "face") renderFace(body);
   else if (name === "chat") renderChat(body);
+  else if (name === "projects") renderProjects(body);
   else if (name === "memory") renderMemory(body);
   else if (name === "waiting") renderWaiting(body);
 }
@@ -962,6 +963,12 @@ const CHAT_PAGE = { key: "h", tab: "Chat", label: "chat" };
 async function renderChat(body) {
   try { if (!window.CHATPAGE) await loadScript("/static/chat.js?v=1"); } catch { body.innerHTML = '<p class="d">The Chat page could not load.</p>'; return; }
   window.CHATPAGE.mount(body, api, { open: openPage });
+}
+// The Projects page (Alt+G, projects.chat.on, 0.10.0): a project's instructions, files, memory and chats (projects.js, loaded
+// the first time it opens; web/projects_api.py). Off: the page says so.
+async function renderProjects(body) {
+  try { if (!window.PROJECTSPAGE) await loadScript("/static/projects.js?v=1"); } catch { body.innerHTML = '<p class="d">The Projects page could not load.</p>'; return; }
+  window.PROJECTSPAGE.mount(body, api, { open: openPage });
 }
 function setChatPage(on) {
   if (on === !!DLABEL.chat) return;

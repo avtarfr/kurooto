@@ -399,15 +399,21 @@ class Telegram(Module):
         inbox = layout.file_dir(self.app, "inbox")  # your notes' inbox, or your files folder's (core/layout.py)
         stamp = now().strftime("%Y-%m-%d-%H%M%S")
         voice = m.get("voice") or (m.get("audio") if not (m.get("audio") or {}).get("file_name") else None)
+        # (0.10.0) "/project add <name>" with a file, or as a reply to one: the file is for that project, not the inbox
+        pj_add = bool(re.match(r"/project(?:@\w+)?\s+add\b", (m.get("text") or m.get("caption") or "").strip(), re.I))
+        into = Path(self.app.paths.cache) / "project-add" if pj_add else inbox
         try:
             if voice:
                 files.append(api.download(voice["file_id"], inbox, "voice.ogg", stamp))
             else:
-                if m.get("photo"):
-                    files.append(api.download(m["photo"][-1]["file_id"], inbox, "photo.jpg", stamp))
-                for key in ("document", "video", "audio"):
-                    if m.get(key):
-                        files.append(api.download(m[key]["file_id"], inbox, m[key].get("file_name") or key, stamp))
+                for src in [m, m.get("reply_to_message") or {}] if pj_add else [m]:
+                    if src.get("photo"):
+                        files.append(api.download(src["photo"][-1]["file_id"], into, "photo.jpg", stamp))
+                    for key in ("document", "video", "audio"):
+                        if src.get(key):
+                            files.append(
+                                api.download(src[key]["file_id"], into, src[key].get("file_name") or key, stamp)
+                            )
         except Exception as e:
             respond(f"Couldn't get that file: {e}")
             return

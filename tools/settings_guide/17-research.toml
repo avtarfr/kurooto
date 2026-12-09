@@ -216,6 +216,59 @@ tip = "How hard your AI thinks about project work."
 when = "Lower it to spend less of your AI's limit on project help."
 needs = "Help with your project."
 
+[parent."projects.chat"]
+tip = "Projects with their own context: a chat in a project gets its instructions, files and memory."
+
+[parent."projects.memory"]
+tip = "What a project keeps in its own memory, and how much of it goes with a request."
+
+[s."projects.chat.on"]
+tip = "A project's chats get its own instructions, files and memory (/project new, /project use, the Projects page)."
+what = "A project is a place with its own system prompt (instructions.md in your notes), its own files, its own memory and its own chats, on top of what Kurooto already tells your AI. A chat in a project, or the main chat after `/project use <name>`, sends that project's context with each request, and the AI gets search_project, read_project_file and remember_in_project there only. Off, a project's chat is a normal chat again: no project parts and none of those tools. The project's files, notes and memory stay where they are."
+cost = "A project's instructions, memory lines and files go to the AI you picked, in requests made in that project only; nothing else leaves this computer. Guests never get any of it."
+when = "Turn it off if you don't use projects, or to make every chat plain again for a while."
+needs = "Nothing: core. Chats in a project on the phone need Phone calls."
+
+[s."projects.files_to_notes"]
+tip = "Where a project's text files go: your notes (small ones), or only the files folder."
+values = "`text` (a .md, .txt, .tex, .bib, .csv or source file up to `projects.notes_file_kb` goes in your notes, under the project's `files/` folder) or `none` (everything stays in the files folder on this computer)."
+when = "Set `none` if you don't want project files in your notes or their sync. A file that looks like it holds a health, money or password detail never goes to your notes, whatever this says."
+cost = "Nothing leaves. In your notes they sync with the notes if you sync them."
+needs = "`projects.chat.on`."
+
+[s."projects.notes_file_kb"]
+tip = "A text file bigger than this many KB stays in the files folder, not your notes."
+when = "Raise it to keep bigger text files in your notes; lower it to keep the notes light."
+cost = "Nothing leaves."
+needs = "`projects.chat.on`, and `projects.files_to_notes` set to `text`."
+
+[s."projects.inline_chars"]
+tip = "A project's files go into each request in full while they fit this many characters; the rest is listed."
+what = "Pinned files first, then the smallest text files. Every other file is listed with its name, size and one-line summary, and the AI reads on with search_project and read_project_file."
+when = "Lower it to spend less of your AI's limit on each request; raise it for a project of a few small files you want always in view."
+cost = "These characters go with every request made in the project, to the AI you picked."
+needs = "`projects.chat.on`."
+
+[s."projects.instructions_chars"]
+tip = "At most this many characters of a project's instructions go with each request."
+when = "Raise it if your instructions are long; the rest of the file is left out with a note."
+cost = "These characters go with every request made in the project."
+needs = "`projects.chat.on`."
+
+[s."projects.memory.on"]
+tip = "Projects keep their own memory lines (what the AI kept for them, or you added)."
+what = "A line is stored in the encrypted memory ledger, tagged with its project, never in your notes and never synced; health, money and password details are never kept. Off: no project memory is read, kept or offered, and the AI gets no remember_in_project tool. The lines stay where they are."
+when = "Turn it off to keep every project to its instructions and files."
+cost = "A project's lines go with requests made in that project, to the AI you picked."
+needs = "`projects.chat.on`."
+
+[s."projects.memory.budget_chars"]
+tip = "At most this many characters of a project's memory go with each request."
+what = "The lines that share words with your message first, then the newest."
+when = "Raise it for a project with a lot of kept decisions; lower it to keep requests short."
+cost = "These characters go with every request made in the project."
+needs = "`projects.memory.on`."
+
 [s."proposals.notes_edits"]
 tip = "A change to text already in your notes comes as a proposal (Apply / Change / Discard)."
 when = "Leave it on: off, the AI may change your existing note text without asking."

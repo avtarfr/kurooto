@@ -806,6 +806,10 @@ class App:
             from kurooto.core import threads
 
             return threads.button(self, ref, act)
+        if prefix == "prj":  # Undo / Forget / Remove it / Keep it in a project (core/projectspace.py)
+            from kurooto.core import projectspace
+
+            return projectspace.button(self, ref, act)
         if prefix == "inf":  # Undo under something set up from what you said (core/infer.py)
             from kurooto.core import infer
 

@@ -414,6 +414,7 @@ back to the board. In the roomy layout they're tabs under the panes.
 | Settings | Alt+S | every setting you can change here |
 | Brain console | Alt+O | everything Brain keeps, read-only: decisions and why, the timeline, each part's settings, beliefs, plans... ([Brain](mind.md#the-brain-console-dashboard-and-phone)) |
 | Face | Alt+E | Face presence: set up, enrol your face, the report, the live test, manage and forget ([Face presence](face.md)) |
+| Projects | Alt+G | (0.10.0, `projects.chat.on`) each project's own context: its instructions (saved to `instructions.md` in your notes), files (drop them on the page), linked folders, memory (edit, forget, add), chats with **New chat here**, and its two switches ([Projects](projects.md)) |
 | Memory | Alt+U | (0.9.0, `look.memory_page`) everything Kurooto keeps about you side by side: the memory ledger, open threads, what was set up from what you said, what it learned from its own work, topics you aren't interested in, Brain's model of you (with Wrong and Forget) and what add-ons keep, as counts. Each list's own command changes it, with Undo |
 
 A link to `/#about` (what `/aboutme` on Telegram sends) opens the About you page directly; any page name works the
@@ -455,7 +456,9 @@ it the page says so.
 - **The chats** down the left, as in the app: **Kurooto** (its own chat: reminders, check-ins, results, what add-ons
   say) first, then pinned ones and the latest. Each shows its last line, how many of Kurooto's messages you haven't
   read, and "working" while your AI answers in it. **+ new chat** starts one (named after its first words, as in the
-  app); **rename**, **pin** and **delete** are at the top of an open chat.
+  app); **rename**, **pin** and **delete** are at the top of an open chat. (0.10.0) A chat in a [project](projects.md)
+  shows its project's name under its last line and at the top, where a list picks or changes its project; the list
+  next to **+ new chat** picks the project a new chat starts in.
 - **The open chat**, newest at the bottom: your messages on the right, Kurooto's on the left with their title, their
   buttons (a tap does exactly what a tap in the app does, so a question settles everywhere), Why? and Less of this
   where the app shows them, files as links (a file from Kurooto opens from your call line, as on the phone; one you

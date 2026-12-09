@@ -1287,6 +1287,11 @@ arrives. 0.9.0: `busy(t0, until)` is the planned-block ledger for Start-by and R
   `fn(app) -> {name: folder}`. `start_help()` refuses a project not switched on, one already busy
   (`scratch.busy`), then `scratch.create(...)` (a worktree for a repository) and `proposals.submit(...)` at
   `projects.effort`. The rest is core: [architecture.md](architecture.md#scratch-folders-and-proposals).
+  (0.10.0) The same `command` also runs a project's own context, whether or not the feature is on (`projects.chat.on`
+  is its switch): `new`, `instructions`, `files`, `add <name>` (`_add_file`: only when the argument isn't path-like),
+  `pin`, `unpin`, `remove`, `link`, `unlink`, `memory`, `use`, `settings`, `delete` → `context_cmd`, built on
+  `core/projectspace.py`; `kurooto project new|instructions|files|link|unlink|pin|unpin|remove|memory|use|settings|delete`
+  type them (`cli.PROJECT_CONTEXT`). [projects.md](projects.md) has the data model, the request and the tools.
 
   - (0.9.1, L128, `learning.skills_tested`, on) `_tested_new(name, payload)` keeps `<state>/learning/tested/<name>.json`
     for a new learned skill: two cases in Brain's library form (`{"inputs": {"request"}, "expect"}`: `not_contains`
