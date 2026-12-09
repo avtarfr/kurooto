@@ -9379,7 +9379,8 @@ On the Chat page, open on a code block shows it beside the chat, with its versio
 
 Its versions are every code block in the same language in this chat's answers, oldest first. Download saves it as a
 file; save keeps it in your files folder's inbox (or the notes' inbox); LaTeX gets PDF, compiled with shell escape off
-and opened; HTML and SVG get a preview in a sealed frame (no scripts, nothing from this computer).
+and opened; HTML, SVG and Mermaid diagrams get a preview in a sealed frame (no scripts, nothing from this computer);
+edit keeps your change as a new version or sends it to the AI.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to hide the open button.

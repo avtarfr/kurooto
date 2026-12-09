@@ -199,7 +199,8 @@ def inspect(app: App, pc, mid: str) -> tuple[int, dict]:
 
 
 ART_MAX = 2 * 2**20  # (0.10.0) an artifact saved or compiled, at most this many characters
-ART_EXT = {"python": "py", "py": "py", "javascript": "js", "js": "js", "typescript": "ts", "ts": "ts", "html": "html",
+ART_EXT = {"mermaid": "mmd",
+           "python": "py", "py": "py", "javascript": "js", "js": "js", "typescript": "ts", "ts": "ts", "html": "html",
            "svg": "svg", "css": "css", "json": "json", "latex": "tex", "tex": "tex", "bash": "sh", "sh": "sh",
            "fish": "fish", "r": "R", "markdown": "md", "md": "md", "c": "c", "cpp": "cpp", "rust": "rs", "go": "go",
            "java": "java", "yaml": "yaml", "toml": "toml", "sql": "sql"}  # fmt: skip

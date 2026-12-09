@@ -130,6 +130,7 @@ def static(name: str) -> bytes | None:
         )
         and not re.fullmatch(r"body/(?:anatomy\.bin|cerebrum\.vol)", name)  # its anatomy (tools/gen_body_meshes.py)
         and not re.fullmatch(r"vendor/katex/(?:katex\.min\.(?:js|css)|fonts/KaTeX_[A-Za-z0-9_-]+\.woff2)", name)
+        and name != "vendor/mermaid/mermaid.min.js"  # (0.10.1) diagrams in the Chat page's artifact panel
     ):  # vendor: terminals, katex (recall maths); views: SYSTEMS and NOTES (the phone app's too); fonts: the typeface
         return None
     f = resources.files("kurooto.web").joinpath("static", *name.split("/"))

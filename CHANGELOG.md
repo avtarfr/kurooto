@@ -4,6 +4,9 @@
 
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- **Artifacts you can edit, and diagrams**: the artifact panel's **edit** keeps your change as a new version or sends
+  it to the AI in the message box; Mermaid diagrams get a preview, drawn by a copy of Mermaid 11.4.1 shipped with
+  Kurooto (strict: no scripts or links in a diagram) in the same sealed frame as HTML (`dashboard.chat_artifacts`).
 - **A model per chat**: next to a chat's AI and effort, a third list picks the model of that AI (the ones it's set up
   with, or another typed in). Its messages run on that model; another AI standing in uses its own (`chat.pick_brain`).
   The call line's Worker keeps the field, so it redeploys.

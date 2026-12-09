@@ -59,6 +59,8 @@
   .cp .ins .ih{display:flex;justify-content:space-between;align-items:center}.cp .ins pre{white-space:pre-wrap;word-break:break-word;font-size:.85em;max-height:40vh;overflow:auto;background:var(--bg);padding:6px}
   .cp .ins summary{cursor:pointer;margin:6px 0}.cp .ins .insitems{margin:4px 0;padding-left:1.2em}.cp .ins .insitems li{margin:3px 0}
   .cp.noart [data-art]{display:none}.cp .art .artb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cp .art pre{max-height:none}
+  .cp .art .arte{width:100%;min-height:50vh;font-family:var(--code,var(--mono));font-size:.9em;background:var(--bg);color:var(--fg);border:1px solid var(--rule,var(--line));padding:6px}
+  .cp .art .artm{min-height:4em}
   .cp .art .artf{width:100%;height:70vh;border:1px solid var(--rule,var(--line));background:#fff}
   .cp .in{position:relative}.cp .pk{position:absolute;bottom:100%;left:0;right:0;max-height:16em;overflow:auto;background:var(--panel);border:1px solid var(--rule,var(--line));z-index:5}
   .cp .pk button{display:block;width:100%;text-align:left;padding:4px 8px;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -288,6 +290,8 @@
     if (!S.body || !S.body.isConnected || !S.list) return;
     const old = S.body.querySelector(".cp .log"), atEnd = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 40;
     const ta = S.body.querySelector(".cp textarea"), draft = ta ? ta.value : "", focused = ta && document.activeElement === ta;
+    const ae = S.body.querySelector(".cp .art textarea.arte"); // (0.10.1) an artifact being edited survives a redraw
+    const edit = ae && S.art ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, f: document.activeElement === ae, i: S.art.i, n: S.art.list.length } : null;
     const s = session() || { id: "main", title: S.list.name };
     const own = s.id !== "main" && S.list.switches && S.list.switches.chat_sessions !== false;
     const projs = (S.list.projects || []);
@@ -312,13 +316,16 @@
     nta.addEventListener("keydown", keys);
     nta.addEventListener("input", promptPick);
     say(S.note);
+    const ne = edit && S.art && S.art.i === edit.i && S.art.list.length === edit.n && S.body.querySelector(".cp .art textarea.arte");
+    if (ne) { ne.value = edit.v; ne.setSelectionRange(edit.a, edit.b); if (edit.f) ne.focus({ preventScroll: true }); }
+    artAfter(); // (0.10.1) a Mermaid preview draws once the panel is there
   }
 
   // (0.10.0, dashboard.chat_artifacts) Artifacts: a code block opened beside the chat. Its versions are every block in
   // the same language in this chat's answers, oldest first; download is a data: link, as the page's CSP wants;
   // HTML and SVG preview in a sandboxed frame (no scripts, no same-origin).
   const FENCE = /```([^\n`]*)\n([\s\S]*?)(?:```|$(?![\s\S]))/g;
-  const EXT = { python: "py", py: "py", javascript: "js", js: "js", typescript: "ts", ts: "ts", html: "html", svg: "svg", css: "css", json: "json", latex: "tex", tex: "tex", bash: "sh", sh: "sh", fish: "fish", r: "R", markdown: "md", md: "md", c: "c", cpp: "cpp", rust: "rs", go: "go", java: "java", yaml: "yaml", toml: "toml", sql: "sql" };
+  const EXT = { mermaid: "mmd", python: "py", py: "py", javascript: "js", js: "js", typescript: "ts", ts: "ts", html: "html", svg: "svg", css: "css", json: "json", latex: "tex", tex: "tex", bash: "sh", sh: "sh", fish: "fish", r: "R", markdown: "md", md: "md", c: "c", cpp: "cpp", rust: "rs", go: "go", java: "java", yaml: "yaml", toml: "toml", sql: "sql" };
   function artVersions(lang) {
     const out = [];
     for (const m of S.msgs) {
@@ -339,18 +346,50 @@
     const a = S.art; if (!a) return "";
     const v = a.list[a.i], ext = EXT[a.lang] || "txt", name = `artifact-${a.i + 1}.${ext}`;
     const href = `data:text/plain;charset=utf-8,${encodeURIComponent(v.code)}`;
-    const canSee = a.lang === "html" || a.lang === "svg";
-    const body = a.view === "preview" && canSee
+    const canSee = a.lang === "html" || a.lang === "svg" || a.lang === "mermaid";
+    const body = a.view === "edit" // (0.10.1) your edit: kept as a new version, or sent back to the AI
+      ? `<textarea class="arte" aria-label="Edit it" spellcheck="false">${esc(v.code)}</textarea><p class="artb"><button data-artkeep="1">keep as a new version</button><button data-artask="1" title="Put it in the message box for the AI to work from">send to the AI</button></p>`
+      : a.view === "preview" && a.lang === "mermaid" ? `<div class="artm" role="img" aria-label="The diagram">drawing…</div>`
+      : a.view === "preview" && canSee
       ? `<iframe class="artf" sandbox="" title="Preview" srcdoc="${esc(a.lang === "svg" ? `<!doctype html><body style="margin:0">${v.code}</body>` : v.code)}"></iframe>`
       : `<pre>${esc(v.code)}</pre>`;
-    return `<div class="ins art" role="dialog" aria-label="Artifact"><div class="ih"><b>${esc(a.lang)} <span class="d">version ${a.i + 1} of ${a.list.length}</span></b><button data-closeart="1" aria-label="Close">×</button></div>
-      <p class="artb"><button data-artv="-1"${a.i ? "" : " disabled"}>‹ earlier</button><button data-artv="1"${a.i < a.list.length - 1 ? "" : " disabled"}>later ›</button>${canSee ? `<button data-artview="${a.view === "preview" ? "code" : "preview"}">${a.view === "preview" ? "code" : "preview"}</button>` : ""}<button data-artcopy="1">copy</button><a href="${esc(href)}" download="${esc(name)}">download</a><button data-artsave="1" title="Keep it in your files">save</button>${a.lang === "latex" || a.lang === "tex" ? '<button data-artpdf="1" title="Compile it and open the PDF">PDF</button>' : ""}</p>${body}</div>`;
+    return `<div class="ins art" role="dialog" aria-label="Artifact"><div class="ih"><b>${esc(a.lang)} <span class="d">version ${a.i + 1} of ${a.list.length}${v.mine ? " (your edit)" : ""}</span></b><button data-closeart="1" aria-label="Close">×</button></div>
+      <p class="artb"><button data-artv="-1"${a.i ? "" : " disabled"}>‹ earlier</button><button data-artv="1"${a.i < a.list.length - 1 ? "" : " disabled"}>later ›</button>${canSee && a.view !== "preview" ? '<button data-artview="preview">preview</button>' : ""}${a.view !== "code" ? '<button data-artview="code">code</button>' : ""}${a.view !== "edit" ? '<button data-artview="edit">edit</button>' : ""}<button data-artcopy="1">copy</button><a href="${esc(href)}" download="${esc(name)}">download</a><button data-artsave="1" title="Keep it in your files">save</button>${a.lang === "latex" || a.lang === "tex" ? '<button data-artpdf="1" title="Compile it and open the PDF">PDF</button>' : ""}</p>${body}</div>`;
   }
   // (0.10.1) the chat's model of its AI: the ones that AI is set up with, the one in use, or another typed in
   function modelPick(s, brains) {
     const b = brains.find((x) => x.id === (s.brain || "")); if (!b) return "";
     const list = [...new Set([...(b.models || []), ...(s.model ? [s.model] : [])])];
     return `<select class="br" data-model="1" aria-label="Which model of that AI" title="Which model of ${esc(b.label)} (default: the one its effort picks)"><option value="">model: by effort</option>${list.map((m) => `<option value="${esc(m)}"${s.model === m ? " selected" : ""}>${esc(m)}</option>`).join("")}<option value="\u0000other">other…</option></select>`;
+  }
+  // (0.10.1) a Mermaid artifact's preview: the vendored Mermaid (loaded the first time, strict: no scripts or links
+  // in diagrams) draws the SVG here, and it's shown in a sealed frame like HTML's
+  let mermaidLoad = null;
+  function loadMermaid() {
+    if (window.mermaid) return Promise.resolve(window.mermaid);
+    if (!mermaidLoad) {
+      mermaidLoad = new Promise((ok, no) => {
+        const s = document.createElement("script"); s.src = "/static/vendor/mermaid/mermaid.min.js";
+        s.onload = () => { window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral" }); ok(window.mermaid); };
+        s.onerror = () => { mermaidLoad = null; no(new Error("couldn't load Mermaid")); };
+        document.head.appendChild(s);
+      });
+    }
+    return mermaidLoad;
+  }
+  let mermaidN = 0;
+  async function artAfter() {
+    const a = S.art, box = S.body && S.body.querySelector(".cp .art .artm");
+    if (!a || !box || a.view !== "preview" || a.lang !== "mermaid") return;
+    const code = a.list[a.i].code;
+    try {
+      const m = await loadMermaid();
+      const { svg } = await m.render(`kmd${++mermaidN}`, code);
+      if (S.art !== a || a.list[a.i].code !== code) return; // moved on meanwhile
+      box.innerHTML = `<iframe class="artf" sandbox="" title="The diagram" srcdoc="${esc(`<!doctype html><body style="margin:0;background:#fff">${svg}</body>`)}"></iframe>`;
+    } catch (e) {
+      box.textContent = `The diagram has a mistake: ${String((e && e.message) || e).slice(0, 300)}`;
+    }
   }
   // (0.10.0, jobs.inspect) "context": what one answer's request was sent, and what came of it (core/jobs.py inspect)
   function inspectHtml() {
@@ -663,6 +702,19 @@
     if (d.closeart) { S.art = null; render(); return; }
     if (d.artv && S.art) { S.art.i = Math.max(0, Math.min(S.art.list.length - 1, S.art.i + Number(d.artv))); render(); return; }
     if (d.artview && S.art) { S.art.view = d.artview; render(); return; }
+    if (d.artkeep && S.art) { // (0.10.1) your edit, as a new version (on this page until it's saved or sent)
+      const ta = S.body.querySelector(".cp .art textarea.arte"); if (!ta) return;
+      if (ta.value === S.art.list[S.art.i].code) { say("Nothing changed."); return; }
+      S.art.list.push({ code: ta.value, at: Date.now() / 1000, mine: true }); S.art.i = S.art.list.length - 1; S.art.view = "code";
+      say("Kept as a new version: save, download or send it from here."); render(); return;
+    }
+    if (d.artask && S.art) { // (0.10.1) your edit, in the message box for the AI to work from
+      const ta = S.body.querySelector(".cp .art textarea.arte"), box = S.body.querySelector(".cp .in textarea");
+      if (!ta || !box) return;
+      box.value = `Here's the ${S.art.lang} as I've changed it. \n\n\`\`\`${S.art.lang}\n${ta.value.replace(/\n$/, "")}\n\`\`\`\n`;
+      box.focus(); box.setSelectionRange(box.value.indexOf("\n\n"), box.value.indexOf("\n\n"));
+      say("It's in the message box: say what you want next, then send."); return;
+    }
     if ((d.artsave || d.artpdf) && S.art) { // (0.10.0) kept in your files, or a LaTeX artifact made into a PDF
       t.disabled = true; say(d.artpdf ? "Making the PDF…" : "Saving…");
       let r; try { r = await S.api("chat/artifact", { action: d.artpdf ? "pdf" : "save", lang: S.art.lang, code: S.art.list[S.art.i].code }); } catch { r = null; }

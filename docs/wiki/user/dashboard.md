@@ -489,7 +489,10 @@ it the page says so.
   and SVG get a preview in a sealed frame (no scripts, nothing from this computer). **save** keeps it in your files
   (your files folder's inbox, or the notes' inbox without one); on LaTeX, **PDF** compiles it the safe way skills do
   (no shell escape; a fragment gets a plain article around it), keeps the PDF and its .tex where LaTeX documents go,
-  and opens the PDF. If it fails, the first errors are shown with their lines.
+  and opens the PDF. If it fails, the first errors are shown with their lines. (0.10.1) **edit** changes it in place:
+  **keep as a new version** adds your edit to its versions (on this page until you save, download or send it), and
+  **send to the AI** puts it in the message box as a code block for the AI to work from. A Mermaid diagram gets a
+  **preview**, drawn here (no scripts or links in diagrams) in the same sealed frame.
 - **Continue in a terminal** (0.10.0, `dashboard.chat_handoff`, on; needs Terminals on): **terminal** at the top of a
   chat writes the chat so far to a file on this computer and opens a terminal tab running agy or Claude Code (the
   chat's AI when it's one of those, else the one you use first), told to read it and carry on. In a project it's also

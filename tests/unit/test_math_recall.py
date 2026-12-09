@@ -25,3 +25,10 @@ def test_recall_cards_go_through_mathhtml():
     js = (STATIC / "home.js").read_text()
     assert "mathHtml(c.text" in js and "/static/vendor/katex/katex.min.js" in js and "trust: false" in js
     assert 'sm-card"><summary><span class="k">${esc(c.section' in js and "${esc(c.text)}</p></details>" not in js
+
+
+def test_mermaid_is_served_alone_from_its_vendor_folder():
+    """(0.10.1) The artifact panel's diagrams: only mermaid.min.js is served from vendor/mermaid."""
+    assert server.static("vendor/mermaid/mermaid.min.js")
+    for bad in ("vendor/mermaid/LICENSE", "vendor/mermaid/../server.py", "vendor/mermaid/other.js"):
+        assert server.static(bad) is None
