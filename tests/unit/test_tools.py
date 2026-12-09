@@ -641,3 +641,28 @@ def test_sync_status(app):
     assert T._outcome("RuntimeError: boom") == "failed: RuntimeError: boom"
     assert T._outcome("12") == "ok: 12" and T._outcome(None) == "ok"
     assert "sync_status" in [t.name for t in app.modules["calls"].tools()]
+
+
+def test_the_tool_loop_streams_each_round_and_puts_streamed_tool_calls_back_together():
+    """(0.10.0) With on_text set (the Chat page's stream, voice), an API brain streams with tools declared too: each
+    round's text under its own key, and tool calls sent in pieces are joined and run as before."""
+    log, said = [], []
+    fake = ScriptedOpenAI(
+        [
+            {
+                "content": "Let me add it.",
+                "tool_calls": [call("add_reminder", {"when": "21:00", "what": "call Sam"}, "a")],
+            },
+            {"content": "Done: reminder at 21:00."},
+        ]
+    )
+    try:
+        tools = echo_tools(log)
+        r = brain(fake).run(task_with(tools, log, on_text=lambda k, text: said.append((k, text))))
+    finally:
+        fake.close()
+    assert r.verdict == Verdict.OK and r.text == "Done: reminder at 21:00."
+    assert log == [("add_reminder", {"when": "21:00", "what": "call Sam"})]  # the pieces joined into one call
+    assert all(q.get("stream") for q in fake.requests)
+    assert said[-1][1] == "Done: reminder at 21:00." and said[0][0] != said[-1][0]  # two rounds, two keys
+    assert fake.requests[1]["messages"][-1]["tool_call_id"] == "a"

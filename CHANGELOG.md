@@ -4,6 +4,8 @@
 
 - **Answers show as they're written** on the dashboard's Chat page, with **stop** while the AI works
   (`dashboard.chat_stream`, on). From the AIs that stream (Claude Code and the API AIs); agy's answers come whole.
+  The API AIs (a Gemini key, Ollama, an OpenAI-compatible service) now stream while they can use tools, too; before,
+  only a request without tools streamed, which no chat request is.
 - **Edit and ask again, and branch a chat** on the dashboard's Chat page: **edit** changes your message and asks the
   new words; **branch** starts a new chat carrying this one up to a message, with the AI remembering those turns
   (`dashboard.chat_branch`, on).

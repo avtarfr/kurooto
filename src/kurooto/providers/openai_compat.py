@@ -139,13 +139,14 @@ class OpenAICompat(Brain):
 
     def _post_stream(self, path: str, body: dict, timeout: float, tell) -> dict:
         """(voice.speak.stream) A streamed answer (server-sent events): tell(text so far) as each piece comes, and the
-        whole of it at the end shaped like an answer that wasn't streamed."""
+        whole of it at the end shaped like an answer that wasn't streamed. (0.10.0) Tool calls streamed in pieces
+        (`delta.tool_calls` by `index`: id, name, arguments in parts) are put back together into `tool_calls`."""
         req = urllib.request.Request(  # noqa: S310 (an http(s) address the user configured)
             f"{self.base_url}{path}",
             data=json.dumps(body).encode(),
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}"},
         )
-        text, model, usage = "", "", {}
+        text, model, usage, calls = "", "", {}, {}
         with egress.urlopen(req, "AI requests", timeout=timeout, own=True) as r:
             for raw in r:
                 line = raw.decode("utf-8", "replace").strip()
@@ -163,14 +164,31 @@ class OpenAICompat(Brain):
                 model = str(d.get("model") or model)
                 usage = d.get("usage") if isinstance(d.get("usage"), dict) else usage
                 for c in d.get("choices") or []:
-                    piece = ((c or {}).get("delta") or {}).get("content") if isinstance(c, dict) else None
+                    delta = ((c or {}).get("delta") or {}) if isinstance(c, dict) else {}
+                    for tc in delta.get("tool_calls") or [] if isinstance(delta, dict) else []:
+                        if not isinstance(tc, dict):
+                            continue
+                        got = calls.setdefault(tc.get("index", len(calls)), {"type": "function", "function": {}})
+                        if tc.get("id"):
+                            got["id"] = tc["id"]
+                        fn, have = tc.get("function") or {}, got["function"]
+                        if fn.get("name"):
+                            have["name"] = have.get("name", "") + str(fn["name"])
+                        if isinstance(fn.get("arguments"), dict):  # a server that sends the whole object at once
+                            have["arguments"] = json.dumps(fn["arguments"])
+                        elif fn.get("arguments"):
+                            have["arguments"] = have.get("arguments", "") + str(fn["arguments"])
+                    piece = delta.get("content") if isinstance(delta, dict) else None
                     if piece:
                         text += str(piece)
                         try:
                             tell(text)
                         except Exception:
                             pass
-        return {"choices": [{"message": {"content": text}}], "model": model, "usage": usage}
+        message: dict = {"content": text}
+        if calls:
+            message["tool_calls"] = [calls[k] for k in sorted(calls, key=lambda k: (not isinstance(k, int), k))]
+        return {"choices": [{"message": message}], "model": model, "usage": usage}
 
     def list_models(self, timeout: float = 20) -> list[str]:
         req = urllib.request.Request(f"{self.base_url}/models", headers={"Authorization": f"Bearer {self.api_key}"})  # noqa: S310
@@ -226,7 +244,8 @@ class OpenAICompat(Brain):
     ):
         model = model or self.models.get(effort) or self.models.get("medium")
         body: dict = {"model": model, "messages": messages}
-        stream = on_text is not None and not tools  # (voice.speak.stream) only a plain answer is streamed
+        # (voice.speak.stream) the answer as it's written; (0.10.0) with tools too, each round under its own key
+        stream = on_text is not None
         if stream:
             body["stream"] = True
         if tools:
@@ -240,7 +259,13 @@ class OpenAICompat(Brain):
             timeout = min(timeout, REQUEST_S.get(effort, REQUEST_S["medium"]))
         try:
             if stream:
-                data = self._post_stream("/chat/completions", body, timeout, lambda t: on_text(model, t))
+                try:
+                    data = self._post_stream("/chat/completions", body, timeout, lambda t: on_text(model, t))
+                except urllib.error.HTTPError as e:
+                    if e.code != 400 or not tools:
+                        raise
+                    body.pop("stream", None)  # (0.10.0) a service that won't stream with tools: once without
+                    data = self._post("/chat/completions", body, timeout)
             else:
                 data = self._post("/chat/completions", body, timeout)
         except urllib.error.HTTPError as e:
@@ -301,7 +326,9 @@ class OpenAICompat(Brain):
             final = rnd == MAX_ROUNDS
             if final:  # enough: an answer from what it has, with tools still declared but not allowed
                 msgs.append({"role": "user", "content": ENOUGH})
-            res, msg, u = self._turn(msgs, task.effort, left(), decl, "none" if final else "")
+            # (0.10.0) each round's text as it's written, under its own key: one before a tool call isn't the answer
+            say = (lambda k, t, rnd=rnd: task.on_text(f"{k}:{rnd}", t)) if task.on_text is not None else None
+            res, msg, u = self._turn(msgs, task.effort, left(), decl, "none" if final else "", on_text=say)
             if (
                 res is not None
                 and res.verdict == Verdict.RATE_LIMITED

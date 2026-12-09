@@ -196,7 +196,11 @@ CLI's code, not guessed.
 - Streaming (0.8.16): `chat(..., on_text=)` and `run()` without tools pass `on_text` down to `_request`, which then
   sends `"stream": true` and reads server-sent events in `_post_stream()` (`data: {...}` lines, `choices[0].delta.
   content`, `[DONE]`), calling `on_text(model, text so far)` and returning a dict shaped like a non-streamed answer.
-  The tool loop never streams. Errors are the same exceptions as `_post`, so the verdicts don't change.
+  Errors are the same exceptions as `_post`, so the verdicts don't change. (0.10.0) The tool loop streams too: each
+  round calls `_turn(..., on_text=)` with the key `"<model>:<round>"`, so text written before a tool call is told
+  apart from the answer (as Claude Code's messages are); `_post_stream` joins `delta.tool_calls` pieces by `index`
+  (id, name, arguments in parts, or a whole arguments object) into `message.tool_calls`. A service that answers a
+  streamed request with tools with HTTP 400 gets the same request once without `stream`.
 - 429 responses carry `usage["limit"] = core.quota.hints(...)`, which teaches the quota its numbers.
 - `task.images`: the user message's content becomes `with_pictures()` (the text part, then one `image_url` part per
   picture of a `PICTURE_TYPES` kind under `PICTURE_MAX`, 15 MB); none: the plain string, as before.

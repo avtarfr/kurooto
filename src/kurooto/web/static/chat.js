@@ -69,7 +69,7 @@
   .cp .md table{border-collapse:collapse;margin:.4em 0;display:block;overflow-x:auto;max-width:100%}.cp .md th,.cp .md td{border:1px solid var(--rule,var(--line));padding:3px 8px;text-align:left}.cp .md th{background:color-mix(in srgb,var(--fg) 6%,transparent)}
   .cp .md .cb{margin:.45em 0;border:1px solid var(--rule,var(--line));border-radius:6px;overflow:hidden}.cp .md .cbh{display:flex;justify-content:space-between;align-items:center;padding:2px 8px;font-size:11px;color:var(--dim);background:color-mix(in srgb,var(--fg) 6%,transparent)}
   .cp .md .cbh button{border:0;background:none;color:var(--dim);cursor:pointer;font-size:11px;text-decoration:underline;padding:0}.cp .md pre{margin:0;padding:8px 10px;overflow-x:auto;font-family:var(--code,var(--mono));font-size:.9em;line-height:1.4}
-  .cp .md pre code{background:none;padding:0}.cp .md .kd{display:block;overflow-x:auto;margin:.4em 0}.cp .md .tex{font-family:var(--code,var(--mono));color:var(--dim)}
+  .cp .m .md pre code{background:none;padding:0;border-radius:0}.cp .md .kd{display:block;overflow-x:auto;margin:.4em 0}.cp .md .tex{font-family:var(--code,var(--mono));color:var(--dim)}
   @media (max-width:720px){.cp{grid-template-columns:1fr;height:auto}.cp .ss{border-right:0;max-height:30vh}.cp .log{max-height:60vh}}`;
 
   // ------------------------------------------------------------------------------------------- helpers
