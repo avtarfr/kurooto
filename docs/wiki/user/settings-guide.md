@@ -610,7 +610,8 @@ On the dashboard's Chat page, a chat of your own gets two lists at the top: whic
 this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (Telegram, the phone app, the
 dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra
 Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays
-in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only.
+in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only. (0.10.1) With an AI
+picked, a third list picks its model (the ones that AI is set up with, or another typed in).
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have every message go to your main AI.

@@ -123,8 +123,9 @@ class Agy(Brain):
         """The model id a request at this effort runs with (`--model`)."""
         return self.levels.get(effort, self.levels["medium"])[0]
 
-    def _args(self, prompt: str, effort: str, minutes: int) -> list[str]:
-        model, eff = self.levels.get(effort, self.levels["medium"])
+    def _args(self, prompt: str, effort: str, minutes: int, model: str = "") -> list[str]:
+        level_model, eff = self.levels.get(effort, self.levels["medium"])
+        model = model or level_model  # (0.10.1) a chat's model, else the effort's
         base = list(self.exe) if isinstance(self.exe, list) else [self.exe]  # a list: tests run a fake agy
         return [*base, "--model", model, "--effort", eff, "--print-timeout", f"{minutes}m", "-p", prompt]
 
@@ -136,7 +137,7 @@ class Agy(Brain):
         if task.text_only:  # unattended runs may not use tools; text-only work says so plainly
             prompt = f"{TEXT_ONLY}\n\n{prompt}"
         long = handover(prompt, task.cwd, task.text_only)
-        args = self._args(long[1] if long else prompt, task.effort, minutes)
+        args = self._args(long[1] if long else prompt, task.effort, minutes, task.model)
         env = {**os.environ, **task.mcp_env} if task.mcp_env else None  # agy hands it on to `kurooto mcp`
         egress.handed("agy", "AI requests")  # what agy sends to Google, it sends itself
         t0 = time.monotonic()
@@ -152,7 +153,7 @@ class Agy(Brain):
             if long:
                 long[0].unlink(missing_ok=True)
         result = verdict(code, out, err, time.monotonic() - t0, minutes)
-        result.model = self.model(task.effort)  # the --model it ran with (the run receipt names it)
+        result.model = task.model or self.model(task.effort)  # the --model it ran with (the run receipt names it)
         self.metered(None, result)  # agy's day's limit (core/quota.py); its own logs count the model requests
         return result
 

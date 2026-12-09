@@ -216,9 +216,18 @@ class Chat(Module):
                 return (str(row.get("brain") or "") or None), (str(row.get("effort") or "") or "auto")
         return None, "auto"
 
+    def model_of(self, sid: str, brain: str | None) -> str:
+        """(0.10.1) The chat's model of its AI (calls/sessions.py set_brain), when that AI is the one answering."""
+        if not sid or not brain or self.setting("pick_brain") is False:
+            return ""
+        calls = self.app.modules.get("calls")
+        row = calls.sessions.get(sid) if calls is not None and hasattr(calls, "sessions") else None
+        return str((row or {}).get("model") or "") if row and str(row.get("brain") or "") == brain else ""
+
     def ask(self, msg: Incoming) -> str:
         sid0 = str(getattr(msg, "session", "") or "")
         brain, effort = self.pick(msg, "" if sid0 == MAIN else sid0)
+        model = self.model_of("" if sid0 == MAIN else sid0, brain)
         text = msg.text.strip()
         sid = str(getattr(msg, "session", "") or "")
         sid = "" if sid == MAIN else sid  # a phone app chat of its own, or "" (Telegram, main: as before)
@@ -304,6 +313,7 @@ class Chat(Module):
             **({"project": project} if project else {}),
             **({"brain": brain} if brain else {}),
             **({"effort": effort} if effort != "auto" else {}),
+            **({"model": model} if model else {}),
         )
         msg.job = jid
         if scoped:

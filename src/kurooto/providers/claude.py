@@ -667,7 +667,9 @@ class ClaudeCode(Brain):
             args += ["--append-system-prompt-file", str(c)]
         if task.effort in ("low", "medium", "high"):
             args += ["--effort", task.effort]
-        if self.models.get(task.effort):
+        if task.model:  # (0.10.1) a chat's model
+            args += ["--model", task.model]
+        elif self.models.get(task.effort):
             args += ["--model", self.models[task.effort]]
         return args
 

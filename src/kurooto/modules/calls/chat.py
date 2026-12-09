@@ -779,7 +779,9 @@ class PhoneChat:
         if not ok:
             return no(note)
         if row.get("brain") or row.get("effort"):
-            ss.set_brain(new_sid, str(row.get("brain") or ""), str(row.get("effort") or ""))
+            ss.set_brain(
+                new_sid, str(row.get("brain") or ""), str(row.get("effort") or ""), str(row.get("model") or "")
+            )
         ids, copied, history, said = {}, [], [], {}
         for x in upto:
             if x.get("deleted"):
@@ -910,7 +912,9 @@ class PhoneChat:
         elif op == "session.archive":  # (0.10.0) out of the dashboard's list, or back
             ok, note = ss.archive(sid, bool(a.get("on")))
         elif op == "session.brain":  # (0.10.0) the chat's AI and effort, "" for the defaults
-            ok, note = ss.set_brain(sid, str(a.get("brain") or ""), str(a.get("effort") or ""))
+            ok, note = ss.set_brain(
+                sid, str(a.get("brain") or ""), str(a.get("effort") or ""), str(a.get("model") or "")
+            )
         elif op == "session.rename":
             ok, note = ss.rename(sid, str(a.get("title") or ""))
         elif op == "session.delete":

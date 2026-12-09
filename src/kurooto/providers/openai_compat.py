@@ -196,9 +196,12 @@ class OpenAICompat(Brain):
             data = json.loads(r.read())
         return sorted(m.get("id", "").removeprefix("models/") for m in data.get("data", []) if m.get("id"))
 
-    def chat(self, messages: list[dict], effort: str = "medium", timeout: float = 120, on_text=None) -> Result:
-        """on_text(key, text so far) (voice.speak.stream): the answer streamed as it's written; key is the model."""
-        res, msg, usage = self._turn(messages, effort, timeout, on_text=on_text)
+    def chat(
+        self, messages: list[dict], effort: str = "medium", timeout: float = 120, on_text=None, model: str = ""
+    ) -> Result:
+        """on_text(key, text so far) (voice.speak.stream): the answer streamed as it's written; key is the model.
+        model: (0.10.1) this model instead of the effort's."""
+        res, msg, usage = self._turn(messages, effort, timeout, on_text=on_text, model=model)
         if res is not None:
             res.model = res.model or self.models.get(effort) or self.models.get("medium") or ""
             return res
@@ -215,9 +218,14 @@ class OpenAICompat(Brain):
         tools: list | None = None,
         choice: str = "",
         on_text=None,
+        model: str = "",
     ):
         """One request, counted against its model's free limit. Returns (Result on failure, else None; the reply
-        message; usage)."""
+        message; usage). model: (0.10.1) this model instead of the effort's; no family fallback for one you picked."""
+        if model:
+            res, msg, usage = self._request(messages, effort, timeout, tools, choice, model, on_text=on_text)
+            self.metered(model, res)
+            return res, msg, usage
         model = self.models.get(effort) or self.models.get("medium")
         res, msg, usage = self._request(messages, effort, timeout, tools, choice, on_text=on_text)
         self.metered(model, res)
@@ -306,7 +314,7 @@ class OpenAICompat(Brain):
             {"role": "user", "content": with_pictures(task.prompt, task.images)}
         ]
         if not task.tools or not task.run_tool:
-            return self.chat(msgs, task.effort, task.timeout_s, on_text=task.on_text)
+            return self.chat(msgs, task.effort, task.timeout_s, on_text=task.on_text, model=task.model)
         decl = [declaration(t) for t in task.tools]
         t0 = time.monotonic()
         usage: dict = {}
@@ -328,7 +336,9 @@ class OpenAICompat(Brain):
                 msgs.append({"role": "user", "content": ENOUGH})
             # (0.10.0) each round's text as it's written, under its own key: one before a tool call isn't the answer
             say = (lambda k, t, rnd=rnd: task.on_text(f"{k}:{rnd}", t)) if task.on_text is not None else None
-            res, msg, u = self._turn(msgs, task.effort, left(), decl, "none" if final else "", on_text=say)
+            res, msg, u = self._turn(
+                msgs, task.effort, left(), decl, "none" if final else "", on_text=say, model=task.model
+            )
             if (
                 res is not None
                 and res.verdict == Verdict.RATE_LIMITED
@@ -336,9 +346,9 @@ class OpenAICompat(Brain):
                 and (res.usage.get("limit") or {}).get("per") != "day"  # the day's limit doesn't come back in a minute
             ):
                 time.sleep(res.retry_after_s or 30)  # free tiers allow a few requests a minute; one wait, then retry
-                res, msg, u = self._turn(msgs, task.effort, left(), decl, "none" if final else "")
+                res, msg, u = self._turn(msgs, task.effort, left(), decl, "none" if final else "", model=task.model)
             if res is not None and rnd == 0 and res.verdict == Verdict.ERROR and NO_TOOLS.search(res.detail):
-                r = self.chat(msgs, task.effort, left())  # this model or service can't use tools: answer without
+                r = self.chat(msgs, task.effort, left(), model=task.model)  # this model can't use tools: answer without
                 r.seconds, r.usage = time.monotonic() - t0, {**r.usage, "tools": "unsupported"}
                 return r
             if res is not None:

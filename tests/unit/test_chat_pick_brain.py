@@ -142,3 +142,22 @@ def test_flashcards_from_a_deep_report_become_quiz_cards(chat, monkeypatch):  # 
     subj, items = quiz.due("research-is-l96-chaotic")
     assert len(items) == 1 and items[0][1]["due"] == dt.date.today().isoformat()
     assert mod.callbacks()["dr"]("gone", "cards") == "That report isn't here any more."
+
+
+def test_a_chat_keeps_a_model_of_its_ai_and_its_messages_ask_for_it(chat, monkeypatch):  # noqa: F811
+    """(0.10.1) session.brain takes a model of the chosen AI; it's in the list the phones get; a message in that chat
+    asks for that model; a model needs an AI picked, and a bad name is refused."""
+    monkeypatch.setattr(providers, "choices", lambda app: {"claude": "Claude Code", "agy": "agy"})
+    send(chat, op="session.new", args={"session": S1, "title": "Proofs"})
+    code, out, _ = send(
+        chat, op="session.brain", args={"session": S1, "brain": "claude", "effort": "", "model": "opus"}
+    )
+    assert code == 200 and next(r for r in out["sessions"] if r["id"] == S1)["model"] == "opus"
+    got = asked(chat)
+    send(chat, text="prove it", session=S1)
+    assert got[-1][1]["brain"] == "claude" and got[-1][1]["model"] == "opus"
+    assert send(chat, op="session.brain", args={"session": S1, "brain": "", "model": "opus"})[0] == 400
+    assert send(chat, op="session.brain", args={"session": S1, "brain": "agy", "model": "bad name!"})[0] == 400
+    send(chat, op="session.brain", args={"session": S1, "brain": "agy", "effort": ""})
+    send(chat, text="again", session=S1)
+    assert "model" not in got[-1][1]  # another AI: its own default

@@ -349,6 +349,22 @@ def export(app: App, pc, ss, session) -> tuple[int, dict]:
     return 200, {"ok": True, "name": f"{safe}.md", "text": "\n".join(out).rstrip() + "\n"}
 
 
+def _models(brain) -> list[str]:
+    """(0.10.1) The models this AI is set up with (its efforts' models, brain.models), for the chat's model list; any
+    other name can be typed."""
+    seen: list[str] = []
+    levels = getattr(brain, "levels", None)  # agy: effort -> (model, its effort)
+    picks = (
+        [v[0] for v in levels.values()]
+        if isinstance(levels, dict)
+        else list((getattr(brain, "models", None) or {}).values())
+    )
+    for m in picks:
+        if isinstance(m, str) and m and m not in seen:
+            seen.append(m)
+    return seen[:12]
+
+
 def _brains(app: App) -> list[dict]:
     """(0.10.0) The AIs a chat can be set to: those set up here (providers.choices, available now), main first."""
     if app.settings.get("chat.pick_brain") is False:
@@ -364,7 +380,7 @@ def _brains(app: App) -> list[dict]:
         except Exception:
             ok = False
         if ok:
-            out.append({"id": bid, "label": label, "main": bid == main})
+            out.append({"id": bid, "label": label, "main": bid == main, "models": _models(b)})
     return sorted(out, key=lambda r: not r["main"])
 
 

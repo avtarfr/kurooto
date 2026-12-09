@@ -510,7 +510,8 @@ it the page says so.
   Markdown in your files (your files folder's inbox, or the notes' inbox without one).
 - **Which AI answers** (0.10.0, `chat.pick_brain`, on): a chat of your own has two lists at the top, the AI that
   answers in it (the ones set up on this computer, your main AI first) and how hard it thinks (auto, low, medium,
-  high). In any chat, Telegram too, start a message with **@claude**, **@gemini**, **@agy** or **@local** to send just
+  high). (0.10.1) With an AI picked, a third list picks its model: the ones it's set up with, or **other…** to type
+  one in. Its messages run on that model; if another AI has to stand in, that one uses its own. In any chat, Telegram too, start a message with **@claude**, **@gemini**, **@agy** or **@local** to send just
   that message to that AI (the @name is taken off; an @word that names no AI stays as you wrote it). Kurooto's own chat
   is shared with Telegram, so it takes the @name only.
 - **Formatted answers** (0.10.0, `dashboard.chat_markdown`, on): Kurooto's messages show as they're meant to read:

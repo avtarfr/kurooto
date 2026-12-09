@@ -523,7 +523,10 @@ One line of purpose and the internals worth knowing. Commands are Telegram comma
   prepended. (0.10.0, `chat.pick_brain`) `Chat.pick(msg, sid)` decides the AI first: an `@name` at the message's start
   (`MENTIONS`: claude, cc, gemini, agy, antigravity, ollama, local, custom, or any id in `providers.choices`, taken off
   `msg.text`) for that message, else the session's `brain` / `effort` (calls/sessions.py `set_brain`, op
-  `session.brain`), else `(None, "auto")`; `ask` passes them to `jobs.submit` as `brain=` / `effort=` only when set. `Chat.mine` / `Chat.owns(jid)`: only Chat's own jobs are recorded into
+  `session.brain`), else `(None, "auto")`; `ask` passes them to `jobs.submit` as `brain=` / `effort=` only when set.
+  (0.10.1) `model_of(sid, brain)` is the chat's `model` when its AI is the one answering, passed as `model=`; jobs.py
+  keeps it as `model_req` and sets `Task.model` only for the pinned AI, which agy (`--model`), Claude Code
+  (`--model`) and the API brains (`_request`'s model, no family fallback) run with. `Chat.mine` / `Chat.owns(jid)`: only Chat's own jobs are recorded into
   `chat/history.json` (see [core.md](core.md#jobs)); the set is in memory, so an answer finishing after a restart isn't
   recorded. Commands `/new`, `/clear`, `/brain`, `/usage`, and (0.10.0, `chat.deep`) `/deep <question>`: `DEEP_PROMPT`
   (plus `DEEP_NO_WEB` when no agent program is ready) as the message, through `ask` inside `jobs.turn_options(brain=,

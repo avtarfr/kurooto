@@ -1226,7 +1226,7 @@ export class Line {
       id: String(x?.id || ''), title: String(x?.title || '').slice(0, 80), created: Number(x?.created) || 0, updated: Number(x?.updated) || 0,
       pinned: !!x?.pinned, last: String(x?.last || '').slice(0, 120), read: String(x?.read || '').slice(0, 16),
       project: String(x?.project || '').slice(0, 60), project_title: String(x?.project_title || '').slice(0, 60), // (0.10.0)
-      brain: String(x?.brain || '').slice(0, 40), effort: String(x?.effort || '').slice(0, 10), // (0.10.0) the chat's AI
+      brain: String(x?.brain || '').slice(0, 40), effort: String(x?.effort || '').slice(0, 10), model: String(x?.model || '').slice(0, 80), // (0.10.0) the chat's AI (0.10.1: its model)
     });
     const sessions = (Array.isArray(m.sessions) ? m.sessions : []).map(clean).filter((x) => x.id === 'main' || SESSION_ID.test(x.id)).slice(0, SESSIONS_MAX);
     const commands = (Array.isArray(m.commands) ? m.commands : []).slice(0, 100).map((c) => ({ name: String(c?.name || '').slice(0, 32), help: String(c?.help || '').slice(0, 100) })).filter((c) => c.name);

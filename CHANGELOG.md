@@ -4,6 +4,9 @@
 
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- **A model per chat**: next to a chat's AI and effort, a third list picks the model of that AI (the ones it's set up
+  with, or another typed in). Its messages run on that model; another AI standing in uses its own (`chat.pick_brain`).
+  The call line's Worker keeps the field, so it redeploys.
 - **Flashcards from deep research**: the message saying where a `/deep` report was kept has **Make flashcards**: one
   short request writes question-and-answer cards from it, which `/quiz research-<question>` asks (`chat.deep_cards`,
   needs Quiz).

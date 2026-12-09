@@ -255,3 +255,34 @@ def test_a_remembered_item_a_request_was_sent_can_be_forgotten_from_the_context_
     code, out = api.post("jobs/forget", {"id": "j1", "item": rid})
     assert code == 200 and out["message"].startswith("Forgot it")
     assert ledger.of(app).get(rid) is None and app.jobs.sent["j1"]["items"] == []
+
+
+def test_a_requested_model_reaches_the_ai_it_is_pinned_to(env):
+    """(0.10.1) submit(model=) with a brain: that AI runs with that model instead of the effort's."""
+    app, tg, fake, ai = env
+    jid = app.jobs.submit("hello", brain="custom", model="special-1", effort="medium")
+    app.jobs.run_next()
+    assert ai.requests[-1]["model"] == "special-1" and app.jobs.get(jid).model == "special-1"
+    app.jobs.submit("hello again", brain="custom", effort="medium")
+    app.jobs.run_next()
+    assert ai.requests[-1]["model"] == "smart"  # the effort's own
+
+
+def test_agy_and_claude_code_take_a_tasks_model():
+    from kurooto.providers.agy import Agy
+    from kurooto.providers.base import Task
+    from kurooto.providers.claude import ClaudeCode
+
+    a = Agy(exe=["agy"])
+    args = a._args("p", "medium", 5, "gemini-x")
+    assert args[args.index("--model") + 1] == "gemini-x"
+    assert a._args("p", "medium", 5)[a._args("p", "medium", 5).index("--model") + 1] == a.model("medium")
+    c = ClaudeCode(models={"medium": "sonnet"})
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        got = c.args(Task(prompt="p", effort="medium", model="opus"), Path(tmp))
+        assert got[got.index("--model") + 1] == "opus"
+        got = c.args(Task(prompt="p", effort="medium"), Path(tmp))
+        assert got[got.index("--model") + 1] == "sonnet"

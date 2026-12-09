@@ -270,6 +270,7 @@ class Jobs:
             ("scratch", "text"),
             ("yield_until", "real"),
             ("project", "text"),
+            ("model_req", "text"),
         ):
             if col not in have:  # the lane; the agent program running it; the last sign of life; a try's deadline;
                 # the AI it was pinned to; the run receipt; what picked its effort and your words when you said its
@@ -304,6 +305,7 @@ class Jobs:
         scratch: str | None = None,
         audience: str = "",
         project: str = "",
+        model: str | None = None,
     ) -> str:
         """Queue an AI request. background=True: work nobody is waiting for, which waits for the charger when the
         laptop is on battery. text_only=True: the answer is just text (agent programs are told to use no tools).
@@ -318,6 +320,8 @@ class Jobs:
         scratch: the id of the scratch folder it works in (core/scratch.py): it may write there and nowhere else.
         audience: "guest" (Voice ID: someone else's voice, core/guest.py): a sealed run with none of your data, no
         tools, no MCP, an empty working folder and a guest context; "" is you.
+        model: (0.10.1) run it on this model of the AI it's pinned to (`brain`), e.g. a chat's model; another AI
+        standing in uses its own.
         project: (0.10.0) the slug of the project this request is made in (modules/chat.py): it gets that project's
         instructions, memory and files and its tools (core/projectspace.py); never for a guest."""
         opts = getattr(_TURN, "opts", None)
@@ -326,6 +330,7 @@ class Jobs:
             text_only = text_only or bool(opts.get("text_only"))
             if effort == "auto" and opts.get("effort") in ("low", "medium", "high"):
                 effort = opts["effort"]
+            model = model or str(opts.get("model") or "") or None
             if then is None and opts.get("then"):  # (0.10.0) a follow-up for it, e.g. /deep's note (modules/chat.py)
                 then, then_payload = str(opts["then"]), opts.get("then_payload") or then_payload
         forced, prompt_clean = effort_mod.strip_forced(prompt)
@@ -366,6 +371,8 @@ class Jobs:
                     "" if audience == "guest" else str(project or ""),
                 ),
             )
+            if model and brain and audience != "guest":  # (0.10.1) a model of the AI it's pinned to
+                self._db.execute("update jobs set model_req=? where id=?", (str(model)[:120], jid))
         self.app.events.emit("job_queued", job=jid, chars=len(prompt_clean), lane=lane)
         if self._wake is not None and self._loop is not None:
             self._loop.call_soon_threadsafe(self._wake.set)
@@ -859,7 +866,7 @@ class Jobs:
         chosen = providers.fallback.chosen(self.app)  # brain.fallback: one AI, or a list of them (yours, in order)
         fallbacks = [b for k in chosen if (b := providers.build(self.app, k)) is not None]
         fallback = fallbacks[0] if fallbacks else None
-        want = (self._read("select brain_req from jobs where id=?", (jid,)) or [None])[0]
+        want, model_req = self._read("select brain_req, model_req from jobs where id=?", (jid,)) or (None, None)
         if want:  # pinned to an AI (a role in the concept graph): another AI program stands in if it can't
             pinned = providers.build(self.app, want)
             if pinned is not None:
@@ -1011,6 +1018,7 @@ class Jobs:
             self._mark(jid, brain=brain.id, deadline=time.time() + limit)
             self._hook(jid, "on_start", brain.id)
             task.on_text = self._streamer(jid, f"{i}:{brain.id}")
+            task.model = model_req if model_req and brain.id == want else ""  # (0.10.1) the chat's model, its AI only
             try:
                 result = brain.run(task)
                 if result.verdict == Verdict.DENIED and brain.id not in retried and not stop.is_set():

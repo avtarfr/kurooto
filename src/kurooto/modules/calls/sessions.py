@@ -55,6 +55,7 @@ def first_words(text: str) -> str:
     return _clip(" ".join(words[:WORDS]), 40)
 
 
+MODEL = re.compile(r"[\w.:/-]{1,80}")  # (0.10.1) a model id a chat may name
 EFFORTS = ("", "low", "medium", "high")  # (0.10.0) a chat's effort: "" lets Kurooto decide (providers/effort.py)
 
 
@@ -140,6 +141,7 @@ class Sessions:
             o["project"] = slug if slug in titles else ""
             o["project_title"] = titles.get(slug, "")
             o["brain"], o["effort"] = str(r.get("brain") or ""), str(r.get("effort") or "")  # (0.10.0) "" the default
+            o["model"] = str(r.get("model") or "")  # (0.10.1) a model of that AI, "" the effort's own
             o["archived"] = bool(r.get("archived"))  # (0.10.0, dashboard.chat_archive) out of the dashboard's list
         return out
 
@@ -280,7 +282,7 @@ class Sessions:
             return False, why
         return self._change(sid, {"project": slug}, "In that project." if slug else "Out of its project.")
 
-    def set_brain(self, sid: str, brain: str, effort: str) -> tuple[bool, str]:
+    def set_brain(self, sid: str, brain: str, effort: str, model: str = "") -> tuple[bool, str]:
         """(0.10.0, op session.brain, chat.pick_brain) Which AI answers in this chat and how hard it thinks: a brain id
         Kurooto offers (providers.choices) or "" for your main AI; "low", "medium", "high" or "" for "decide". Kurooto's
         own chat is shared with Telegram, so it takes an @name per message instead."""
@@ -295,8 +297,12 @@ class Sessions:
             return False, f"There's no AI {brain} to pick."
         if effort not in EFFORTS:
             return False, "How hard it thinks: low, medium, high, or empty to let it decide."
-        said = f"This chat: {providers.label(brain) if brain else 'your main AI'}" + (f", {effort}." if effort else ".")
-        return self._change(sid, {"brain": brain, "effort": effort}, said)
+        model = str(model or "").strip()
+        if model and (not brain or not MODEL.fullmatch(model)):  # (0.10.1) a model belongs to an AI you picked
+            return False, "Pick the AI first; a model's name is letters, digits and . : / _ - only."
+        said = f"This chat: {providers.label(brain) if brain else 'your main AI'}" + (f" ({model})" if model else "")
+        said += f", {effort}." if effort else "."
+        return self._change(sid, {"brain": brain, "effort": effort, "model": model}, said)
 
     def archive(self, sid: str, on: bool) -> tuple[bool, str]:
         """(0.10.0, op session.archive, dashboard.chat_archive) Out of the dashboard's list of chats (or back): kept
