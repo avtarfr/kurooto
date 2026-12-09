@@ -129,6 +129,13 @@ tip = "On the Chat page, open on a code block shows it beside the chat, with its
 what = "Its versions are every code block in the same language in this chat's answers, oldest first. Download saves it as a file; HTML and SVG get a preview in a sealed frame (no scripts, nothing from this computer)."
 when = "Turn it off to hide the open button."
 
+[s."dashboard.chat_handoff"]
+tip = "On the Chat page, terminal carries the chat on in agy or Claude Code, in a terminal tab here."
+what = "The chat so far is written to a file on this computer, and a terminal tab starts the chat's AI program (agy or Claude Code: the chat's own when it's one of those, else the one you use first) told to read it and carry on; in a project it's told where the instructions are. Each hand-off replaces the last one's tab."
+when = "Turn it off to hide the button."
+cost = "The chat goes to that AI program's service when it reads the file."
+needs = "Terminals on (Features)."
+
 [s."dashboard.chat_branch"]
 tip = "On the Chat page, branch under a message starts a new chat that carries this one up to there."
 what = "The new chat is called after this one with (branch), keeps its project, AI and effort, and gets copies of its messages up to the one you picked; the AI remembers those turns, so the next message follows on from there. The original chat is unchanged. The copies stay on this computer: your phones get the new chat, and what's said in it from then on."

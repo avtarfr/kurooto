@@ -484,6 +484,10 @@ it the page says so.
 - **Artifacts** (0.10.0, `dashboard.chat_artifacts`, on): **open** on a code block shows it beside the chat. Its
   versions are every block in that language in this chat's answers (earlier / later), with copy and download; HTML
   and SVG get a preview in a sealed frame (no scripts, nothing from this computer).
+- **Continue in a terminal** (0.10.0, `dashboard.chat_handoff`, on; needs Terminals on): **terminal** at the top of a
+  chat writes the chat so far to a file on this computer and opens a terminal tab running agy or Claude Code (the
+  chat's AI when it's one of those, else the one you use first), told to read it and carry on. In a project it's also
+  told where the project's instructions are. Each hand-off replaces the last "from a chat" tab.
 - **Compare** (0.10.0, `dashboard.chat_compare`, on): **compare** under your message lets you tick two or three AIs
   set up here; each gets the message, and their answers sit side by side, titled with the AI's name.
 - **Branch** (0.10.0, `dashboard.chat_branch`, on): **branch** under any message starts a new chat, "<name>

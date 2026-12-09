@@ -296,8 +296,9 @@
     const bp = own && brains.length ? `<select class="br" data-brain="1" aria-label="Which AI answers in this chat" title="Which AI answers here (or start a message with @claude, @gemini ...)">${["", ...brains.map((b) => b.id)].map((v) => `<option value="${esc(v)}"${(s.brain || "") === v ? " selected" : ""}>${v ? esc((brains.find((b) => b.id === v) || {}).label) : "main AI"}</option>`).join("")}</select><select class="br" data-effort="1" aria-label="How hard it thinks" title="How hard it thinks">${["", "low", "medium", "high"].map((v) => `<option value="${v}"${(s.effort || "") === v ? " selected" : ""}>${v || "effort: auto"}</option>`).join("")}</select>` : "";
     const tl = S.list.tools || {};
     const job = S.jobs[S.sid], busy = (S.list.working || []).includes(S.sid);
+    const hand = tl.handoff && S.opts.openTerm ? `<button data-handoff="1" title="Carry this chat on in agy or Claude Code, in a terminal here">terminal</button>` : "";
     const stop = busy && job ? `<button data-stopjob="${esc(job)}" title="Stop the AI working on this chat">stop</button>` : "";
-    const extra = `${stop}${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
+    const extra = `${stop}${hand}${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
     const tools = (own ? `${pj}${bp}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "") + extra;
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
     S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
@@ -557,6 +558,12 @@
       return;
     }
     if (d.prompt) { usePrompt(d.prompt); return; }
+    if (d.handoff) { // (0.10.0) the chat so far, to an AI program in a terminal tab
+      const r = await S.api("chat/handoff", { session: S.sid });
+      say((r && r.note) || "Couldn't hand it over.", !(r && r.ok));
+      if (r && r.ok) S.opts.openTerm(r.term);
+      return;
+    }
     if (d.cmpfor !== undefined) { // open or close the AI chooser under that message
       S.cmpFor = d.cmpfor || null; S.cmpPick = S.cmpPick || (S.list.brains || []).slice(0, 2).map((b) => b.id); render(); return;
     }

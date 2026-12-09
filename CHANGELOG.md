@@ -11,6 +11,8 @@
   (`dashboard.chat_branch`, on).
 - **Watch a running request and add to it**: the AI jobs page shows a running request's tool uses as they happen, and
   **Add to it** hands it an instruction with its next step (`jobs.live_steps`, `jobs.nudge`, on).
+- **Continue a chat in a terminal**: **terminal** on the Chat page opens agy or Claude Code in a terminal tab with the
+  chat so far to carry on from (`dashboard.chat_handoff`; needs Terminals).
 - **Compare AIs**: **compare** under your message asks two or three AIs and sets their answers side by side
   (`dashboard.chat_compare`, on).
 - **See what was sent**: **context** under an answer on the dashboard's Chat page shows which AI and model answered,

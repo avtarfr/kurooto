@@ -73,6 +73,7 @@ register_defaults(
         "chat_compare": True,  # (0.10.0) compare: one message to two or three AIs, answers side by side
         "chat_prompts": True,  # (0.10.0) "/" in the Chat page's message box offers your prompt library
         "chat_artifacts": True,  # (0.10.0) "open" on a code block: beside the chat, with versions, download, preview
+        "chat_handoff": True,  # (0.10.0) "terminal" on a chat: carry it on in agy's or Claude Code's terminal
         "chat_branch": True,  # (0.10.0) branch: a new chat carrying this one up to a message
         "chat_archive": True,  # (0.10.0) the Chat page's "archive": a chat out of the list, kept, back any time
     },

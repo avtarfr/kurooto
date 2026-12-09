@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 44 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 45 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9347,6 +9347,19 @@ file; HTML and SVG get a preview in a sealed frame (no scripts, nothing from thi
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to hide the open button.
+
+### `dashboard.chat_handoff`
+
+On the Chat page, terminal carries the chat on in agy or Claude Code, in a terminal tab here.
+
+The chat so far is written to a file on this computer, and a terminal tab starts the chat's AI program (agy or Claude
+Code: the chat's own when it's one of those, else the one you use first) told to read it and carry on; in a project it's
+told where the instructions are. Each hand-off replaces the last one's tab.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to hide the button.
+- **Costs and what leaves this computer:** The chat goes to that AI program's service when it reads the file.
+- **Depends on:** Terminals on (Features).
 
 ### `dashboard.chat_branch`
 

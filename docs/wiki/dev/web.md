@@ -624,6 +624,11 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   **open** button (hidden by `.cp.noart` when off, since `md()` has no page state); `openArt` collects the versions
   (`artVersions`: every fenced block of that language in the chat's answers, `FENCE`) and `artHtml` draws the panel:
   earlier / later, copy, a `data:` download named by `EXT`, and for html / svg an `<iframe sandbox="">` with `srcdoc`.
+  (0.10.0, `dashboard.chat_handoff`) `POST chat/handoff` (chat_api.py `handoff`) writes `export`'s Markdown to
+  `<state>/handoff/<chat>.md` and calls modules/terminals.py `handoff(program, prompt, [folder])`, which makes the
+  `HANDOFF` profile from that program's agent profile (`key`): `--add-dir` the folder, then `-i <prompt>` for agy or
+  the prompt as Claude Code's argument, replacing the last such tab; the page sets `TERM.shown` and opens Terminals
+  (mount option `openTerm`).
   (0.10.0, `dashboard.chat_prompts`) the `/` picker reads core/promptlib.py, a view of modules/library.py's prompts
   (`chat/prompts`, `chat/prompt?name=&args=`). (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
   undeleted messages, newest first, `SEARCH_MAX` with a `SNIP` around the first word) feeds the list's search box

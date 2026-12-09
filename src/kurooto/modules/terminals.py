@@ -26,6 +26,7 @@ from pathlib import Path
 from kurooto.modules.base import Module
 from kurooto.web.peer import peer_uid, same_user  # noqa: F401 (who's asking; used by the dashboard)
 
+HANDOFF = "from-chat"  # (0.10.0) the terminal a chat was handed to (Continue in a terminal)
 LIMIT = 400_000  # bytes of each terminal's screen kept, to show again when a page opens
 WINDOWS = sys.platform == "win32"
 
@@ -393,7 +394,7 @@ class Terminals(Module):
         """name -> {title, argv, cwd, env}; worked out once (the AI program can change in Settings: refresh())."""
         with self._lock:
             if self._profiles is not None:
-                return self._profiles
+                return self._with_handoff(self._profiles)
             from kurooto import providers
             from kurooto.core import proc
 
@@ -411,7 +412,7 @@ class Terminals(Module):
                     continue
                 argv = list(exe) if isinstance(exe, list) else proc.resolve_cmd_shim(str(exe))
                 name = "agent" if not any(k == "agent" for k in out) else f"agent-{key}"
-                out[name] = {"title": brain.label, "argv": argv, "cwd": str(self.app.workspace), "env": env}
+                out[name] = {"title": brain.label, "argv": argv, "cwd": str(self.app.workspace), "env": env, "key": key}
             out["shell"] = {"title": "Shell", "argv": self._shell(), "cwd": home, "env": env}
             if _cli_has("ask"):
                 out["ask"] = {"title": "Ask", "argv": [sys.executable, "-m", "kurooto", "ask"], "cwd": home, "env": env}
@@ -422,7 +423,34 @@ class Terminals(Module):
                 "env": env,
             }
             self._profiles = out
-            return out
+            return self._with_handoff(out)
+
+    def _with_handoff(self, out: dict) -> dict:
+        hand = getattr(self, "_handoff", None)
+        return {**out, HANDOFF: hand} if hand else out
+
+    def programs(self) -> list[str]:
+        """The AI programs that have a terminal here (agy, claude), the one you use first."""
+        return [p["key"] for p in self.profiles().values() if p.get("key")]
+
+    def handoff(self, program: str, prompt: str, reads: list[Path]) -> str | None:
+        """(0.10.0, dashboard.chat_handoff) A terminal tab running `program` (agy or Claude Code) as you'd start it,
+        given `prompt` to begin with and allowed to read `reads` (--add-dir), in place of the last such tab. Its
+        name, or None when that program has no terminal here."""
+        base = next((p for p in self.profiles().values() if p.get("key") == program), None)
+        if base is None:
+            return None
+        argv = list(base["argv"])
+        for d in reads:
+            argv += ["--add-dir", str(d)]
+        argv += ["-i", prompt] if program == "agy" else [prompt]  # agy: run it and stay; Claude Code: its prompt
+        prof = {"title": f"{base['title']} (from a chat)", "argv": argv, "cwd": base["cwd"], "env": base["env"]}
+        with self._lock:
+            old = self.terms.pop(HANDOFF, None)
+            self._handoff = prof
+        if old is not None:
+            old.stop()
+        return HANDOFF
 
     def refresh(self) -> None:
         with self._lock:

@@ -45,7 +45,7 @@ if TYPE_CHECKING:
     from kurooto.app import App
 
 GETS = ("chat", "chat/thread", "chat/search", "chat/export", "chat/prompts", "chat/prompt", "chat/inspect")
-POSTS = ("chat/send", "chat/button", "chat/answer", "chat/op", "chat/upload")
+POSTS = ("chat/send", "chat/button", "chat/answer", "chat/op", "chat/upload", "chat/handoff")
 OFF = "The Chat page is off (Settings: look.chat_page)."
 ATTACH_OFF = "Attaching files on the Chat page is off (Settings: dashboard.chat_attach)."
 FILE_MAX = 20 * 2**20  # one file, at most (what Telegram lets a bot take)
@@ -135,7 +135,7 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "brains": _brains(app),  # (0.10.0, chat.pick_brain) the AIs a chat may pick; [] with it off
         "tools": {
             k: app.settings.get(f"dashboard.chat_{k}") is not False
-            for k in ("search", "export", "archive", "again", "branch", "compare", "artifacts")
+            for k in ("search", "export", "archive", "again", "branch", "compare", "artifacts", "handoff")
         }
         | {"inspect": app.settings.get("jobs.inspect") is not False},
     }
@@ -189,6 +189,56 @@ def inspect(app: App, pc, mid: str) -> tuple[int, dict]:
     return 200, {"ok": True, **got}
 
 
+def handoff(app: App, pc, ss, session: str) -> tuple[int, dict]:
+    """(0.10.0, dashboard.chat_handoff) Continue a chat in a terminal: the chat so far (as export makes it) goes to
+    <state>/handoff/<chat>.md, and a terminal tab starts the chat's AI program (agy or Claude Code: the chat's own when
+    it's one of those, else the one you use first) told to read it and carry on, with that folder readable and, in a
+    project, its instructions named. The page then opens that tab (modules/terminals.py handoff)."""
+    from kurooto import providers
+
+    if app.settings.get("dashboard.chat_handoff") is False:
+        return 403, {"ok": False, "note": "Continuing in a terminal is off (Settings: dashboard.chat_handoff)."}
+    terms = app.modules.get("terminals")
+    if terms is None or not app.is_on("terminals"):
+        return 400, {
+            "ok": False,
+            "note": "Turn on Terminals in Features first (only on a computer that's yours alone).",
+        }
+    have = terms.programs()
+    if not have:
+        return 400, {"ok": False, "note": "Neither agy nor Claude Code is installed here."}
+    code, out = export(app, pc, ss, session)
+    if code != 200:
+        return code, out
+    sid = ss.norm(session) or "main"
+    row = ss.get(sid) or {}
+    want = str(row.get("brain") or app.settings.get("brain.main") or "")
+    program = want if want in have and want in providers.AGENT_PROGRAMS else have[0]
+    folder = app.paths.state / "handoff"
+    folder.mkdir(parents=True, exist_ok=True)
+    f = folder / f"{sid}.md"
+    f.write_text(out["text"], encoding="utf-8")
+    extra = ""
+    if row.get("project"):
+        from kurooto.core import projectspace
+
+        rec = projectspace.find(app, str(row["project"]))
+        if rec is not None:
+            extra = (
+                f" It was in my project {rec.get('title') or rec['slug']}; its instructions are in "
+                f"{projectspace.instructions_file(app, rec['slug'])}."
+            )
+    prompt = (
+        f"Read {f}: it's our conversation so far, from my Kurooto chat.{extra} Carry on from its last message; if "
+        "what I want next isn't clear, ask me."
+    )
+    name = terms.handoff(program, prompt, [folder])
+    if name is None:
+        return 400, {"ok": False, "note": f"{providers.label(program, program)} has no terminal here."}
+    app.events.emit("chat_handed_off", program=program)
+    return 200, {"ok": True, "term": name, "program": program, "note": f"Opening {providers.label(program, program)}…"}
+
+
 def export(app: App, pc, ss, session) -> tuple[int, dict]:
     """(0.10.0, dashboard.chat_export) One chat as Markdown for the page to download (written nowhere here): its title,
     then each message with who and when; files by name; deleted messages left out."""
@@ -239,6 +289,8 @@ def post(app: App, path: str, b: dict) -> tuple[int, dict]:
     pc = calls.chat
     if path == "chat/upload":
         return upload(app, b)
+    if path == "chat/handoff":  # (0.10.0, dashboard.chat_handoff) carry on in an AI program's terminal
+        return handoff(app, pc, calls.sessions, str(b.get("session") or ""))
     if path == "chat/send":
         files, no = attached(app, b.get("files"))
         if no:

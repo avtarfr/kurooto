@@ -978,7 +978,7 @@ let B3 = null;
 const CHAT_PAGE = { key: "h", tab: "Chat", label: "chat" };
 async function renderChat(body) {
   try { if (!window.CHATPAGE) await loadScript("/static/chat.js?v=1"); } catch { body.innerHTML = '<p class="d">The Chat page could not load.</p>'; return; }
-  window.CHATPAGE.mount(body, api, { open: openPage });
+  window.CHATPAGE.mount(body, api, { open: openPage, openTerm: (name) => { TERM.shown = name; openPage("terminals"); } });
 }
 // The Projects page (Alt+G, projects.chat.on, 0.10.0): a project's instructions, files, memory and chats (projects.js, loaded
 // the first time it opens; web/projects_api.py). Off: the page says so.

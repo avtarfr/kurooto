@@ -551,6 +551,9 @@ Markdown, archive one out of the list. *Leaves:* nothing. *Undo:* `dashboard.cha
 words, to that request's AI with its next step. *Undo:* `jobs.nudge` = `false` (`jobs.live_steps` = `false` hides the
 steps).
 
+**Continue in a terminal** (0.10.0): **terminal** on a chat. *Leaves:* the chat so far, to agy or Claude Code when
+it reads the file. *Undo:* `dashboard.chat_handoff` = `false`.
+
 **Compare AIs** (0.10.0): **compare** under your message on the Chat page. *Leaves:* the message, to each AI you
 tick. *Undo:* `dashboard.chat_compare` = `false`.
 

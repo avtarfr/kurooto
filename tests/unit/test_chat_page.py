@@ -419,3 +419,34 @@ def test_compare_asks_two_ais_and_marks_their_answers(page, monkeypatch):
     assert api.post("chat/op", {"op": "msg.compare", "target": out["id"], "brains": ["claude", "nope"]})[0] == 400
     app.settings.set("dashboard.chat_compare", False)
     assert api.post("chat/op", {"op": "msg.compare", "target": out["id"], "brains": ["claude", "agy"]})[0] == 403
+
+
+def test_a_chat_carries_on_in_an_ai_programs_terminal(page, tmp_path):
+    from kurooto.modules.terminals import HANDOFF, Terminals
+
+    app, api = page.app, page.api
+    app.handle = lambda msg: msg.reply("A group is a set with an associative operation.")
+    api.post("chat/send", {"session": "main", "text": "what is a group?"})
+    terms = Terminals(app)
+    terms._profiles = {
+        "agent": {"title": "Antigravity (agy)", "argv": ["agy"], "cwd": "/w", "env": {}, "key": "agy"},
+        "agent-claude": {"title": "Claude Code", "argv": ["claude"], "cwd": "/w", "env": {}, "key": "claude"},
+    }
+    app.modules["terminals"] = terms
+    assert api.post("chat/handoff", {"session": "main"})[0] == 400  # Terminals is off
+    app.settings.set("modules.enabled", [*(app.settings.get("modules.enabled") or []), "terminals"])
+    assert api.get("chat")[1]["tools"]["handoff"] is True
+    code, out = api.post("chat/handoff", {"session": "main"})
+    assert code == 200 and out["term"] == HANDOFF and out["program"] == "agy"
+    f = app.paths.state / "handoff" / "main.md"
+    assert "what is a group?" in f.read_text() and "associative operation" in f.read_text()
+    prof = terms.profiles()[HANDOFF]
+    assert prof["argv"][:3] == ["agy", "--add-dir", str(f.parent)] and prof["argv"][3] == "-i"
+    assert str(f) in prof["argv"][4] and "Carry on" in prof["argv"][4]
+    app.settings.set("brain.main", "claude")  # your AI is Claude Code: its terminal, the prompt as its argument
+    out = api.post("chat/handoff", {"session": "main"})[1]
+    argv = terms.profiles()[HANDOFF]["argv"]
+    assert out["program"] == "claude" and argv[:3] == ["claude", "--add-dir", str(f.parent)] and "-i" not in argv
+    assert str(f) in argv[3] and len(argv) == 4
+    app.settings.set("dashboard.chat_handoff", False)
+    assert api.post("chat/handoff", {"session": "main"})[0] == 403
