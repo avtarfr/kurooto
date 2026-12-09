@@ -137,7 +137,11 @@ def test_session_ops(chat):
         "chat_edit": True,
         "place_names": False,
         "phone_busy": False,
-    }  # fmt: skip (0.9.1: what the phone may send)
+        "chat_projects": True,
+        "chat_pick_brain": True,
+        "chat_archive": True,
+        "chat_again": True,
+    }  # fmt: skip (0.9.1: what the phone may send; 0.10.2: the app's chat menus)
     # refusals
     no = send(chat, op="session.delete", args={"session": "main"})[1]
     assert no["note"] == "Kurooto's own chat can't be deleted."

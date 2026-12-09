@@ -40,7 +40,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Notes brain (GBrain)](#notes-brain-gbrain): 19 settings
 - [Concept graph](#concept-graph): 27 settings
 - [Google: Classroom, Gmail, Calendar and Drive](#google-classroom-gmail-calendar-and-drive): 54 settings
-- [Research, projects and proposals](#research-projects-and-proposals): 56 settings
+- [Research, projects and proposals](#research-projects-and-proposals): 59 settings
 - [Teaching Kurooto and what it remembers](#teaching-kurooto-and-what-it-remembers): 68 settings
 - [Brain](#brain): 160 settings
 - [Voice and voice notes](#voice-and-voice-notes): 117 settings
@@ -5218,6 +5218,53 @@ The lines that share words with your message first, then the newest.
 - **When to change it:** Raise it for a project with a lot of kept decisions; lower it to keep requests short.
 - **Costs and what leaves this computer:** These characters go with every request made in the project.
 - **Depends on:** `projects.memory.on`.
+
+### `projects.memory.suggest`
+
+A project chat quiet for 30 minutes: one short request picks lines worth keeping, kept at once with Undo.
+
+Every 5 minutes Kurooto looks for chats in a project (the phone app's and the dashboard's) whose last message is 30
+minutes to a day old and has turns it hasn't looked at. For each, the offline helper's model on this computer answers
+when it's set up; otherwise one short text-only request goes to that chat's own AI (quiet, never a notification). The
+lines it picks (decisions, facts and preferences about the project; at most 5) are kept in the project's memory at once,
+with the same rules as remember_in_project: never health, money or passwords, never twice. A quiet message in that chat
+lists them with an Undo for each. A chat is looked at once per new turns.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep only the lines the AI keeps during a chat, or that you add.
+- **Costs and what leaves this computer:** One short request per quiet project chat, to the AI that chat uses (or none,
+  with the helper here): the chat's new turns and the project's kept lines go with it.
+- **Depends on:** `projects.memory.on`, the project's own memory switch (/project settings <name> memory on), Chat on,
+  and Phone calls for the app's and the dashboard's chats.
+
+### `projects.search.embed`
+
+search_project also finds by meaning, with Ollama's nomic-embed-text on this computer, when it's there.
+
+Each piece of a project's files (about 1 500 characters) is embedded once by Ollama on this computer and kept in
+Kurooto's state; a search blends how close each piece is in meaning with its keyword score, so "updating beliefs" finds
+a page about the posterior. A search embeds pieces it hasn't seen for at most 20 seconds (3 on a call), the rest go by
+words until a later one. Without Ollama or the model, search goes by words alone, as before.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep search to words only, or if embedding a big project slows this computer.
+- **Costs and what leaves this computer:** Nothing leaves this computer: only Ollama here is asked, never a cloud
+  service.
+- **Depends on:** `projects.chat.on`, and Ollama with nomic-embed-text (`ollama pull nomic-embed-text`).
+
+### `projects.voice`
+
+Projects on calls and at the desk: "work in my thesis project" gives the call its instructions and memory.
+
+Calls and desk Live get two tools: use_project (the project's instructions and kept lines, never its files, and calls
+and the desk stay in it for 2 hours after it was last used; "none" stops) and search_project (that project's files, by
+words and, with the model here, by meaning). A call's brief says which project you're working in.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep calls and the desk out of your projects.
+- **Costs and what leaves this computer:** A project's instructions, kept lines and the search results the call asks for
+  go to the call's AI (Gemini Live, as everything said on a call).
+- **Depends on:** `projects.chat.on`, and Phone calls or desk voice with Live.
 
 ### `proposals.notes_edits`
 

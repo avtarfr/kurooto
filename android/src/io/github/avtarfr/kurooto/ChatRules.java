@@ -14,7 +14,8 @@ import java.util.regex.Pattern;
  * The chat's rules that need no Android (0.8.10), so `build.sh --test` checks them on the JVM (test/ChatTest.java):
  * the Markdown the bubbles show (blocks and inline spans), session ids, the sealed file links ("f1": the key only in
  * the #fragment), how long your own message stays editable, the 10 MB limit, a new chat's title from its first words,
- * the date separators, the slash-command list, and (0.8.16) your computer's read marks.
+ * the date separators, the slash-command list, (0.8.16) your computer's read marks, and (0.10.2) maths written in
+ * TeX shown with Unicode symbols.
  */
 final class ChatRules {
     private ChatRules() { }
@@ -315,5 +316,174 @@ final class ChatRules {
             for (Span x : inline(b.text)) s.append(x.text);
         }
         return s.toString();
+    }
+
+    // ------------------------------------------------------------------------------------------ maths (0.10.2)
+    private static final Map<String, String> TEX = new HashMap<>();
+    private static final String SUP_FROM = "0123456789+-=()niax", SUP_TO = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵃˣ";
+    private static final String SUB_FROM = "0123456789+-=()aeoxijkmnt", SUB_TO = "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓᵢⱼₖₘₙₜ";
+
+    static {
+        String[] g = {
+            "alpha", "α", "beta", "β", "gamma", "γ", "delta", "δ", "epsilon", "ε", "varepsilon", "ε", "zeta", "ζ",
+            "eta", "η", "theta", "θ", "vartheta", "ϑ", "iota", "ι", "kappa", "κ", "lambda", "λ", "mu", "μ", "nu", "ν",
+            "xi", "ξ", "pi", "π", "rho", "ρ", "sigma", "σ", "tau", "τ", "upsilon", "υ", "phi", "φ", "varphi", "φ",
+            "chi", "χ", "psi", "ψ", "omega", "ω", "Gamma", "Γ", "Delta", "Δ", "Theta", "Θ", "Lambda", "Λ", "Xi", "Ξ",
+            "Pi", "Π", "Sigma", "Σ", "Phi", "Φ", "Psi", "Ψ", "Omega", "Ω",
+            "cdot", "·", "times", "×", "div", "÷", "pm", "±", "mp", "∓", "leq", "≤", "le", "≤", "geq", "≥", "ge", "≥",
+            "neq", "≠", "ne", "≠", "approx", "≈", "sim", "∼", "simeq", "≃", "equiv", "≡", "propto", "∝", "infty", "∞",
+            "sum", "∑", "prod", "∏", "int", "∫", "oint", "∮", "partial", "∂", "nabla", "∇", "to", "→", "rightarrow", "→",
+            "leftarrow", "←", "Rightarrow", "⇒", "Leftarrow", "⇐", "iff", "⇔", "Leftrightarrow", "⇔", "implies", "⇒",
+            "mapsto", "↦", "in", "∈", "notin", "∉", "ni", "∋", "subset", "⊂", "subseteq", "⊆", "supset", "⊃",
+            "supseteq", "⊇", "cup", "∪", "cap", "∩", "setminus", "∖", "forall", "∀", "exists", "∃", "neg", "¬",
+            "land", "∧", "wedge", "∧", "lor", "∨", "vee", "∨", "emptyset", "∅", "varnothing", "∅", "ldots", "…",
+            "cdots", "⋯", "dots", "…", "langle", "⟨", "rangle", "⟩", "circ", "∘", "otimes", "⊗", "oplus", "⊕",
+            "perp", "⊥", "parallel", "∥", "angle", "∠", "degree", "°", "ell", "ℓ", "hbar", "ℏ", "Re", "ℜ", "Im", "ℑ",
+            "quad", "  ", "qquad", "    ", ",", " ", ";", " ", "!", "", " ", " ", "{", "{", "}", "}", "%", "%",
+            "lim", "lim", "sin", "sin", "cos", "cos", "tan", "tan", "log", "log", "ln", "ln", "exp", "exp", "max", "max",
+            "min", "min", "det", "det", "sup", "sup", "inf", "inf", "arg", "arg", "dim", "dim", "ker", "ker",
+            "left", "", "right", "", "big", "", "Big", "", "displaystyle", "", "limits", "",
+        };
+        for (int i = 0; i + 1 < g.length; i += 2) TEX.put(g[i], g[i + 1]);
+    }
+
+    private static final Map<Character, String> BB = new HashMap<>();
+    static {
+        BB.put('R', "ℝ"); BB.put('N', "ℕ"); BB.put('Z', "ℤ"); BB.put('Q', "ℚ"); BB.put('C', "ℂ"); BB.put('P', "ℙ"); BB.put('E', "𝔼");
+    }
+
+    /** Maths in a message, written in TeX between $…$, $$…$$, \(…\) or \[…\], shown with Unicode symbols: Greek
+     *  letters, operators and arrows, x^2 as x², \frac{a}{b} as a/b, \sqrt{x} as √x, \mathbb{R} as ℝ; anything it
+     *  doesn't know stays as written. A $ that reads as money (a space after the opening one, a digit after the closing
+     *  one) is left alone, and so is text inside `code`. A cheap reading, not a typesetter. */
+    static String tex(String text) {
+        if (text == null || (text.indexOf('$') < 0 && text.indexOf('\\') < 0)) return text;
+        StringBuilder out = new StringBuilder();
+        String[] parts = text.split("`", -1);
+        for (int k = 0; k < parts.length; k++) {
+            if (k > 0) out.append('`');
+            out.append(k % 2 == 1 ? parts[k] : texOutside(parts[k]));
+        }
+        return out.toString();
+    }
+
+    private static final Pattern MATH = Pattern.compile(
+        "\\$\\$(.+?)\\$\\$|\\\\\\[(.+?)\\\\\\]|\\\\\\((.+?)\\\\\\)|\\$(?=\\S)([^$\\n]*?\\S)\\$(?!\\d)", Pattern.DOTALL);
+
+    private static String texOutside(String s) {
+        Matcher m = MATH.matcher(s);
+        StringBuilder out = new StringBuilder();
+        int at = 0;
+        while (m.find()) {
+            out.append(s, at, m.start());
+            String body = m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3) != null ? m.group(3) : m.group(4);
+            out.append(texBody(body.trim()));
+            at = m.end();
+        }
+        out.append(s.substring(at));
+        return out.toString();
+    }
+
+    /** One piece of maths (without its $ marks) in Unicode. */
+    static String texBody(String t) {
+        StringBuilder out = new StringBuilder();
+        int i = 0, n = t.length();
+        while (i < n) {
+            char c = t.charAt(i);
+            if (c == '\\' && i + 1 < n) {
+                int j = i + 1;
+                if (Character.isLetter(t.charAt(j))) { while (j < n && Character.isLetter(t.charAt(j))) j++; } else j++;
+                String cmd = t.substring(i + 1, j);
+                if (cmd.equals("frac") || cmd.equals("dfrac") || cmd.equals("tfrac")) {
+                    String[] a = group(t, j);
+                    String[] b = a == null ? null : group(t, Integer.parseInt(a[1]));
+                    if (b != null) {
+                        out.append(wrap(texBody(a[0]))).append('/').append(wrap(texBody(b[0])));
+                        i = Integer.parseInt(b[1]);
+                        continue;
+                    }
+                } else if (cmd.equals("sqrt")) {
+                    String[] a = group(t, j);
+                    if (a != null) { out.append('√').append(wrap(texBody(a[0]))); i = Integer.parseInt(a[1]); continue; }
+                } else if (cmd.equals("mathbb")) {
+                    String[] a = group(t, j);
+                    if (a != null) {
+                        for (char x : a[0].toCharArray()) out.append(BB.containsKey(x) ? BB.get(x) : String.valueOf(x));
+                        i = Integer.parseInt(a[1]);
+                        continue;
+                    }
+                } else if (cmd.matches("text|mathrm|mathbf|mathit|mathcal|operatorname|textbf|textit|mathsf|boldsymbol|hat|bar|vec|tilde|overline")) {
+                    String[] a = group(t, j);
+                    if (a != null) {
+                        String inner = cmd.startsWith("text") ? a[0] : texBody(a[0]);
+                        out.append(inner);
+                        if (cmd.equals("hat")) out.append('̂');
+                        else if (cmd.equals("bar") || cmd.equals("overline")) out.append('̄');
+                        else if (cmd.equals("vec")) out.append('⃗');
+                        else if (cmd.equals("tilde")) out.append('̃');
+                        i = Integer.parseInt(a[1]);
+                        continue;
+                    }
+                }
+                String sym = TEX.get(cmd);
+                out.append(sym != null ? sym : t.substring(i, j));
+                i = j;
+                continue;
+            }
+            if ((c == '^' || c == '_') && i + 1 < n) {
+                String[] a = group(t, i + 1);
+                String raw;
+                int next;
+                if (a != null) { raw = texBody(a[0]); next = Integer.parseInt(a[1]); }
+                else if (t.charAt(i + 1) == '\\') { // x^\infty, x_\alpha: one command
+                    int j = i + 2;
+                    while (j < n && Character.isLetter(t.charAt(j))) j++;
+                    raw = texBody(t.substring(i + 1, j));
+                    next = j;
+                } else { raw = String.valueOf(t.charAt(i + 1)); next = i + 2; }
+                out.append(script(raw, c == '^'));
+                i = next;
+                continue;
+            }
+            if (c == '{' || c == '}') { i++; continue; } // a group's braces alone
+            out.append(c);
+            i++;
+        }
+        return out.toString();
+    }
+
+    /** "{…}" starting at `at` (spaces before it skipped): {its text, the index after it}, or null. */
+    private static String[] group(String t, int at) {
+        int i = at;
+        while (i < t.length() && t.charAt(i) == ' ') i++;
+        if (i >= t.length() || t.charAt(i) != '{') return null;
+        int depth = 0;
+        for (int j = i; j < t.length(); j++) {
+            char c = t.charAt(j);
+            if (c == '{') depth++;
+            else if (c == '}' && --depth == 0) return new String[] {t.substring(i + 1, j), String.valueOf(j + 1)};
+        }
+        return null;
+    }
+
+    /** A fraction's or root's part: as it is when it's a number or one letter (π, x, 2.5), else in brackets. */
+    private static String wrap(String s) {
+        return s.matches("[\\p{N}.]+|\\p{L}[′]?") ? s : "(" + s + ")";
+    }
+
+    /** Raised or lowered: in Unicode's small digits and letters when every character has one, else ^(…) or _(…). */
+    private static String script(String s, boolean up) {
+        String from = up ? SUP_FROM : SUB_FROM, to = up ? SUP_TO : SUB_TO;
+        StringBuilder out = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            int k = from.indexOf(c);
+            if (k < 0) {
+                if (up && s.equals("∗")) return "*";
+                if (up && (s.equals("′") || s.equals("'"))) return "′";
+                return (up ? "^" : "_") + (s.length() == 1 ? s : "(" + s + ")");
+            }
+            out.append(to.charAt(k));
+        }
+        return out.toString();
     }
 }

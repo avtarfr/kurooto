@@ -2,6 +2,21 @@
 
 ## 0.10.2 (unreleased)
 
+- **Projects search by meaning.** With Ollama's `nomic-embed-text` on your computer, `search_project` also finds by
+  meaning ("updating beliefs" finds the page on the posterior), blended with the keywords. Each piece of a file is
+  embedded once, on this computer, and kept; without the model it's keywords as before. Only Ollama here is asked,
+  never a cloud service (`projects.search.embed`).
+- **What to keep from a project chat.** When a chat in a project has been quiet for 30 minutes, Kurooto picks up to
+  five lines worth keeping (decisions, facts, preferences about the project) with one short quiet request to that
+  chat's AI, or the offline helper's model when it's set up. They're kept at once, and a quiet message in the chat
+  lists them with **Undo** for each. Never health, money or passwords (`projects.memory.suggest`).
+- **Projects on calls and at the desk.** "Work in my thesis project" gives the call (or desk Live) the project's
+  instructions and kept lines, and a `search_project` tool for its files, for two hours after it was last used; the
+  call's brief says which project you're in (`projects.voice`).
+- **The phone app catches up with the chat.** New chat asks which project it's in; a chat's menu sets its project
+  and its AI, effort and model (shown under its name); the chat list labels each chat's project; **Ask again** on a
+  message; archiving reaches your computer and the dashboard; and maths in TeX shows with symbols (x², α, a/b, ℝ;
+  Settings → Chat → **Maths as symbols**). The call line keeps the lists the menus need, so it redeploys on update.
 - **Fix: two dashboard switches read as off when nothing had loaded their defaults yet.** Where each AI request came
   from (`look.jobs_source`) and Today's class buttons (`look.today_class_actions`) now count as on unless you turn them
   off, like the other switches.

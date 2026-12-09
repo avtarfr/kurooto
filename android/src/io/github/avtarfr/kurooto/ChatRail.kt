@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -428,6 +429,16 @@ private fun SessionRow(cu: ChatUi, s: ChatSession) {
                     if (s.updated > 0) Text(ChatRules.`when`(s.updated, System.currentTimeMillis(), TimeZone.getDefault()), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (s.projectTitle.isNotEmpty()) Surface( // (0.10.2) the project it's in
+                        shape = CircleShape, color = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer,
+                        modifier = Modifier.padding(end = 6.dp),
+                    ) {
+                        Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(painterResource(R.drawable.ic_chat_folder), null, Modifier.size(12.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(s.projectTitle, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 120.dp))
+                        }
+                    }
                     Text(
                         if (s.working) "${Prefs.assistant(cu.a)} is working…" else s.last.ifEmpty { "No messages yet" },
                         style = MaterialTheme.typography.bodyMedium,

@@ -1228,28 +1228,38 @@ repository is optional. On by default (`projects.chat.on`), and invisible until 
   kind, size and a one-line summary (the offline helper's model when it's ready, else the first heading or line: never a
   cloud request); then Kurooto's usual recall (only with inherit on) and the chat's history.
 - **Tools, only in a project's requests:** `search_project` (BM25 over the project's text files and linked folders; PDFs
-  through the PDF reader, their text kept in state), `read_project_file` (a project file or a linked one, never
+  through the PDF reader, their text kept in state; 0.10.2, `projects.search.embed`: also by meaning, blended, when
+  Ollama has `nomic-embed-text` here, each piece embedded once and kept in state, never a cloud service), `read_project_file` (a project file or a linked one, never
   anything else) and, while `projects.memory.on` and the project's `memory_auto` are on, `remember_in_project`. A line
   it keeps is said once under the reply ("Kept for <project>: ...") with **Undo**; health, money and password details are
   never kept. Every brain works: agent programs over MCP (the project's folders are also their read roots), API brains
   through Kurooto's own tool loop.
 - **Chats:** a phone app or dashboard chat can belong to one project (`session.new` with `project`, `session.project`;
   the list carries `project` and `project_title`); `/project use <name>` scopes Telegram and the app's own chat to it
-  until `/project use none` or 2 hours without a message, and each reply then ends `(project: <name>)`. Calls and desk
-  voice don't use projects.
+  until `/project use none` or 2 hours without a message, and each reply then ends `(project: <name>)`.
+- **What to keep from a quiet chat (0.10.2, `projects.memory.suggest`):** a project chat (app or dashboard) quiet for 30
+  minutes, up to a day, is looked at once per new turns: the offline helper's model here, else one short quiet
+  text-only request to that chat's AI, picks up to 5 lines; they're kept at once (never health, money or passwords,
+  never twice) and a quiet message in the chat lists them with **Undo** each. The project's **memory** switch stops it.
+- **Calls and desk voice (0.10.2, `projects.voice`):** "work in my thesis project" (tool `use_project`) gives the call or
+  desk Live the instructions and kept lines (never the files) for 2 hours after last use, and `search_project` looks in
+  its files; the call's brief names it; "none" stops.
 - **Never without a tap:** removing a file (typed `/project remove`, or the page's Remove) or a project (`/project
   delete`: **Remove it** / **Keep it**) is a tap (`data.delete`). Files wait 30 days in a `.trash` (the files folder's
   copy beside the project's files, a notes copy in Kurooto's state) with **Undo**; a removed project keeps your notes as
   they are and its memory lines are forgotten.
 - Settings (`projects.*`): `chat.on`, `files_to_notes` (text), `notes_file_kb` (512), `inline_chars` (24000),
-  `instructions_chars` (6000), `memory.on`, `memory.budget_chars` (2000); and per project `inherit_global` and
-  `memory_auto` (both on).
+  `instructions_chars` (6000), `memory.on`, `memory.budget_chars` (2000), `memory.suggest`, `search.embed`, `voice`
+  (on); and per project `inherit_global` and `memory_auto` (both on).
 
 *Turn it off:* `projects.chat.on` = false: a project's chat is a normal chat again, with no project parts and none of
-the tools (nothing is deleted); `projects.memory.on` = false for the memory alone. *Undo:* **Undo** under the instructions
-you changed (and `instructions-*.md` beside the file), under a line the AI kept, a removed file (**Undo**, 30 days) or
-a removed project. *Leaves your computer:* the project's instructions, memory and files go to the AI you picked, only
-in requests made in that project; never to a guest, a call or another chat.
+the tools (nothing is deleted); `projects.memory.on` = false for the memory alone; `projects.memory.suggest`,
+`projects.search.embed` and `projects.voice` = false for each 0.10.2 part. *Undo:* **Undo** under the instructions
+you changed (and `instructions-*.md` beside the file), under a line the AI kept (during a chat or at its end), a removed
+file (**Undo**, 30 days) or a removed project. *Leaves your computer:* the project's instructions, memory and files go
+to the AI you picked, only in requests made in that project; the end-of-chat pass sends that chat's new turns and the
+kept lines to the chat's AI (none with the helper here); a call or the desk gets the instructions, kept lines and search
+results only after use_project; never to a guest or another chat. Search by meaning stays on this computer.
 
 ### Skills
 Ready-made instructions for your AI, one command each. Type `/<skill>` and what it's about; the answer comes back as a
@@ -2119,6 +2129,15 @@ deleted, any message pinned; "Kurooto is working…" shows while your AI answers
 features and notes are changed and read through the same checks as the dashboard, only while the computer is on.
 *Undo:* Settings → calls → `chat_sessions`, `chat_files_inline`, `chat_edit` to `false` (each stops at once; your
 chats come back when it's on again); delete a chat to forget what was said in it.
+
+**Projects, the AI per chat, ask again and maths in the app (0.10.2).** With projects on the computer, **New chat** in
+the app asks which project the chat is in (or none); a chat's ⋯ menu has **Project…** and **AI and model…** (the AI,
+Auto/Low/Medium/High, and a model), shown under the chat's name; the list labels each chat's project. Hold a message (or
+Kurooto's answer to it) for **Ask again** (only while the computer is on). Archive now reaches the computer too. Maths in
+TeX shows with Unicode symbols (x², α, a/b, ℝ). The app shows each menu only while the computer says it's offered.
+*Undo:* `projects.chat.on`, `chat.pick_brain`, `dashboard.chat_again`, `dashboard.chat_archive` to `false` on the
+computer (the menus go); the app's Settings → Chat → **Maths as symbols** off. A chat's project or AI back to none or
+"Your main AI" from the same menus.
 
 **At the desk first (0.9.1, `calls.desk_first`, off).** A call Kurooto places by itself is offered aloud at your desk
 when you're there alone; yes takes it there (journal as a call's), no or silence rings the phone after

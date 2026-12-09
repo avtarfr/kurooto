@@ -597,7 +597,8 @@ in it for as long as the chat lives, like an AI web app (Telegram's chat only ke
 switch; **+** starts a new chat (it's named after its first words). Drag the rail to the right, or tap the chat you're
 in, to pull open the list: names, last lines, the time, **Search** (chats and the messages in them), what's **waiting
 for you**, **New chat**, and the chats under **Pinned**, **Recent** and **Archived**. Hold a chat there to rename, pin,
-archive (on this phone) or delete it (**Undo** for a few seconds). The bar to the other screens sits at the rail's foot.
+archive or delete it (**Undo** for a few seconds). Since 0.10.2 archiving reaches your computer too (the dashboard's
+list and your other phones follow), when it offers it. The bar to the other screens sits at the rail's foot.
 The **call button** at the top of a chat (and of the list) calls Kurooto, as Today's Call did.
 
 **In a conversation:**
@@ -613,6 +614,12 @@ The **call button** at the top of a chat (and of the list) calls Kurooto, as Tod
   (tap: the app fetches it, opens it on the phone, and hands it to the app for that kind of file); voice notes and audio
   play in place. A file from Kurooto stays on your call line for a day.
 - **Commands:** type `/` for the list of commands, with a line about each (it comes from your computer).
+- **Ask again** (0.10.2): hold your message, or Kurooto's answer to it → **Ask again**. It goes to Kurooto once more,
+  with the chat's AI as it is now (so change the AI first to ask another one). Only while your computer is on, and not
+  for a message sent with a file.
+- **Maths** (0.10.2): maths your AI writes in TeX (`$x^2 + \alpha$`, `$$\frac{a}{b}$$`) shows with symbols: x² + α,
+  a/b, √2, ℝ, →. A cheap reading, not a typesetter: anything it doesn't know stays as written, `code` is left alone, and
+  `$5` stays money. Copy and Share give the TeX as written. Switch: Settings → Chat → **Maths as symbols**.
 - Long answers show their start and **Show more**; bold, italic, code, lists and links show as Kurooto writes them.
 - When you've scrolled up, a round button at the bottom right takes you back to the newest, with how many came since.
 
@@ -620,9 +627,17 @@ The **call button** at the top of a chat (and of the list) calls Kurooto, as Tod
 (Android 7+), **Mark read** clears it, and a reminder's **Done** or **Snooze** are there as before. Tapping it opens
 that chat.
 
+**Projects and the AI per chat (0.10.2).** When your computer has projects (see [Projects](projects.md)), **New chat**
+asks first: on its own, or in one of them. A chat's menu (⋯ at the top) has **Project…** to put it in one or take it out,
+and **AI and model…** for the AI that answers in it, how hard it thinks (Auto, Low, Medium, High) and its model (the
+ones it's set up with, or type another). The chat's project and AI show under its name, and the list marks each chat's
+project with a small label. These menus show only while your computer offers them: `projects.chat.on` and
+`chat.pick_brain` turn them off there. A project's instructions, files and memory are edited on the dashboard's
+Projects page or with `/project`.
+
 **Chat settings on this phone** (Settings → Chat): message notifications, reply from the notification, swipe to reply,
-formatting, folding long answers, loading photos by themselves, the command list, Enter sends, and haptics. Each is a
-switch; all but Enter sends are on.
+formatting, folding long answers, loading photos by themselves, the command list, Enter sends, haptics, and (0.10.2)
+maths as symbols. Each is a switch; all but Enter sends are on.
 
 **iPhone (and any paired browser):** open Kurooto from the Home Screen and tap **Chat** (or open `<your call
 line>/talk`). It works like the Android chat: buttons, **Reply**, and "Waiting for your computer" while it's off. A

@@ -564,6 +564,9 @@ class Calls(Module):
         if calm is not None:
             out += calm.call_tools()
         out += now_tools(self.app)  # (0.9.0) kurooto_now: calls and desk Live too
+        from kurooto.core import projectspace  # (0.10.2, projects.voice) use_project, search_project
+
+        out += projectspace.call_tools(self.app)
         for m in self.app.enabled():
             if m.id != self.id and hasattr(m, "call_tools"):
                 try:
@@ -820,6 +823,14 @@ class Calls(Module):
                 out["opener"] = line
         except Exception as e:
             self.app.events.emit("calls_brief_failed", module="register", error=str(e)[:200])
+        try:  # (0.10.2, projects.voice) the project calls and the desk work in now (use_project)
+            from kurooto.core import projectspace
+
+            slug = projectspace.voice_scope(self.app) if projectspace.voice_on(self.app) else ""
+            if slug:
+                out["working_in_project"] = projectspace.voice_brief(self.app, projectspace.projects(self.app)[slug])
+        except Exception as e:
+            self.app.events.emit("calls_brief_failed", module="projects", error=str(e)[:200])
         upcoming = [f"{dt.datetime.fromtimestamp(c['at']):%H:%M} {c['reason']}" for c in self.schedule_list()[:5]]
         if upcoming:
             out["calls_planned"] = upcoming

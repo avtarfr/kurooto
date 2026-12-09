@@ -419,13 +419,67 @@ final class Chat {
         return top;
     }
 
-    /** Archive a session on this phone (the list's Archived; your computer keeps it as it was). */
-    static synchronized void setArchived(Context c, String sid, boolean on) {
+    /** Archive a session (the list's Archived): on this phone, and (0.10.2) on your computer too when it offers it
+     *  (its chat_archive switch: the dashboard's list and your other phones follow). A new message brings it back there. */
+    static void setArchived(Context c, String sid, boolean on) {
+        synchronized (Chat.class) {
+            JSONObject d = load(c);
+            Set<String> a = strings(d.optJSONArray("archived"));
+            if (on) a.add(sid); else a.remove(sid);
+            try {
+                d.put("archived", new JSONArray(a));
+                JSONObject s = sessionIn(d, sid, false);
+                if (s != null) s.put("archived", on);
+            } catch (Exception ignored) { }
+            save(c, d);
+        }
+        if (computerSwitch(c, "chat_archive")) {
+            IO.execute(() -> { try { op(c, "session.archive", new JSONObject().put("session", sid).put("on", on)); } catch (Exception ignored) { } });
+        }
+    }
+
+    /** (0.10.2) What the chat menus offer, from your computer: the projects a chat can be in ([{slug, title}]) and the
+     *  AIs it can pick ([{id, label, main, models}]). Kept as they last came; null leaves them. */
+    static synchronized void setLists(Context c, JSONArray projects, JSONArray brains) {
+        if (projects == null && brains == null) return;
         JSONObject d = load(c);
-        Set<String> a = strings(d.optJSONArray("archived"));
-        if (on) a.add(sid); else a.remove(sid);
-        try { d.put("archived", new JSONArray(a)); } catch (Exception ignored) { }
+        try {
+            if (projects != null) d.put("projects", projects);
+            if (brains != null) d.put("brains", brains);
+        } catch (Exception ignored) { }
         save(c, d);
+    }
+
+    /** (0.10.2) Put a chat in a project, or none with "" (op session.project): here at once, then on your computer. */
+    static void setProject(Context c, String sid, String slug, String title) {
+        synchronized (Chat.class) {
+            JSONObject d = load(c);
+            try { sessionIn(d, sid, true).put("project", slug).put("project_title", slug.isEmpty() ? "" : title); } catch (Exception ignored) { }
+            save(c, d);
+        }
+        IO.execute(() -> { try { op(c, "session.project", new JSONObject().put("session", sid).put("project", slug)); } catch (Exception ignored) { } });
+    }
+
+    /** (0.10.2) The AI that answers in a chat, how hard it thinks and its model (op session.brain; "" for the defaults). */
+    static void setBrain(Context c, String sid, String brain, String effort, String model) {
+        synchronized (Chat.class) {
+            JSONObject d = load(c);
+            try { sessionIn(d, sid, true).put("brain", brain).put("effort", effort).put("model", model); } catch (Exception ignored) { }
+            save(c, d);
+        }
+        IO.execute(() -> {
+            try { op(c, "session.brain", new JSONObject().put("session", sid).put("brain", brain).put("effort", effort).put("model", model)); } catch (Exception ignored) { }
+        });
+    }
+
+    /** (0.10.2) Ask again (op msg.again): your message, or the one Kurooto's `mid` answers, goes to Kurooto once more
+     *  with the chat's AI as it is now. Only while your computer is on (one kept for later would be stale). */
+    static Sent again(Context c, String mid) {
+        try {
+            return op(c, "msg.again", new JSONObject().put("target", mid));
+        } catch (Exception e) {
+            return new Sent(false, false, "That didn't go through.", null);
+        }
     }
 
     /** Change a session here (its title, pin), before your computer says so too. */
@@ -689,7 +743,10 @@ final class Chat {
             if (s.ok && !s.queued) {
                 // the answer carries the result: the session list, or the changed message
                 if (b.optJSONArray("sessions") != null) setSessions(c, b.optJSONArray("sessions"), b.optJSONArray("commands"), b.optJSONObject("switches"));
+                setLists(c, b.optJSONArray("projects"), b.optJSONArray("brains"));
                 if (b.optJSONObject("msg") != null) put(c, message(b.optJSONObject("msg")));
+                JSONArray said = b.optJSONArray("said"); // (0.10.2) msg.again: what was said at once
+                for (int i = 0; said != null && i < said.length(); i++) if (said.optJSONObject(i) != null) put(c, message(said.optJSONObject(i)));
             } else if (!s.ok && !"read".equals(op) && !"sync".equals(op)) {
                 tell(s.note.isEmpty() ? "Your computer didn't take that." : s.note);
             }
@@ -740,15 +797,22 @@ final class Chat {
 
     /** A new chat: here at once (untitled till its first message), and on your computer. Returns its id. */
     static String newSession(Context c, String title) {
+        return newSession(c, title, "", "");
+    }
+
+    /** (0.10.2) A new chat in a project (its slug and name; "" for none). */
+    static String newSession(Context c, String title, String project, String projectTitle) {
         String sid = newId();
         try {
             synchronized (Chat.class) {
                 JSONObject d = load(c);
-                sessionIn(d, sid, true).put("title", title == null ? "" : title);
+                JSONObject s = sessionIn(d, sid, true).put("title", title == null ? "" : title);
+                if (project != null && !project.isEmpty()) s.put("project", project).put("project_title", projectTitle);
                 save(c, d);
             }
             JSONObject f = new JSONObject().put("session", sid);
             if (title != null && !title.isEmpty()) f.put("title", title);
+            if (project != null && !project.isEmpty()) f.put("project", project);
             IO.execute(() -> op(c, "session.new", f));
         } catch (Exception ignored) { }
         return sid;
@@ -857,6 +921,7 @@ final class Chat {
             if (j.optJSONArray("sessions") != null || j.optJSONArray("commands") != null) {
                 setSessions(c, j.optJSONArray("sessions"), j.optJSONArray("commands"), j.optJSONObject("switches"));
             }
+            setLists(c, j.optJSONArray("projects"), j.optJSONArray("brains"));
             JSONObject st = j.optJSONObject("status"); // the chats with an AI request running now: {session: {state, job}}
             if (st != null) {
                 working.clear();

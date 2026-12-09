@@ -110,8 +110,21 @@ class Chat(Module):
         if jobs is not None and hasattr(jobs, "then_actions"):  # (0.10.0, chat.deep) the report kept as a note
             jobs.then_actions[DEEP_THEN] = self._deep_saved
             jobs.then_actions[CARDS_THEN] = self._deep_cards
+            from kurooto.core import projectspace
+
+            # (0.10.2, projects.memory.suggest) lines worth keeping from a project chat gone quiet
+            jobs.then_actions[projectspace.SUGGEST_THEN] = lambda j, r, p: projectspace.suggested(app, j, r, p)
         self.mine: set[str] = set()  # the requests chat sent: only their answers become the conversation
         self.turns: dict[str, str] = {}  # (0.8.17) request -> its conversation ("main" or a session's id)
+
+    def start(self):
+        # (0.10.2, projects.memory.suggest) project chats gone quiet: lines worth keeping (core/projectspace.py)
+        self.every("project_keep", "every 5m", lambda p: self._project_keep(), thread=True)
+
+    def _project_keep(self) -> int:
+        from kurooto.core import projectspace
+
+        return projectspace.suggest_now(self.app) if projectspace.suggest_on(self.app) else 0
 
     def owns(self, jid: str) -> bool:
         return jid in self.mine

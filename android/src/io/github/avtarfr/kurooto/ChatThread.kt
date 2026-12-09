@@ -172,6 +172,10 @@ private fun TopBar(cu: ChatUi, s: ChatSession?) {
                     Text("${Prefs.assistant(cu.a)} is working…", style = MaterialTheme.typography.labelLarge, color = cs.primary, maxLines = 1)
                 }
                 off -> Text("Your computer is off: messages wait on your call line", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                s != null && (s.projectTitle.isNotEmpty() || s.brain.isNotEmpty()) -> Text( // (0.10.2) its project and AI
+                    listOf(s.projectTitle, brainLabel(s)).filter { it.isNotEmpty() }.joinToString(" · "),
+                    style = MaterialTheme.typography.labelLarge, color = cs.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         FilledIconButton(
@@ -186,6 +190,17 @@ private fun TopBar(cu: ChatUi, s: ChatSession?) {
                 DropdownMenuItem({ Text("Chats") }, { menu = false; cu.openDrawer() }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_search), null) })
                 if (s != null && !s.main) {
                     DropdownMenuItem({ Text("Rename") }, { menu = false; cu.renaming = s }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_edit), null) })
+                    val snap = ChatStore.snap // (0.10.2) its project, its AI: while your computer offers them
+                    if (snap.offered("chat_projects") && (snap.projects.isNotEmpty() || s.project.isNotEmpty())) DropdownMenuItem(
+                        { Text(if (s.projectTitle.isEmpty()) "Project…" else "Project: ${s.projectTitle}") },
+                        { menu = false; cu.picker = ChatPicker.Project(s) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_chat_folder), null) },
+                    )
+                    if (snap.offered("chat_pick_brain") && snap.brains.isNotEmpty()) DropdownMenuItem(
+                        { Text("AI and model…") },
+                        { menu = false; cu.picker = ChatPicker.Brain(s) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_chat_ai), null) },
+                    )
                     DropdownMenuItem(
                         { Text(if (s.pinned) "Unpin chat" else "Pin chat") },
                         { menu = false; Thread { Chat.pinSession(cu.a, s.id, !s.pinned) }.start() },
@@ -457,6 +472,10 @@ private fun MessageMenu(cu: ChatUi, m: ChatMsg, open: Boolean, close: () -> Unit
         }
         val text = ChatRules.plain(m.text)
         DropdownMenuItem({ Text("Reply") }, { close(); cu.reply(m) }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_reply), null) })
+        // (0.10.2) ask again: your message with words (no file), or the answer to one; while your computer offers it
+        if (ChatStore.snap.offered("chat_again") && m.file == null && ((m.mine && m.text.isNotBlank() && m.state.isEmpty()) || (!m.mine && m.re.isNotEmpty()))) {
+            DropdownMenuItem({ Text("Ask again") }, { close(); cu.again(m) }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_again), null) })
+        }
         if (text.isNotEmpty()) {
             DropdownMenuItem({ Text("Copy") }, { close(); cu.copy(text) }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_copy), null) })
         }
@@ -611,7 +630,11 @@ private fun MessageText(cu: ChatUi, m: ChatMsg, fg: Color) {
     val cs = MaterialTheme.colorScheme
     val md = remember(ChatPrefs.rev) { ChatPrefs.on(cu.a, ChatPrefs.MARKDOWN) }
     val foldOn = remember(ChatPrefs.rev) { ChatPrefs.on(cu.a, ChatPrefs.FOLD) }
-    val blocks = remember(m.text, md) { if (md) ChatRules.blocks(m.text) else listOf(ChatRules.Block(ChatRules.PARA, m.text, "")) }
+    val maths = remember(ChatPrefs.rev) { ChatPrefs.on(cu.a, ChatPrefs.MATHS) }
+    val blocks = remember(m.text, md, maths) {
+        val t = if (maths) ChatRules.tex(m.text) else m.text // (0.10.2) TeX as Unicode symbols, outside `code`
+        if (md) ChatRules.blocks(t) else listOf(ChatRules.Block(ChatRules.PARA, t, ""))
+    }
     val long = foldOn && !m.mine && (m.text.length > 700 || blocks.size > 8)
     val open = cu.expanded[m.id] == true
     val shown = remember(blocks, long, open) {

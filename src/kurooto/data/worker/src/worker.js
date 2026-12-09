@@ -1161,7 +1161,7 @@ export class Line {
     const list = (await this.store.get('chatSessions')) || { rev: 0, sessions: [], commands: [], switches: {} };
     const now = Date.now(), status = {};
     for (const [sid, st] of Object.entries(this.chatStatus)) if (now - st.t < STATUS_MS) status[sid] = { state: st.state, job: st.job };
-    return { seq, msgs, sessions: list.sessions, commands: list.commands, switches: list.switches || {}, srev: list.rev, status };
+    return { seq, msgs, sessions: list.sessions, commands: list.commands, switches: list.switches || {}, projects: list.projects || [], brains: list.brains || [], srev: list.rev, status };
   }
 
   // Your computer puts a message in the chat: yours (once it took it) or Kurooto's (then it goes to your phones).
@@ -1227,13 +1227,17 @@ export class Line {
       pinned: !!x?.pinned, last: String(x?.last || '').slice(0, 120), read: String(x?.read || '').slice(0, 16),
       project: String(x?.project || '').slice(0, 60), project_title: String(x?.project_title || '').slice(0, 60), // (0.10.0)
       brain: String(x?.brain || '').slice(0, 40), effort: String(x?.effort || '').slice(0, 10), model: String(x?.model || '').slice(0, 80), // (0.10.0) the chat's AI (0.10.1: its model)
+      archived: !!x?.archived, // (0.10.2) out of the list until a new message
     });
     const sessions = (Array.isArray(m.sessions) ? m.sessions : []).map(clean).filter((x) => x.id === 'main' || SESSION_ID.test(x.id)).slice(0, SESSIONS_MAX);
     const commands = (Array.isArray(m.commands) ? m.commands : []).slice(0, 100).map((c) => ({ name: String(c?.name || '').slice(0, 32), help: String(c?.help || '').slice(0, 100) })).filter((c) => c.name);
     const switches = {};
     for (const [k, v] of Object.entries(m.switches || {})) if (/^chat_[a-z_]{1,30}$/.test(k)) switches[k] = !!v;
     const rev = Number(m.rev) || 0;
-    await this.store.put('chatSessions', { rev, sessions, commands, switches });
+    // (0.10.2) what the app's chat menus offer: the projects a chat can be in, the AIs (and their models) it can pick
+    const projects = (Array.isArray(m.projects) ? m.projects : []).slice(0, 100).map((p) => ({ slug: String(p?.slug || '').slice(0, 60), title: String(p?.title || '').slice(0, 60) })).filter((p) => p.slug);
+    const brains = (Array.isArray(m.brains) ? m.brains : []).slice(0, 20).map((b) => ({ id: String(b?.id || '').slice(0, 40), label: String(b?.label || '').slice(0, 60), main: !!b?.main, models: (Array.isArray(b?.models) ? b.models : []).slice(0, 12).map((x) => String(x).slice(0, 80)) })).filter((b) => b.id);
+    await this.store.put('chatSessions', { rev, sessions, commands, switches, projects, brains });
     const live = new Set(sessions.map((x) => x.id)), idx = (await this.store.get('chatIdx')) || [];
     const gone = idx.filter((sid) => !live.has(sid));
     for (const sid of gone) { await this.store.delete(`chat:${sid}`); delete this.chatStatus[sid]; }

@@ -122,6 +122,7 @@ fun ChatPane(a: MainActivity, ui: HomeState, room: PaddingValues) {
         )
         ChatDialogs(cu)
         ImageViewer(cu)
+        ChatPickers(cu)
     }
     // Back: closes what's open first (the drawer follows the predictive back gesture), then the app goes as usual
     val open by remember { derivedStateOf { cu.drawer.pos > cu.drawer.width / 2 } }
@@ -206,6 +207,8 @@ class ChatUi(val a: MainActivity, val ui: HomeState, val scope: CoroutineScope) 
     /** Chats deleted a moment ago, gone from the lists while Undo is offered. */
     val deleting = mutableStateListOf<String>()
     var renaming by mutableStateOf<ChatSession?>(null)
+    /** (0.10.2) The picker sheet that's open: a new chat's project, a chat's project or its AI (ChatPickers.kt). */
+    var picker by mutableStateOf<ChatPicker?>(null)
     var deletingMsg by mutableStateOf<ChatMsg?>(null)
     var viewer by mutableStateOf<ChatMsg?>(null)
     /** A message to scroll to and flash (a quote, the pinned bar, a search hit). */
@@ -240,11 +243,30 @@ class ChatUi(val a: MainActivity, val ui: HomeState, val scope: CoroutineScope) 
         ChatNotes.cancel(a, sid)
     }
 
+    /** New chat: with projects on your computer (0.10.2), first which project it's in; else straight away. */
     fun newChat() {
-        val sid = Chat.newSession(a, null)
+        val snap = ChatStore.snap
+        if (snap.offered("chat_projects") && snap.projects.isNotEmpty()) {
+            closeDrawer()
+            picker = ChatPicker.New
+            return
+        }
+        newChatIn(null)
+    }
+
+    fun newChatIn(p: ChatProject?) {
+        val sid = Chat.newSession(a, null, p?.slug.orEmpty(), p?.title.orEmpty())
         open(sid)
         closeDrawer()
         wantFocus = true
+    }
+
+    /** (0.10.2) Ask again: your message, or the one Kurooto's answers, goes to Kurooto once more (only while your
+     *  computer is on: one kept on the call line would be stale by the time it got there). */
+    fun again(m: ChatMsg) {
+        if (demo) { say("Demo: nothing was sent."); return }
+        if (ChatStore.snap.computer == "offline") { say("Your computer is off: ask again once it's on."); return }
+        thread { Chat.again(a, m.id) }
     }
 
     /** Send what's in the composer: an edit of yours, a file with its caption, or a message. */

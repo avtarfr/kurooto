@@ -1119,7 +1119,10 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `projects.instructions_chars` | `6000` | At most this many characters of a project's instructions go with each request. ([guide](wiki/user/settings-guide.md#projectsinstructionschars)) |
 | `projects.memory.budget_chars` | `2000` | At most this many characters of a project's memory go with each request. ([guide](wiki/user/settings-guide.md#projectsmemorybudgetchars)) |
 | `projects.memory.on` | `true` | Projects keep their own memory lines (what the AI kept for them, or you added). ([guide](wiki/user/settings-guide.md#projectsmemoryon)) |
+| `projects.memory.suggest` | `true` | A project chat quiet for 30 minutes: one short request picks lines worth keeping, kept at once with Undo. ([guide](wiki/user/settings-guide.md#projectsmemorysuggest)) |
 | `projects.notes_file_kb` | `512` | A text file bigger than this many KB stays in the files folder, not your notes. ([guide](wiki/user/settings-guide.md#projectsnotesfilekb)) |
+| `projects.search.embed` | `true` | search_project also finds by meaning, with Ollama's nomic-embed-text on this computer, when it's there. ([guide](wiki/user/settings-guide.md#projectssearchembed)) |
+| `projects.voice` | `true` | Projects on calls and at the desk: "work in my thesis project" gives the call its instructions and memory. ([guide](wiki/user/settings-guide.md#projectsvoice)) |
 
 ### `proposals`
 

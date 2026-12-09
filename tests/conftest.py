@@ -85,6 +85,15 @@ def no_real_zotero(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_real_project_embeddings(monkeypatch):
+    """(0.10.2) A project's search by meaning (core/projectspace.py) never reaches a developer's running Ollama: no
+    model, so searches go by words. Tests that need meaning put a fake embedder in."""
+    from kurooto.core import projectspace
+
+    monkeypatch.setattr(projectspace, "_embedder", lambda app: None)
+
+
+@pytest.fixture(autouse=True)
 def no_desktop_popups(monkeypatch):
     """Tests never show real desktop notifications or run the real loginctl, systemctl, launchctl or kurooto:
     do-nothing notify-send/osascript/powershell and refusing stand-ins come first on PATH (a developer's machine

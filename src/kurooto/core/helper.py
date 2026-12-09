@@ -195,6 +195,13 @@ class Helper:
         line = " ".join(str(raw or "").split())
         return line[:160] or None
 
+    def text(self, prompt: str, tokens: int = 240, timeout: float = 60.0) -> str | None:
+        """(0.10.2) A short free answer from the model here (core/projectspace.py's lines worth keeping from a project
+        chat), or None when the helper isn't ready or says nothing. Only the local model."""
+        if not self.ready():
+            return None
+        return self._generate(prompt, tokens, timeout) or None
+
     def classifier(self):
         """For providers/effort.py: the helper's "how hard is this", or None when it isn't ready."""
         if not self.ready():

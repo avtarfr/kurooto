@@ -30,9 +30,23 @@ data class ChatSession(
     val archived: Boolean,
     val unread: Int,
     val working: Boolean,
+    /** (0.10.2) The project it's in (slug and name, "" for none) and its AI, effort and model ("" for the defaults). */
+    val project: String = "",
+    val projectTitle: String = "",
+    val brain: String = "",
+    val effort: String = "",
+    val model: String = "",
 ) {
     val main get() = id == Chat.MAIN
 }
+
+/** (0.10.2) A project a chat can be in. */
+@Immutable
+data class ChatProject(val slug: String, val title: String)
+
+/** (0.10.2) An AI a chat can pick, with the models it's set up with (any other can be typed). */
+@Immutable
+data class ChatBrain(val id: String, val label: String, val main: Boolean, val models: List<String>)
 
 @Immutable
 data class ChatQuote(val id: String, val from: String, val text: String)
@@ -92,8 +106,14 @@ data class ChatSnapshot(
     /** Your computer's chat switches (the "sessions" message): chat_sessions, chat_files_inline, chat_edit; missing
      *  means on (a computer from before says nothing, and the app then offers everything). */
     val switches: Map<String, Boolean> = emptyMap(),
+    /** (0.10.2) What the chat menus offer: your computer's projects and AIs, as it last sent them. */
+    val projects: List<ChatProject> = emptyList(),
+    val brains: List<ChatBrain> = emptyList(),
 ) {
     fun on(key: String) = switches[key] != false
+
+    /** (0.10.2) A switch only a newer computer sends (projects, the AI per chat, archive, again): off when missing. */
+    fun offered(key: String) = switches[key] == true
 }
 
 /** The Chat pane's state, shared by the pane and the notifications (which session is on screen). */
@@ -174,9 +194,14 @@ object ChatStore {
                     id = id, title = title, last = last,
                     updated = maxOf(s?.optLong("updated") ?: 0L, lastMsg?.at ?: 0L),
                     pinned = id == Chat.MAIN || s?.optBoolean("pinned") == true,
-                    archived = id != Chat.MAIN && id in archived,
+                    archived = id != Chat.MAIN && (id in archived || s?.optBoolean("archived") == true),
                     unread = unread[id] ?: 0,
                     working = Chat.isWorking(id),
+                    project = s?.optString("project").orEmpty(),
+                    projectTitle = s?.optString("project_title").orEmpty(),
+                    brain = s?.optString("brain").orEmpty(),
+                    effort = s?.optString("effort").orEmpty(),
+                    model = s?.optString("model").orEmpty(),
                 ),
             )
         }
@@ -194,7 +219,19 @@ object ChatStore {
         val rows = by.mapValues { (_, list) -> rowsOf(list, now, tz) }
         val sw = HashMap<String, Boolean>()
         d.optJSONObject("switches")?.let { o -> o.keys().forEach { k -> sw[k] = o.optBoolean(k, true) } }
-        return ChatSnapshot(sessions, by, rows, cmds, Chat.computer, sw)
+        val projects = ArrayList<ChatProject>()
+        d.optJSONArray("projects")?.let { a ->
+            for (i in 0 until a.length()) a.optJSONObject(i)?.let { if (it.optString("slug").isNotEmpty()) projects.add(ChatProject(it.optString("slug"), it.optString("title"))) }
+        }
+        val brains = ArrayList<ChatBrain>()
+        d.optJSONArray("brains")?.let { a ->
+            for (i in 0 until a.length()) a.optJSONObject(i)?.let { b ->
+                val ms = b.optJSONArray("models")
+                if (b.optString("id").isNotEmpty()) brains.add(ChatBrain(b.optString("id"), b.optString("label"), b.optBoolean("main"),
+                    (0 until (ms?.length() ?: 0)).map { ms!!.optString(it) }.filter { it.isNotEmpty() }))
+            }
+        }
+        return ChatSnapshot(sessions, by, rows, cmds, Chat.computer, sw, projects, brains)
     }
 
     private fun lastLine(m: ChatMsg): String {
@@ -270,8 +307,9 @@ object ChatPrefs {
     val COMMANDS = Switch("commands", "Command list", "Typing / lists Kurooto's commands")
     val ENTER_SENDS = Switch("enter_sends", "Enter sends", "The keyboard's Enter key sends instead of starting a new line", default = false)
     val HAPTICS = Switch("haptics", "Haptics", "A small tick when a swipe reaches reply or a message is held")
+    val MATHS = Switch("maths", "Maths as symbols", "Maths in TeX (\$x^2\$, \\alpha) shown as x², α; off: as written")
 
-    val ALL = listOf(NOTIFY, INLINE_REPLY, SWIPE_REPLY, MARKDOWN, FOLD, AUTO_PHOTOS, COMMANDS, ENTER_SENDS, HAPTICS)
+    val ALL = listOf(NOTIFY, INLINE_REPLY, SWIPE_REPLY, MARKDOWN, FOLD, AUTO_PHOTOS, COMMANDS, ENTER_SENDS, HAPTICS, MATHS)
 
     /** Bumped on every change: what reads it reads the switches again. */
     var rev by mutableIntStateOf(0)

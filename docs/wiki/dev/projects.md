@@ -1,4 +1,4 @@
-# Projects with their own context (0.10.0)
+# Projects with their own context (0.10.0, 0.10.2)
 
 A project is a context container: its own instructions (a system prompt), files, memory and chats, on top of the global
 context. One concept, one name: `/project` (`modules/projects.py`), where a repository is optional. The user guide is
@@ -61,7 +61,16 @@ with the job id) and the API brains' tool loop get the same ones.
 
 - `search_project(query)` (`writes=False`): `chunks()` cuts each file at a heading or about `CHUNK` (1500) characters,
   BM25 over them (`search`), the best `HITS` (5) with file and line. Sources: the index's files, then each linked
-  folder's text and PDF files named `<label>/<path inside>`; at most `SEARCH_FILES` (3000).
+  folder's text and PDF files named `<label>/<path inside>`; at most `SEARCH_FILES` (3000). (0.10.2,
+  `projects.search.embed`) `_meaning` adds a cosine per piece from `_embedder`: `conceptgraph.HttpEmbedder("ollama")`
+  only (never Gemini), probed once per `EMBED_PROBE_S` (300 s) per address. Pieces are embedded with nomic's
+  `search_document: ` prefix, the query with `search_query: `, and kept in `<state>/projects/vectors.db`
+  (`conceptgraph.VectorStore`, keyed by `text_hash(tag + piece)`), new ones for at most `new_s` a search (`EMBED_NEW_S`
+  20 s; the call tool passes 3 s), `EMBED_PIECES` (6000) at most. The blend: `WORDS_WEIGHT` (0.5) × BM25 / the best
+  BM25 + 0.5 × (cosine − floor) / (best − floor), floor = the lower median cosine; a piece with no word in common needs
+  a cosine of `MEANING_MIN` (0.42) and `MEANING_MARGIN` (0.06) above the floor (nomic's raw cosines run 0.4 to 0.6 for
+  unrelated text, so only a relative lead means anything; checked against the real model). Any failure leaves BM25 alone. `tests/conftest.py`
+  (`no_real_project_embeddings`) puts `_embedder` to `None` for every test.
 - `read_project_file(name, start_line?, lines?)` (`writes=False`): by `resolve_file`; anything not in the index or a
   linked folder (after links are followed, hidden parts refused, still inside the read roots) gets "isn't a file of this
   project"; at most `READ_CHARS`/400 lines a call, with the next `start_line`.
@@ -71,6 +80,31 @@ with the job id) and the API brains' tool loop get the same ones.
 
 `Jobs._deliver` appends `projectspace.footer(app, job)` to an ok answer: `Kept for <title>: ...` for the rows whose `job`
 is this one, each with an `Undo` button `prj:<row id>:undo`, and `(project: <title>)` for a scoped main chat.
+
+## What to keep from a quiet chat (0.10.2)
+
+`projects.memory.suggest`. `modules/chat.py:Chat.start` schedules `chat.project_keep` every 5 minutes (on a thread):
+`projectspace.suggest_now` takes `quiet_chats()`: session rows (`calls.sessions.listing()`) in a known project with the
+project's `memory_auto` on, whose turns in `chat/sessions/<id>.json` newer than the mark in
+`<state>/projects/suggested.json` end between `SUGGEST_QUIET_S` (30 min) and `SUGGEST_WITHIN_S` (24 h) ago;
+`SUGGEST_AT_ONCE` (3) a tick. The mark is set before asking, so a failure isn't retried. With `app.helper.ready()`,
+`Helper.text` (Ollama here) answers inline; else `jobs.submit(text_only, quiet, lane="chk", then=SUGGEST_THEN,
+brain/model = the chat's)` and the then-action `projectspace.suggested` (registered in `Chat.__init__`).
+`keep_suggested` parses `- ` lines (`suggested_lines`, at most `SUGGEST_LINES` 5, `NONE` for none), keeps each with
+`remember(via="suggest")` (sensitive lines and repeats refused) and says so in the chat with `calls.chat.say(...,
+session=sid, quiet=True)` (`say` gained `quiet`: kept, no notification, as the Desk chat's) and `prj:<id>:undo` buttons.
+Event `project_memory_suggested` (a count).
+
+## Calls and desk voice (0.10.2)
+
+`projects.voice`. `Calls.tools()` appends `projectspace.call_tools(app)` (`[]` with the switch or `projects.chat.on`
+off, or no project), so phone calls and desk Live (`voice/live.py` runs calls' tools) get `use_project(name)` and
+`search_project(query, project?)`. `use_project` sets `<state>/projects/voice.json` `{slug, at}` and returns
+`voice_brief`: the title, the instructions (`projects.instructions_chars`), `ranked_memory(…, VOICE_MEMORY_CHARS)` and a
+`how` line; never file contents. `voice_scope()` is that slug while used within `VOICE_S` (2 h). The call's
+`search_project` (not the job tool of the same name, which `agent_tools` never sees: `Calls` has no `call_tools`) uses
+the named project or the scope, 3 hits, `new_s=VOICE_SEARCH_S` (3 s). `Calls.pending()` adds `working_in_project` (the
+brief) while a scope holds. Event `project_voice` (`how`: use / search).
 
 ## Buttons, commands, taps
 
@@ -104,18 +138,20 @@ copy. The Chat page (`chat.js`) shows a chat's project, changes it (`session.pro
 ## Settings
 
 `projects.chat.on`, `files_to_notes`, `notes_file_kb`, `inline_chars`, `instructions_chars`, `memory.on`,
-`memory.budget_chars` (defaults registered in `projectspace.py`), and per project `inherit_global` and `memory_auto`
-(state). All have settings-guide entries (`tools/settings_guide/17-research.toml`).
+`memory.budget_chars`, (0.10.2) `memory.suggest`, `search.embed`, `voice` (defaults registered in `projectspace.py`),
+and per project `inherit_global` and `memory_auto` (state). All have settings-guide entries (`tools/settings_guide/17-research.toml`).
 
 ## Tests
 
 `tests/unit/test_projects_context.py` (context order and budgets, inherit on and off, storage routing, the ledger
 migration and isolation, the tools and their limits, the footer's Undo, the commands, the switch, the dashboard's
-endpoints), `tests/unit/test_projects_chats.py` (the session field, a project chat's request, the feature off). Related:
+endpoints), `tests/unit/test_projects_chats.py` (the session field, a project chat's request, the feature off),
+`tests/unit/test_projects_voice_memory.py` (0.10.2: search by meaning with a fake embedder, the end-of-chat lines, the
+call tools and their switches). Related:
 `test_chat_sessions`, `test_chat_page`, `test_tap`, `test_buttons`, `test_settings_guide`, `test_repo_projects`,
 `test_proposals`.
 
-## Not in 0.10.0
+## Not yet
 
-Local embeddings for search, the end-of-chat memory suggestion, projects on calls and desk voice, and the phone app's
-own screens (0.10.1 for the app; 0.10.2 for the rest).
+A project's files on a call (only search results), `remember_in_project` on calls, and a project sheet in the phone
+app.

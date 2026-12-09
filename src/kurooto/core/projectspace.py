@@ -34,7 +34,8 @@ global context, which is the whole of headless_context, or with the project's in
     then Kurooto's usual recall of the past (core/assembler.py, only with inherit_global on) and the chat's own history.
 
 Tools, only in a project's requests (tools_for in core/tools.py; every brain gets them, agent programs over MCP too):
-search_project (local keyword search, nothing leaves), read_project_file (a project file or a linked one, never
+search_project (local search by words and, with Ollama's nomic-embed-text here, by meaning (0.10.2,
+projects.search.embed); nothing leaves), read_project_file (a project file or a linked one, never
 anything else) and, while projects.memory.on and the project's memory_auto are on, remember_in_project. A line the AI
 keeps is reported once under its reply ("Kept for <project>: ...") with an Undo button; health, money and password
 details are never kept (the same rules as /remember). Removing a file or a project is a tap (typed, or a button): the
@@ -73,7 +74,15 @@ register_defaults(
         "inline_chars": 24000,  # a project's files go into the request in full while they fit this many characters
         "instructions_chars": 6000,  # at most this much of a project's instructions goes with a request
         "notes_file_kb": 512,  # a text file bigger than this stays in the files folder, not your notes
-        "memory": {"on": True, "budget_chars": 2000},  # what the AI keeps for a project; how much goes with a request
+        "memory": {
+            "on": True,  # what the AI keeps for a project
+            "budget_chars": 2000,  # how much of it goes with a request
+            # (0.10.2) a project chat quiet for 30 minutes: one short request picks lines worth keeping (with Undo)
+            "suggest": True,
+        },
+        "voice": True,  # (0.10.2) "work in my thesis project" on a call or at the desk: its instructions and memory
+        # (0.10.2) search_project also by meaning, with Ollama's nomic-embed-text on this computer when it's there
+        "search": {"embed": True},
     },
 )
 
@@ -92,6 +101,14 @@ SEARCH_CHARS = 40_000_000  # and it stops reading more after about this many cha
 FILE_READ_MAX = 2_000_000  # a text file is read up to this many bytes
 READ_CHARS = 20000  # read_project_file returns this much at most
 READ_LINES = 200
+EMBED_BATCH = 32  # (0.10.2) pieces embedded in one call to Ollama
+EMBED_NEW_S = 20.0  # a search embeds pieces it hasn't seen for at most this long; the rest wait for a later search
+EMBED_PIECES = 6000  # pieces of a project given a vector, at most (a bigger project: words alone for the rest)
+EMBED_PROBE_S = 300.0  # whether Ollama has the model is asked again after this long
+EMBED_TIMEOUT = 30.0
+MEANING_MIN = 0.42  # a piece found by meaning alone (no word in common) needs at least this cosine
+MEANING_MARGIN = 0.06  # and to stand this far above the middle piece (nomic's cosines are high for anything at all)
+WORDS_WEIGHT = 0.5  # the blend: this much the words' score (BM25, scaled to the best), the rest the meaning's
 MEM_MAX = 300  # characters of one memory line
 MEM_ROWS = 300  # lines of memory per project, at most
 TEXT_EXT = {
@@ -806,9 +823,68 @@ def chunks(text: str, size: int = CHUNK) -> list[tuple[int, str]]:
     return out
 
 
-def search(app: App, slug: str, query: str, n: int = HITS) -> str:
-    """Keyword search over the project's text files and linked folders (BM25 over pieces of about CHUNK characters; no
-    model, nothing leaves this computer). The best pieces with their file and line, or why nothing came."""
+def embed_on(app: App) -> bool:
+    """(0.10.2) projects.search.embed: search_project also by meaning when this computer has the model for it."""
+    return app.settings.get("projects.search.embed") is not False
+
+
+_probed: dict[str, tuple[float, bool]] = {}  # Ollama's address -> (when asked, whether it had the model)
+
+
+def _embedder(app: App):
+    """Ollama's nomic-embed-text on this computer, or None (the switch off, Ollama not running, the model not pulled).
+    Only Ollama, never a cloud service: a project's files don't leave this computer for a search."""
+    if not embed_on(app):
+        return None
+    from kurooto.core import conceptgraph as cg
+
+    e = cg.HttpEmbedder("ollama", timeout=EMBED_TIMEOUT)
+    t = time.time()
+    at, ok = _probed.get(e.base, (0.0, False))
+    if t - at > EMBED_PROBE_S:
+        ok = bool(e(["search_query: test"]))
+        _probed[e.base] = (t, ok)
+    return e if ok else None
+
+
+def _meaning(app: App, query: str, bodies: list[str], new_s: float = EMBED_NEW_S) -> list[float | None] | None:
+    """How close each piece is to the query in meaning (cosine), None for a piece with no vector yet; None when there's
+    no model. Vectors are kept by the piece's text (state/projects/vectors.db), so a piece is embedded once; pieces not
+    seen before are embedded for at most new_s seconds a search (the rest go by words until a later one)."""
+    e = _embedder(app)
+    if e is None:
+        return None
+    from kurooto.core import conceptgraph as cg
+
+    q = e([f"search_query: {query}"])
+    if not q:
+        return None
+    store = cg.VectorStore(_dir(app) / "vectors.db")
+    try:
+        keys = [cg.text_hash(e.tag + b) for b in bodies[:EMBED_PIECES]]
+        vecs: list[list[float] | None] = [store.get(k) for k in keys]
+        todo = [i for i, v in enumerate(vecs) if v is None]
+        end = time.monotonic() + new_s
+        for k in range(0, len(todo), EMBED_BATCH):
+            if time.monotonic() > end:
+                break
+            idx = todo[k : k + EMBED_BATCH]
+            got = e([f"search_document: {bodies[i]}" for i in idx])
+            if not got:
+                break
+            for i, v in zip(idx, got, strict=True):
+                vecs[i] = v
+                store.put(keys[i], v)
+    finally:
+        store.close()
+    out: list[float | None] = [cg.cosine(q[0], v) if v else None for v in vecs]
+    return out + [None] * (len(bodies) - len(out))
+
+
+def search(app: App, slug: str, query: str, n: int = HITS, new_s: float = EMBED_NEW_S) -> str:
+    """Search over the project's text files and linked folders, in pieces of about CHUNK characters: by words (BM25, no
+    model) and, with projects.search.embed and Ollama's nomic-embed-text here (0.10.2), by meaning too, the two scores
+    blended. Nothing leaves this computer. The best pieces with their file and line, or why nothing came."""
     terms = [t for t in _tok(query) if t not in ledger.STOP] or _tok(query)
     if not terms:
         return "Search for what? Give some words."
@@ -829,8 +905,8 @@ def search(app: App, slug: str, query: str, n: int = HITS) -> str:
     total = len(docs)
     avg = sum(sum(c.values()) for *_, c in docs) / total or 1.0
     df = {t: sum(1 for *_, c in docs if t in c) for t in set(terms)}
-    scored = []
-    for name, line, body, c in docs:
+    words: list[float] = []
+    for name, _line, _body, c in docs:
         length = sum(c.values()) or 1
         s = 0.0
         for t in set(terms):
@@ -840,8 +916,25 @@ def search(app: App, slug: str, query: str, n: int = HITS) -> str:
                 s += idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * length / avg))
             if t in name.lower():
                 s += 0.5
-        if s > 0:
-            scored.append((s, name, line, body))
+        words.append(s)
+    try:
+        cos = _meaning(app, query, [d[2] for d in docs], new_s)
+    except Exception as e:  # the words alone still answer
+        app.events.emit("project_search_meaning_failed", error=f"{type(e).__name__}"[:80])
+        cos = None
+    scores = words
+    if cos is not None and any(c is not None for c in cos):
+        known = sorted(c for c in cos if c is not None)
+        floor = known[(len(known) - 1) // 2]  # the middle piece: what's closer than it counts
+        top_c = max(known[-1] - floor, 1e-6)
+        top_w = max(words) or 1.0
+        scores = []
+        for w, c in zip(words, cos, strict=True):
+            m = max(0.0, (c - floor) / top_c) if c is not None else 0.0
+            if w <= 0 and (c is None or c < MEANING_MIN or c - floor < MEANING_MARGIN):
+                m = 0.0  # no word in common and not close enough in meaning: not a match
+            scores.append(WORDS_WEIGHT * w / top_w + (1 - WORDS_WEIGHT) * m)
+    scored = [(s, name, line, body) for s, (name, line, body, _c) in zip(scores, docs, strict=True) if s > 0]
     if not scored:
         return "Nothing in the project matches those words. Try other words, or read_project_file."
     scored.sort(key=lambda x: -x[0])
@@ -849,7 +942,8 @@ def search(app: App, slug: str, query: str, n: int = HITS) -> str:
     for i, (_s, name, line, body) in enumerate(scored[:n], 1):
         shown = body if len(body) <= HIT_CHARS else body[:HIT_CHARS].rstrip() + "…"
         lines.append(f"[{i}] {name}, line {line}:\n{shown}")
-    return "Best matches in the project (read_project_file opens a whole file):\n\n" + "\n\n".join(lines)
+    how = " (by words and meaning)" if scores is not words else ""
+    return f"Best matches in the project{how} (read_project_file opens a whole file):\n\n" + "\n\n".join(lines)
 
 
 def read_project_file(app: App, slug: str, name: str, start_line=None, lines=None) -> str:
@@ -958,6 +1052,237 @@ def ranked_memory(app: App, slug: str, message: str, budget: int) -> list[str]:
         out.append(line)
         used += len(line) + 1
     return out
+
+
+# ---------------------------------------------------------------------- what to keep from a chat (0.10.2)
+SUGGEST_QUIET_S = 30 * 60  # a project chat quiet this long is looked at once for lines worth keeping
+SUGGEST_WITHIN_S = 24 * 3600  # one quiet longer than this isn't (Kurooto was off, or it's old)
+SUGGEST_CHARS = 12000  # of the chat's new turns go with the request, at most (the latest)
+SUGGEST_LINES = 5  # lines kept from one chat, at most
+SUGGEST_AT_ONCE = 3  # chats looked at in one go
+SUGGEST_THEN = "projects.suggested"  # the then-action that keeps the AI's lines (modules/chat.py registers it)
+
+
+def suggest_on(app: App) -> bool:
+    """projects.memory.suggest (with projects.chat.on and projects.memory.on)."""
+    return on(app) and memory_on(app) and app.settings.get("projects.memory.suggest") is not False
+
+
+def _suggested_file(app: App) -> Path:
+    return _dir(app) / "suggested.json"
+
+
+def quiet_chats(app: App) -> list[tuple[dict, dict, list[dict]]]:
+    """The chats in a project quiet for SUGGEST_QUIET_S (and not longer than SUGGEST_WITHIN_S) with turns not looked
+    at yet: (the chat's row, the project, those turns). Only a project with its own memory_auto on; never an archived
+    chat."""
+    calls, chat = app.modules.get("calls"), app.modules.get("chat")
+    if not suggest_on(app) or calls is None or chat is None or not hasattr(calls, "sessions"):
+        return []
+    known = projects(app)
+    seen = jload(_suggested_file(app), {}) or {}
+    t = time.time()
+    out = []
+    for row in calls.sessions.listing():
+        rec = known.get(str(row.get("project") or ""))
+        if rec is None or row.get("archived") or not setting(app, rec["slug"], "memory_auto"):
+            continue  # an archived chat isn't looked at: its note would bring it back to the list
+        turns = [x for x in jload(chat.session_file(row["id"]), []) or [] if isinstance(x, dict)]
+        new = [x for x in turns if float(x.get("at") or 0) > float(seen.get(row["id"]) or 0)]
+        last = float(new[-1].get("at") or 0) if new else 0.0
+        if new and SUGGEST_QUIET_S <= t - last <= SUGGEST_WITHIN_S:
+            out.append((row, rec, new))
+    return out
+
+
+def suggest_prompt(app: App, rec: dict, turns: list[dict]) -> str:
+    said = "".join(f"They: {x.get('user', '')}\nYou: {x.get('assistant', '')}\n\n" for x in turns)[-SUGGEST_CHARS:]
+    have = "\n".join(f"- {r['text']}" for r in memory(app, rec["slug"])[:40]) or "(nothing yet)"
+    return (
+        f'A chat in their project "{rec["title"]}" has gone quiet. Pick at most {SUGGEST_LINES} short lines from it '
+        "worth keeping for later chats in this project: decisions made, facts about the project, their preferences for "
+        "it. Leave out what's kept already, passing details, and anything about health, money or passwords. Answer "
+        'with the lines only, each on its own line starting with "- ", or with NONE when nothing is worth keeping.\n\n'
+        f"Kept already:\n{have}\n\nThe chat:\n{said.strip()}"
+    )
+
+
+def suggested_lines(text: str) -> list[str]:
+    """The lines of an answer to suggest_prompt: the ones starting with "- " (or * or •), NONE for none."""
+    out = []
+    for ln in str(text or "").splitlines():
+        ln = ln.strip()
+        if ln[:1] in ("-", "*", "•"):
+            ln = ln.lstrip("-*• ").strip()
+            if ln and ln.upper().rstrip(".") != "NONE":
+                out.append(ln)
+    return out[:SUGGEST_LINES]
+
+
+def keep_suggested(app: App, sid: str, slug: str, text: str) -> list[int]:
+    """Keep the lines an answer suggests in the project's memory, at once (the same rules as remember: never health,
+    money or passwords, never twice), and say so in the chat, quietly, with an Undo for each. The ids kept."""
+    rec = projects(app).get(slug)
+    if rec is None or not suggest_on(app) or not setting(app, slug, "memory_auto"):
+        return []
+    kept: list[tuple[int, str]] = []
+    for line in suggested_lines(text):
+        rid, said = remember(app, rec, line, via="suggest")
+        if rid is not None and said != "That's kept already.":
+            kept.append((rid, line))
+    if not kept:
+        return []
+    app.events.emit("project_memory_suggested", lines=len(kept))
+    one = len(kept) == 1
+    body = f"Kept for {rec['title']} from this chat:\n" + "\n".join(f"- {line}" for _rid, line in kept)
+    buttons = [[(("Undo" if one else f"Undo {i}"), f"prj:{rid}:undo") for i, (rid, _l) in enumerate(kept, 1)]]
+    calls = app.modules.get("calls")
+    if calls is not None and hasattr(calls, "chat"):
+        calls.chat.say(body, buttons, session=sid, quiet=True)
+    return [rid for rid, _l in kept]
+
+
+def suggested(app: App, job, result, payload: dict) -> None:
+    """(then-action SUGGEST_THEN) The AI's answer to suggest_prompt."""
+    if getattr(result, "ok", False) and getattr(result, "text", ""):
+        keep_suggested(app, str(payload.get("session") or ""), str(payload.get("project") or ""), str(result.text))
+
+
+def suggest_now(app: App) -> int:
+    """Look at the project chats gone quiet (quiet_chats), SUGGEST_AT_ONCE at most: with the offline helper ready
+    (core/helper.py), its model here answers; else one short text-only request to the chat's own AI (its brain and
+    model when it has one), quiet, in the "chk" lane. A chat is marked looked-at first, so a failure isn't retried. How
+    many were looked at."""
+    n = 0
+    for row, rec, turns in quiet_chats(app)[:SUGGEST_AT_ONCE]:
+        sid = row["id"]
+        seen = jload(_suggested_file(app), {}) or {}
+        seen[sid] = float(turns[-1].get("at") or time.time())
+        jsave(_suggested_file(app), dict(list(seen.items())[-200:]))
+        prompt = suggest_prompt(app, rec, turns)
+        helper = getattr(app, "helper", None)
+        if helper is not None and helper.ready():
+            text = helper.text(prompt, 240, 60.0)
+            if text is not None:
+                keep_suggested(app, sid, rec["slug"], text)
+                n += 1
+                continue
+        app.jobs.submit(
+            prompt, title=f"What to keep from a chat in {rec['title']}", effort="low", quiet=True, text_only=True,
+            lane="chk", then=SUGGEST_THEN, then_payload={"session": sid, "project": rec["slug"]},
+            brain=str(row.get("brain") or "") or None, model=str(row.get("model") or "") or None,
+        )  # fmt: skip
+        n += 1
+    return n
+
+
+# ------------------------------------------------------------------- calls and desk voice (0.10.2)
+VOICE_S = 2 * 3600  # "work in my thesis project": calls and the desk stay in it this long after it was last used
+VOICE_SEARCH_S = 3.0  # a spoken search embeds new pieces for at most this long (words do the rest): they're waiting
+VOICE_MEMORY_CHARS = 1500
+
+
+def voice_on(app: App) -> bool:
+    """projects.voice (with projects.chat.on): use_project and search_project on calls and at the desk."""
+    return on(app) and app.settings.get("projects.voice") is not False
+
+
+def _voice_file(app: App) -> Path:
+    return _dir(app) / "voice.json"
+
+
+def voice_scope(app: App) -> str:
+    """The project calls and the desk work in now (use_project), or "" (none, gone, or VOICE_S unused)."""
+    d = jload(_voice_file(app), {}) or {}
+    slug = str(d.get("slug") or "")
+    if not slug or time.time() - float(d.get("at") or 0) > VOICE_S or slug not in projects(app):
+        return ""
+    return slug
+
+
+def _voice_touch(app: App, slug: str) -> None:
+    jsave(_voice_file(app), {"slug": slug, "at": time.time()} if slug else {})
+
+
+def voice_brief(app: App, rec: dict) -> dict:
+    """What a call or the desk is told on use_project: the instructions and the memory, never the files themselves
+    (search_project reads those)."""
+    slug = rec["slug"]
+    ins = instructions(app, slug)
+    cap = instructions_cap(app)
+    out: dict = {"project": rec["title"]}
+    if ins:
+        out["instructions"] = ins if len(ins) <= cap else ins[:cap].rstrip() + " [… the rest left out]"
+    if memory_on(app):
+        lines = ranked_memory(app, slug, "", VOICE_MEMORY_CHARS)
+        if lines:
+            out["kept_for_it"] = "\n".join(lines)
+    st = read(app, slug)
+    n = len(st["files"]) + len(st["links"])
+    out["how"] = (
+        "Work within this project now: follow its instructions (their words in this call still win). "
+        + ("For anything in its files, call search_project and say what you found in a few words." if n else
+           "It has no files yet.")
+    )  # fmt: skip
+    return out
+
+
+def use_project(app: App, name: str) -> dict | str:
+    """The use_project tool: start working in a project on calls and at the desk ("none" stops)."""
+    name = str(name or "").strip()
+    if name.lower() in ("", "none", "no project", "stop"):
+        _voice_touch(app, "")
+        return "Out of the project: back to the usual."
+    rec = find(app, name)
+    if rec is None:
+        titles = ", ".join(r["title"] for r in projects(app).values()) or "none yet"
+        return f"There's no project called {name}. Their projects: {titles}."
+    _voice_touch(app, rec["slug"])
+    app.events.emit("project_voice", how="use")
+    return voice_brief(app, rec)
+
+
+def voice_search(app: App, query: str, name: str = "") -> str:
+    """The spoken search_project: in the project named, else the one use_project picked."""
+    rec = find(app, name) if str(name or "").strip() else projects(app).get(voice_scope(app))
+    if rec is None:
+        return "Which project? Call use_project with its name first (or give the project)."
+    _voice_touch(app, rec["slug"])
+    app.events.emit("project_voice", how="search")
+    return search(app, rec["slug"], query, n=3, new_s=VOICE_SEARCH_S)
+
+
+def call_tools(app: App) -> list[Tool]:
+    """(0.10.2, projects.voice) The tools calls and desk Live get for projects (modules/calls: Calls.tools); [] with the
+    switch off or no project yet."""
+    if not voice_on(app):
+        return []
+    titles = [r["title"] for r in projects(app).values()]
+    if not titles:
+        return []
+    shown = ", ".join(titles[:12]) + (" and more" if len(titles) > 12 else "")
+    return [
+        Tool(
+            "use_project",
+            f'Work in one of their projects ({shown}) when they say so ("work in my thesis project", "let\'s do the '
+            'ring model"). Returns its instructions, which you follow, and what was kept for it. "none" stops.',
+            lambda a: use_project(app, str(a.get("name") or "")),
+            {"name": arg("the project's name, or none")},
+            ("name",),
+            writes=False,
+            hint="When they want to work in one of their projects, call use_project, then search_project for what's "
+            "in its files.",
+        ),
+        Tool(
+            "search_project",
+            "Search the files of the project they're working in (use_project), or of the one named, by words and by "
+            "meaning, on their computer. Returns the best pieces with the file and line.",
+            lambda a: voice_search(app, str(a.get("query") or ""), str(a.get("project") or "")),
+            {"query": arg("what to look for, in a few words"), "project": arg("the project, if not the current one")},
+            ("query",),
+            writes=False,
+        ),
+    ]
 
 
 # --------------------------------------------------------------------------------------------- the request
@@ -1072,8 +1397,9 @@ def job_tools(app: App, jid: str) -> list[Tool]:
     out = [
         Tool(
             "search_project",
-            f"Search the files of the project \"{rec['title']}\" and its linked folders by keywords (on this computer, "
-            "no model). Returns the best pieces with the file and line; read_project_file opens a whole file.",
+            f"Search the files of the project \"{rec['title']}\" and its linked folders by keywords, and by meaning "
+            "when this computer has the model for it (nothing leaves it). Returns the best pieces with the file and "
+            "line; read_project_file opens a whole file.",
             lambda a: search(app, slug, str(a.get("query") or "")),
             {"query": arg("a few key words")},
             ("query",),

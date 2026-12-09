@@ -116,6 +116,19 @@ public class ChatTest {
         computer.put("main", "");
         check(ChatRules.readMarks(phone, computer, ln, sess).isEmpty(), "odd sessions and empty marks: ignored");
 
+        // (0.10.2) maths in TeX as Unicode
+        check(ChatRules.tex("so $x^2 + y_1 = \\alpha$ holds").equals("so x² + y₁ = α holds"), "inline maths: scripts and Greek");
+        check(ChatRules.tex("$$\\frac{a}{b} \\leq \\sqrt{2}$$").equals("a/b ≤ √2"), "display maths: a fraction and a root");
+        check(ChatRules.tex("$\\frac{x+1}{2n}$").equals("(x+1)/(2n)"), "a fraction of sums gets brackets");
+        check(ChatRules.tex("\\(f: \\mathbb{R} \\to \\mathbb{R}\\)").equals("f: ℝ → ℝ"), "\\( \\) and blackboard letters");
+        check(ChatRules.tex("$e^{i\\pi}$").equals("e^(iπ)"), "a raised part with no small letters: ^( )");
+        check(ChatRules.tex("$\\sum_{k=1}^{n} k$").equals("∑ₖ₌₁ⁿ k"), "a sum's limits");
+        check(ChatRules.tex("it costs $5 and $10 today").equals("it costs $5 and $10 today"), "money stays money");
+        check(ChatRules.tex("`$x^2$` in code").equals("`$x^2$` in code"), "code stays as written");
+        check(ChatRules.tex("$\\text{if} x \\in A$").equals("if x ∈ A"), "text inside maths");
+        check(ChatRules.tex("$\\unknown{q}$").equals("\\unknownq"), "an unknown command stays");
+        check(ChatRules.tex("plain words").equals("plain words") && ChatRules.tex(null) == null, "no maths: unchanged");
+
         System.out.println(failed == 0 ? "chat rules ok" : failed + " failed");
         if (failed > 0) System.exit(1);
     }

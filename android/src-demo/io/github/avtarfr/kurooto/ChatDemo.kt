@@ -12,6 +12,8 @@ import org.json.JSONObject
 object ChatDemo {
     const val ON = true
     const val FOURIER = "f0a1b2c3d4e5f607"
+    /** (0.10.2) The made-up projects: slug -> name. */
+    val PROJECTS = linkedMapOf("thesis" to "Thesis", "fourier-series" to "Fourier series", "ring-model" to "Ring model")
 
     fun store(): JSONObject {
         val now = System.currentTimeMillis() / 1000
@@ -76,7 +78,8 @@ object ChatDemo {
             "That's the Gibbs phenomenon: near a jump discontinuity, the Fourier series converges pointwise but not uniformly, " +
             "and the overshoot tends to about 8.95% of the jump however many terms you take. The width of the overshoot shrinks like 1/N, " +
             "so the area under it goes to zero, which is why the series still converges in the mean-square sense. " +
-            "For the sheet, show this by writing the partial sum as a convolution with the Dirichlet kernel, then evaluate it at x = π/N.", 81 * 60)
+            "For the sheet, show this by writing the partial sum as a convolution with the Dirichlet kernel, " +
+            "\$S_N f(x) = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(t) D_N(x - t)\\,dt\$, then evaluate it at \$x = \\pi/N\$.", 81 * 60)
         m("0000000000000d03", FOURIER, "you", "my lab plot, same thing?", 79 * 60) { put("file", file("lab-plot.jpg", "image/jpeg", 240_000)) }
         m("0000000000000d04", FOURIER, "kurooto", "Yes. Those edge ripples are it; N = 15 peaks near 1.18.", 78 * 60) {
             put("re", "0000000000000d03")
@@ -86,12 +89,13 @@ object ChatDemo {
         m("0000000000000d06", FOURIER, "kurooto", "Q5 is on tonight's list at 21:00.", 77 * 60) { put("buttons", buttons("Done", "Snooze 1h")) }
         m("0000000000000d07", FOURIER, "you", "and Q5 itself? the half-range one", 60)
 
-        fun s(id: String, title: String, ago: Long, pinned: Boolean = false) =
+        fun s(id: String, title: String, ago: Long, pinned: Boolean = false, project: String = "", brain: String = "") =
             JSONObject().put("id", id).put("title", title).put("created", now - ago - 3600).put("updated", now - ago).put("pinned", pinned).put("last", "")
+                .put("project", project).put("project_title", PROJECTS[project].orEmpty()).put("brain", brain).put("effort", "").put("model", "")
         val sessions = JSONArray()
             .put(s("main", "Kurooto", 12 * 60, true))
-            .put(s(thesis, "Thesis outline", 3 * 3600 - 120))
-            .put(s(FOURIER, "Fourier series doubts", 60))
+            .put(s(thesis, "Thesis outline", 3 * 3600 - 120, project = "thesis", brain = "claude"))
+            .put(s(FOURIER, "Fourier series doubts", 60, project = "fourier-series"))
             .put(s(trip, "Trip budget", 86400 + 1100))
             .put(s(lab, "Lab report figures", 4 * 86400))
             .put(s(reading, "Reading list", 3 * 86400))
@@ -105,7 +109,16 @@ object ChatDemo {
         // read up to just before the unread ones: two in Kurooto's chat, one in the thesis chat
         val read = JSONObject().put("main", 1).put(thesis, ln - 9).put(FOURIER, ln).put(trip, ln).put(lab, ln).put(reading, ln)
             .put(old1, ln).put(old2, ln)
+        // (0.10.2) what the chat menus offer, and your computer's switches for them
+        val projects = JSONArray().apply { PROJECTS.forEach { (slug, title) -> put(JSONObject().put("slug", slug).put("title", title)) } }
+        fun brain(id: String, label: String, main: Boolean, vararg models: String) =
+            JSONObject().put("id", id).put("label", label).put("main", main).put("models", JSONArray().apply { models.forEach { put(it) } })
+        val brains = JSONArray().put(brain("agy", "Antigravity (agy)", true, "gemini-3.8-flash", "gemini-3.8-pro"))
+            .put(brain("claude", "Claude Code", false, "sonnet", "opus")).put(brain("ollama", "Ollama (on this computer)", false, "gemma4:e4b"))
+        val switches = JSONObject().put("chat_sessions", true).put("chat_files_inline", true).put("chat_edit", true)
+            .put("chat_projects", true).put("chat_pick_brain", true).put("chat_archive", true).put("chat_again", true)
         return JSONObject().put("v", 2).put("ln", ln).put("msgs", msgs).put("sessions", sessions).put("commands", commands)
             .put("read", read).put("archived", JSONArray().put(old1).put(old2))
+            .put("projects", projects).put("brains", brains).put("switches", switches)
     }
 }

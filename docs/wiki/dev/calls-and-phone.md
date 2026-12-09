@@ -612,8 +612,8 @@ a refusal is `{"ok": false, "op", "note"}` with 400 (bad), 403 (not allowed / of
 | `session.pin` | `session`, `on` | same |
 | `session.project` | `session`, `project` (a project's name or slug; `""` for none) | same (0.10.0); `main` can't be put in one (Telegram and `main` are scoped with `/project use`); unknown project or `projects.chat.on` off: 400 with the reason. The chat keeps its history; its next request is made in that project |
 | `session.brain` (0.10.1: with `model`) | `session`, `brain` (a brain id from `providers.choices`, `""` for the main AI), `effort` (`low`, `medium`, `high`, `""` to decide) | same (0.10.0, `chat.pick_brain`); `main` refuses (it takes `@name` per message); an unknown AI or effort, or the switch off: 400 with the reason. The list gains `brain` and `effort` (`""` for the defaults), and the Worker keeps both |
-| `session.archive` | `session`, `on` | same (0.10.0, `dashboard.chat_archive`): the list's `archived` flag; `main` and the Desk chat refuse; a new message in the chat clears it (`touch`). The phone app doesn't use it yet |
-| `msg.again` | `target` (a message id) | dashboard only for now (0.10.0, `dashboard.chat_again`): your message `target` answers (its `re`), or `target` itself when it's yours, is handed to Kurooto again as if typed, with no second copy; a message with files, a deleted one or none: 400/404 with the reason |
+| `session.archive` | `session`, `on` | same (0.10.0, `dashboard.chat_archive`): the list's `archived` flag; `main` and the Desk chat refuse; a new message in the chat clears it (`touch`). (0.10.2) The app sends it with its own Archive while the computer's `chat_archive` switch says so, and the call line keeps `archived` in the list |
+| `msg.again` | `target` (a message id) | (0.10.0, `dashboard.chat_again`; the phone since 0.10.2): your message `target` answers (its `re`), or `target` itself when it's yours, is handed to Kurooto again as if typed, with no second copy; `{"ok", "op", "id", "said"}`; a message with files, a deleted one or none: 400/404 with the reason; from the phone, one kept on the line while the computer was off: 409 with `OFF_NOW` (never done late) |
 | `read` | `session`, `upto` (a message id) | same; the list goes to the line quietly (no notification) |
 | `sync` | — | `{"ok", "op", "kind": "sessions", "srev", "sessions", "commands", "switches"}`, and the line gets the list too |
 | `msg.edit` | `target`, `text` | `{"ok", "op", "msg": message}`; yours only, within 15 minutes, not deleted. The AI isn't asked again |
@@ -659,7 +659,13 @@ ones only, forgotten after 3 hours). Working is sent when a message started an A
 "last", "read", "project", "project_title"}], "commands": [{"name", "help"}], "switches"}`. (0.10.0) `project` is the
 project's slug and `project_title` its name, both `""` for a chat in none, for a project that's gone and for every chat
 while `projects.chat.on` is off (a project chat is a normal chat then); the call line keeps both (`chatSessionsPut`'s
-`clean`, 60 characters each) and gives them back in `GET /chat?sessions=1`. The app doesn't use them yet (0.10.1). `main` first, then pinned, then latest. `commands` are
+`clean`, 60 characters each) and gives them back in `GET /chat?sessions=1`. (0.10.2) Rows also carry `brain`, `effort`,
+`model` and `archived`; the message (with `commands`: `sync` and the push to the line) carries `projects` (`[{slug,
+title}]`, none with projects off) and `brains` (`[{id, label, main, models}]`, the AIs available now, asked at most once
+a minute: `Sessions.pickable`), and `switches` gains `chat_projects`, `chat_pick_brain`, `chat_archive` and
+`chat_again`, which the app reads as off when missing (`ChatSnapshot.offered`). The line keeps `projects` and `brains`
+(100 and 20 at most) and returns them in `GET /chat?sessions=1`; the app keeps them in `chat.json` (`Chat.setLists`)
+and shows the pickers in `ChatPickers.kt`. `main` first, then pinned, then latest. `commands` are
 Telegram's "/" menu (`/help`, each feature's commands that's on, the core ones, skills), at most 100. Sent to the line
 after every session change (`chat-sessions`); the line pushes `{"kind": "sessions", "srev", "sessions"?, "tags":
 ["stop", "sessions"]}` (the list inline when it's small; never `commands`: fetch `GET /chat?sessions=1`). A `read`

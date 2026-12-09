@@ -222,6 +222,9 @@ tip = "Projects with their own context: a chat in a project gets its instruction
 [parent."projects.memory"]
 tip = "What a project keeps in its own memory, and how much of it goes with a request."
 
+[parent."projects.search"]
+tip = "How search_project looks through a project's files."
+
 [s."projects.chat.on"]
 tip = "A project's chats get its own instructions, files and memory (/project new, /project use, the Projects page)."
 what = "A project is a place with its own system prompt (instructions.md in your notes), its own files, its own memory and its own chats, on top of what Kurooto already tells your AI. A chat in a project, or the main chat after `/project use <name>`, sends that project's context with each request, and the AI gets search_project, read_project_file and remember_in_project there only. Off, a project's chat is a normal chat again: no project parts and none of those tools. The project's files, notes and memory stay where they are."
@@ -268,6 +271,27 @@ what = "The lines that share words with your message first, then the newest."
 when = "Raise it for a project with a lot of kept decisions; lower it to keep requests short."
 cost = "These characters go with every request made in the project."
 needs = "`projects.memory.on`."
+
+[s."projects.memory.suggest"]
+tip = "A project chat quiet for 30 minutes: one short request picks lines worth keeping, kept at once with Undo."
+what = "Every 5 minutes Kurooto looks for chats in a project (the phone app's and the dashboard's) whose last message is 30 minutes to a day old and has turns it hasn't looked at. For each, the offline helper's model on this computer answers when it's set up; otherwise one short text-only request goes to that chat's own AI (quiet, never a notification). The lines it picks (decisions, facts and preferences about the project; at most 5) are kept in the project's memory at once, with the same rules as remember_in_project: never health, money or passwords, never twice. A quiet message in that chat lists them with an Undo for each. A chat is looked at once per new turns."
+when = "Turn it off to keep only the lines the AI keeps during a chat, or that you add."
+cost = "One short request per quiet project chat, to the AI that chat uses (or none, with the helper here): the chat's new turns and the project's kept lines go with it."
+needs = "`projects.memory.on`, the project's own memory switch (/project settings <name> memory on), Chat on, and Phone calls for the app's and the dashboard's chats."
+
+[s."projects.search.embed"]
+tip = "search_project also finds by meaning, with Ollama's nomic-embed-text on this computer, when it's there."
+what = "Each piece of a project's files (about 1 500 characters) is embedded once by Ollama on this computer and kept in Kurooto's state; a search blends how close each piece is in meaning with its keyword score, so \"updating beliefs\" finds a page about the posterior. A search embeds pieces it hasn't seen for at most 20 seconds (3 on a call), the rest go by words until a later one. Without Ollama or the model, search goes by words alone, as before."
+when = "Turn it off to keep search to words only, or if embedding a big project slows this computer."
+cost = "Nothing leaves this computer: only Ollama here is asked, never a cloud service."
+needs = "`projects.chat.on`, and Ollama with nomic-embed-text (`ollama pull nomic-embed-text`)."
+
+[s."projects.voice"]
+tip = "Projects on calls and at the desk: \"work in my thesis project\" gives the call its instructions and memory."
+what = "Calls and desk Live get two tools: use_project (the project's instructions and kept lines, never its files, and calls and the desk stay in it for 2 hours after it was last used; \"none\" stops) and search_project (that project's files, by words and, with the model here, by meaning). A call's brief says which project you're working in."
+when = "Turn it off to keep calls and the desk out of your projects."
+cost = "A project's instructions, kept lines and the search results the call asks for go to the call's AI (Gemini Live, as everything said on a call)."
+needs = "`projects.chat.on`, and Phone calls or desk voice with Live."
 
 [s."proposals.notes_edits"]
 tip = "A change to text already in your notes comes as a proposal (Apply / Change / Discard)."

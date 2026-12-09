@@ -42,6 +42,7 @@ TITLE_MAX = 80
 LAST_MAX = 120
 WORDS = 6  # a title from the first message: this many words at most
 COMMANDS_MAX = 100
+BRAINS_S = 60.0  # (0.10.2) the AIs the app may pick are checked again after this long
 
 
 def _clip(s: str, n: int) -> str:
@@ -64,6 +65,8 @@ class Sessions:
         self.calls = calls
         self.app = calls.app
         self.file = calls.dir / "sessions.json"
+        self._brains: list[dict] = []  # (0.10.2) pickable(): the AIs a chat can pick, asked at most once a minute
+        self._brains_at = 0.0
         self.dirty = False  # a change the call line hasn't heard yet (sent again by flush). Nothing goes at start:
         # the line gets the list with the first change or the app's first `sync`, so nothing of it leaves unless used
 
@@ -174,7 +177,31 @@ class Sessions:
         s = self.app.settings  # (0.9.1) what the phone may send: its place names (L60), its other calls (L87)
         out["switches"]["place_names"] = bool(s.get("reminders.places") and s.get("reminders.place_names"))
         out["switches"]["phone_busy"] = bool(s.get("calls.phone_busy") or s.get("voice.listen.phone_call"))
+        # (0.10.2) what the app's chat menus may offer: a chat's project, its AI, archive, ask again
+        from kurooto.core import projectspace
+
+        out["switches"]["chat_projects"] = projectspace.on(self.app)
+        out["switches"]["chat_pick_brain"] = s.get("chat.pick_brain") is not False
+        out["switches"]["chat_archive"] = s.get("dashboard.chat_archive") is not False
+        out["switches"]["chat_again"] = s.get("dashboard.chat_again") is not False
+        if commands:  # (0.10.2) the projects a chat can be in and the AIs it can pick, for the app's menus
+            out["projects"], out["brains"] = self.pickable()
         return out
+
+    def pickable(self) -> tuple[list[dict], list[dict]]:
+        """(0.10.2) The projects ([{slug, title}]) and the AIs ([{id, label, main, models}]) the app's chat menus
+        offer, as the dashboard's Chat page has them; the AIs are asked whether they're available at most once a
+        minute (an agent program's check can take a moment)."""
+        from kurooto.web.chat_api import _brains, _projects
+
+        t = time.time()
+        if t - self._brains_at > BRAINS_S:
+            try:
+                self._brains = _brains(self.app)
+            except Exception:
+                self._brains = []
+            self._brains_at = t
+        return _projects(self.app), list(self._brains)
 
     def push(self, quiet: bool = False) -> bool:
         """The list (and the commands) to the call line, which keeps it and tells the phones (quiet: only the ones
@@ -193,6 +220,8 @@ class Sessions:
             sessions=m["sessions"],
             commands=m["commands"],
             switches=m["switches"],
+            projects=m.get("projects", []),
+            brains=m.get("brains", []),
             quiet=quiet,
         )
 

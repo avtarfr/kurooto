@@ -213,9 +213,11 @@ class PhoneChat:
         mapped=None,
         session: str = "",
         file: dict | None = None,
+        quiet: bool = False,
     ) -> dict:
         """Put a message from Kurooto in the chat and send it to your phones: in `session`, else the chat of the
-        message it answers (re_id), else Kurooto's own ("main"). file: {name, size, mime, url} shown inline."""
+        message it answers (re_id), else Kurooto's own ("main"). file: {name, size, mime, url} shown inline. quiet
+        (0.10.2): kept and shown, no notification on the phone (as the Desk chat's)."""
         shown, data = [], []
         for row in buttons or []:
             for label, target in row:
@@ -250,6 +252,8 @@ class PhoneChat:
         m["session"] = sid
         if file:
             m["file"] = file
+        if quiet:
+            m["quiet"] = True
         self._add(m)
         self._push(m)
         self.sessions.touch(sid, m)
@@ -867,6 +871,10 @@ class PhoneChat:
             return self._session_op(op, args)
         if op in MSG_OPS:
             return self._msg_op(op, args)
+        if op == "msg.again":  # (0.10.2) the app's "again" (dashboard.chat_again): one kept while it was off is stale
+            if queued:
+                return 409, {"ok": False, "op": op, "note": OFF_NOW}
+            return self.again(str(args.get("target") or ""))
         return 400, {"ok": False, "op": op[:20], "note": "This computer doesn't know that yet. Update Kurooto."}
 
     def _bedside(self, on: bool, sealed: bool, queued: bool) -> tuple[int, dict]:
