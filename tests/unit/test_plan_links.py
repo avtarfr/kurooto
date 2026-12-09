@@ -155,8 +155,12 @@ def test_phone_places_reach_the_features_only_when_fresh(app, monkeypatch):
 
 
 def test_went_to_class_is_asked_by_place_and_never_inferred(app, monkeypatch):
+    from kurooto.modules import subjects as subjects_mod
+
+    noon = dt.datetime.combine(now().date(), dt.time(12, 0))  # a class 10 minutes in, whatever the hour
+    monkeypatch.setattr(subjects_mod, "now", lambda: noon)
     subj = app.modules["subjects"]
-    start = (now() - dt.timedelta(minutes=10)).replace(second=0, microsecond=0)
+    start = (noon - dt.timedelta(minutes=10)).replace(second=0, microsecond=0)
     day = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"][start.weekday()]
     end = start + dt.timedelta(hours=1)
     app.settings.set(

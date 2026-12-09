@@ -218,7 +218,9 @@ def write_events(app, days=(0, 7, 14), steps=("export plots/week1.png", "open me
     from kurooto.mind.senses import store
 
     store.forget(app, None, today_only=False)
-    base = dt.datetime(2026, 9, 7, 9, 0).timestamp()  # a Monday
+    today = dt.date.today()  # a Monday five weeks back: offer() reads only the last 60 days of real time
+    monday = today - dt.timedelta(days=today.weekday() + 35)
+    base = dt.datetime.combine(monday, dt.time(9, 0)).timestamp()
     for d in days:
         for i, s in enumerate(steps):
             kind, target = s.split(" ", 1)

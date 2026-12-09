@@ -9,8 +9,10 @@ import datetime as dt
 import pytest
 
 from kurooto.core import ask as ask_mod
+from kurooto.core import availability as av_mod
 from kurooto.core import calm as calm_mod
 from kurooto.core.notify import Message
+from kurooto.mind import sleep as sleep_mod
 from kurooto.modules import calls as calls_mod
 from kurooto.modules import capture as capture_mod
 from kurooto.modules import checkins as checkins_mod
@@ -32,7 +34,20 @@ class Clock:
 
     def __init__(self, env, monkeypatch, t: dt.datetime):
         self.env, self.app, self.t = env, env.app, t
-        for mod in (calm_mod, ask_mod, dl_mod, capture_mod, checkins_mod, es_mod, quiz_mod, subjects_mod, calls_mod):
+        # availability and sleep too: focus and Kurooto's night are judged by the same clock as the rest
+        for mod in (
+            calm_mod,
+            ask_mod,
+            dl_mod,
+            capture_mod,
+            checkins_mod,
+            es_mod,
+            quiz_mod,
+            subjects_mod,
+            calls_mod,
+            av_mod,
+            sleep_mod,
+        ):
             monkeypatch.setattr(mod, "now", lambda: self.t)
         monkeypatch.setattr(self.app.scheduler, "clock", lambda: self.t.timestamp())
 

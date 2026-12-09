@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.2 (unreleased)
+
+- **Fix: two dashboard switches read as off when nothing had loaded their defaults yet.** Where each AI request came
+  from (`look.jobs_source`) and Today's class buttons (`look.today_class_actions`) now count as on unless you turn them
+  off, like the other switches.
+- Tests that depended on the date or the hour (a fixed November date, events dated September, a class straddling
+  midnight) now set their own clock.
+
 ## 0.10.1 (2026-12-09)
 
 - **The Chat and Projects pages, redesigned**: roomier and softer, in the spirit of the AI chat web apps. A new face

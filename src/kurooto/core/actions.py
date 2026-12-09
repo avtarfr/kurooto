@@ -125,7 +125,7 @@ def today(app: App) -> dict:
         else 0
     )
     out["features"] = sorted(m.id for m in app.enabled())
-    out["class_actions"] = bool(app.settings.get("look.today_class_actions")) and app.is_on("subjects")
+    out["class_actions"] = app.settings.get("look.today_class_actions") is not False and app.is_on("subjects")
     return out
 
 
@@ -452,7 +452,7 @@ def checkin_postpone(app: App, args: dict) -> dict:
 def class_skip(app: App, args: dict) -> dict:
     """(0.9.0) Skip today's class, or go after all (attend): the same as /skip and /attend, by your tap only."""
     subj = _on(app, "subjects", "Subjects")
-    if not app.settings.get("look.today_class_actions"):
+    if app.settings.get("look.today_class_actions") is False:  # on unless turned off, registered or not
         raise Problem("Class buttons are off: Settings → look.today_class_actions.")
     slug = str(args.get("subject") or "").strip()
     if not slug or subj.resolve(slug) is None:

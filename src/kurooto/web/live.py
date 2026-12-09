@@ -647,7 +647,8 @@ class Vitals:
         ]
         own = self._cached("own", 10, self._own, {"pids": {}, "cells": {}, "watched": set()})
         src = None
-        if app.settings.get("look.jobs_source"):  # (0.9.0) where each request came from (core/jobs.py: source)
+        # (0.9.0) where each request came from (core/jobs.py: source); on unless turned off, registered or not
+        if app.settings.get("look.jobs_source") is not False:
             from kurooto.core.jobs import source as src
         return {
             "t": "body",
