@@ -536,6 +536,9 @@ used none; agy and Claude Code's own file tools aren't seen, so for them "did no
 remembered items" when it was told what's [remembered](#memory-open-threads-and-whats-remembered)). `/jobs` and the
 dashboard's AI jobs page show each finished request's AI and model too. Quiet background work gets none;
 `jobs.receipt` = `false` turns it off.
+**Search, export and archive chats** (0.10.0): on the dashboard's Chat page, search every chat, download one as
+Markdown, archive one out of the list. *Leaves:* nothing. *Undo:* `dashboard.chat_search`, `dashboard.chat_export`,
+`dashboard.chat_archive` = `false`; unarchive from **archived (n)**.
 **Pick the AI per chat or per message** (0.10.0): on the dashboard's Chat page a chat of your own picks its AI and
 effort at the top; anywhere, start a message with @claude, @gemini, @agy or @local to send that message to that AI.
 *Leaves:* the message, to the AI you named instead of your main one. *Undo:* `chat.pick_brain` = `false`.

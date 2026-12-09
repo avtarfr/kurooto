@@ -140,6 +140,7 @@ class Sessions:
             o["project"] = slug if slug in titles else ""
             o["project_title"] = titles.get(slug, "")
             o["brain"], o["effort"] = str(r.get("brain") or ""), str(r.get("effort") or "")  # (0.10.0) "" the default
+            o["archived"] = bool(r.get("archived"))  # (0.10.0, dashboard.chat_archive) out of the dashboard's list
         return out
 
     def _project_titles(self) -> dict[str, str]:
@@ -209,6 +210,7 @@ class Sessions:
             r = rows[sid]
             r["updated"] = int(m.get("at") or time.time())
             r["last"] = _clip(m.get("text") or (m.get("file") or {}).get("name") or "", LAST_MAX)
+            r.pop("archived", None)  # (0.10.0) a new message brings an archived chat back to the list
             named = False
             if not r.get("title") and m.get("from") == "you":
                 r["title"] = first_words(m.get("text") or "") or _clip((m.get("file") or {}).get("name") or "", 40)
@@ -295,6 +297,15 @@ class Sessions:
             return False, "How hard it thinks: low, medium, high, or empty to let it decide."
         said = f"This chat: {providers.label(brain) if brain else 'your main AI'}" + (f", {effort}." if effort else ".")
         return self._change(sid, {"brain": brain, "effort": effort}, said)
+
+    def archive(self, sid: str, on: bool) -> tuple[bool, str]:
+        """(0.10.0, op session.archive, dashboard.chat_archive) Out of the dashboard's list of chats (or back): kept
+        with its messages and its AI context; a new message in it brings it back."""
+        if self.app.settings.get("dashboard.chat_archive") is False:
+            return False, "Archiving chats is off (Settings: dashboard.chat_archive)."
+        if sid in (MAIN, DESK):
+            return False, "Kurooto's own chat and the Desk chat stay in the list."
+        return self._change(sid, {"archived": bool(on)}, "Archived." if on else "Back in the list.")
 
     def pin(self, sid: str, on: bool) -> tuple[bool, str]:
         if sid == MAIN:

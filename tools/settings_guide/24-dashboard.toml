@@ -95,6 +95,24 @@ what = "Markdown in a message (headings, lists, quotes, tables, bold, italics, l
 when = "Turn it off if you'd rather read answers as plain text."
 needs = "`look.chat_page` on."
 
+[s."dashboard.chat_search"]
+tip = "On the Chat page, a box above the chats searches every chat's messages; a match opens its chat at that message."
+what = "Every word you type must be in the message (any case); the newest matches come first, up to 60, each with its chat and the words around it. It reads the chat's own store on this computer: nothing leaves it, and deleted messages aren't searched."
+when = "Turn it off if you don't want the box."
+needs = "`look.chat_page` on."
+
+[s."dashboard.chat_export"]
+tip = "On the Chat page, export downloads the open chat as a Markdown file: who said what and when, files by name."
+what = "The file is made on this computer and handed to your browser to save; Kurooto keeps no copy. Deleted messages are left out."
+when = "Turn it off if you don't want the button."
+needs = "`look.chat_page` on."
+
+[s."dashboard.chat_archive"]
+tip = "On the Chat page, archive takes a chat off the list without deleting it; a new message in it brings it back."
+what = "Archived chats wait under \"archived (n)\" at the foot of the list, with their messages and their AI context kept. Kurooto's own chat and the Desk chat stay in the list. The phone app still lists them until its update."
+when = "Turn it off if you don't want the button."
+needs = "`look.chat_page` on."
+
 [s."look.settings_guide"]
 tip = "On the Settings page, a line under each setting that says what it does and opens its whole guide entry."
 what = "With it on, the search box also looks through the entries, so \"battery\" finds `power.on_battery`. Off, the page shows only the settings, with what each does when you hover its name."

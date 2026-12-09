@@ -9,7 +9,7 @@
 // message (chat/upload, then chat/send's files) and reach the AI as a file sent from the phone does.
 "use strict";
 (function () {
-  const S = { body: null, api: null, opts: {}, list: null, sid: "main", msgs: [], reply: null, note: "", busy: false, timer: 0, readAt: "", files: [], newProject: "" };
+  const S = { body: null, api: null, opts: {}, list: null, sid: "main", msgs: [], reply: null, note: "", busy: false, timer: 0, readAt: "", files: [], newProject: "", find: "", hits: null, showArchived: false, flash: "" };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // .cp .log undoes style.css's .log (a 180 px box): the messages fill the page, the box to write in at its foot
   const CSS = `.cp{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:14px;height:100%;min-height:420px}
@@ -52,6 +52,8 @@
   .cp .at button{border:0;background:none;color:var(--dim);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px}.cp .at button:hover{color:var(--fg)}
   .cp.drop .th{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px}.cp input.pick{display:none}
   .cp .m .tx.md{white-space:normal}.cp .m .tx.md>:first-child{margin-top:0}.cp .m .tx.md>:last-child{margin-bottom:0}
+  .cp .ss input.fd{font:inherit;font-size:12px;width:100%;box-sizing:border-box;margin-bottom:6px;padding:4px 6px;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));border-radius:6px}
+  .cp .ss .hit .ln{white-space:normal}.cp .m.flash{outline:2px solid var(--accent);outline-offset:2px}
   .cp .md p{margin:.45em 0}.cp .md h1,.cp .md h2,.cp .md h3,.cp .md h4{margin:.7em 0 .3em;line-height:1.25}.cp .md h1{font-size:1.25em}.cp .md h2{font-size:1.15em}.cp .md h3,.cp .md h4{font-size:1.02em}
   .cp .md ul,.cp .md ol{margin:.35em 0;padding-left:1.4em}.cp .md li{margin:.15em 0}.cp .md li.i1{margin-left:1.2em}.cp .md li.i2{margin-left:2.4em}
   .cp .md blockquote{margin:.4em 0;padding-left:.7em;border-left:3px solid var(--lav);color:var(--dim)}.cp .md hr{border:0;border-top:1px solid var(--rule,var(--line));margin:.6em 0}
@@ -165,6 +167,7 @@
     try { S.sid = localStorage.getItem("kurooto.chat.session") || "main"; } catch { S.sid = "main"; }
     if (!document.getElementById("chat-css")) { const st = document.createElement("style"); st.id = "chat-css"; st.textContent = CSS; document.head.appendChild(st); }
     body.onclick = click; body.onsubmit = submit; body.onchange = (e) => { if (!projectPicked(e)) picked(e); };
+    body.oninput = finding;
     body.innerHTML = '<p class="d">Loading the chat…</p>';
     load(true);
   }
@@ -197,12 +200,20 @@
 
   // -------------------------------------------------------------------------------------------- render
   function sessionsHtml() {
-    const L = S.list, working = new Set(L.working || []);
-    const rows = L.sessions.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.project_title ? `${esc(r.project_title)} · ` : ""}${esc(r.last || "")}</span></button>`).join("");
+    const L = S.list, working = new Set(L.working || []), tl = L.tools || {};
+    // (0.10.0, dashboard.chat_search) a search box at the top: its matches replace the list until it's emptied
+    const box = tl.search ? `<input class="fd" type="search" data-find="1" placeholder="Search all chats" aria-label="Search all chats" value="${esc(S.find)}">` : "";
+    if (tl.search && S.hits) {
+      const hits = S.hits.length ? S.hits.map((h) => `<button class="s hit" data-hit="${esc(h.session)}" data-mid="${esc(h.id)}"><span class="top"><span class="nm">${esc(h.title || "Chat")}</span><span class="d">${esc(dayOf(h.at || 0))}</span></span><span class="ln">${h.from === "you" ? "you: " : ""}${esc(h.snip)}</span></button>`).join("") : '<p class="d">Nothing found.</p>';
+      return `<nav class="ss" aria-label="chats">${box}${hits}</nav>`;
+    }
+    const archived = L.sessions.filter((r) => r.archived), shown = L.sessions.filter((r) => !r.archived || S.showArchived || r.id === S.sid);
+    const more = tl.archive && archived.length ? `<button class="new" data-showarch="1">${S.showArchived ? "hide archived" : `archived (${archived.length})`}</button>` : "";
+    const rows = shown.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.project_title ? `${esc(r.project_title)} · ` : ""}${esc(r.last || "")}</span></button>`).join("");
     const canNew = L.switches && L.switches.chat_sessions !== false;
     const projs = L.projects || []; // (0.10.0) a new chat can start in a project
     const pick = canNew && projs.length ? `<select class="np" data-newproj="1" aria-label="Project for a new chat" title="Start the new chat in a project (its instructions, memory and files)"><option value="">no project</option>${projs.map((p) => `<option value="${esc(p.slug)}"${p.slug === S.newProject ? " selected" : ""}>${esc(p.title)}</option>`).join("")}</select>` : "";
-    return `<nav class="ss" aria-label="chats">${rows}${canNew ? '<button class="new" data-new="1">+ new chat</button>' : ""}${pick}</nav>`;
+    return `<nav class="ss" aria-label="chats">${box}${rows}${canNew ? '<button class="new" data-new="1">+ new chat</button>' : ""}${pick}${more}</nav>`;
   }
   function waitingHtml() {
     const items = (S.list && S.list.waiting) || [];
@@ -220,7 +231,7 @@
   }
   function msgHtml(m) {
     const you = m.from === "you", gone = !!m.deleted;
-    let h = `<div class="m${you ? " you" : ""}${gone ? " gone" : ""}" data-id="${esc(m.id)}">`;
+    let h = `<div class="m${you ? " you" : ""}${gone ? " gone" : ""}${S.flash && S.flash === m.id ? " flash" : ""}" data-id="${esc(m.id)}">`;
     if (m.quote && !gone) h += `<div class="q">${esc((m.quote.from === "you" ? "you: " : "") + (m.quote.text || ""))}</div>`;
     if (m.title && !gone) h += `<div class="tt">${esc(m.title)}</div>`;
     h += gone ? `<div class="tx">deleted</div>` : !you && mdOn() ? `<div class="tx md">${md(m.text || "")}</div>` : `<div class="tx">${rich(m.text || "")}</div>`;
@@ -256,7 +267,9 @@
     const pj = own && projs.length ? `<select class="pj" data-proj="1" aria-label="This chat's project" title="Which project this chat works in">${["", ...projs.map((p) => p.slug)].map((v) => `<option value="${esc(v)}"${(s.project || "") === v ? " selected" : ""}>${v ? esc((projs.find((p) => p.slug === v) || {}).title) : "no project"}</option>`).join("")}</select>` : "";
     const brains = S.list.brains || [];
     const bp = own && brains.length ? `<select class="br" data-brain="1" aria-label="Which AI answers in this chat" title="Which AI answers here (or start a message with @claude, @gemini ...)">${["", ...brains.map((b) => b.id)].map((v) => `<option value="${esc(v)}"${(s.brain || "") === v ? " selected" : ""}>${v ? esc((brains.find((b) => b.id === v) || {}).label) : "main AI"}</option>`).join("")}</select><select class="br" data-effort="1" aria-label="How hard it thinks" title="How hard it thinks">${["", "low", "medium", "high"].map((v) => `<option value="${v}"${(s.effort || "") === v ? " selected" : ""}>${v || "effort: auto"}</option>`).join("")}</select>` : "";
-    const tools = own ? `${pj}${bp}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "";
+    const tl = S.list.tools || {};
+    const extra = `${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
+    const tools = (own ? `${pj}${bp}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "") + extra;
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
     S.body.innerHTML = `<div class="cp">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
@@ -371,6 +384,25 @@
   });
 
   // (0.10.0) the pickers: which project the next new chat starts in, and which one the open chat works in
+  // (0.10.0, dashboard.chat_search) the search box: a quarter of a second after typing stops, the matches replace the
+  // list; empty (or Escape) brings the list back. The box keeps its focus and caret across the redraw.
+  let findTimer = 0;
+  function finding(e) {
+    if (!e.target.matches || !e.target.matches(".cp input.fd")) return;
+    S.find = e.target.value;
+    clearTimeout(findTimer);
+    findTimer = setTimeout(async () => {
+      const q = S.find.trim();
+      if (!q) { S.hits = null; render(); refocus(); return; }
+      let r; try { r = await S.api(`chat/search?q=${encodeURIComponent(q)}`); } catch { r = null; }
+      if (q !== S.find.trim()) return; // typed on meanwhile
+      S.hits = r && r.ok ? r.hits : []; render(); refocus();
+    }, 250);
+  }
+  function refocus() {
+    const f = S.body && S.body.querySelector(".cp input.fd");
+    if (f) { f.focus({ preventScroll: true }); f.setSelectionRange(f.value.length, f.value.length); f.onkeydown = (k) => { if (k.key === "Escape") { S.find = ""; S.hits = null; render(); } }; }
+  }
   function projectPicked(e) {
     const t = e.target; if (!t.matches) return false;
     if (t.matches(".cp select.np")) { S.newProject = t.value; return true; }
@@ -395,6 +427,22 @@
     const t = e.target.closest("button, a[data-page]"); if (!t || !S.body.contains(t)) return;
     const d = t.dataset;
     if (d.page) { e.preventDefault(); if (S.opts.open) S.opts.open(d.page); return; }
+    if (d.showarch) { S.showArchived = !S.showArchived; render(); return; }
+    if (d.hit) { // (0.10.0) a search match: its chat opens at that message
+      S.flash = d.mid || ""; S.hits = null; S.find = "";
+      await openThread(d.hit);
+      const el = S.body.querySelector(`.cp .m[data-id="${CSS.escape(S.flash)}"]`); if (el) el.scrollIntoView({ block: "center" });
+      setTimeout(() => { S.flash = ""; const x = S.body.querySelector(".cp .m.flash"); if (x) x.classList.remove("flash"); }, 2500);
+      return;
+    }
+    if (d.export) { // (0.10.0) the chat as a Markdown file, made on the computer and downloaded here
+      let r; try { r = await S.api(`chat/export?session=${encodeURIComponent(S.sid)}`); } catch { r = null; }
+      if (!r || !r.ok) { say((r && r.note) || "Couldn't export this chat.", true); return; }
+      const a = document.createElement("a"); a.href = `data:text/markdown;charset=utf-8,${encodeURIComponent(r.text)}`; a.download = r.name; // data:, as the page's CSP allows
+      document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    if (d.arch) { const s = session(); const r = await S.api("chat/op", { op: "session.archive", session: S.sid, on: !(s && s.archived) }); say(r.note || "", !r.ok); if (r.sessions && S.list) S.list.sessions = r.sessions.map((x) => ({ ...((S.list.sessions || []).find((y) => y.id === x.id) || {}), ...x })); render(); return; }
     if (d.copy) { // (0.10.0) a code block's Copy
       const code = t.closest(".cb") && t.closest(".cb").querySelector("pre");
       try { await navigator.clipboard.writeText(code ? code.textContent : ""); t.textContent = "copied"; setTimeout(() => { t.textContent = "copy"; }, 1500); } catch { say("Couldn't copy: the browser refused the clipboard.", true); }

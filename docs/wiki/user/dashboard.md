@@ -463,6 +463,11 @@ it the page says so.
   buttons (a tap does exactly what a tap in the app does, so a question settles everywhere), Why? and Less of this
   where the app shows them, files as links (a file from Kurooto opens from your call line, as on the phone; one you
   sent from the phone stays on this computer), quoted replies, and "edited" and "pinned" marks.
+- **Search, export and archive** (0.10.0): a box above the chats searches every chat's messages (all the words you
+  type, any case, newest first; a match opens its chat at that message; `dashboard.chat_search`). **export** at the top
+  of a chat downloads it as a Markdown file (`dashboard.chat_export`). **archive** takes one of your chats off the list
+  without deleting it; it waits under **archived (n)** and comes back by itself when a new message arrives in it
+  (`dashboard.chat_archive`). All of it reads and writes only on this computer.
 - **Which AI answers** (0.10.0, `chat.pick_brain`, on): a chat of your own has two lists at the top, the AI that
   answers in it (the ones set up on this computer, your main AI first) and how hard it thinks (auto, low, medium,
   high). In any chat, Telegram too, start a message with **@claude**, **@gemini**, **@agy** or **@local** to send just

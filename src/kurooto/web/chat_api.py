@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import datetime as dt
 import mimetypes
 import re
 import time
@@ -43,7 +44,7 @@ from kurooto.providers.openai_compat import PICTURE_TYPES
 if TYPE_CHECKING:
     from kurooto.app import App
 
-GETS = ("chat", "chat/thread")
+GETS = ("chat", "chat/thread", "chat/search", "chat/export")
 POSTS = ("chat/send", "chat/button", "chat/answer", "chat/op", "chat/upload")
 OFF = "The Chat page is off (Settings: look.chat_page)."
 ATTACH_OFF = "Attaching files on the Chat page is off (Settings: dashboard.chat_attach)."
@@ -92,6 +93,10 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
     if no:
         return no
     pc, ss = calls.chat, calls.sessions
+    if path == "chat/search":
+        return search(app, pc, ss, str(q.get("q") or ""))
+    if path == "chat/export":
+        return export(app, pc, ss, q.get("session"))
     if path == "chat/thread":
         sid = ss.norm(q.get("session"))
         if sid is None or ss.get(sid) is None:
@@ -113,7 +118,63 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "markdown": app.settings.get("dashboard.chat_markdown") is not False,  # (0.10.0) formatted answers
         "projects": _projects(app),
         "brains": _brains(app),  # (0.10.0, chat.pick_brain) the AIs a chat may pick; [] with it off
+        "tools": {k: app.settings.get(f"dashboard.chat_{k}") is not False for k in ("search", "export", "archive")},
     }
+
+
+SEARCH_MAX = 60  # (0.10.0) matches a search returns, newest first
+SNIP = 160  # characters of each match shown, around its first hit
+
+
+def search(app: App, pc, ss, query: str) -> tuple[int, dict]:
+    """(0.10.0, dashboard.chat_search) Every chat's messages that hold all the words searched for (any case), newest
+    first, each with its chat and a snippet around the first word. Read from the chat's own store on this computer;
+    nothing leaves it, and deleted messages aren't searched."""
+    if app.settings.get("dashboard.chat_search") is False:
+        return 403, {"ok": False, "note": "Searching chats is off (Settings: dashboard.chat_search)."}
+    words = [w for w in query.lower().split() if w][:8]
+    if not words:
+        return 200, {"ok": True, "hits": []}
+    titles = {r["id"]: r.get("title") or "" for r in ss.listing()}
+    hits = []
+    for m in reversed(pc._load()):
+        text = str(m.get("text") or "")
+        low = text.lower()
+        sid = m.get("session") or "main"
+        if m.get("deleted") or sid not in titles or not all(w in low for w in words):
+            continue
+        at = low.find(words[0])
+        a = max(0, at - SNIP // 3)
+        snip = ("…" if a else "") + text[a : a + SNIP].replace("\n", " ") + ("…" if a + SNIP < len(text) else "")
+        hits.append({"session": sid, "title": titles[sid], "id": m.get("id"), "from": m.get("from"),
+                     "at": m.get("at"), "snip": snip})  # fmt: skip
+        if len(hits) >= SEARCH_MAX:
+            break
+    return 200, {"ok": True, "hits": hits}
+
+
+def export(app: App, pc, ss, session) -> tuple[int, dict]:
+    """(0.10.0, dashboard.chat_export) One chat as Markdown for the page to download (written nowhere here): its title,
+    then each message with who and when; files by name; deleted messages left out."""
+    if app.settings.get("dashboard.chat_export") is False:
+        return 403, {"ok": False, "note": "Exporting chats is off (Settings: dashboard.chat_export)."}
+    sid = ss.norm(session)
+    row = ss.get(sid) if sid else None
+    if row is None:
+        return 404, {"ok": False, "note": "There's no such chat."}
+    title = row.get("title") or (app.name or "Kurooto")
+    out = [f"# {title}", ""]
+    for m in pc.thread(sid):
+        if m.get("deleted"):
+            continue
+        who = "You" if m.get("from") == "you" else (app.name or "Kurooto")
+        when = dt.datetime.fromtimestamp(int(m.get("at") or 0)).strftime("%Y-%m-%d %H:%M")
+        out += [f"**{who}** · {when}", "", str(m.get("text") or "").strip()]
+        out += [f"*(file: {f.get('name')})*" for f in (m.get("files") or ([m["file"]] if m.get("file") else []))]
+        out.append("")
+    safe = re.sub(r"[^\w.-]+", "-", title).strip("-")[:60] or "chat"
+    app.events.emit("chat_exported", messages=len(out))
+    return 200, {"ok": True, "name": f"{safe}.md", "text": "\n".join(out).rstrip() + "\n"}
 
 
 def _brains(app: App) -> list[dict]:

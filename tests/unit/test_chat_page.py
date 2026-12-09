@@ -249,3 +249,56 @@ def test_the_formatting_has_a_switch(page):
     assert page.api.get("chat")[1]["markdown"] is True
     page.app.settings.set("dashboard.chat_markdown", False)
     assert page.api.get("chat")[1]["markdown"] is False
+
+
+# ---------------------------------------------------------------------------- search, export, archive (0.10.0)
+def test_search_finds_every_chats_messages_newest_first(page):
+    app, api = page.app, page.api
+    app.handle = lambda msg: msg.reply("Compact sets are closed and bounded in R^n.")
+    send(page, op="session.new", args={"session": S1, "title": "Topology"})
+    api.post("chat/send", {"session": S1, "text": "what is a compact set?"})
+    api.post("chat/send", {"session": "main", "text": "Compact disc player?"})
+    code, out = api.get("chat/search", {"q": "compact"})
+    assert code == 200 and len(out["hits"]) == 4  # two asked, two answered
+    assert out["hits"][0]["at"] >= out["hits"][-1]["at"]
+    both = api.get("chat/search", {"q": "COMPACT closed"})[1]["hits"]  # every word, any case
+    assert {h["session"] for h in both} == {S1, "main"} and all(h["from"] == "kurooto" for h in both)
+    assert both[0]["title"] in ("Topology", app.name)
+    assert api.get("chat/search", {"q": "  "})[1]["hits"] == []
+    # a deleted message isn't searched
+    mid = next(h["id"] for h in api.get("chat/search", {"q": "disc"})[1]["hits"])
+    assert api.post("chat/op", {"op": "msg.delete", "target": mid})[0] == 200
+    assert api.get("chat/search", {"q": "disc"})[1]["hits"] == []
+    app.settings.set("dashboard.chat_search", False)
+    assert api.get("chat/search", {"q": "compact"})[0] == 403
+    assert api.get("chat")[1]["tools"]["search"] is False
+
+
+def test_export_gives_a_chat_as_markdown(page):
+    app, api = page.app, page.api
+    app.handle = lambda msg: msg.reply("**Yes**: a compact metric space is complete.")
+    send(page, op="session.new", args={"session": S1, "title": "Topology: week 3"})
+    api.post("chat/send", {"session": S1, "text": "is it complete?"})
+    code, out = api.get("chat/export", {"session": S1})
+    assert code == 200 and out["name"] == "Topology-week-3.md"
+    text = out["text"]
+    assert text.startswith("# Topology: week 3\n") and "**You** · " in text and "is it complete?" in text
+    assert "**Yes**: a compact metric space is complete." in text
+    assert api.get("chat/export", {"session": "f" * 16})[0] == 404
+    app.settings.set("dashboard.chat_export", False)
+    assert api.get("chat/export", {"session": S1})[0] == 403
+
+
+def test_archive_takes_a_chat_off_the_list_until_a_message_comes(page):
+    app, api = page.app, page.api
+    app.handle = lambda msg: msg.reply("ok")
+    send(page, op="session.new", args={"session": S1, "title": "Old"})
+    code, out = api.post("chat/op", {"op": "session.archive", "session": S1, "on": True})
+    assert code == 200 and out["ok"] and next(r for r in out["sessions"] if r["id"] == S1)["archived"] is True
+    assert (
+        "stay in the list" in api.post("chat/op", {"op": "session.archive", "session": "main", "on": True})[1]["note"]
+    )
+    api.post("chat/send", {"session": S1, "text": "back again"})  # a new message brings it back
+    assert next(r for r in api.get("chat")[1]["sessions"] if r["id"] == S1)["archived"] is False
+    app.settings.set("dashboard.chat_archive", False)
+    assert "off" in api.post("chat/op", {"op": "session.archive", "session": S1, "on": True})[1]["note"]

@@ -2,6 +2,9 @@
 
 ## 0.10.0 (unreleased)
 
+- **Search, export and archive chats** on the dashboard's Chat page (`dashboard.chat_search`, `chat_export`,
+  `chat_archive`, on): search every chat's messages (a match opens at that message), download a chat as Markdown,
+  archive a chat out of the list (a new message brings it back). Nothing leaves the computer.
 - **Pick the AI per chat, or per message** (`chat.pick_brain`, on). A chat of your own on the dashboard picks which AI
   answers in it and how hard it thinks; anywhere (Telegram too), "@claude ...", "@gemini ...", "@agy ..." or
   "@local ..." sends that one message to that AI. The phone app gets the chat's choice through the call line (its

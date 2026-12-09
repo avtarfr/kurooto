@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 35 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 38 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9246,6 +9246,40 @@ Kurooto ships (nothing is fetched from the internet). Off: the plain text as bef
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you'd rather read answers as plain text.
+- **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_search`
+
+On the Chat page, a box above the chats searches every chat's messages; a match opens its chat at that message.
+
+Every word you type must be in the message (any case); the newest matches come first, up to 60, each with its chat and
+the words around it. It reads the chat's own store on this computer: nothing leaves it, and deleted messages aren't
+searched.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you don't want the box.
+- **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_export`
+
+On the Chat page, export downloads the open chat as a Markdown file: who said what and when, files by name.
+
+The file is made on this computer and handed to your browser to save; Kurooto keeps no copy. Deleted messages are left
+out.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you don't want the button.
+- **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_archive`
+
+On the Chat page, archive takes a chat off the list without deleting it; a new message in it brings it back.
+
+Archived chats wait under "archived (n)" at the foot of the list, with their messages and their AI context kept.
+Kurooto's own chat and the Desk chat stay in the list. The phone app still lists them until its update.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you don't want the button.
 - **Depends on:** `look.chat_page` on.
 
 ### `look.settings_guide`

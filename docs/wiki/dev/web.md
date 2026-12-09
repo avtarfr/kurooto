@@ -607,7 +607,11 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   two levels of indent, paragraphs) with inline bold, italics, strike and http(s)-only links; placeholders are put
   back last. Maths uses `window.katex` (home.js `loadKatex()`, the vendored copy); before it's loaded the TeX shows as
   text and the page draws again once it is. Copy on a code block is `data-copy` in `click`. tests/js/chatmd.mjs runs
-  `md()` under node for tests/unit/test_chat_page.py. The thread's list is `.cp .log`, which also matches `style.css`'s `.log` (setup's logs, at most
+  `md()` under node for tests/unit/test_chat_page.py. (0.10.0) `chat/search?q=` (chat_api.py `search`: every word, any case, over the chat store's
+  undeleted messages, newest first, `SEARCH_MAX` with a `SNIP` around the first word) feeds the list's search box
+  (`finding`, 250 ms after typing; the matches replace the list; a match opens its chat with the message flashed);
+  `chat/export?session=` returns `{name, text}` Markdown that the page saves as a download (nothing kept here);
+  op `session.archive` hides a chat under "archived (n)". The list's `tools` says which of the three are on. The thread's list is `.cp .log`, which also matches `style.css`'s `.log` (setup's logs, at most
   180 px): `.cp .log` sets `max-height:none; margin:0` so it fills `.cp .th` with `.in` at the foot (0.8.17).
 - Attachments (0.9.0, `dashboard.chat_attach`, on; a section of its own in Settings, "Dashboard pages"). `GET chat`
   also carries `attach: {on, max, count, part}`. `POST chat/upload {part, parts, size, name, data}` takes one part of

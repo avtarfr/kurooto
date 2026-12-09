@@ -330,8 +330,11 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
+| `dashboard.chat_archive` | `true` | On the Chat page, archive takes a chat off the list without deleting it; a new message in it brings it back. ([guide](wiki/user/settings-guide.md#dashboardchatarchive)) |
 | `dashboard.chat_attach` | `true` | On the Chat page: paste a picture (Ctrl+V), drop files or pick them with the paperclip to send with a message. ([guide](wiki/user/settings-guide.md#dashboardchatattach)) |
+| `dashboard.chat_export` | `true` | On the Chat page, export downloads the open chat as a Markdown file: who said what and when, files by name. ([guide](wiki/user/settings-guide.md#dashboardchatexport)) |
 | `dashboard.chat_markdown` | `true` | On the Chat page, answers show formatted: headings, lists, tables, code blocks with Copy, and maths typeset. ([guide](wiki/user/settings-guide.md#dashboardchatmarkdown)) |
+| `dashboard.chat_search` | `true` | On the Chat page, a box above the chats searches every chat's messages; a match opens its chat at that message. ([guide](wiki/user/settings-guide.md#dashboardchatsearch)) |
 
 ### `date_offers`
 
