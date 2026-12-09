@@ -675,6 +675,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | Setting | Default | What it does |
 |---|---|---|
 | `jobs.header` | `true` | A first line on each answer naming the AI and repeating what you asked. ([guide](wiki/user/settings-guide.md#jobsheader)) |
+| `jobs.inspect` | `true` | Keep what each recent AI request was sent, so context under an answer on the dashboard can show it. ([guide](wiki/user/settings-guide.md#jobsinspect)) |
 | `jobs.plan_line` | `true` | Before a long answer, one short line saying what it's about to do and roughly how long. ([guide](wiki/user/settings-guide.md#jobsplanline)) |
 | `jobs.receipt` | `true` | One quiet line under each answer: which AI, effort, time, limit used and what it did. ([guide](wiki/user/settings-guide.md#jobsreceipt)) |
 | `jobs.stuck_min` | `10` | Minutes a request may sit with no AI at work and no program running before the watchdog stops it. ([guide](wiki/user/settings-guide.md#jobsstuckmin)) |

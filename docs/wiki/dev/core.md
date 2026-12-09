@@ -398,6 +398,13 @@ Every scheduled action takes the job's payload (`tests/unit/test_scheduled_actio
 
 `core/jobs.py:Jobs`, SQLite `<state>/jobs.db`. The only way a feature should run a full AI request.
 
+(0.10.0, `jobs.inspect`) As `_run` builds the Task it records what it sends in `Jobs.sent[jid]` (memory only,
+`SENT_KEEP` newest): prompt, the exact `task.context`, its parts (`project`, `memory` from the assembler, `selfdoc`,
+`scratch`), tool names, image count, recalled count, `inherit`, and once the chain is arranged `order` (brain ids).
+`inspect(jid)` adds the jobs row (brain, model, effort, seconds, receipt, verdict) and the `attempts` rows, with
+`chars` and `tokens_about` (chars // 4). `for_reply(reply_to, at)` finds the latest job answering a message (the
+Chat page's `chat/inspect?msg=`, web/chat_api.py); `GET jobs/inspect?id=` (web/api.py) gives one by id.
+
 ```python
 jid = app.jobs.submit(
     prompt,

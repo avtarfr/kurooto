@@ -376,3 +376,18 @@ def test_edit_then_ask_again_and_branch_a_chat_from_a_message(page):
     assert api.post("chat/op", {"op": "session.branch", "target": one["id"], "session": "c" * 16})[0] == 403
     app.settings.set("dashboard.chat_again", False)
     assert api.post("chat/op", {"op": "msg.edit", "target": one["id"], "text": "x", "again": True})[0] == 403
+
+
+def test_context_under_an_answer_finds_the_request_behind_it(page):
+    app, api = page.app, page.api
+    app.handle = lambda msg: msg.reply("Paris.")
+    out = api.post("chat/send", {"session": "main", "text": "capital of France?"})[1]
+    asked = []
+    app.jobs.for_reply = lambda reply_to, at: asked.append(reply_to) or "j1"
+    app.jobs.inspect = lambda jid: {"id": jid, "context": "ctx"}
+    assert api.get("chat")[1]["tools"]["inspect"] is True
+    code, got = api.get("chat/inspect", {"msg": out["said"][0]["id"]})
+    assert code == 200 and got["id"] == "j1" and asked == ["app:" + out["id"]]
+    assert api.get("chat/inspect", {"msg": out["id"]})[0] == 404  # your own message isn't an answer
+    app.settings.set("jobs.inspect", False)
+    assert api.get("chat/inspect", {"msg": out["said"][0]["id"]})[0] == 403

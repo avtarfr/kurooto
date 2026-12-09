@@ -7,6 +7,9 @@
 - **Edit and ask again, and branch a chat** on the dashboard's Chat page: **edit** changes your message and asks the
   new words; **branch** starts a new chat carrying this one up to a message, with the AI remembering those turns
   (`dashboard.chat_branch`, on).
+- **See what was sent**: **context** under an answer on the dashboard's Chat page shows which AI and model answered,
+  its tries, about how many tokens, and the exact context (project, remembered items, docs, tools) it was given
+  (`jobs.inspect`; the last 50 requests, in memory only).
 - **Your prompt library**: Markdown prompts in your notes' `prompts` folder; `/prompts` lists them, `/p <name> [text]`
   sends one, and `/` in the dashboard's message box offers them (`chat.prompts.on`, `chat.prompts.folder`).
 - **Ask again** on the dashboard's Chat page (`dashboard.chat_again`, on): **again** under an answer asks the same

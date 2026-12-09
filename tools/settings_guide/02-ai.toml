@@ -137,6 +137,12 @@ when = "`background` keeps digests coming on a tight limit, written by a smaller
 cost = "Nothing leaves: the local model runs here; it uses this computer's memory and graphics card while it works."
 needs = "Local AI models on, with a model installed."
 
+[s."jobs.inspect"]
+tip = "Keep what each recent AI request was sent, so context under an answer on the dashboard can show it."
+what = "For the last 50 requests since Kurooto started: your message as the AI got it, the exact context (the project's part, remembered items, Kurooto's own docs), the tools it could use and the AIs in the order they'd be tried; with which AI and model answered, its tries, time and about how many tokens went in. Kept in memory only, never written to disk."
+when = "Turn it off to keep nothing; context under answers goes away."
+cost = "Nothing leaves the computer; a little memory."
+
 [s."jobs.receipt"]
 tip = "One quiet line under each answer: which AI, effort, time, limit used and what it did."
 when = "Turn it off if you don't care which AI answered. Nothing else changes; the AI jobs page keeps the same record."

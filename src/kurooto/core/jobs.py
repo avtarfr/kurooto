@@ -81,6 +81,7 @@ register_defaults(
         "receipt": True,  # a quiet last line under each answer: which AI, effort, time, limit used, what it did
         "header": True,  # (0.8.17) a first line on each answer: "[AI · effort] what you asked"; off: the answer alone
         "plan_line": True,  # a short "Searching your notes, then answering" first, when a text answer will take 20 s+
+        "inspect": True,  # (0.10.0) what each of the last SENT_KEEP requests was sent, in memory, for "context"
     },
 )
 
@@ -97,6 +98,7 @@ FOLLOW_GRACE_S = 120  # (settled) a job that ended here this recently may still 
 RETRY = (Verdict.RATE_LIMITED, Verdict.AUTH, Verdict.ERROR, Verdict.DENIED, Verdict.EMPTY)  # the next brain tries
 GEMINI_KEY = "gemini.api_key"  # also what calls and voice notes use
 MAX_STEPS = 200  # tool uses kept per running request (its tool log)
+SENT_KEEP = 50  # (0.10.0, jobs.inspect) requests whose exact context is kept, in memory only, newest last
 DENIED_HELP = Agy.denied_help  # what an AI that was refused says (providers/agy.py); a brain's own is `denied_help`
 SHORT = {"agy": "agy", "gemini": "your Gemini key", "claude": "Claude Code"}
 _TURN = threading.local()  # (0.8.16) turn_options(): what the next request this thread queues gets
@@ -225,6 +227,9 @@ class Jobs:
         self.watchers: list = []
         self.steps: dict[str, list[dict]] = {}  # a running request's tool log (note_step), dropped when it ends
         self.recalled: dict[str, int] = {}  # a running request's remembered items (core/assembler.py), for its receipt
+        # (0.10.0, jobs.inspect) job -> what it was sent (context, its parts, tools, the AIs in order): memory only,
+        # never written to disk (it holds memory lines and your profile), the last SENT_KEEP requests
+        self.sent: dict[str, dict] = {}
         self.decided: dict[str, dict] = {}  # a running request's quick decision (its effort): who made it, its model
         # (0.8.14) the job gate: fn(info) -> a time to look again (epoch seconds), or None to let it run. Asked before
         # automatic work starts (never your own requests, nor one someone waits for); info: id, lane, why, title, brain
@@ -705,6 +710,47 @@ class Jobs:
         except Exception:
             return ""
 
+    def _sent(self, jid: str, rec: dict) -> None:
+        self.sent.pop(jid, None)
+        self.sent[jid] = rec
+        while len(self.sent) > SENT_KEEP:
+            self.sent.pop(next(iter(self.sent)))
+
+    def inspect(self, jid: str) -> dict | None:
+        """(0.10.0, jobs.inspect) What one request was sent and what came of it: its prompt, the exact context (and its
+        parts: project, remembered items, Kurooto's own docs, scratch folder), its tools, the AIs in the order they'd
+        be tried, and from the jobs table the AI and model that answered, effort, time and receipt, with each try.
+        Sizes in characters and about how many tokens (characters / 4: an estimate, not the AI's count). None when the
+        request is unknown; `kept` False when it ran before the last restart or more than SENT_KEEP requests ago."""
+        job = self.get(jid)
+        if job is None:
+            return None
+        rec = self.sent.get(jid) or {}
+        tries = [
+            {"brain": b, "verdict": v, "seconds": round(sec or 0, 1), "tool_calls": n or 0}
+            for b, v, sec, n in self._read(
+                "select brain, verdict, seconds, tool_calls from attempts where job=? order by at", (jid,), one=False
+            )
+        ]
+        size = len(rec.get("prompt") or job.prompt or "") + len(rec.get("context") or "")
+        return {
+            "id": jid, "title": job.title, "status": job.status, "verdict": job.verdict,
+            "brain": job.brain, "model": job.model, "effort": job.effort, "seconds": job.seconds,
+            "receipt": job.receipt, "created": job.created, "tries": tries, "kept": bool(rec),
+            "prompt": rec.get("prompt") or job.prompt or "", "context": rec.get("context", ""),
+            "parts": rec.get("parts", {}), "tools": rec.get("tools", []), "images": rec.get("images", 0),
+            "order": rec.get("order", []), "recalled": rec.get("recalled", 0), "inherit": rec.get("inherit", True),
+            "guest": rec.get("guest", False), "chars": size, "tokens_about": size // 4,
+        }  # fmt: skip
+
+    def for_reply(self, reply_to: str, at: float) -> str:
+        """(0.10.0) The request that answered the message `reply_to` (as the job keeps it, e.g. "app:<id>"), made at or
+        before `at`: the latest such. "" when none."""
+        row = self._read(
+            "select id from jobs where reply_to=? and created<=? order by created desc limit 1", (reply_to, at + 1)
+        )
+        return str(row[0]) if row else ""
+
     def _hook(self, jid: str, name: str, *args) -> None:
         fn = (self.hooks.get(jid) or {}).get(name)
         if fn is not None:
@@ -794,7 +840,7 @@ class Jobs:
         if guest:  # (voice id) none of your memory, notes, profile, tools or scratch; an empty folder
             sc, tools, text_only, pics = None, [], True, None
             memory, self.recalled[jid] = "", 0
-            extra = ""
+            extra = doc = scx = ""
         else:
             sc = scratch.for_job(self.app, jid)
             sc = sc if sc is not None and not sc.lazy else None  # a change request: it writes in its scratch folder
@@ -803,16 +849,9 @@ class Jobs:
                 memory, self.recalled[jid] = "", 0
             else:
                 memory, self.recalled[jid] = assembler.for_request(self.app, job)
-            extra = "\n\n".join(
-                x
-                for x in (
-                    proj["block"] if proj is not None else "",
-                    memory,
-                    selfdoc.for_request(self.app, job.prompt),
-                    scratch.context(self.app, sc) if sc else "",
-                )
-                if x
-            )
+            doc = selfdoc.for_request(self.app, job.prompt)
+            scx = scratch.context(self.app, sc) if sc else ""
+            extra = "\n\n".join(x for x in (proj["block"] if proj is not None else "", memory, doc, scx) if x)
         task = Task(
             prompt=job.prompt,
             effort=level,
@@ -840,6 +879,15 @@ class Jobs:
             stop=stop,
             session="" if guest or sc is not None else self._conversation(jid),
         )
+        if s.get("jobs.inspect") is not False:
+            parts = {"project": proj["block"] if proj is not None else "", "memory": memory, "selfdoc": doc,
+                     "scratch": scx}  # fmt: skip
+            self._sent(jid, {
+                "at": time.time(), "effort": level, "prompt": job.prompt, "context": task.context,
+                "parts": {k: v for k, v in parts.items() if v}, "recalled": self.recalled.get(jid, 0),
+                "tools": sorted(str(getattr(t, "name", "")) for t in task.tools), "images": len(task.images),
+                "guest": guest, "inherit": proj is None or bool(proj["inherit"]),
+            })  # fmt: skip
         chain = []
         if guest:  # (voice id) the one AI it was given; no stand-ins, no last resort
             chain = [main] if main is not None else []
@@ -877,6 +925,8 @@ class Jobs:
                 return
         if chain:
             self.plan_line(job, chain[0], level, self.recalled.get(jid, 0))
+            if jid in self.sent:
+                self.sent[jid]["order"] = [b.id for b in chain]
         tried = time.time()
         before = scratch.fingerprint(self.app, sc) if sc is not None else None  # what changed outside it, after
         used, result, first = None, Result(Verdict.ERROR, detail="no AI model is set up"), None

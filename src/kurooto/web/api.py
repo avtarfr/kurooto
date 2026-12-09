@@ -296,6 +296,11 @@ class Api:
             return console.view(self.app, q)
         if path == "brain/claude-accounts":  # your extra Claude accounts (providers/claude_accounts.py)
             return 200, {"accounts": providers.claude_accounts.rows(self.app), "terms": providers.claude_accounts.TERMS}
+        if path == "jobs/inspect":  # (0.10.0, jobs.inspect) what one request was sent and what came of it
+            if self.app.settings.get("jobs.inspect") is False:
+                return 403, {"ok": False, "message": "The context inspector is off (Settings: jobs.inspect)."}
+            got = self.app.jobs.inspect(str(q.get("id") or ""))
+            return (200, {"ok": True, **got}) if got else (404, {"ok": False, "message": "No such request."})
         if path == "jobs":  # what the AI is working on and what waits (core/jobs.py; `kurooto jobs`)
             from kurooto.core.jobs import public
 

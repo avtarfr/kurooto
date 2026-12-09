@@ -53,6 +53,9 @@
   .cp.drop .th{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px}.cp input.pick{display:none}
   .cp .m .tx.md{white-space:normal}.cp .m .tx.md>:first-child{margin-top:0}.cp .m .tx.md>:last-child{margin-bottom:0}
   .cp .m.streaming{border-style:dashed}
+  .cp{position:relative}.cp .ins{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);overflow:auto;background:var(--panel);border-left:1px solid var(--rule,var(--line));padding:10px 14px;z-index:6}
+  .cp .ins .ih{display:flex;justify-content:space-between;align-items:center}.cp .ins pre{white-space:pre-wrap;word-break:break-word;font-size:.85em;max-height:40vh;overflow:auto;background:var(--bg);padding:6px}
+  .cp .ins summary{cursor:pointer;margin:6px 0}
   .cp .in{position:relative}.cp .pk{position:absolute;bottom:100%;left:0;right:0;max-height:16em;overflow:auto;background:var(--panel);border:1px solid var(--rule,var(--line));z-index:5}
   .cp .pk button{display:block;width:100%;text-align:left;padding:4px 8px;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cp .pk button.on,.cp .pk button:hover{background:var(--rule,var(--line))}
@@ -185,7 +188,7 @@
     render(); markRead();
   }
   async function openThread(sid, draw = true) {
-    S.sid = sid; S.reply = null;
+    S.sid = sid; S.reply = null; S.inspect = null;
     try { localStorage.setItem("kurooto.chat.session", sid); } catch { /* fine */ }
     let r; try { r = await S.api(`chat/thread?session=${encodeURIComponent(sid)}`); } catch { r = null; }
     S.msgs = (r && r.msgs) || [];
@@ -250,7 +253,7 @@
     if (m.edited && !gone) marks.push("edited");
     if (m.pinned) marks.push("pinned");
     const againable = !gone && (S.list.tools || {}).again && (you ? !(m.file || m.files) && (m.text || "").trim() : m.re);
-    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}${againable ? `<button data-again="${esc(m.id)}" title="${you ? "Ask this once more" : "Ask the message this answers once more (with this chat's AI as set now)"}">again</button>` : ""}${againable && you ? `<button data-editagain="${esc(m.id)}" title="Change this message and ask it again">edit</button>` : ""}${!gone && (S.list.tools || {}).branch ? `<button data-branch="${esc(m.id)}" title="A new chat that carries this one up to here">branch</button>` : ""}</div></div>`;
+    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}${againable ? `<button data-again="${esc(m.id)}" title="${you ? "Ask this once more" : "Ask the message this answers once more (with this chat's AI as set now)"}">again</button>` : ""}${againable && you ? `<button data-editagain="${esc(m.id)}" title="Change this message and ask it again">edit</button>` : ""}${!gone && !you && m.re && (S.list.tools || {}).inspect ? `<button data-inspect="${esc(m.id)}" title="What the AI was sent for this answer, and which AI answered">context</button>` : ""}${!gone && (S.list.tools || {}).branch ? `<button data-branch="${esc(m.id)}" title="A new chat that carries this one up to here">branch</button>` : ""}</div></div>`;
     return h;
   }
   function threadHtml() {
@@ -283,7 +286,7 @@
     S.body.innerHTML = `<div class="cp">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
       <div class="in">${re ? `<div class="re"><span>replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}${trayHtml()}
-      <form>${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files on the page)" aria-label="Attach pictures or files">${CLIP}</button>` : ""}<div class="pk" role="listbox" aria-label="Prompts" hidden></div><textarea rows="2" aria-label="Write to ${esc(S.list.name)}" placeholder="Write to ${esc(S.list.name)}: Enter sends, Shift+Enter a new line"></textarea><button class="primary" type="submit">Send</button></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div></div>`;
+      <form>${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files on the page)" aria-label="Attach pictures or files">${CLIP}</button>` : ""}<div class="pk" role="listbox" aria-label="Prompts" hidden></div><textarea rows="2" aria-label="Write to ${esc(S.list.name)}" placeholder="Write to ${esc(S.list.name)}: Enter sends, Shift+Enter a new line"></textarea><button class="primary" type="submit">Send</button></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}</div>`;
     const log = S.body.querySelector(".cp .log");
     if (atEnd || !old) log.scrollTop = log.scrollHeight;
     const nta = S.body.querySelector(".cp textarea");
@@ -293,6 +296,21 @@
     say(S.note);
   }
 
+  // (0.10.0, jobs.inspect) "context": what one answer's request was sent, and what came of it (core/jobs.py inspect)
+  function inspectHtml() {
+    const r = S.inspect; if (!r) return "";
+    const n = (s) => (s || "").length.toLocaleString();
+    const sec = (title, text, open) => text ? `<details${open ? " open" : ""}><summary>${esc(title)} <span class="d">${n(text)} characters</span></summary><pre>${esc(text)}</pre></details>` : "";
+    const P = r.parts || {}, tries = (r.tries || []).map((t) => `${esc(t.brain)}: ${esc(t.verdict || "")} in ${t.seconds}s${t.tool_calls ? `, ${t.tool_calls} tool uses` : ""}`).join("<br>");
+    return `<div class="ins" role="dialog" aria-label="What was sent"><div class="ih"><b>What was sent</b><button data-closeins="1" aria-label="Close">×</button></div>
+      <p>${esc(r.brain || "?")}${r.model ? ` (${esc(r.model)})` : ""} · ${esc(r.effort || "")} · ${r.seconds != null ? `${Math.round(r.seconds)} s` : esc(r.status)} · about ${r.tokens_about.toLocaleString()} tokens in (${r.chars.toLocaleString()} characters; an estimate)</p>
+      ${r.receipt ? `<p class="d">${esc(r.receipt)}</p>` : ""}${tries ? `<p class="d">${tries}</p>` : ""}
+      ${(r.order || []).length > 1 ? `<p class="d">Would have tried, in order: ${r.order.map(esc).join(" → ")}</p>` : ""}
+      ${r.kept ? "" : `<p class="d">Its full context isn't kept any more (only the last 50 requests since Kurooto started are, in memory).</p>`}
+      ${sec("Your message as the AI got it", r.prompt, true)}${sec("Project", P.project)}${sec(`Remembered (${r.recalled || 0} items)`, P.memory)}${sec("Kurooto's own docs", P.selfdoc)}${sec("Scratch folder", P.scratch)}${sec("The whole context", r.context)}
+      ${(r.tools || []).length ? `<details><summary>Tools <span class="d">${r.tools.length}</span></summary><p>${r.tools.map(esc).join(", ")}</p></details>` : ""}
+      ${r.inherit ? "" : `<p class="d">This project doesn't use your global memory.</p>`}</div>`;
+  }
   // the files waiting to go with the next message: a small picture or the file's kind, its name and size, and ×
   function trayHtml() {
     if (!S.files.length || !attachOn()) return "";
@@ -490,6 +508,12 @@
       return;
     }
     if (d.prompt) { usePrompt(d.prompt); return; }
+    if (d.inspect) {
+      let r; try { r = await S.api(`chat/inspect?msg=${encodeURIComponent(d.inspect)}`); } catch { r = null; }
+      if (!r || !r.ok) { say((r && r.message) || "Couldn't find what was sent.", true); return; }
+      S.inspect = r; render(); return;
+    }
+    if (d.closeins) { S.inspect = null; render(); return; }
     if (d.editagain) { // (0.10.0) change your message, then ask it again
       const m = S.msgs.find((x) => x.id === d.editagain);
       const v = prompt("Change your message:", (m && m.text) || ""); if (!v || !v.trim() || (m && v.trim() === m.text)) return;

@@ -175,3 +175,32 @@ def test_reads_from_other_threads_never_lose_a_job(tmp_path, monkeypatch):
         assert missing == [] and all(app.jobs.get(j).status == "ok" for j in ids)
     finally:
         app.close()
+
+
+def test_the_context_inspector_shows_what_a_request_was_sent(env):
+    """(0.10.0, jobs.inspect) The exact context, its parts, tools and the AIs, kept in memory for the last SENT_KEEP
+    requests, and found from the message it answered; the switch turns it off and keeps nothing."""
+    from kurooto.core import jobs as jobs_mod
+    from kurooto.web.api import Api
+
+    app, tg, fake, ai = env
+    app.enable("chat")
+    tg._update(tg.api(), {"update_id": 60, "message": fake.message("what's the capital of France?")}, {7})
+    jid = app.jobs.run_next()
+    got = app.jobs.inspect(jid)
+    assert got["kept"] and got["brain"] == "custom" and got["effort"] == "medium"
+    assert "capital of France" in got["prompt"] and "running unattended" in got["context"]
+    assert got["context"] == ai.requests[-1]["messages"][0]["content"]  # exactly what the AI got
+    assert got["order"][0] == "custom" and got["tries"][0]["brain"] == "custom" and got["tools"]
+    assert got["tokens_about"] == got["chars"] // 4 > 0
+    job = app.jobs.get(jid)
+    assert app.jobs.for_reply(job.reply_to, job.created + 5) == jid
+    code, out = Api(app).get("jobs/inspect", {"id": jid})
+    assert code == 200 and out["id"] == jid
+    for i in range(jobs_mod.SENT_KEEP + 1):  # only the last SENT_KEEP are kept
+        app.jobs._sent(f"x{i}", {})
+    assert jid not in app.jobs.sent and app.jobs.inspect(jid)["kept"] is False
+    app.settings.set("jobs.inspect", False)
+    assert Api(app).get("jobs/inspect", {"id": jid})[0] == 403
+    tg._update(tg.api(), {"update_id": 61, "message": fake.message("and of Spain?")}, {7})
+    assert app.jobs.run_next() not in app.jobs.sent

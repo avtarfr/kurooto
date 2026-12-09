@@ -440,6 +440,7 @@
 "integrate.summary": "One line each morning about what the reading changed.",
 "integrate.yield_to_owner": "The concept graph's next batch waits while you're in a Voice turn, and starts a minute after it ends.",
 "jobs.header": "A first line on each answer naming the AI and repeating what you asked.",
+"jobs.inspect": "Keep what each recent AI request was sent, so context under an answer on the dashboard can show it.",
 "jobs.plan_line": "Before a long answer, one short line saying what it's about to do and roughly how long.",
 "jobs.receipt": "One quiet line under each answer: which AI, effort, time, limit used and what it did.",
 "jobs.stuck_min": "Minutes a request may sit with no AI at work and no program running before the watchdog stops it.",

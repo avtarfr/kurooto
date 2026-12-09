@@ -44,7 +44,7 @@ from kurooto.providers.openai_compat import PICTURE_TYPES
 if TYPE_CHECKING:
     from kurooto.app import App
 
-GETS = ("chat", "chat/thread", "chat/search", "chat/export", "chat/prompts", "chat/prompt")
+GETS = ("chat", "chat/thread", "chat/search", "chat/export", "chat/prompts", "chat/prompt", "chat/inspect")
 POSTS = ("chat/send", "chat/button", "chat/answer", "chat/op", "chat/upload")
 OFF = "The Chat page is off (Settings: look.chat_page)."
 ATTACH_OFF = "Attaching files on the Chat page is off (Settings: dashboard.chat_attach)."
@@ -106,6 +106,8 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
             if body is not None
             else (404, {"ok": False, "message": "No such prompt."})
         )
+    if path == "chat/inspect":  # (0.10.0, jobs.inspect) the request behind one of Kurooto's answers
+        return inspect(app, pc, str(q.get("msg") or ""))
     if path == "chat/search":
         return search(app, pc, ss, str(q.get("q") or ""))
     if path == "chat/export":
@@ -134,7 +136,8 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "tools": {
             k: app.settings.get(f"dashboard.chat_{k}") is not False
             for k in ("search", "export", "archive", "again", "branch")
-        },
+        }
+        | {"inspect": app.settings.get("jobs.inspect") is not False},
     }
 
 
@@ -167,6 +170,23 @@ def search(app: App, pc, ss, query: str) -> tuple[int, dict]:
         if len(hits) >= SEARCH_MAX:
             break
     return 200, {"ok": True, "hits": hits}
+
+
+def inspect(app: App, pc, mid: str) -> tuple[int, dict]:
+    """(0.10.0, jobs.inspect) "context" under one of Kurooto's answers: the request that answered your message it
+    answers (core/jobs.py `for_reply`, the latest made by then) and what it was sent (`inspect`)."""
+    from kurooto.modules.calls.chat import PREFIX
+
+    if app.settings.get("jobs.inspect") is False:
+        return 403, {"ok": False, "message": "The context inspector is off (Settings: jobs.inspect)."}
+    m = pc._find(mid)
+    if m is None or m.get("from") == "you" or not m.get("re"):
+        return 404, {"ok": False, "message": "That message wasn't an AI's answer to you."}
+    jid = app.jobs.for_reply(PREFIX + str(m["re"]), float(m.get("at") or 0))
+    got = app.jobs.inspect(jid) if jid else None
+    if got is None:
+        return 404, {"ok": False, "message": "No AI request answered that (a command or a quick answer, or too old)."}
+    return 200, {"ok": True, **got}
 
 
 def export(app: App, pc, ss, session) -> tuple[int, dict]:

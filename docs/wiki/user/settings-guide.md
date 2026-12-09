@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 40 settings
+- [Your AI](#your-ai): 41 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -398,6 +398,18 @@ What a model on this computer takes over to spare the free limit.
 - **Costs and what leaves this computer:** Nothing leaves: the local model runs here; it uses this computer's memory and
   graphics card while it works.
 - **Depends on:** Local AI models on, with a model installed.
+
+### `jobs.inspect`
+
+Keep what each recent AI request was sent, so context under an answer on the dashboard can show it.
+
+For the last 50 requests since Kurooto started: your message as the AI got it, the exact context (the project's part,
+remembered items, Kurooto's own docs), the tools it could use and the AIs in the order they'd be tried; with which AI
+and model answered, its tries, time and about how many tokens went in. Kept in memory only, never written to disk.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep nothing; context under answers goes away.
+- **Costs and what leaves this computer:** Nothing leaves the computer; a little memory.
 
 ### `jobs.receipt`
 

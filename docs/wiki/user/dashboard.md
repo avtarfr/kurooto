@@ -473,6 +473,11 @@ it the page says so.
   asked again by sending it again.
 - **Edit and ask again** (0.10.0, with `dashboard.chat_again`): **edit** under your own message changes it (within
   the 15 minutes messages can be edited, everywhere) and asks the new words again; the earlier answer stays above.
+- **What was sent** (0.10.0, `jobs.inspect`, on): **context** under an answer opens a side panel: which AI and model
+  answered, its effort and time, each AI it tried, the order it would have tried them in, about how many tokens went
+  in (characters / 4, an estimate), and the exact text it got: your message as the AI saw it (with the chat's earlier
+  turns), the project's part, the remembered items, Kurooto's own docs, and the whole context, plus the tools it could
+  use. Only the last 50 requests since Kurooto started are kept, in memory, never on disk.
 - **Branch** (0.10.0, `dashboard.chat_branch`, on): **branch** under any message starts a new chat, "<name>
   (branch)", with this chat's messages up to there, its project, AI and effort, and the AI remembering those turns, so
   you can try another direction without losing this one. The copies stay on this computer; your phones get the new

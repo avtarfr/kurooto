@@ -547,6 +547,9 @@ first to compare). *Leaves:* the message again, to the AI of that chat. *Undo:* 
 **Search, export and archive chats** (0.10.0): on the dashboard's Chat page, search every chat, download one as
 Markdown, archive one out of the list. *Leaves:* nothing. *Undo:* `dashboard.chat_search`, `dashboard.chat_export`,
 `dashboard.chat_archive` = `false`; unarchive from **archived (n)**.
+**See what was sent** (0.10.0): **context** under an answer on the Chat page. *Leaves:* nothing (in memory, the
+last 50 requests). *Undo:* `jobs.inspect` = `false`.
+
 **Prompt library** (0.10.0): `/prompts`, `/p <name> [text]`, and `/` in the dashboard's message box, from the
 `prompts` folder in your notes. *Leaves:* the prompt, to your AI, when you send it. *Undo:* `chat.prompts.on` = `false`.
 
