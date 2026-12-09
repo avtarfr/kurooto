@@ -1130,6 +1130,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `proposals.max_kb` | `400` | A bigger change than this (KB) isn't proposed: ask for a smaller part. ([guide](wiki/user/settings-guide.md#proposalsmaxkb)) |
 | `proposals.morning` | `"daily 07:30"` | When the night's proposals are told, if Dreaming is off (else in Dreaming's message). ([guide](wiki/user/settings-guide.md#proposalsmorning)) |
 | `proposals.notes_edits` | `true` | A change to text already in your notes comes as a proposal (Apply / Change / Discard). ([guide](wiki/user/settings-guide.md#proposalsnotesedits)) |
+| `proposals.pull_requests` | `true` | A proposal for a git repository gets Pull request: a new branch, pushed, and a pull request opened with gh. ([guide](wiki/user/settings-guide.md#proposalspullrequests)) |
 
 ### `quests`
 

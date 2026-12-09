@@ -120,6 +120,7 @@ def test_the_table_names_each_action_and_how_it_is_approved():
         "addon.install",
         "data.delete",
         "proposal.apply",
+        "proposal.pr",  # (0.10.1) a git proposal pushed as a branch with a pull request: typed or a button
         "install.remove",
         "voice.enrol",  # (voice id) enrolling and changing the voice it knows: typed or a button, never by voice
         "camera.open",  # Face presence's Start and Test buttons (0.8.10)

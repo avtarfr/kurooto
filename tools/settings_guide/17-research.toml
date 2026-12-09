@@ -275,6 +275,13 @@ when = "Leave it on: off, the AI may change your existing note text without aski
 cost = "Nothing leaves: the diff is shown to you."
 needs = "Nothing: core."
 
+[s."proposals.pull_requests"]
+tip = "A proposal for a git repository gets Pull request: a new branch, pushed, and a pull request opened with gh."
+what = "One commit with the proposal's title and summary on a new branch kurooto/<title>-<id> made from your current branch, without touching your checkout or files; the branch is pushed to origin and gh opens a pull request into your current branch. Only your tap (or /proposals pr <id>) does it."
+when = "Turn it off to keep proposals to Apply, Change and Discard."
+cost = "The commit goes to your git remote, and the pull request to GitHub."
+needs = "gh installed and signed in (gh auth login), and a remote called origin."
+
 [s."proposals.keep_days"]
 tip = "Days an unanswered proposal is kept, with its scratch folder."
 when = "Raise it if you review proposals weekly."

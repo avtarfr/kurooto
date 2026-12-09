@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 register_defaults(
     "proposals",
     {
+        "pull_requests": True,  # (0.10.1) a git proposal's Pull request button (needs gh, signed in)
         "keep_days": 7,  # a proposal nobody answered goes after this many days, with its scratch folder
         "max_kb": 400,  # a bigger change isn't proposed (ask for a smaller part)
         "max_files": 60,  # nor one that touches more files than this
@@ -53,8 +54,14 @@ register_defaults(
 )
 
 OPEN = ("waiting", "changing")
-BUTTONS = lambda pid: [[("Apply", f"prop:{pid}:apply"), ("Change", f"prop:{pid}:change"),  # noqa: E731
-                        ("Discard", f"prop:{pid}:discard")]]  # fmt: skip
+
+
+def BUTTONS(pid: str, git: bool = False) -> list:  # noqa: N802 (a constant before 0.10.1; callers keep its name)
+    """A proposal's buttons: Apply, Change, Discard; (0.10.1) and Pull request for a git one that can be."""
+    rows = [[("Apply", f"prop:{pid}:apply"), ("Change", f"prop:{pid}:change"), ("Discard", f"prop:{pid}:discard")]]
+    return rows + ([[("Pull request", f"prop:{pid}:pr")]] if git else [])
+
+
 HOOK = "proposals.change"  # app.ask.hooks: what you said to change
 THEN = "proposal.make"  # app.jobs.then_actions: a scratch request ended
 # special Apply / Undo for a kind of proposal (a skill Dreaming rewrote goes through Learning, with your test cases)
@@ -379,7 +386,7 @@ def text(app: App, p: dict, with_diff: bool = True) -> tuple[str, Path | None]:
 
 def tell(app: App, p: dict, reply_to=None, why: str = "asked") -> None:
     body, attach = text(app, p)
-    app.notify(body, kind="result", reply_to=reply_to, buttons=BUTTONS(p["id"]), why=why)
+    app.notify(body, kind="result", reply_to=reply_to, buttons=BUTTONS(p["id"], _pr_ok(app, p)), why=why)
     if attach is not None:
         app.notify(f"{p['title']} (diff)", kind="result", file=str(attach), reply_to=reply_to, why=why)
     p["told"] = True
@@ -397,7 +404,7 @@ def morning_lines(app: App, send: bool = True, skip: set | None = None) -> tuple
         dels = f"; it deletes {len(p['deletes'])}" if p.get("deletes") else ""
         lines.append(f"Proposed for {p.get('label')}: {p['title']} ({n} file{'s' if n != 1 else ''}{dels}; "
                      f"/proposals {p['id']} shows it).")  # fmt: skip
-        buttons += BUTTONS(p["id"])
+        buttons += BUTTONS(p["id"], _pr_ok(app, p))
         if send:
             p["told"] = True
             save(app, p)
@@ -574,6 +581,27 @@ def _commit(app: App, repo: Path, sc: scratch.Scratch, patch: Path, message: str
             "git). Commit or stash them, then tap Apply again."
         )
     head = scratch.git(app, repo, "rev-parse", "-q", "--verify", "HEAD").out.strip()
+    commit, why = _make_commit(app, repo, sc, patch, message, reverse, head)
+    if commit is None:
+        return None, why
+    u = scratch.git(app, repo, "update-ref", "-m", "kurooto: apply a proposal", f"refs/heads/{branch}", commit,
+                    head)  # fmt: skip
+    if not u.ok:
+        return None, "Not applied: your branch moved while it was being applied. Tap Apply again."
+    keep = [x for x in paths if x not in deleted]
+    if keep:
+        scratch.git(app, repo, "checkout", "-q", commit, "--", *keep)
+    if deleted:
+        scratch.git(app, repo, "rm", "-q", "--cached", "-f", "--ignore-unmatch", "--", *deleted)
+        for d in deleted:
+            (repo / d).unlink(missing_ok=True)
+    return commit, branch
+
+
+def _make_commit(app: App, repo: Path, sc: scratch.Scratch, patch: Path, message: str, reverse: bool,
+                 head: str) -> tuple[str | None, str]:  # fmt: skip
+    """The patch as a commit on top of `head`, made in a temporary index: nothing of yours (your checkout, your index,
+    any branch) is touched. (commit id, "") or (None, why not)."""
     idx = sc.root / f"apply-index-{uuid.uuid4().hex[:6]}"
     env = {"GIT_INDEX_FILE": str(idx)}
     try:
@@ -597,20 +625,89 @@ def _commit(app: App, repo: Path, sc: scratch.Scratch, patch: Path, message: str
         commit = c.out.strip()
         if not c.ok or not commit:
             return None, f"Not applied: git couldn't make the commit ({(c.err or c.out).strip()[-150:]})."
-        u = scratch.git(app, repo, "update-ref", "-m", "kurooto: apply a proposal", f"refs/heads/{branch}", commit,
-                        head)  # fmt: skip
-        if not u.ok:
-            return None, "Not applied: your branch moved while it was being applied. Tap Apply again."
+        return commit, ""
     finally:
         idx.unlink(missing_ok=True)
-    keep = [x for x in paths if x not in deleted]
-    if keep:
-        scratch.git(app, repo, "checkout", "-q", commit, "--", *keep)
-    if deleted:
-        scratch.git(app, repo, "rm", "-q", "--cached", "-f", "--ignore-unmatch", "--", *deleted)
-        for d in deleted:
-            (repo / d).unlink(missing_ok=True)
-    return commit, branch
+
+
+def _gh(app: App) -> str | None:
+    """GitHub's own command (gh), for pull requests; None when it isn't installed."""
+    from kurooto.core import proc
+
+    return proc.which("gh")
+
+
+def _pr_ok(app: App, p: dict) -> bool:
+    """(0.10.1, proposals.pull_requests) Does this proposal get a Pull request button: a git project's, waiting, with
+    the switch on and gh installed?"""
+    return (
+        p.get("kind") == "git"
+        and p.get("status") in ("waiting", None)
+        and app.settings.get("proposals.pull_requests") is not False
+        and _gh(app) is not None
+    )
+
+
+def pull_request(app: App, pid: str, via: str = "button") -> str:
+    """(0.10.1) "Pull request" under a git proposal (only from your tap: core/tap.py "proposal.pr"): the change as one
+    commit on a new branch kurooto/<title>-<id> made from your current branch without touching your checkout, that
+    branch pushed to origin, and a pull request into your current branch opened with gh. Your branch and files stay as
+    they were; the proposal is then settled ("pr")."""
+    from kurooto.core import egress, proc
+
+    p = get(app, pid)
+    if p is None:
+        return "No such proposal."
+    if app.settings.get("proposals.pull_requests") is False:
+        return "Pull requests are off (Settings: proposals.pull_requests)."
+    if p.get("status") != "waiting" or p.get("kind") != "git":
+        return "Only a waiting proposal for a git repository can become a pull request."
+    gh = _gh(app)
+    if gh is None:
+        return "GitHub's gh isn't installed; install it and sign in (gh auth login), or Apply and push yourself."
+    sc = scratch.get(app, p.get("sid"))
+    if sc is None:
+        p["status"] = "expired"
+        save(app, p)
+        return "Its scratch folder is gone (it waited too long), so there's nothing to send."
+    repo = sc.src
+    base, why = _branch(app, repo)
+    if base is None:
+        return why.replace("Apply", "Pull request")
+    if not scratch.git(app, repo, "remote", "get-url", "origin").ok:
+        return "That repository has no remote called origin to push to."
+    head = scratch.git(app, repo, "rev-parse", "-q", "--verify", "HEAD").out.strip()
+    body = (p.get("summary") or "").strip()
+    message = f"{p['title']}\n\n{body}\n\nProposed by Kurooto from: {p.get('request', '')[:300]}".strip()
+    commit, why = _make_commit(app, repo, sc, home(app) / f"{p['id']}.diff", message, False, head)
+    if commit is None:
+        return why
+    branch = f"kurooto/{re.sub(r'[^a-z0-9]+', '-', p['title'].lower()).strip('-')[:40] or 'change'}-{p['id'][:6]}"
+    made = scratch.git(app, repo, "update-ref", "-m", "kurooto: a proposal as a pull request", f"refs/heads/{branch}",
+                       commit, "")  # fmt: skip
+    if not made.ok:
+        return f"The branch {branch} couldn't be made ({made.err.strip()[-150:]})."
+    egress.handed("git", "Proposals: pull requests")
+    pushed = scratch.git(app, repo, "push", "-u", "origin", f"{branch}:{branch}", timeout=180)
+    if not pushed.ok:
+        app.events.emit("proposal_pr_failed", id=pid, step="push")
+        return f"Made the branch {branch} here, but pushing it failed: {(pushed.err or pushed.out).strip()[-200:]}"
+    egress.handed("gh", "Proposals: pull requests")
+    pr = proc.run(
+        [gh, "pr", "create", "--head", branch, "--base", base, "--title", p["title"][:200], "--body",
+         f"{body}\n\nProposed by Kurooto from: {p.get('request', '')[:500]}".strip()],
+        cwd=repo, timeout=180, env={**os.environ, "GH_PROMPT_DISABLED": "1"},
+    )  # fmt: skip
+    url = next((w for w in (pr.out or "").split() if w.startswith("https://")), "")
+    if not pr.ok or not url:
+        app.events.emit("proposal_pr_failed", id=pid, step="gh")
+        return f"Pushed {branch}, but gh couldn't open the pull request: {(pr.err or pr.out).strip()[-200:]}"
+    p.update({"status": "pr", "pr": {"branch": branch, "base": base, "url": url, "commit": commit, "at": time.time(),
+                                     "via": via}})  # fmt: skip
+    save(app, p)
+    scratch.remove(app, sc)
+    app.events.emit("proposal_pr", id=pid, via=via)
+    return f"Pull request opened: {url} ({branch} into {base}; your branch and files are as they were)."
 
 
 def _git_lists(p: dict, reverse: bool) -> tuple[list[str], list[str]]:
@@ -777,6 +874,10 @@ def button(app: App, ref: str, act: str) -> str:
         elif not out.startswith(("That", "No such")):
             app.notify(out, kind="result", why="asked")
         return out[:190]
+    if act == "pr":  # (0.10.1) a git proposal as a pull request
+        out = pull_request(app, ref, via="button")
+        app.notify(out, kind="result", why="asked")
+        return out[:190]
     if act == "discard":
         return discard(app, ref)
     if act == "change":
@@ -807,9 +908,9 @@ def line(p: dict, i: int | None = None) -> str:
 
 
 def command(app: App, arg: str) -> tuple[str, list | None]:
-    """/proposals: what waits for your OK; /proposals <id or number> shows one; apply|discard|undo <id>."""
+    """/proposals: what waits for your OK; /proposals <id or number> shows one; apply|discard|undo|pr <id>."""
     words = str(arg or "").split()
-    if words and words[0].lower() in ("apply", "discard", "undo", "change") and len(words) > 1:
+    if words and words[0].lower() in ("apply", "discard", "undo", "change", "pr") and len(words) > 1:
         p = find(app, words[1])
         if p is None:
             return f"No proposal {words[1]} (/proposals lists them).", None
@@ -817,6 +918,8 @@ def command(app: App, arg: str) -> tuple[str, list | None]:
         if act == "apply":
             out = apply(app, p["id"], via="typed")
             return out, [[("Undo", f"prop:{p['id']}:undo")]] if get(app, p["id"]).get("status") == "applied" else None
+        if act == "pr":  # (0.10.1) a git proposal as a pull request
+            return pull_request(app, p["id"], via="typed"), None
         return {"discard": discard, "undo": undo, "change": change}[act](app, p["id"]), None
     if words:
         p = find(app, words[0])
@@ -824,7 +927,7 @@ def command(app: App, arg: str) -> tuple[str, list | None]:
             return f"No proposal {words[0]} (/proposals lists them).", None
         body, _ = text(app, p)
         if p.get("status") in OPEN:
-            return body, BUTTONS(p["id"])
+            return body, BUTTONS(p["id"], _pr_ok(app, p))
         return body + f"\n({p.get('status')})", [[("Undo", f"prop:{p['id']}:undo")]] if p.get(
             "status"
         ) == "applied" else None
@@ -843,6 +946,8 @@ def public(app: App, p: dict, diff: bool = False) -> dict:
     out = {k: p.get(k) for k in ("id", "title", "summary", "label", "project", "kind", "files", "deletes", "status",
                                  "created", "updated", "rev", "checks", "blocked", "outside", "dropped", "source",
                                  "night", "size")}  # fmt: skip
+    out["pr_ok"] = _pr_ok(app, p)  # (0.10.1) it can become a pull request
+    out["pr"] = p.get("pr")  # ...and the one it became
     if diff:
         out["diff"] = diff_text(app, p)
     return out

@@ -40,7 +40,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Notes brain (GBrain)](#notes-brain-gbrain): 19 settings
 - [Concept graph](#concept-graph): 27 settings
 - [Google: Classroom, Gmail, Calendar and Drive](#google-classroom-gmail-calendar-and-drive): 54 settings
-- [Research, projects and proposals](#research-projects-and-proposals): 55 settings
+- [Research, projects and proposals](#research-projects-and-proposals): 56 settings
 - [Teaching Kurooto and what it remembers](#teaching-kurooto-and-what-it-remembers): 68 settings
 - [Brain](#brain): 160 settings
 - [Voice and voice notes](#voice-and-voice-notes): 117 settings
@@ -5216,6 +5216,19 @@ A change to text already in your notes comes as a proposal (Apply / Change / Dis
 - **When to change it:** Leave it on: off, the AI may change your existing note text without asking.
 - **Costs and what leaves this computer:** Nothing leaves: the diff is shown to you.
 - **Depends on:** Nothing: core.
+
+### `proposals.pull_requests`
+
+A proposal for a git repository gets Pull request: a new branch, pushed, and a pull request opened with gh.
+
+One commit with the proposal's title and summary on a new branch kurooto/<title>-<id> made from your current branch,
+without touching your checkout or files; the branch is pushed to origin and gh opens a pull request into your current
+branch. Only your tap (or /proposals pr <id>) does it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep proposals to Apply, Change and Discard.
+- **Costs and what leaves this computer:** The commit goes to your git remote, and the pull request to GitHub.
+- **Depends on:** gh installed and signed in (gh auth login), and a remote called origin.
 
 ### `proposals.keep_days`
 

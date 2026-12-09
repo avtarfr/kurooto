@@ -959,7 +959,9 @@ class Api:
                 return 200, {"ok": True, "message": proposals.undo(self.app, pid)}
             if act == "change":
                 return 200, {"ok": True, "message": proposals.change_with(self.app, pid, str(b.get("text") or ""))}
-            return 400, {"ok": False, "error": "act: apply, discard, undo or change"}
+            if act == "pr":  # (0.10.1) a git proposal as a pull request (core/tap.py "proposal.pr")
+                return 200, {"ok": True, "message": proposals.pull_request(self.app, pid, via="dashboard")}
+            return 400, {"ok": False, "error": "act: apply, discard, undo, change or pr"}
         if path == "mail/confidential/settle":  # a date found in confidential mail: add it to Deadlines, or not
             from kurooto.modules.google_confidential import settle
 

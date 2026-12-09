@@ -834,6 +834,7 @@
 "proposals.max_kb": "A bigger change than this (KB) isn't proposed: ask for a smaller part.",
 "proposals.morning": "When the night's proposals are told, if Dreaming is off (else in Dreaming's message).",
 "proposals.notes_edits": "A change to text already in your notes comes as a proposal (Apply / Change / Discard).",
+"proposals.pull_requests": "A proposal for a git repository gets Pull request: a new branch, pushed, and a pull request opened with gh.",
 "quests.days": "How many days the first-week quests run.",
 "quests.when": "When the day's first-week quest comes.",
 "quiz.by_call": "/quiz, \"quiz me\" and quiz check-ins ring you instead of coming as text.",

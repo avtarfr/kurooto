@@ -210,7 +210,10 @@ and new notes are unchanged.
 3. A change that must be applied your way (through another feature) registers `proposals.APPLY[name] = fn(app, p, sc)
    -> (ok, message, undo_info)` and `proposals.UNDO[name]` (and `UNDO[f"{name}.discard"]`), and passes
    `apply_hook=name` to `make()`.
-4. Never apply anything without the user's tap: Apply is `proposal.apply` in `core/tap.py`.
+4. Never apply anything without the user's tap: Apply is `proposal.apply` in `core/tap.py`, and (0.10.1) Pull request
+   `proposal.pr` (core/proposals.py `pull_request`: `_make_commit` from the current branch's HEAD in a temporary
+   index, `update-ref` of a new `kurooto/...` branch, `git push -u origin`, `gh pr create --head --base`; nothing of
+   the user's checkout, index or branch is touched).
 
 ## Where to change what
 

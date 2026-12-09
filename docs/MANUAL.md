@@ -559,6 +559,10 @@ steps).
 **Continue in a terminal** (0.10.0): **terminal** on a chat. *Leaves:* the chat so far, to agy or Claude Code when
 it reads the file. *Undo:* `dashboard.chat_handoff` = `false`.
 
+**Pull request from a proposal** (0.10.1): **Pull request** under a git proposal. *Leaves:* that commit, pushed to
+the repository's origin, and the pull request's title and summary, to GitHub through `gh`. *Undo:* close the pull
+request and delete its branch on GitHub; `proposals.pull_requests` = `false` hides the button.
+
 **Compare AIs** (0.10.0): **compare** under your message on the Chat page. *Leaves:* the message, to each AI you
 tick. *Undo:* `dashboard.chat_compare` = `false`.
 

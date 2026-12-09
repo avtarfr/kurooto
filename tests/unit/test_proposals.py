@@ -511,7 +511,8 @@ def test_claude_code_may_edit_only_the_scratch_folder(env, tmp_path):
     assert f"Edit({rule_path(app.workspace)}/**)" in cfg2["permissions"]["allow"]
     args = ClaudeCode(exe="claude", app=app).args(task, tmp_path)
     assert json.loads((tmp_path / "settings.json").read_text())["permissions"]["allow"][0].startswith("Edit(")
-    assert "--setting-sources" in args and "dontAsk" in args
+    # (0.10.1, brain.claude.ask_permission) what isn't allowed is asked of you; the deny rules above still refuse
+    assert "--setting-sources" in args and args[args.index("--permission-mode") + 1] == "default"
 
 
 def test_places_write_roots_for_a_change_request(env):
@@ -558,3 +559,64 @@ def test_kurooto_project_help_and_checks_type_the_same_command(monkeypatch):
         "/project use none",
         "/project delete ring yes",
     ]  # fmt: skip  (0.10.0: a project's own context)
+
+
+def test_a_git_proposal_becomes_a_pull_request_without_touching_your_branch(env, ai, repo, tmp_path, monkeypatch):
+    """(0.10.1, proposals.pull_requests, core/tap.py proposal.pr) Pull request: one commit on a new branch made from
+    yours, pushed to origin, and gh asked to open the PR into your branch; your branch, checkout and files unchanged."""
+    app = env.app
+    env.on("projects")
+    app.settings.set("projects.folders", {"thesis": str(repo)})
+    env.say("/project help on thesis")
+    origin = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True)
+    git(repo, "remote", "add", "origin", str(origin))
+    git(repo, "push", "-q", "origin", "main")
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    gh = bin_ / "gh"
+    gh.write_text(
+        f'#!/bin/sh\nprintf "%s\\n" "$@" > {tmp_path / "gh-args"}\necho https://github.com/example/thesis/pull/7\n'
+    )
+    gh.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_}{os.pathsep}{os.environ['PATH']}")
+
+    def act(task):
+        (task.scratch / "chapter2.tex").write_text("\\section{Two}\nA sharper claim.\n", encoding="utf-8")
+
+    ai.act, ai.text = act, "Sharper claim in chapter 2\nOne sentence reworded."
+    env.say("in my thesis reword the claim in chapter 2")
+    run_all(app)
+    [p] = proposals.waiting(app)
+    assert proposals.public(app, p)["pr_ok"] is True
+    head = git(repo, "rev-parse", "HEAD")
+    out = env.press(f"prop:{p['id']}:pr")
+    assert out.startswith("Pull request opened: https://github.com/example/thesis/pull/7")
+    branch = proposals.get(app, p["id"])["pr"]["branch"]
+    assert branch.startswith("kurooto/sharper-claim-in-chapter-2-")
+    assert git(repo, "rev-parse", "HEAD") == head and git(repo, "status", "--porcelain") == ""  # yours untouched
+    assert "A claim." in (repo / "chapter2.tex").read_text(encoding="utf-8")
+    pushed = subprocess.run(
+        ["git", "-C", str(origin), "log", "-1", "--format=%s", branch], capture_output=True, text=True
+    )
+    assert pushed.stdout.strip() == "Sharper claim in chapter 2"
+    args = (tmp_path / "gh-args").read_text().split("\n")
+    assert args[:2] == ["pr", "create"] and args[args.index("--head") + 1] == branch
+    assert args[args.index("--base") + 1] == "main"
+    assert proposals.get(app, p["id"])["status"] == "pr" and "proposal.pr" in tap.GUARDED
+    assert env.press(f"prop:{p['id']}:pr").startswith("Only a waiting proposal")
+
+
+def test_no_pull_request_without_gh_or_with_the_switch_off(env, ai, repo, monkeypatch):
+    app = env.app
+    monkeypatch.setattr(proposals, "_gh", lambda app: None)
+    p = {"id": "pabc", "kind": "git", "status": "waiting"}
+    assert proposals._pr_ok(app, p) is False
+    monkeypatch.setattr(proposals, "_gh", lambda app: "/usr/bin/gh")
+    assert proposals._pr_ok(app, p) is True
+    app.settings.set("proposals.pull_requests", False)
+    assert proposals._pr_ok(app, p) is False
+    assert (
+        proposals.BUTTONS("pabc", True)[-1] == [("Pull request", "prop:pabc:pr")]
+        and len(proposals.BUTTONS("pabc")) == 1
+    )

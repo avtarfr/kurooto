@@ -62,11 +62,13 @@ Calm's daily limit and reasons apply to it like any message that comes by itself
 |---|---|
 | **Apply** | Your notes or a folder: the files are written, and their earlier versions are kept. A git repository: one commit on your current branch, with the title and summary as its message; never a push. |
 | **Change** | Kurooto asks what to change; reply in plain words. The AI works again in the same scratch folder and the proposal comes back as a new version. |
+| **Pull request** (0.10.1, a git repository, with `gh` installed and signed in) | One commit with the title and summary on a **new branch** `kurooto/<title>-<id>` made from your current branch, without touching your checkout, files or branch; that branch is pushed to `origin` and `gh` opens a pull request into your current branch. You get its address. `/proposals pr <id>` typed. |
 | **Discard** | The scratch folder is deleted. Nothing of yours changed. |
 | **Undo** (after Apply) | Notes and folders: the earlier versions are put back. A git repository: a revert commit (your history is never rewritten). |
 
 Apply is one of the things that [never happen without your tap](ai-brains.md): the AI, a plain-English guess or a
-schedule can't apply anything. Typed, it's `/proposals apply <id>`.
+schedule can't apply anything. Typed, it's `/proposals apply <id>`. Pull request is the same (`proposal.pr`): the only
+way anything Kurooto made is pushed. Turn the button off with `proposals.pull_requests`.
 
 Apply refuses, and says why, when:
 - a file it would change **changed since** the proposal was made (you edited it): tap **Change** to have it redone on

@@ -29,9 +29,10 @@ function card(p, diff) {
     ${checks ? `<div class="meta">${checks}</div>` : ""}
     ${p.blocked && p.blocked.length ? `<div class="warn">Refused while it worked (outside its scratch folder): ${p.blocked.map(esc).join(", ")}</div>` : ""}
     ${p.outside && p.outside.length ? `<div class="warn">Changed in the original while it worked (not part of this proposal): ${p.outside.map(esc).join(", ")}</div>` : ""}
-    ${open ? `<div class="acts"><button class="primary" data-act="apply">Apply</button><button data-act="discard">Discard</button>
+    ${open ? `<div class="acts"><button class="primary" data-act="apply">Apply</button>${p.pr_ok ? '<button data-act="pr" title="A new branch from yours, pushed, and a pull request into your branch (gh); your files stay as they are">Pull request</button>' : ""}<button data-act="discard">Discard</button>
       <textarea placeholder="What should change? Then Change." data-text></textarea><button data-act="change">Change</button></div>` : ""}
     ${p.status === "applied" ? `<div class="acts"><button data-act="undo">Undo</button></div>` : ""}
+    ${p.pr && p.pr.url ? `<div class="meta">Pull request: <a href="${esc(p.pr.url)}" target="_blank" rel="noopener noreferrer">${esc(p.pr.url)}</a> (${esc(p.pr.branch)} into ${esc(p.pr.base)})</div>` : ""}
     ${diff !== undefined ? `<pre class="diff">${diffHtml(diff)}</pre>` : `<button data-diff>Show the diff</button>`}
   </div>`;
 }

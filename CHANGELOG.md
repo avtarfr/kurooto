@@ -4,6 +4,9 @@
 
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- **Pull requests from proposals**: a proposal for a git repository has **Pull request** (and `/proposals pr <id>`):
+  one commit on a new branch made from yours without touching your checkout, pushed to origin, and a pull request
+  opened with `gh` (a tap, never the AI: `proposal.pr`; `proposals.pull_requests`).
 - **Claude Code asks you instead of stopping**: when a run of your own request wants to do something it isn't allowed
   to by itself (a command outside the harmless ones, a file outside its folders), you get Allow / Allow for this run /
   Deny on your phone, Telegram, the dashboard or your next call, and it carries on with your answer; no answer in 10

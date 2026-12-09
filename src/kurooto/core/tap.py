@@ -88,6 +88,12 @@ GUARDED: dict[str, Guard] = {
         "Apply under a proposal (Telegram, the phone app's chat, the morning message, the dashboard's Proposals page) "
         "and /proposals apply <id>; never by the AI, a request or a schedule (core/proposals.py)",
     ),
+    "proposal.pr": Guard(
+        "push a change the AI proposed to a repository's remote, as a new branch with a pull request",
+        ("typed", "button"),
+        "Pull request under a git proposal (Telegram, the phone app's chat, the dashboard's Proposals page) and "
+        "/proposals pr <id> (0.10.1); never by the AI, a request or a schedule (core/proposals.py pull_request)",
+    ),
     "data.delete": Guard(
         "delete your data",
         ("typed", "confirm", "button"),
