@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 34 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 35 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9221,6 +9221,18 @@ attached, and the AI no longer reads that folder.
 - **Costs and what leaves this computer:** A file you attach goes to the AI you picked with that message, as a file sent
   on Telegram does.
 - **Depends on:** `look.chat_page` on, and Phone calls (the chat comes with the phone app).
+
+### `dashboard.chat_markdown`
+
+On the Chat page, answers show formatted: headings, lists, tables, code blocks with Copy, and maths typeset.
+
+Markdown in a message (headings, lists, quotes, tables, bold, italics, links) is drawn as such, a fenced code block gets
+its language and a Copy button, and LaTeX between $...$, $$...$$, \(...\) or \[...\] is typeset with the KaTeX copy
+Kurooto ships (nothing is fetched from the internet). Off: the plain text as before (bold, inline code and links only).
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you'd rather read answers as plain text.
+- **Depends on:** `look.chat_page` on.
 
 ### `look.settings_guide`
 

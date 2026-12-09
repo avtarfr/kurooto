@@ -183,7 +183,7 @@ def test_the_folder_is_read_only_once_used(env):
     app = env.app
     assert app.settings.get("dashboard.chat_attach") is True  # on by default: invisible until used
     sections = {s["section"]: s for s in Api(app).get("settings")[1]["sections"]}
-    assert sections["dashboard"]["values"] == {"chat_attach": True}  # in Settings, as "Dashboard pages"
+    assert sections["dashboard"]["values"]["chat_attach"] is True  # in Settings, as "Dashboard pages"
     assert sections["dashboard"]["title"] == "Dashboard pages"
     assert places.chat_files(app) not in places.read_roots(app)
     places.chat_files(app).mkdir(parents=True)

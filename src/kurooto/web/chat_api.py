@@ -110,6 +110,7 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "waiting": calls.phone.inbox()["items"],
         "switches": ss.message(commands=False)["switches"],
         "attach": {"on": attach_on(app), "max": FILE_MAX, "count": FILES_MAX, "part": PART},
+        "markdown": app.settings.get("dashboard.chat_markdown") is not False,  # (0.10.0) formatted answers
         "projects": _projects(app),
     }
 

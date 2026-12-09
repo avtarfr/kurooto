@@ -600,7 +600,14 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   phone's badges; reading on the phone does clear the dashboard's.
 - `home.js` keeps only the page entry (`PKEY`/`TABS`/`DLABEL`, `renderChat`, `setChatPage` for the switch) and the
   `m.t === "chat"` line in `connect`; the rest is `chat.js`. Text is escaped first, then only `code`, bold and https
-  links are marked up. The thread's list is `.cp .log`, which also matches `style.css`'s `.log` (setup's logs, at most
+  links are marked up. (0.10.0, `dashboard.chat_markdown`, reported as the list's `markdown`) Kurooto's messages go
+  through `md()` instead: fenced code, then maths (`$$`, `\[ \]`, `\( \)`, then `$...$` that starts and ends on a
+  non-space and isn't followed by a digit or word, so prices stay text), then inline code are taken out into numbered
+  placeholders as finished HTML; the rest is escaped and read as blocks (headings, rules, tables, quotes, lists with
+  two levels of indent, paragraphs) with inline bold, italics, strike and http(s)-only links; placeholders are put
+  back last. Maths uses `window.katex` (home.js `loadKatex()`, the vendored copy); before it's loaded the TeX shows as
+  text and the page draws again once it is. Copy on a code block is `data-copy` in `click`. tests/js/chatmd.mjs runs
+  `md()` under node for tests/unit/test_chat_page.py. The thread's list is `.cp .log`, which also matches `style.css`'s `.log` (setup's logs, at most
   180 px): `.cp .log` sets `max-height:none; margin:0` so it fills `.cp .th` with `.in` at the foot (0.8.17).
 - Attachments (0.9.0, `dashboard.chat_attach`, on; a section of its own in Settings, "Dashboard pages"). `GET chat`
   also carries `attach: {on, max, count, part}`. `POST chat/upload {part, parts, size, name, data}` takes one part of

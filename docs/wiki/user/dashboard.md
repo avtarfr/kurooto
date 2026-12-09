@@ -463,6 +463,11 @@ it the page says so.
   buttons (a tap does exactly what a tap in the app does, so a question settles everywhere), Why? and Less of this
   where the app shows them, files as links (a file from Kurooto opens from your call line, as on the phone; one you
   sent from the phone stays on this computer), quoted replies, and "edited" and "pinned" marks.
+- **Formatted answers** (0.10.0, `dashboard.chat_markdown`, on): Kurooto's messages show as they're meant to read:
+  headings, lists, quotes, tables, bold and italics, links, code blocks with their language and a **copy** button, and
+  maths typeset from LaTeX (`$...$` and `\(...\)` in a line, `$$...$$` and `\[...\]` on their own) with the KaTeX
+  copy Kurooto ships, so nothing is fetched from the internet. A price like "$5 and $6" stays text. Your own messages
+  stay as you typed them. Off: plain text, as before.
 - **The page's height:** the messages fill it, with the box to write in at the bottom (before 0.8.17 they were a
   short box of about 170 px with the rest of the page empty).
 - **Waiting for you:** the app's open questions and approvals above the chat, with a button per answer, **answer…**

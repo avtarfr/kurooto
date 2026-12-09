@@ -330,6 +330,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | Setting | Default | What it does |
 |---|---|---|
 | `dashboard.chat_attach` | `true` | On the Chat page: paste a picture (Ctrl+V), drop files or pick them with the paperclip to send with a message. ([guide](wiki/user/settings-guide.md#dashboardchatattach)) |
+| `dashboard.chat_markdown` | `true` | On the Chat page, answers show formatted: headings, lists, tables, code blocks with Copy, and maths typeset. ([guide](wiki/user/settings-guide.md#dashboardchatmarkdown)) |
 
 ### `date_offers`
 

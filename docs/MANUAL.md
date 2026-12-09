@@ -536,6 +536,8 @@ used none; agy and Claude Code's own file tools aren't seen, so for them "did no
 remembered items" when it was told what's [remembered](#memory-open-threads-and-whats-remembered)). `/jobs` and the
 dashboard's AI jobs page show each finished request's AI and model too. Quiet background work gets none;
 `jobs.receipt` = `false` turns it off.
+**Formatted answers on the Chat page** (0.10.0): headings, lists, tables, code blocks with Copy and LaTeX maths
+typeset locally. *Leaves:* nothing. *Undo:* `dashboard.chat_markdown` = `false` (plain text as before).
 **Files from the dashboard** (0.9.0): on the dashboard's Chat page, paste a picture (Ctrl+V), drop files or pick
 them with the paperclip; they go with your next message, up to 10 at a time and 20 MB each, and your AI gets them as a
 photo or file sent on Telegram (a picture as a picture). They're kept in Kurooto's state folder (`chat-files/`),

@@ -204,3 +204,48 @@ def test_the_chat_fills_the_page_with_the_box_at_its_foot():
     assert "flex:1" in log and "min-height:0" in log and "max-height:none" in log and "margin:0" in log
     th = chat.split(".cp .th{", 1)[1].split("}", 1)[0]
     assert "flex-direction:column" in th and "min-height:0" in th
+
+
+# ------------------------------------------------------------------------------- formatted answers (0.10.0)
+CHAT_MD = __import__("pathlib").Path(__file__).parent.parent / "js" / "chatmd.mjs"
+
+
+def md(*texts):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("no node here")
+    r = subprocess.run([node, str(CHAT_MD)], input=json.dumps(list(texts)), capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def test_answers_are_formatted_markdown_code_and_maths():
+    head, lists, code, maths, money, table = md(
+        "## Plan\nSome **bold**, *it* and `x<y`.",
+        "- a\n  - nested\n1. one\n2. two",
+        "```python\nprint('<hi>')\n```",
+        "Euler $e^{i\\pi}+1=0$, $$\\int_0^1 x\\,dx$$, \\(a^2\\) and \\[b\\]",
+        "It costs $5 and $6 in all",
+        "| a | b |\n|---|---|\n| 1 | 2 |",
+    )
+    assert head == "<h2>Plan</h2><p>Some <b>bold</b>, <i>it</i> and <code>x&lt;y</code>.</p>"
+    assert '<li class="i1">nested</li>' in lists and "<ol><li" in lists
+    assert 'data-copy="1"' in code and "<span>python</span>" in code and "print(&#39;&lt;hi&gt;&#39;)" in code
+    assert maths.count('class="katex"') == 4 and maths.count('class="kd"') == 2  # two inline, two on their own line
+    assert money == "<p>It costs $5 and $6 in all</p>"  # prices aren't maths
+    assert "<th>a</th>" in table and "<td>2</td>" in table
+
+
+def test_formatting_never_lets_html_or_scripts_through():
+    (out,) = md(
+        "<img src=x onerror=alert(1)> [bad](javascript:alert(1)) > <script>x</script> [ok](https://example.org/a)"
+    )
+    assert "<img" not in out and "<script" not in out and "javascript:" not in out.replace("[bad](javascript:", "")
+    assert '<a href="https://example.org/a" target="_blank" rel="noopener noreferrer">ok</a>' in out
+    assert "&lt;img src=x onerror=alert(1)&gt;" in out
+
+
+def test_the_formatting_has_a_switch(page):
+    assert page.api.get("chat")[1]["markdown"] is True
+    page.app.settings.set("dashboard.chat_markdown", False)
+    assert page.api.get("chat")[1]["markdown"] is False

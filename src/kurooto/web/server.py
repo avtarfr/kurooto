@@ -65,6 +65,7 @@ register_defaults(
     "dashboard",
     {
         "chat_attach": True,  # the Chat page's attachments: paste, drop or pick pictures and files to send (0.9.0)
+        "chat_markdown": True,  # (0.10.0) the Chat page shows answers formatted: Markdown, code blocks, LaTeX
     },
 )
 register_defaults(

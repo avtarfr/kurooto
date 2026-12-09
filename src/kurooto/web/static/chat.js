@@ -51,6 +51,14 @@
   .cp .at .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cp .at button{border:0;background:none;color:var(--dim);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px}.cp .at button:hover{color:var(--fg)}
   .cp.drop .th{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px}.cp input.pick{display:none}
+  .cp .m .tx.md{white-space:normal}.cp .m .tx.md>:first-child{margin-top:0}.cp .m .tx.md>:last-child{margin-bottom:0}
+  .cp .md p{margin:.45em 0}.cp .md h1,.cp .md h2,.cp .md h3,.cp .md h4{margin:.7em 0 .3em;line-height:1.25}.cp .md h1{font-size:1.25em}.cp .md h2{font-size:1.15em}.cp .md h3,.cp .md h4{font-size:1.02em}
+  .cp .md ul,.cp .md ol{margin:.35em 0;padding-left:1.4em}.cp .md li{margin:.15em 0}.cp .md li.i1{margin-left:1.2em}.cp .md li.i2{margin-left:2.4em}
+  .cp .md blockquote{margin:.4em 0;padding-left:.7em;border-left:3px solid var(--lav);color:var(--dim)}.cp .md hr{border:0;border-top:1px solid var(--rule,var(--line));margin:.6em 0}
+  .cp .md table{border-collapse:collapse;margin:.4em 0;display:block;overflow-x:auto;max-width:100%}.cp .md th,.cp .md td{border:1px solid var(--rule,var(--line));padding:3px 8px;text-align:left}.cp .md th{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+  .cp .md .cb{margin:.45em 0;border:1px solid var(--rule,var(--line));border-radius:6px;overflow:hidden}.cp .md .cbh{display:flex;justify-content:space-between;align-items:center;padding:2px 8px;font-size:11px;color:var(--dim);background:color-mix(in srgb,var(--fg) 6%,transparent)}
+  .cp .md .cbh button{border:0;background:none;color:var(--dim);cursor:pointer;font-size:11px;text-decoration:underline;padding:0}.cp .md pre{margin:0;padding:8px 10px;overflow-x:auto;font-family:var(--code,var(--mono));font-size:.9em;line-height:1.4}
+  .cp .md pre code{background:none;padding:0}.cp .md .kd{display:block;overflow-x:auto;margin:.4em 0}.cp .md .tex{font-family:var(--code,var(--mono));color:var(--dim)}
   @media (max-width:720px){.cp{grid-template-columns:1fr;height:auto}.cp .ss{border-right:0;max-height:30vh}.cp .log{max-height:60vh}}`;
 
   // ------------------------------------------------------------------------------------------- helpers
@@ -66,6 +74,87 @@
     h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*(\S(?:[^*\n]*\S)?)\*(?=[\s).,;:!?]|$)/g, "$1<b>$2</b>");
     return h.replace(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
   }
+  // (0.10.0, dashboard.chat_markdown) Markdown, fenced code with Copy and LaTeX (home.js's KaTeX, vendored), for what
+  // Kurooto writes. Safe by construction: code and maths are taken out first, the rest is escaped, and only the tags
+  // made here are produced; links are http(s) only. Maths waits for KaTeX the first time, then the page draws again.
+  function md(text) {
+    const keep = [], hold = (h) => `\u0000${keep.push(h) - 1}\u0000`;
+    let t = String(text || "").replace(/\r\n?/g, "\n");
+    t = t.replace(/```([^\n`]*)\n([\s\S]*?)(?:```|$(?![\s\S]))/g, (_, lang, code) => hold(
+      `<div class="cb"><div class="cbh"><span>${esc(lang.trim() || "code")}</span><button type="button" data-copy="1">copy</button></div><pre><code>${esc(code.replace(/\n$/, ""))}</code></pre></div>`));
+    const math = (tex, dsp) => {
+      if (!window.katex) { mathWanted(); return hold(`<span class="tex">${esc(dsp ? `$$${tex}$$` : `$${tex}$`)}</span>`); }
+      try {
+        const h = window.katex.renderToString(tex, { displayMode: dsp, throwOnError: false, trust: false, output: "html" });
+        return hold(dsp ? `<span class="kd">${h}</span>` : h);
+      } catch { return hold(`<span class="tex">${esc(tex)}</span>`); }
+    };
+    t = t.replace(/\$\$([\s\S]+?)\$\$/g, (_, x) => math(x.trim(), true)).replace(/\\\[([\s\S]+?)\\\]/g, (_, x) => math(x.trim(), true));
+    t = t.replace(/\\\(([\s\S]+?)\\\)/g, (_, x) => math(x.trim(), false));
+    t = t.replace(/(^|[^\\$\w])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\w$])/g, (_, pre, x) => pre + math(x, false));
+    t = t.replace(/`([^`\n]+)`/g, (_, x) => hold(`<code>${esc(x)}</code>`));
+    const inl = (x) => esc(x)
+      .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, u) => hold(`<a href="${u}" target="_blank" rel="noopener noreferrer">${label}</a>`))
+      .replace(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)]/g, (u) => hold(`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`))
+      .replace(/\*\*([^*\n]+)\*\*|__([^_\n]+)__/g, (_, a, b) => `<b>${a || b}</b>`)
+      .replace(/(^|[\s(])\*(\S(?:[^*\n]*\S)?)\*(?=[\s).,;:!?]|$)|(^|[\s(])_(\S(?:[^_\n]*\S)?)_(?=[\s).,;:!?]|$)/g, (_, p1, a, p2, b) => `${p1 || p2 || ""}<i>${a || b}</i>`)
+      .replace(/~~([^~\n]+)~~/g, "<s>$1</s>");
+    const lines = t.split("\n"), out = [];
+    let para = [];
+    const flush = () => { if (para.length) out.push(`<p>${para.map(inl).join("<br>")}</p>`); para = []; };
+    const cells = (row) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      let m;
+      if (!ln.trim()) { flush(); continue; }
+      if (/^\u0000\d+\u0000$/.test(ln.trim())) { flush(); out.push(ln.trim()); continue; }
+      if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { flush(); const n = Math.min(4, m[1].length); out.push(`<h${n}>${inl(m[2])}</h${n}>`); continue; }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { flush(); out.push("<hr>"); continue; }
+      if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        flush();
+        const head = cells(ln); i += 1;
+        const body = [];
+        while (i + 1 < lines.length && /^\s*\|.*\|\s*$/.test(lines[i + 1])) body.push(cells(lines[++i]));
+        out.push(`<table><thead><tr>${head.map((c) => `<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+        continue;
+      }
+      if (/^\s*>/.test(ln)) {
+        flush();
+        const q = [ln.replace(/^\s*>\s?/, "")];
+        while (i + 1 < lines.length && /^\s*>/.test(lines[i + 1])) q.push(lines[++i].replace(/^\s*>\s?/, ""));
+        out.push(`<blockquote>${q.map(inl).join("<br>")}</blockquote>`);
+        continue;
+      }
+      if ((m = ln.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))) {
+        flush();
+        const ordered = /\d/.test(m[2]), tag = ordered ? "ol" : "ul", items = [];
+        let cur = m;
+        for (;;) {
+          const depth = Math.min(2, Math.floor(cur[1].replace(/\t/g, "  ").length / 2));
+          items.push(`<li class="i${depth}">${inl(cur[3])}</li>`);
+          const nx = i + 1 < lines.length ? lines[i + 1].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/) : null;
+          if (!nx || /\d/.test(nx[2]) !== ordered) break;
+          cur = nx; i += 1;
+        }
+        const start = ordered ? parseInt(m[2], 10) : 1;
+        out.push(`<${tag}${ordered && start !== 1 ? ` start="${start}"` : ""}>${items.join("")}</${tag}>`);
+        continue;
+      }
+      para.push(ln);
+    }
+    flush();
+    let html = out.join("");
+    for (let k = 0; k < 3 && /\u0000\d+\u0000/.test(html); k++) html = html.replace(/\u0000(\d+)\u0000/g, (_, n) => keep[+n] ?? "");
+    return html;
+  }
+  let mathAsked = false;
+  function mathWanted() { // KaTeX loads the first time a message has maths; then the page is drawn again with it
+    if (mathAsked || typeof window.loadKatex !== "function") return;
+    mathAsked = true;
+    const p = window.loadKatex();
+    if (p && p.then) p.then(() => { if (window.katex) render(); });
+  }
+  const mdOn = () => !(S.list && S.list.markdown === false);
   const session = () => ((S.list && S.list.sessions) || []).find((r) => r.id === S.sid);
   const attachOn = () => !!(S.list && S.list.attach && S.list.attach.on);
   const say = (text, bad) => { S.note = text || ""; const el = S.body && S.body.querySelector(".cp .say"); if (el) { el.textContent = S.note; el.classList.toggle("bad", !!bad); } };
@@ -134,7 +223,7 @@
     let h = `<div class="m${you ? " you" : ""}${gone ? " gone" : ""}" data-id="${esc(m.id)}">`;
     if (m.quote && !gone) h += `<div class="q">${esc((m.quote.from === "you" ? "you: " : "") + (m.quote.text || ""))}</div>`;
     if (m.title && !gone) h += `<div class="tt">${esc(m.title)}</div>`;
-    h += `<div class="tx">${gone ? "deleted" : rich(m.text || "")}</div>`;
+    h += gone ? `<div class="tx">deleted</div>` : !you && mdOn() ? `<div class="tx md">${md(m.text || "")}</div>` : `<div class="tx">${rich(m.text || "")}</div>`;
     for (const f of gone ? [] : m.files || (m.file ? [m.file] : [])) { // (0.9.0) files: all of them, when there are more than one
       const label = `${esc(f.name)} <span class="d">${size(f.size)}</span>`, kind = String(f.mime || "").startsWith("image/") ? "picture" : "file";
       h += `<div class="fl">${kind}: ${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : `${label} <span class="d">(on this computer)</span>`}</div>`;
@@ -299,6 +388,11 @@
     const t = e.target.closest("button, a[data-page]"); if (!t || !S.body.contains(t)) return;
     const d = t.dataset;
     if (d.page) { e.preventDefault(); if (S.opts.open) S.opts.open(d.page); return; }
+    if (d.copy) { // (0.10.0) a code block's Copy
+      const code = t.closest(".cb") && t.closest(".cb").querySelector("pre");
+      try { await navigator.clipboard.writeText(code ? code.textContent : ""); t.textContent = "copied"; setTimeout(() => { t.textContent = "copy"; }, 1500); } catch { say("Couldn't copy: the browser refused the clipboard.", true); }
+      return;
+    }
     if (d.s) { if (d.s !== S.sid) { S.note = ""; await openThread(d.s); } return; }
     if (d.reply) { S.reply = d.reply; render(); return; }
     if (d.noreply) { S.reply = null; render(); return; }

@@ -2,6 +2,10 @@
 
 ## 0.10.0 (unreleased)
 
+- **Formatted answers on the dashboard's Chat page** (`dashboard.chat_markdown`, on). Headings, lists, quotes, tables,
+  bold and italics, links, code blocks with their language and a **copy** button, and LaTeX maths (`$...$`, `$$...$$`,
+  `\(...\)`, `\[...\]`) typeset with the KaTeX copy Kurooto ships. Prices like "$5" stay text; your own messages
+  stay as typed; nothing new is fetched. Off: plain text as before.
 - **Projects with their own context** (`projects.chat.on`, on; invisible until you make a project). A project is a place
   with its own **instructions** (a system prompt: `instructions.md` in your notes, yours to edit anywhere, the previous
   version kept beside it, Undo), its own **files**, its own **memory** and its own **chats**, on top of everything Kurooto
