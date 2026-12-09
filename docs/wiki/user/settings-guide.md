@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 41 settings
+- [Your AI](#your-ai): 43 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -615,6 +615,27 @@ in your message. Kurooto's own chat is shared with Telegram, so it takes the @na
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have every message go to your main AI.
 - **Costs and what leaves this computer:** Nothing new: the message goes to the AI you named instead of your main one.
+
+### `chat.deep`
+
+/deep <question>: a research report from agy or Claude Code that searches the web and cites its sources.
+
+One long request at high effort to an AI program that can search (the chat's own or yours when it's agy or Claude Code,
+else the first of them that's ready), told to plan, search several sources, cross-check, and cite every claim with a
+sources list. With neither ready, your AI answers and says it couldn't search.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to remove the command.
+- **Costs and what leaves this computer:** One high-effort request; the AI program reads web pages for it.
+
+### `chat.deep_note`
+
+Keep each /deep report as a note in your inbox too.
+
+The finished report, with its question, saved in your notes' inbox, and a message says where.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to have the report only in the chat.
 
 ### `chat.context_places`
 

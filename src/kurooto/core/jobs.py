@@ -326,6 +326,8 @@ class Jobs:
             text_only = text_only or bool(opts.get("text_only"))
             if effort == "auto" and opts.get("effort") in ("low", "medium", "high"):
                 effort = opts["effort"]
+            if then is None and opts.get("then"):  # (0.10.0) a follow-up for it, e.g. /deep's note (modules/chat.py)
+                then, then_payload = str(opts["then"]), opts.get("then_payload") or then_payload
         forced, prompt_clean = effort_mod.strip_forced(prompt)
         jid = "j" + uuid.uuid4().hex[:8]
         if opts is not None and "jid" not in opts:
@@ -696,7 +698,8 @@ class Jobs:
     @contextmanager
     def turn_options(self, **opts):
         """(0.8.16, Voice) Within this, the first request queued on this thread (app.handle -> Chat.ask -> submit)
-        gets: brain (run on that AI), text_only, effort (instead of "auto"; a typed prefix still wins), and the hooks
+        gets: brain (run on that AI), text_only, effort (instead of "auto"; a typed prefix still wins), then and
+        then_payload (0.10.0: a follow-up when it's done, as submit's), and the hooks
         on_text(key, text so far) (its answer as it's written, from a brain that can stream: providers/base.py) and
         on_start(brain id). Yields the dict, whose "jid" is set once it's queued. Nothing else changes."""
         old = getattr(_TURN, "opts", None)

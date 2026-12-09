@@ -130,6 +130,7 @@ with `jobs.plan_line` = `false`. See [ai-brains.md](ai-brains.md#the-plan-line).
 | `/new` or `/clear` (also just "new" or "clear") | start a fresh conversation: forgets the previous turns |
 | `/brain` | which AI answers (main and fallback), and whether each is ready |
 | `/usage`, `/usage 14` | AI requests per day (last 7 days, or the days you give, up to 60), limits hit, today's limits |
+| `/deep <question>` | (0.10.0, `chat.deep`) a cited research report from agy or Claude Code (they search the web; another AI says it can't), at high effort, kept as a note in your inbox too (`chat.deep_note`) |
 | `/jobs`, `/jobs cancel <id>`, `/jobs cancel all` | what's running and waiting, with Cancel buttons |
 
 **How long its answers are** (`persona.register`, on). A short message (12 words or fewer) gets a short answer; a

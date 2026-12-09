@@ -525,7 +525,11 @@ One line of purpose and the internals worth knowing. Commands are Telegram comma
   `msg.text`) for that message, else the session's `brain` / `effort` (calls/sessions.py `set_brain`, op
   `session.brain`), else `(None, "auto")`; `ask` passes them to `jobs.submit` as `brain=` / `effort=` only when set. `Chat.mine` / `Chat.owns(jid)`: only Chat's own jobs are recorded into
   `chat/history.json` (see [core.md](core.md#jobs)); the set is in memory, so an answer finishing after a restart isn't
-  recorded. Commands `/new`, `/clear`, `/brain`, `/usage`.
+  recorded. Commands `/new`, `/clear`, `/brain`, `/usage`, and (0.10.0, `chat.deep`) `/deep <question>`: `DEEP_PROMPT`
+  (plus `DEEP_NO_WEB` when no agent program is ready) as the message, through `ask` inside `jobs.turn_options(brain=,
+  effort="high", then=DEEP_THEN)` (turn options carry `then`/`then_payload` since 0.10.0); the brain is the chat's or
+  main one when it's in `providers.AGENT_PROGRAMS`, else the first of those that's ready. `_deep_saved` (registered on
+  `jobs.then_actions` in `__init__`) keeps the report with modules/library.py `capture` (`chat.deep_note`).
 - **cases** (`modules/cases.py`): the Wrong button on answers and a store of requests that fell through; a monthly
   review can turn one into a test case and teach a phrasing, only if the whole suite still passes. `cases/cases.json`,
   never backed up; cases that aren't test cases go after `cases.keep_days` (0: `privacy.keep_days`, via

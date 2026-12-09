@@ -260,6 +260,17 @@ what = "On the dashboard's Chat page, a chat of your own gets two lists at the t
 when = "Turn it off to have every message go to your main AI."
 cost = "Nothing new: the message goes to the AI you named instead of your main one."
 
+[s."chat.deep"]
+tip = "/deep <question>: a research report from agy or Claude Code that searches the web and cites its sources."
+what = "One long request at high effort to an AI program that can search (the chat's own or yours when it's agy or Claude Code, else the first of them that's ready), told to plan, search several sources, cross-check, and cite every claim with a sources list. With neither ready, your AI answers and says it couldn't search."
+when = "Turn it off to remove the command."
+cost = "One high-effort request; the AI program reads web pages for it."
+
+[s."chat.deep_note"]
+tip = "Keep each /deep report as a note in your inbox too."
+what = "The finished report, with its question, saved in your notes' inbox, and a message says where."
+when = "Turn it off to have the report only in the chat."
+
 [s."chat.context_places"]
 tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."
 what = "From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."

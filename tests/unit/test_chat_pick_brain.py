@@ -73,3 +73,43 @@ def test_the_chat_page_offers_the_ais_set_up_here_main_first(chat, monkeypatch):
     monkeypatch.setattr(providers, "build", lambda a, w: Up() if w in ("claude", "gemini") else None)
     brains = Api(chat.app).get("chat")[1]["brains"]
     assert [b["id"] for b in brains] == ["gemini", "claude"] and brains[0]["main"] is True
+
+
+def test_deep_research_asks_a_searching_ai_at_high_effort_and_keeps_a_note(chat, monkeypatch):  # noqa: F811
+    """(0.10.0, chat.deep) /deep <question>: the research prompt, to agy or Claude Code at high effort, with the note
+    follow-up; the finished report lands in the inbox; with neither program ready it says it may not search."""
+    from types import SimpleNamespace
+
+    from kurooto.core import jobs as jobs_mod
+    from kurooto.modules.base import Incoming
+    from kurooto.modules.chat import DEEP_THEN
+
+    app = chat.app
+    mod = app.modules["chat"]
+    monkeypatch.setattr(providers, "build", lambda app, k: Up() if k == "claude" else None)
+    seen = []
+
+    def submit(prompt, **kw):
+        seen.append((prompt, dict(getattr(jobs_mod._TURN, "opts", None) or {})))
+        return "j1"
+
+    app.jobs.submit = submit
+    mod._deep(Incoming("/deep x", via="app"), "Is the Lorenz-96 model chaotic for F=8?")
+    prompt, opts = seen[-1]
+    assert "Lorenz-96 model chaotic" in prompt and "Never invent a source" in prompt and "no web search" not in prompt
+    assert opts["brain"] == "claude" and opts["effort"] == "high" and opts["then"] == DEEP_THEN
+    assert app.jobs.then_actions[DEEP_THEN] == mod._deep_saved
+    job = SimpleNamespace(title="t")
+    mod._deep_saved(
+        job, SimpleNamespace(text="Yes: for F=8 it's chaotic [1].\n\n1. https://example.org"), opts["then_payload"]
+    )
+    from kurooto.core import layout
+
+    notes = list(layout.path(app, "inbox").glob("*.md"))
+    assert len(notes) == 1 and "chaotic [1]" in notes[0].read_text()
+    monkeypatch.setattr(providers, "build", lambda app, k: None)  # no agent program ready: told it may not search
+    app.settings.set("brain.main", "custom")
+    mod._deep(Incoming("/deep y", via="app"), "anything")
+    assert "no web search" in seen[-1][0]
+    app.settings.set("chat.deep", False)
+    assert "off" in mod._deep(Incoming("/deep z", via="app"), "z")

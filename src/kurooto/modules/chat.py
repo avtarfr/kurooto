@@ -33,6 +33,8 @@ register_defaults(
         "context_places": False,
         # (0.10.0) pick the AI per chat (the dashboard's chat header, op session.brain) and per message with @claude ...
         "pick_brain": True,
+        "deep": True,  # (0.10.0) /deep <question>: a cited research report from an AI program that searches the web
+        "deep_note": True,  # (0.10.0) ...also kept as a note in your inbox
     },
 )
 # (0.10.0, chat.pick_brain) "@claude what's ..." at the start of a message: that AI answers this one message. Names
@@ -55,6 +57,29 @@ REFERS = re.compile(r"\b(files?|pdfs?|photos?|pictures?|images?|docs?|documents?
                     r"uploaded)\b", re.I)  # fmt: skip
 
 
+DEEP_THEN = "chat.deep"  # (0.10.0) the follow-up that keeps a /deep report as a note
+DEEP_PROMPT = (
+    "Deep research. The question: {q}\n\n"
+    "Work in steps. First list the sub-questions it needs. Search the web for each, using several sources and "
+    "preferring primary ones (papers, official documentation, data), and read them rather than trusting snippets. "
+    "Cross-check claims that matter between sources. Then write the report: a summary of three lines at most, then "
+    "short sections, every factual claim cited as [n], and at the end a numbered Sources list with each full URL. "
+    "Say plainly what's uncertain, disputed or not found. Never invent a source."
+)
+DEEP_NO_WEB = (
+    "\n\nYou may have no web search here. If you can't search, say so at the top, answer from what you know, and "
+    "mark which claims need checking; give no URLs you didn't read."
+)
+
+
+def _ready(brain) -> bool:
+    """An AI that's set up and answers now (a check that fails counts as no)."""
+    try:
+        return brain is not None and bool(brain.available()[0])
+    except Exception:
+        return False
+
+
 class Chat(Module):
     id = "chat"
     title = "Chat with your AI"
@@ -64,6 +89,9 @@ class Chat(Module):
     def __init__(self, app):
         super().__init__(app)
         self.dir = app.paths.state / "chat"
+        jobs = getattr(app, "jobs", None)
+        if jobs is not None and hasattr(jobs, "then_actions"):  # (0.10.0, chat.deep) the report kept as a note
+            jobs.then_actions[DEEP_THEN] = self._deep_saved
         self.mine: set[str] = set()  # the requests chat sent: only their answers become the conversation
         self.turns: dict[str, str] = {}  # (0.8.17) request -> its conversation ("main" or a session's id)
 
@@ -520,7 +548,42 @@ class Chat(Module):
             Command(
                 "usage", "AI requests per day over the last week, usage limits hit, and today's limits", self._usage
             ),
+            Command(
+                "deep", "deep research: a cited report on a question, kept as a note", self._deep, "/deep <question>"
+            ),
         ]
+
+    def _deep(self, msg: Incoming, arg: str) -> str | None:
+        """(0.10.0, chat.deep) /deep <question>: one long request to an AI program that searches the web (agy or Claude
+        Code, the chat's own or yours when it's one of those), at high effort, told to plan, search, cross-check and
+        cite; its report is the answer, and is also kept as a note in your inbox (_deep_saved)."""
+        if self.app.settings.get("chat.deep") is False:
+            return "Deep research is off (Settings: chat.deep)."
+        question = arg.strip()
+        if not question:
+            return "What should I research? /deep <question>"
+        brain, _ = self.pick(msg, str(getattr(msg, "session", "") or ""))
+        brain = brain or self.app.settings.get("brain.main") or ""
+        if brain not in providers.AGENT_PROGRAMS:
+            ready = [k for k in providers.AGENT_PROGRAMS if _ready(providers.build(self.app, k))]
+            brain = ready[0] if ready else brain
+        searches = brain in providers.AGENT_PROGRAMS
+        msg.text = DEEP_PROMPT.format(q=question) + ("" if searches else DEEP_NO_WEB)
+        self.app.events.emit("deep_research", searches=searches)
+        with self.app.jobs.turn_options(brain=brain, effort="high", then=DEEP_THEN, then_payload={"q": question[:300]}):
+            return self.ask(msg)
+
+    def _deep_saved(self, job, result, payload: dict) -> None:
+        """A /deep report, finished: kept in your inbox as a note (modules/library.py capture), and said where."""
+        from kurooto.core import layout
+        from kurooto.modules.library import capture
+
+        text = str(getattr(result, "text", "") or "").strip()
+        if not text or self.app.settings.get("chat.deep_note") is False:
+            return
+        q = str((payload or {}).get("q") or job.title or "research")
+        f = capture(self.app, f"Question: {q}\n\n{text}", title=f"Research: {q[:80]}", source="deep research")
+        self.app.notify(f"Kept the research as a note: {layout.shown(self.app, f)}", why="asked")
 
     def _cmd_new(self, msg: Incoming, arg: str) -> str:
         sid = str(getattr(msg, "session", "") or "")  # in a phone app chat: that chat starts over

@@ -11,6 +11,8 @@
   (`dashboard.chat_branch`, on).
 - **Watch a running request and add to it**: the AI jobs page shows a running request's tool uses as they happen, and
   **Add to it** hands it an instruction with its next step (`jobs.live_steps`, `jobs.nudge`, on).
+- **Deep research**: `/deep <question>` has agy or Claude Code search the web, cross-check and write a report citing
+  its sources, kept as a note in your inbox too (`chat.deep`, `chat.deep_note`).
 - **Continue a chat in a terminal**: **terminal** on the Chat page opens agy or Claude Code in a terminal tab with the
   chat so far to carry on from (`dashboard.chat_handoff`; needs Terminals).
 - **Compare AIs**: **compare** under your message asks two or three AIs and sets their answers side by side
