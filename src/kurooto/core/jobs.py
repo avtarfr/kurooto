@@ -777,7 +777,27 @@ class Jobs:
             "parts": rec.get("parts", {}), "tools": rec.get("tools", []), "images": rec.get("images", 0),
             "order": rec.get("order", []), "recalled": rec.get("recalled", 0), "inherit": rec.get("inherit", True),
             "guest": rec.get("guest", False), "chars": size, "tokens_about": size // 4,
+            "items": rec.get("items", []),
         }  # fmt: skip
+
+    def forget_item(self, jid: str, rid) -> tuple[bool, str]:
+        """(0.10.0, jobs.inspect) "forget" on a remembered item a request was sent: that ledger row is forgotten
+        (core/ledger.py forget, the same as /memory forget), so no later request gets it. Only an item that request
+        was sent."""
+        rec = self.sent.get(jid) or {}
+        if not any(str(i.get("id")) == str(rid) for i in rec.get("items", [])):
+            return False, "That wasn't one of the items this request was sent."
+        from kurooto.core import ledger
+
+        try:
+            row = ledger.of(self.app).get(int(rid))
+        except (ValueError, ledger.Locked):
+            row = None
+        if row is None:
+            return False, "It's gone already."
+        said = ledger.forget(self.app, row)
+        rec["items"] = [i for i in rec["items"] if str(i.get("id")) != str(rid)]
+        return True, said
 
     def for_reply(self, reply_to: str, at: float) -> str:
         """(0.10.0) The request that answered the message `reply_to` (as the job keeps it, e.g. "app:<id>"), made at or
@@ -874,6 +894,7 @@ class Jobs:
         from kurooto.core import assembler, scratch, selfdoc  # what's remembered that your message refers to
 
         proj = None
+        used_rows: list[dict] = []  # (0.10.0, jobs.inspect) the remembered items that went in, for "forget"
         if guest:  # (voice id) none of your memory, notes, profile, tools or scratch; an empty folder
             sc, tools, text_only, pics = None, [], True, None
             memory, self.recalled[jid] = "", 0
@@ -885,7 +906,7 @@ class Jobs:
             if proj is not None and not proj["inherit"]:  # its own context only: no recall of the rest
                 memory, self.recalled[jid] = "", 0
             else:
-                memory, self.recalled[jid] = assembler.for_request(self.app, job)
+                memory, self.recalled[jid] = assembler.for_request(self.app, job, used_rows)
             doc = selfdoc.for_request(self.app, job.prompt)
             scx = scratch.context(self.app, sc) if sc else ""
             extra = "\n\n".join(x for x in (proj["block"] if proj is not None else "", memory, doc, scx) if x)
@@ -924,6 +945,8 @@ class Jobs:
                 "parts": {k: v for k, v in parts.items() if v}, "recalled": self.recalled.get(jid, 0),
                 "tools": sorted(str(getattr(t, "name", "")) for t in task.tools), "images": len(task.images),
                 "guest": guest, "inherit": proj is None or bool(proj["inherit"]),
+                "items": [{"id": r.get("id"), "kind": r.get("kind"), "text": str(r.get("text") or "")[:300]}
+                          for r in used_rows if r.get("id") is not None],
             })  # fmt: skip
         chain = []
         if guest:  # (voice id) the one AI it was given; no stand-ins, no last resort

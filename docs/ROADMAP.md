@@ -21,6 +21,18 @@ signed updates when it's ready.
   projects; skills from solved tasks; week plans; and forgetting that really forgets. Turned off, Kurooto behaves
   exactly as 0.7.
 
+## Planned: the rest of "one place for every AI" (0.10)
+Three ideas from the list that 0.10.0 and 0.10.1 build (Projects, and the Chat page doing what the AI vendors' web apps
+do), held back because each needs decisions first.
+- **Voice in the browser.** A push-to-talk button on the dashboard's Chat page that uses the desk's Live voice, with
+  the answer read aloud; started by you only, never listening on its own. Open questions: the browser's microphone
+  permission and echo cancelling on the laptop's speakers, and how it shares the desk microphone when Voice is on.
+- **MCP hub.** Add an MCP server once in Kurooto (GitHub, Notion, a server on this computer) and every AI gets its
+  tools through Kurooto's own MCP, with one place for its keys, what it may do, and on/off. Open questions: which
+  servers to support first, how keys are stored and scoped, and which of a server's tools need a tap (core/tap.py).
+- **Pictures from your Gemini key.** Make and edit images from the chat through your own Gemini key, opt-in, saying
+  what's sent. Open questions: which image model (they change often), its free limits, and where pictures are kept.
+
 ## From the ideation panel (2026-10-23)
 Seven viewpoints (student, researcher, notes, phone, AI, friends, skeptic) argued these out; the most backed first.
 - ~~**Link recall cards.** The concept graph's links become review cards ("how does Itô's lemma relate to

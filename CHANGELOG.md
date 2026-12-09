@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1 (unreleased)
+
+- **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
+  sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- The rest of "one place for every AI" that needs decisions first (voice in the browser, an MCP hub, pictures from
+  your Gemini key) is written up in docs/ROADMAP.md.
+
 ## 0.10.0 (2026-12-09)
 
 - **Answers show as they're written** on the dashboard's Chat page, with **stop** while the AI works

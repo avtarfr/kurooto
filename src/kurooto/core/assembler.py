@@ -126,9 +126,10 @@ def budget(app: App) -> int:
         return 600 * CHARS_PER_TOKEN
 
 
-def build(app: App, text: str) -> tuple[str, int]:
+def build(app: App, text: str, rows_out: list | None = None) -> tuple[str, int]:
     """What an AI reply to this message is told: (the block, how many remembered items it holds). ("", 0) when the
-    message doesn't refer to anything remembered."""
+    message doesn't refer to anything remembered. rows_out: (0.10.0, jobs.inspect) given a list, the ledger rows that
+    went in are added to it, for the context inspector's "forget"."""
     if not app.settings.get("memory.recall"):
         return "", 0
     from kurooto.mind import forgetting
@@ -157,17 +158,19 @@ def build(app: App, text: str) -> tuple[str, int]:
         if lines:
             parts += [head, *lines] + ([guard] if guard else [])
     forgetting.used(app, used_rows)  # what went into the request is confirmed in use: it fades more slowly
+    if rows_out is not None:
+        rows_out.extend(used_rows)
     return "\n".join(parts), len(lines)
 
 
-def for_request(app: App, job) -> tuple[str, int]:
+def for_request(app: App, job, rows_out: list | None = None) -> tuple[str, int]:
     """(core/jobs.py) The block for one AI request: your own requests only, from the words you wrote (a chat's
     history around them isn't what you asked now). Never stands in the way of the request."""
     if getattr(job, "lane", "you") != "you":
         return "", 0
     text = (job.prompt or "").split("Current request:\n", 1)[-1]
     try:
-        block, n = build(app, text)
+        block, n = build(app, text, rows_out)
         from kurooto.mind.tom import knowledge
 
         hint = knowledge.hint(app, text)  # how well they know what this names (Brain's model of their mind)

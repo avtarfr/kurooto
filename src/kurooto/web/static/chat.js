@@ -57,7 +57,7 @@
   .cp .cmpk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
   .cp{position:relative}.cp .ins{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);overflow:auto;background:var(--panel);border-left:1px solid var(--rule,var(--line));padding:10px 14px;z-index:6}
   .cp .ins .ih{display:flex;justify-content:space-between;align-items:center}.cp .ins pre{white-space:pre-wrap;word-break:break-word;font-size:.85em;max-height:40vh;overflow:auto;background:var(--bg);padding:6px}
-  .cp .ins summary{cursor:pointer;margin:6px 0}
+  .cp .ins summary{cursor:pointer;margin:6px 0}.cp .ins .insitems{margin:4px 0;padding-left:1.2em}.cp .ins .insitems li{margin:3px 0}
   .cp.noart [data-art]{display:none}.cp .art .artb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cp .art pre{max-height:none}
   .cp .art .artf{width:100%;height:70vh;border:1px solid var(--rule,var(--line));background:#fff}
   .cp .in{position:relative}.cp .pk{position:absolute;bottom:100%;left:0;right:0;max-height:16em;overflow:auto;background:var(--panel);border:1px solid var(--rule,var(--line));z-index:5}
@@ -357,7 +357,7 @@
       ${r.receipt ? `<p class="d">${esc(r.receipt)}</p>` : ""}${tries ? `<p class="d">${tries}</p>` : ""}
       ${(r.order || []).length > 1 ? `<p class="d">Would have tried, in order: ${r.order.map(esc).join(" → ")}</p>` : ""}
       ${r.kept ? "" : `<p class="d">Its full context isn't kept any more (only the last 50 requests since Kurooto started are, in memory).</p>`}
-      ${sec("Your message as the AI got it", r.prompt, true)}${sec("Project", P.project)}${sec(`Remembered (${r.recalled || 0} items)`, P.memory)}${sec("Kurooto's own docs", P.selfdoc)}${sec("Scratch folder", P.scratch)}${sec("The whole context", r.context)}
+      ${sec("Your message as the AI got it", r.prompt, true)}${sec("Project", P.project)}${(r.items || []).length ? `<details open><summary>Remembered items <span class="d">${r.items.length}; forget one and no request gets it again</span></summary><ul class="insitems">${r.items.map((i) => `<li><span class="d">${esc(i.kind || "")}</span> ${esc(i.text)} <button data-forgetitem="${esc(String(i.id))}" title="Forget it everywhere (as /memory forget)">forget</button></li>`).join("")}</ul></details>` : ""}${sec(`Remembered (${r.recalled || 0} items, as sent)`, P.memory)}${sec("Kurooto's own docs", P.selfdoc)}${sec("Scratch folder", P.scratch)}${sec("The whole context", r.context)}
       ${(r.tools || []).length ? `<details><summary>Tools <span class="d">${r.tools.length}</span></summary><p>${r.tools.map(esc).join(", ")}</p></details>` : ""}
       ${r.inherit ? "" : `<p class="d">This project doesn't use your global memory.</p>`}</div>`;
   }
@@ -582,6 +582,12 @@
       S.inspect = r; S.art = null; render(); return;
     }
     if (d.closeins) { S.inspect = null; render(); return; }
+    if (d.forgetitem && S.inspect) { // (0.10.0) a remembered item, forgotten so no request gets it again
+      let r; try { r = await S.api("jobs/forget", { id: S.inspect.id, item: d.forgetitem }); } catch { r = null; }
+      say((r && r.message) || "Couldn't forget it.", !(r && r.ok));
+      if (r && r.ok) { S.inspect.items = S.inspect.items.filter((i) => String(i.id) !== d.forgetitem); render(); }
+      return;
+    }
     if (d.editagain) { // (0.10.0) change your message, then ask it again
       const m = S.msgs.find((x) => x.id === d.editagain);
       const v = prompt("Change your message:", (m && m.text) || ""); if (!v || !v.trim() || (m && v.trim() === m.text)) return;

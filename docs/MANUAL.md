@@ -560,8 +560,9 @@ it reads the file. *Undo:* `dashboard.chat_handoff` = `false`.
 **Compare AIs** (0.10.0): **compare** under your message on the Chat page. *Leaves:* the message, to each AI you
 tick. *Undo:* `dashboard.chat_compare` = `false`.
 
-**See what was sent** (0.10.0): **context** under an answer on the Chat page. *Leaves:* nothing (in memory, the
-last 50 requests). *Undo:* `jobs.inspect` = `false`.
+**See what was sent** (0.10.0): **context** under an answer on the Chat page; (0.10.1) **forget** on a remembered
+item in it. *Leaves:* nothing (in memory, the last 50 requests). *Undo:* `jobs.inspect` = `false`; a forgotten item
+is gone like `/memory forget`.
 
 **Prompt picker and artifacts** (0.10.0): `/` in the Chat page's message box offers the prompts `/prompts` lists;
 **open** on a code block shows it beside the chat. *Leaves:* nothing (a prompt goes to your AI only when you send

@@ -408,6 +408,9 @@ them while you work ...]", once, so every brain that works through Kurooto's too
 left when the job ends. `live_steps(jid)` (`jobs.live_steps`) is the last six of `steps`; web/live.py sends it with each
 running job in the body feed, and the AI jobs page (home.js `runningRow`) draws it with the **Add to it** form
 (`POST jobs/nudge`), not redrawn while you type there.
+(0.10.1) `assembler.build(app, text, rows_out)` / `for_request(app, job, rows_out)` add the ledger rows that went in to
+`rows_out`; `_run` keeps them as the sent record's `items` (id, kind, text), and `forget_item(jid, rid)` (`POST
+jobs/forget`) forgets one with `ledger.forget`, only a row that request was sent.
 `for_reply(reply_to, at)` finds the latest job answering a message (the
 Chat page's `chat/inspect?msg=`, web/chat_api.py); `GET jobs/inspect?id=` (web/api.py) gives one by id.
 

@@ -477,7 +477,9 @@ it the page says so.
   answered, its effort and time, each AI it tried, the order it would have tried them in, about how many tokens went
   in (characters / 4, an estimate), and the exact text it got: your message as the AI saw it (with the chat's earlier
   turns), the project's part, the remembered items, Kurooto's own docs, and the whole context, plus the tools it could
-  use. Only the last 50 requests since Kurooto started are kept, in memory, never on disk.
+  use. Only the last 50 requests since Kurooto started are kept, in memory, never on disk. (0.10.1) The remembered
+  items it was sent are listed one by one, each with **forget**: that item is forgotten everywhere (as
+  `/memory forget`), so no later request gets it.
 - **Your prompts** (0.10.0, `dashboard.chat_prompts`, on): `/` and a few letters in an empty message box offers the
   prompts `/prompts` lists (your notes' `prompts` folder and your add-ons'); Enter or Tab puts one in the box with its
   first `<fill this in>` selected.

@@ -232,3 +232,25 @@ def test_an_instruction_added_mid_run_rides_on_the_next_tool_result(env):
     assert app.jobs.live_steps(jid) == []
     app.settings.set("jobs.nudge", False)
     assert Api(app).post("jobs/nudge", {"id": jid, "text": "x"})[0] == 400
+
+
+def test_a_remembered_item_a_request_was_sent_can_be_forgotten_from_the_context_panel(env, monkeypatch):
+    """(0.10.0, jobs.inspect) The recall block's rows are kept with what was sent; "forget" on one forgets that row
+    (as /memory forget), and only for a row that request got."""
+    from kurooto.core import assembler, ledger
+    from kurooto.web.api import Api
+
+    app = env[0]
+    app.settings.set("memory.recall", True)
+    rid = ledger.of(app).add("gist", "We agreed the baseline forcing is F=20.")
+    row = ledger.of(app).get(rid)
+    monkeypatch.setattr(assembler, "pick", lambda app_, text, **kw: [(f"- {row['text']}", row)])
+    used: list = []
+    block, n = assembler.build(app, "what forcing did we agree?", used)
+    assert n == 1 and "F=20" in block and [r["id"] for r in used] == [rid]
+    app.jobs._sent("j1", {"items": [{"id": rid, "kind": "gist", "text": row["text"]}]})
+    api = Api(app)
+    assert api.post("jobs/forget", {"id": "j1", "item": 999})[0] == 400  # not one it was sent
+    code, out = api.post("jobs/forget", {"id": "j1", "item": rid})
+    assert code == 200 and out["message"].startswith("Forgot it")
+    assert ledger.of(app).get(rid) is None and app.jobs.sent["j1"]["items"] == []

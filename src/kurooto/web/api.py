@@ -506,6 +506,11 @@ class Api:
             return 200, prefs.console_edit(self.app, str(b.get("act") or ""), str(b.get("id") or ""))
         if path.startswith("brain/claude-accounts/"):  # the setup page's AI step, Settings → Claude accounts
             return self._claude_accounts_post(path[len("brain/claude-accounts/") :], b)
+        if path == "jobs/forget":  # (0.10.0, jobs.inspect) "forget" on a remembered item in the context panel
+            if self.app.settings.get("jobs.inspect") is False:
+                return 403, {"ok": False, "message": "The context inspector is off (Settings: jobs.inspect)."}
+            ok, note = self.app.jobs.forget_item(str(b.get("id") or ""), b.get("item"))
+            return (200 if ok else 400), {"ok": ok, "message": note}
         if path == "jobs/nudge":  # (0.10.0, jobs.nudge) "add to it" on the AI jobs page: with its next tool result
             ok, note = self.app.jobs.nudge(str(b.get("id") or ""), str(b.get("text") or ""))
             return (200 if ok else 400), {"ok": ok, "message": note}
