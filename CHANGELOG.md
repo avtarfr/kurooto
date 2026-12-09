@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.2 (unreleased)
+## 0.10.2 (2026-12-10)
 
 - **Projects search by meaning.** With Ollama's `nomic-embed-text` on your computer, `search_project` also finds by
   meaning ("updating beliefs" finds the page on the posterior), blended with the keywords. Each piece of a file is
