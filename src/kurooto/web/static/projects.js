@@ -10,23 +10,73 @@
 (function () {
   const S = { body: null, api: null, opts: {}, list: null, slug: "", one: null, note: "", bad: false, busy: false };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const CSS = `.pp{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:14px;min-height:420px}
-  .pp .ls{display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--rule,var(--line));padding-right:10px}
-  .pp .ls button.s{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;padding:6px 8px;border:1px solid transparent;background:none;color:inherit;border-radius:6px;cursor:pointer;font:inherit}
-  .pp .ls button.s.on{background:var(--raised,var(--panel));border-color:var(--rule,var(--line))}
-  .pp .ls .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp .ls .ln{color:var(--dim);font-size:12px}
-  .pp .ls form{display:flex;gap:6px;margin-top:8px}.pp .ls input{flex:1;min-width:0}
-  .pp .dt{min-width:0}.pp h4{margin:16px 0 6px}.pp h4:first-child{margin-top:0}
-  .pp textarea.ins{width:100%;min-height:9em;font:inherit;padding:6px 8px;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));resize:vertical}
-  .pp .row{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid var(--rule,var(--line))}.pp .row:first-of-type{border-top:0}
-  .pp .row .t{flex:1;min-width:0;overflow-wrap:anywhere}.pp .row .d{font-size:12px}.pp .row button{font-size:12px}
-  .pp .drop{border:2px dashed var(--rule,var(--line));border-radius:8px;padding:14px;text-align:center;color:var(--dim);margin:6px 0;cursor:pointer}
-  .pp .drop.over{border-color:var(--accent);color:var(--fg)}.pp input.pick{display:none}
-  .pp .say{min-height:1.3em;font-size:12px;color:var(--dim)}.pp .say.bad{color:var(--bad)}
-  .pp .add{display:flex;gap:6px;margin-top:6px}.pp .add input{flex:1;min-width:0}
-  .pp label.sw{display:flex;gap:8px;align-items:baseline;padding:3px 0}
-  .pp .undo{margin:6px 0}
-  @media (max-width:720px){.pp{grid-template-columns:1fr}.pp .ls{border-right:0}}`;
+  // (0.10.1) The look, shared with the Chat page: Figtree, roomy, tonal cards instead of lines, a project as a home.
+  const CSS = `.pp{--cf:"Figtree",var(--ui,system-ui),sans-serif;--tone:color-mix(in srgb,var(--fg) 4%,var(--bg));--tone2:color-mix(in srgb,var(--fg) 7%,var(--bg));--hov:color-mix(in srgb,var(--fg) 7%,transparent);--soft:color-mix(in srgb,var(--fg) 62%,var(--bg));--edge:color-mix(in srgb,var(--fg) 9%,transparent);
+    display:grid;grid-template-columns:minmax(220px,272px) minmax(0,1fr);gap:16px;min-height:460px;font-family:var(--cf);font-size:15px;line-height:1.55;color:var(--fg)}
+  body[data-design] .pp,body[data-design] .pp *{font-variant-numeric:normal!important}
+  .pp button,.pp input,.pp textarea{font-family:var(--cf)}
+  .pp .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .pp :focus-visible{outline:2px solid color-mix(in srgb,var(--accent-text) 80%,transparent);outline-offset:2px}
+  .pp .ls{display:flex;flex-direction:column;gap:2px;background:var(--tone);border-radius:20px;padding:12px 10px;align-self:start;position:sticky;top:0}
+  .pp .ls form{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;margin-bottom:8px;border-radius:14px;background:var(--tone2)}
+  .pp .ls form .ic{color:var(--soft)}
+  .pp .ls input{flex:1;min-width:0;margin:0;padding:7px 0;border:0;outline:0;background:none;color:var(--fg);font-size:14.5px}.pp .ls input::placeholder{color:var(--soft)}
+  .pp .ls form button{padding:6px 12px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-contrast);font-size:13px;font-weight:600;cursor:pointer}
+  .pp .ls .lbl{font-size:12px;font-weight:600;color:var(--soft);padding:8px 12px 4px}
+  .pp .ls button.s{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px 12px;border:0;background:none;color:inherit;border-radius:12px;cursor:pointer;transition:background-color .15s}
+  .pp .ls button.s:hover{background:var(--hov)}.pp .ls button.s.on{background:var(--tone2)}
+  .pp .ls .fo{color:var(--accent-text)}.pp .ls .tx{display:flex;flex-direction:column;min-width:0}
+  .pp .ls .nm{font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp .ls .ln{color:var(--soft);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pp .dt{min-width:0;max-width:62rem;margin:0 auto;padding:6px 8px 40px}
+  .pp .hero{display:flex;flex-direction:column;gap:10px;padding:18px 4px 22px}
+  .pp .hero h2{color:var(--fg);margin:0;font-size:clamp(26px,2.6vw,32px);font-weight:650;letter-spacing:-.02em;text-transform:none;font-family:var(--cf)}
+  .pp .facts{display:flex;flex-wrap:wrap;gap:8px}.pp .facts span{font-size:12.5px;color:var(--soft);background:var(--tone);border-radius:999px;padding:4px 11px}
+  .pp .start{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:16px 20px;border:1px solid var(--edge);border-radius:22px;background:var(--panel);color:var(--soft);font-size:16px;text-align:left;cursor:pointer;box-shadow:0 18px 40px -26px rgba(0,0,0,.7);transition:border-color .2s,color .2s}
+  .pp .start:hover{border-color:color-mix(in srgb,var(--accent-text) 40%,transparent);color:var(--fg)}
+  .pp .start .plus{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-contrast)}
+  .pp .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+  .pp .pcard{background:var(--tone);border-radius:22px;padding:18px 20px}
+  .pp .pcard.wide{grid-column:1/-1}
+  .pp .ch{display:flex;align-items:center;gap:10px;margin:0 0 4px}.pp .ch .ic{color:var(--accent-text)}
+  .pp .pcard h3{color:var(--fg);margin:0;font-size:15.5px;font-weight:600;text-transform:none;letter-spacing:0;font-family:var(--cf)}
+  .pp .pcard .help{margin:0 0 12px;color:var(--soft);font-size:13.5px}.pp .pcard .help code{font-family:var(--code,var(--mono));font-size:12px}
+  .pp .d{color:var(--soft)}
+  .pp textarea.ins{display:block;width:100%;box-sizing:border-box;min-height:10em;margin:0;padding:12px 14px;border:0;border-radius:14px;background:var(--panel);color:var(--fg);font-size:15px;line-height:1.6;resize:vertical;outline:0}
+  .pp textarea.ins:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent-text) 35%,transparent)}
+  .pp .prow{display:flex;gap:12px;align-items:center;padding:10px 4px;border-radius:12px}.pp .prow+.row{border-top:1px solid var(--edge)}
+  .pp .prow .t{flex:1;min-width:0;overflow-wrap:anywhere}.pp .prow .t b{font-weight:500}.pp .prow .t .d{font-size:12.5px}
+  .pp .prow .ico{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:var(--panel);color:var(--soft)}
+  .pp .prow a{color:var(--fg);text-decoration:none;font-weight:500}.pp .prow a:hover{text-decoration:underline;text-underline-offset:3px}
+  .pp .pill,.pp .prow button{padding:6px 12px;border:0;border-radius:999px;background:var(--tone2);color:var(--fg);font-size:12.5px;cursor:pointer;white-space:nowrap;transition:background-color .15s}
+  .pp .pill:hover,.pp .prow button:hover{background:color-mix(in srgb,var(--fg) 12%,var(--bg))}
+  .pp .pill.primary{background:var(--accent);color:var(--accent-contrast);font-weight:600;padding:8px 16px;font-size:13.5px}
+  .pp .acts{display:flex;justify-content:flex-end;margin-top:10px}
+  .pp .drop{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 2px;padding:18px;border:1.5px dashed color-mix(in srgb,var(--fg) 18%,transparent);border-radius:16px;text-align:center;color:var(--soft);font-size:13.5px;cursor:pointer;transition:border-color .15s,background-color .15s}
+  .pp .drop:hover,.pp .drop.over{border-color:var(--accent-text);background:var(--hov);color:var(--fg)}.pp input.pick{display:none}
+  .pp .add{display:flex;align-items:center;gap:8px;margin-top:12px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--panel)}
+  .pp .add input{flex:1;min-width:0;margin:0;padding:8px 0;border:0;outline:0;background:none;color:var(--fg);font-size:14px}.pp .add input::placeholder{color:var(--soft)}
+  .pp label.sw{display:flex;gap:14px;align-items:flex-start;padding:10px 4px;cursor:pointer}.pp label.sw+label.sw{border-top:1px solid var(--edge)}
+  .pp label.sw input{appearance:none;-webkit-appearance:none;flex:none;width:38px;height:22px;margin:1px 0 0;border-radius:999px;background:var(--tone2);position:relative;cursor:pointer;transition:background-color .2s}
+  .pp label.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--fg);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+  .pp label.sw input:checked{background:var(--accent)}.pp label.sw input:checked::after{transform:translateX(16px);background:var(--accent-contrast)}
+  .pp label.sw input:disabled{opacity:.4}
+  .pp .undo{margin:6px 0;font-size:13px}.pp .undo button{margin-left:6px}
+  .pp .gone{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding:14px 20px;border-radius:18px;border:1px solid var(--edge);font-size:13.5px;color:var(--soft)}
+  .pp .gone button{border:0;background:none;color:var(--bad);font-size:13.5px;cursor:pointer;padding:6px 10px;border-radius:10px}.pp .gone button:hover{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+  .pp .say{min-height:1.4em;font-size:13px;color:var(--soft);text-align:center;padding:8px 0}.pp .say.bad{color:var(--bad)}
+  .pp .none{padding:40px 8px;text-align:center}.pp .none h2{color:var(--fg);margin:0 0 8px;font-size:26px;font-weight:600;text-transform:none;font-family:var(--cf)}.pp .none p{color:var(--soft);margin:0}
+  @media (prefers-reduced-motion:reduce){.pp *{transition:none!important}}
+  @media (max-width:760px){.pp{grid-template-columns:1fr}.pp .ls{position:static}.pp .gone{flex-direction:column;align-items:flex-start}}`;
+  const ICONS = {
+    folder: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', chat: '<path d="M5 18.5V7a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 7v6a2.5 2.5 0 0 1-2.5 2.5H9z"/>',
+    note: '<path d="M7 3.5h7.5L19 8v12.5H7A2 2 0 0 1 5 18.5V5.5a2 2 0 0 1 2-2zM14.5 3.5V8H19M9 12.5h6M9 16h4"/>',
+    file: '<path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M13.5 3v5.5H19"/>',
+    up: '<path d="M12 16V4M7 8.5 12 4l5 4.5M5 20h14"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    mem: '<path d="M12 4.5a4 4 0 0 0-4 4 3.5 3.5 0 0 0-2 6.3A3.5 3.5 0 0 0 12 19.5a3.5 3.5 0 0 0 6-4.7 3.5 3.5 0 0 0-2-6.3 4 4 0 0 0-4-4zM12 4.5v15"/>',
+    sw: '<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',
+  };
+  const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
   const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n || 0} B`);
   const ago = (t) => { const d = Math.max(0, Date.now() / 1000 - t); return d < 3600 ? `${Math.round(d / 60)} min ago` : d < 86400 ? `${Math.round(d / 3600)} h ago` : `${Math.round(d / 86400)} d ago`; };
   const say = (text, bad) => { S.note = text || ""; S.bad = !!bad; const el = S.body && S.body.querySelector(".pp .say"); if (el) { el.textContent = S.note; el.classList.toggle("bad", S.bad); } };
@@ -63,32 +113,33 @@
   function listHtml() {
     const rows = S.list.projects.map((p) => {
       const bits = [p.instructions ? "instructions" : "", p.files ? `${p.files} file${p.files === 1 ? "" : "s"}` : "", p.memory ? `${p.memory} kept` : ""].filter(Boolean).join(" · ");
-      return `<button class="s${p.slug === S.slug ? " on" : ""}" data-open="${esc(p.slug)}"><span class="nm">${esc(p.title)}</span><span class="ln">${esc(bits || (p.folder ? "repository" : "empty"))}</span></button>`;
+      return `<button class="s${p.slug === S.slug ? " on" : ""}" data-open="${esc(p.slug)}"><span class="fo">${icon("folder")}</span><span class="tx"><span class="nm">${esc(p.title)}</span><span class="ln">${esc(bits || (p.folder ? "repository" : "empty"))}</span></span></button>`;
     }).join("");
-    return `<nav class="ls" aria-label="projects">${rows || '<p class="d">No projects yet.</p>'}<form data-new="1"><input name="name" placeholder="New project" maxlength="60" aria-label="New project's name" autocomplete="off"><button type="submit">Make</button></form></nav>`;
+    return `<nav class="ls" aria-label="projects"><form data-new="1">${icon("plus")}<input name="name" placeholder="New project" maxlength="60" aria-label="New project's name" autocomplete="off"><button type="submit">Make</button></form>${rows ? `<div class="lbl">Projects</div>${rows}` : '<p class="d" style="padding:8px 12px">No projects yet.</p>'}</nav>`;
   }
   function detailHtml() {
     const p = S.one;
-    if (!p) return `<div class="dt"><p class="d">${S.list.projects.length ? "Pick a project." : "Make a project: a place with its own instructions, files and memory, and its own chats."}</p></div>`;
+    if (!p) return `<div class="dt"><div class="none"><h2>${S.list.projects.length ? "Pick a project" : "Your first project"}</h2><p>A project is a place with its own instructions, files and memory, and its own chats. Name one on the left to start.</p></div></div>`;
     const a = S.list.attach || {};
-    const files = p.files.map((f) => `<div class="row"><span class="t"><b>${esc(f.name)}</b> <span class="d">${size(f.size)} · ${f.where === "notes" ? "in your notes" : "files folder, this computer only"}${f.pinned ? " · pinned" : ""}${f.sensitive ? " · looks sensitive: not in the AI's request by itself" : ""}</span>${f.summary ? `<br><span class="d">${esc(f.summary)}</span>` : ""}</span><button data-pin="${esc(f.name)}" data-on="${f.pinned ? "" : "1"}">${f.pinned ? "unpin" : "pin"}</button><button data-rm="${esc(f.name)}">remove</button></div>`).join("");
-    const links = p.links.map((l) => `<div class="row"><span class="t"><b>${esc(l.label)}/</b> <span class="d">${esc(l.path)} (read in place, never copied)</span></span><button data-unlink="${esc(l.path)}">unlink</button></div>`).join("");
-    const mem = p.memory_on ? (p.locked ? '<p class="d">Its key can\'t be read yet (a keychain still locked).</p>' : p.memory.map((m) => `<div class="row"><span class="t">${esc(m.text)} <span class="d">${m.via === "you" ? "you added it" : "kept by the AI"}, ${ago(m.at)}</span></span><button data-medit="${m.id}">edit</button><button data-mforget="${m.id}">forget</button></div>`).join("") || '<p class="d">Nothing kept yet.</p>') : '<p class="d">Project memory is off (Settings: projects.memory.on).</p>';
-    const chats = p.chats.map((c) => `<div class="row"><span class="t"><a href="#" data-chat="${esc(c.id)}">${esc(c.title)}</a> <span class="d">${ago(c.updated)}</span></span></div>`).join("");
-    const trash = p.trash.map((t) => `<div class="undo d">${esc(t.name)} was removed. <button data-restore="${esc(t.id)}">Put it back</button></div>`).join("");
-    return `<div class="dt"><h4>${esc(p.title)}${p.folder ? ` <span class="d">repository: ${esc(p.folder)}</span>` : ""}</h4>
-      <h4>Instructions</h4><p class="d">Its system prompt, in <code>${esc(p.instructions_file)}</code> in your notes (edit it there too). The first ${p.instructions_cap.toLocaleString()} characters go with every request in this project.</p>
-      <textarea class="ins" aria-label="Instructions" placeholder="e.g. Answer in LaTeX. Cite from refs.bib. Be terse.">${esc(p.instructions)}</textarea><div class="add"><button class="primary" data-save="1">Save instructions</button></div>
-      <h4>Files</h4>${files || '<p class="d">No files yet.</p>'}${trash}
-      ${a.on ? `<div class="drop" data-drop="1" tabindex="0" role="button">Drop files here, or click to pick. Text files go into your notes (up to the size limit), the rest stays in your files folder.</div><input type="file" class="pick" multiple hidden>` : '<p class="d">Attaching files on the dashboard is off (Settings: dashboard.chat_attach).</p>'}
-      <h4>Linked folders</h4>${links || '<p class="d">None. A link reads a folder in place, e.g. a course\'s sources.</p>'}
-      <form class="add" data-link="1"><input name="path" placeholder="a folder in your notes or files folder, e.g. sources/bayesian-statistics" aria-label="Folder to link"><button type="submit">Link</button></form>
-      <h4>Memory</h4>${mem}${p.memory_on ? '<form class="add" data-madd="1"><input name="text" placeholder="Add a line for this project" maxlength="300" aria-label="A line to keep"><button type="submit">Keep</button></form>' : ""}
-      <h4>Chats</h4>${chats || '<p class="d">No chat in this project yet.</p>'}${S.list.chats ? '<div class="add"><button data-chat-new="1">New chat here</button></div>' : '<p class="d">Chats in a project are the phone app\'s chats: turn on Phone calls to use them here.</p>'}
-      <h4>Switches</h4>
-      <label class="sw"><input type="checkbox" data-set="inherit_global"${p.settings.inherit_global ? " checked" : ""}> Also give its chats everything Kurooto tells your AI (your profile, how you like to be helped, what it remembers). Off: only its own instructions, memory and files.</label>
-      <label class="sw"><input type="checkbox" data-set="memory_auto"${p.settings.memory_auto ? " checked" : ""}${p.memory_on ? "" : " disabled"}> The AI may keep lines for this project by itself (each shown under its reply, with Undo; never health, money or passwords).</label>
-      <h4>Remove</h4><p class="d">Its files in the files folder go to a trash for 30 days; its memory is forgotten; your notes are left as they are.</p><button data-del="1">Remove this project…</button></div>`;
+    const files = p.files.map((f) => `<div class="prow"><span class="ico">${icon(f.where === "notes" ? "note" : "file")}</span><span class="t"><b>${esc(f.name)}</b><br><span class="d">${size(f.size)} · ${f.where === "notes" ? "in your notes" : "files folder, this computer only"}${f.pinned ? " · pinned" : ""}${f.sensitive ? " · looks sensitive: not in the AI's request by itself" : ""}${f.summary ? ` · ${esc(f.summary)}` : ""}</span></span><button data-pin="${esc(f.name)}" data-on="${f.pinned ? "" : "1"}">${f.pinned ? "Unpin" : "Pin"}</button><button data-rm="${esc(f.name)}">Remove</button></div>`).join("");
+    const links = p.links.map((l) => `<div class="prow"><span class="ico">${icon("folder")}</span><span class="t"><b>${esc(l.label)}/</b><br><span class="d">${esc(l.path)} · read in place, never copied</span></span><button data-unlink="${esc(l.path)}">Unlink</button></div>`).join("");
+    const mem = p.memory_on ? (p.locked ? '<p class="d">Its key can\'t be read yet (a keychain still locked).</p>' : p.memory.map((m) => `<div class="prow"><span class="t">${esc(m.text)}<br><span class="d">${m.via === "you" ? "you added it" : "kept by the AI"}, ${ago(m.at)}</span></span><button data-medit="${m.id}">Edit</button><button data-mforget="${m.id}">Forget</button></div>`).join("") || '<p class="d">Nothing kept yet. Lines kept here go with every request in this project.</p>') : '<p class="d">Project memory is off (Settings: projects.memory.on).</p>';
+    const chats = p.chats.map((c) => `<div class="prow"><span class="ico">${icon("chat")}</span><span class="t"><a href="#" data-chat="${esc(c.id)}">${esc(c.title)}</a><br><span class="d">${ago(c.updated)}</span></span></div>`).join("");
+    const trash = p.trash.map((t) => `<div class="undo d">${esc(t.name)} was removed. <button class="pill" data-restore="${esc(t.id)}">Put it back</button></div>`).join("");
+    const facts = [p.folder ? `repository: ${p.folder}` : "", `${p.files.length} file${p.files.length === 1 ? "" : "s"}`, p.memory_on && !p.locked ? `${p.memory.length} kept` : "", `${p.chats.length} chat${p.chats.length === 1 ? "" : "s"}`].filter(Boolean);
+    const card = (cls, ic, title, help, body) => `<div class="pcard${cls ? ` ${cls}` : ""}" role="group" aria-label="${title}"><div class="ch">${icon(ic)}<h3>${title}</h3></div>${help ? `<p class="help">${help}</p>` : ""}${body}</div>`;
+    return `<div class="dt"><div class="hero"><h2>${esc(p.title)}</h2><div class="facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</div>
+      ${S.list.chats ? `<button class="start" data-chat-new="1"><span class="plus">${icon("plus")}</span>New chat in ${esc(p.title)}</button>` : '<p class="d">Chats in a project are the phone app\'s chats: turn on Phone calls to use them here.</p>'}</div>
+      <div class="pgrid">
+      ${card("wide", "chat", "Chats", "", chats || '<p class="d">No chat in this project yet.</p>')}
+      ${card("", "note", "Instructions", `Its system prompt, kept in <code>${esc(p.instructions_file)}</code> in your notes. The first ${p.instructions_cap.toLocaleString()} characters go with every request here.`, `<textarea class="ins" aria-label="Instructions" placeholder="e.g. Answer in LaTeX. Cite from refs.bib. Be terse.">${esc(p.instructions)}</textarea><div class="acts"><button class="pill primary" data-save="1">Save instructions</button></div>`)}
+      ${card("", "file", "Files", "Text files go into your notes; PDFs and big files stay in your files folder, on this computer.", `${files}${trash}${a.on ? `<div class="drop" data-drop="1" tabindex="0" role="button">${icon("up")}<span>Drop files here, or click to pick</span></div><input type="file" class="pick" multiple hidden>` : '<p class="d">Attaching files on the dashboard is off (Settings: dashboard.chat_attach).</p>'}`)}
+      ${card("", "mem", "Memory", "What was kept for this project: never in your notes, never synced.", `${mem}${p.memory_on ? '<form class="add" data-madd="1"><input name="text" placeholder="Add a line for this project" maxlength="300" aria-label="A line to keep"><button class="pill" type="submit">Keep</button></form>' : ""}`)}
+      ${card("", "link", "Linked folders", "Folders read in place, e.g. a course's sources.", `${links || '<p class="d">None linked yet.</p>'}<form class="add" data-link="1"><input name="path" placeholder="A folder, e.g. sources/bayesian-statistics" aria-label="Folder to link"><button class="pill" type="submit">Link</button></form>`)}
+      ${card("wide", "sw", "How its chats work", "", `<label class="sw"><input type="checkbox" data-set="inherit_global"${p.settings.inherit_global ? " checked" : ""}><span>Also give its chats everything Kurooto tells your AI (your profile, how you like to be helped, what it remembers). <span class="d">Off: only its own instructions, memory and files.</span></span></label>
+      <label class="sw"><input type="checkbox" data-set="memory_auto"${p.settings.memory_auto ? " checked" : ""}${p.memory_on ? "" : " disabled"}><span>The AI may keep lines for this project by itself. <span class="d">Each is shown under its reply, with Undo; never health, money or passwords.</span></span></label>`)}
+      </div>
+      <div class="gone"><span>Removing it sends its files in the files folder to a trash for 30 days and forgets its memory; your notes stay as they are.</span><button data-del="1">Remove this project…</button></div></div>`;
   }
   function render() {
     if (!S.body || !S.body.isConnected || !S.list) return;

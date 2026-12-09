@@ -636,6 +636,12 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   `HANDOFF` profile from that program's agent profile (`key`): `--add-dir` the folder, then `-i <prompt>` for agy or
   the prompt as Claude Code's argument, replacing the last such tab; the page sets `TERM.shown` and opens Terminals
   (mount option `openTerm`).
+  (0.10.1) The look (chat.js `CSS`, projects.js `CSS`): Figtree (fonts/, `@font-face` in home-new.css), tokens on
+  `.cp` / `.pp` derived from the theme (`--tone`, `--tone2`, `--hov`, `--soft`, `--edge`, `--bub`), icons drawn inline
+  (`ICONS`, `icon()`), the reading column as `--col` padding so the scrollbar stays at the edge. Watch the dashboard's
+  globals: style.css hides every `<section>` (use divs), turns `.row` into a column under 520 px (`.cbar`, `.prow`), and
+  home-new.css sets `.log` inside `#ov-body` monospace with an id selector (`font-family` here is `!important`).
+  `parts(text)` splits an answer's `[AI · effort]` header and run receipt into `.lab` / `.rc` for display only.
   (0.10.1) The AI jobs page (home.js) fetches `GET usage?days=1` (web/tools_api.py: `rows`, `quota` = core/quota.py
   `report()`, and `limited` = providers/fallback.py `cooling` for each of `providers.choices`) at most once a minute
   (`USAGE`) for its "Usage and limits today" table.

@@ -459,6 +459,14 @@ it the page says so.
   app); **rename**, **pin** and **delete** are at the top of an open chat. (0.10.0) A chat in a [project](projects.md)
   shows its project's name under its last line and at the top, where a list picks or changes its project; the list
   next to **+ new chat** picks the project a new chat starts in.
+- (0.10.1) **How it looks**: the chats on the left (New chat, the project new chats start in, Search, your chats);
+  the open chat in a centred column, your messages in soft bubbles on the right and Kurooto's as plain text beside its
+  moss circle, with what it used ("Ollama on this computer · high") above and its run receipt below as quiet lines.
+  Under a message, hover (or tap, on a touch screen) for its icons: copy, reply, ask again, edit, compare, what was sent,
+  branch. The ⋯ at the top right holds call, continue in a terminal, export, save as PDF, keep in your files, rename,
+  pin, archive and delete. The box at the foot grows as you write; its + attaches files, its lists pick the chat's AI,
+  effort and model, and the round button sends (Enter) or, while the AI works on this chat, stops it. An empty chat
+  shows a few of your prompts to start from.
 - **The open chat**, newest at the bottom: your messages on the right, Kurooto's on the left with their title, their
   buttons (a tap does exactly what a tap in the app does, so a question settles everywhere), Why? and Less of this
   where the app shows them, files as links (a file from Kurooto opens from your call line, as on the phone; one you

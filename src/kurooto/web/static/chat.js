@@ -11,70 +11,182 @@
 (function () {
   const S = { body: null, api: null, opts: {}, list: null, sid: "main", msgs: [], reply: null, note: "", busy: false, timer: 0, readAt: "", files: [], newProject: "", find: "", hits: null, showArchived: false, flash: "", streams: {}, jobs: {} };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  // .cp .log undoes style.css's .log (a 180 px box): the messages fill the page, the box to write in at its foot
-  const CSS = `.cp{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:14px;height:100%;min-height:420px}
-  body:not(.dense) .cp{height:72vh}
-  .cp .ss{display:flex;flex-direction:column;gap:2px;overflow:auto;border-right:1px solid var(--rule,var(--line));padding-right:10px}
-  .cp .ss button.s{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;padding:6px 8px;border:1px solid transparent;background:none;color:inherit;border-radius:6px;cursor:pointer;font:inherit}
-  .cp .ss button.s.on{background:var(--raised,var(--panel));border-color:var(--rule,var(--line))}
-  .cp .ss .top{display:flex;gap:6px;align-items:baseline}.cp .ss .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-  .cp .ss .ln{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cp .ss .un{background:var(--accent);color:var(--accent-contrast);border-radius:9px;padding:0 6px;font-size:11px;font-weight:600}
-  .cp .ss .wk{color:var(--accent-text);font-size:11px}.cp .ss .new{margin-top:6px}
-  .cp .ss select.np,.cp .hd select.pj,.cp .hd select.br{font:inherit;font-size:12px;max-width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));border-radius:6px;padding:3px 4px}
-  .cp .th{display:flex;flex-direction:column;min-width:0;min-height:0}
-  .cp .hd{display:flex;gap:8px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--rule,var(--line))}
-  .cp .hd b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp .hd .d{font-size:12px}
-  .cp .wt{border:1px solid var(--rule,var(--line));border-radius:8px;padding:6px 10px;margin:8px 0 0;max-height:34%;overflow:auto}
-  .cp .wt h4{margin:0 0 4px}.cp .wi{padding:6px 0;border-top:1px solid var(--rule,var(--line))}.cp .wi:first-of-type{border-top:0}
-  .cp .wi .tx{white-space:pre-wrap;overflow-wrap:anywhere}
-  .cp .log{flex:1;overflow:auto;padding:10px 2px;display:flex;flex-direction:column;gap:8px;min-height:0;max-height:none;margin:0}
-  .cp .day{align-self:center;color:var(--dim);font-size:11px;margin:6px 0 0}
-  .cp .m{max-width:78%;align-self:flex-start;background:var(--raised,var(--panel));border:1px solid var(--rule,var(--line));border-radius:10px;padding:7px 10px}
-  .cp .m.you{align-self:flex-end;background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
-  .cp .m .tt{font-weight:600;margin-bottom:2px}.cp .m .tx{white-space:pre-wrap;overflow-wrap:anywhere}
-  .cp .m .tx code{font-family:var(--code,var(--mono));font-size:.92em;background:color-mix(in srgb,var(--fg) 8%,transparent);padding:0 3px;border-radius:3px}
-  .cp .m .q{border-left:2px solid var(--lav);padding-left:6px;color:var(--dim);font-size:12px;margin-bottom:4px;white-space:pre-wrap;overflow-wrap:anywhere}
-  .cp .m .meta{color:var(--dim);font-size:11px;margin-top:3px;display:flex;gap:8px;align-items:center}
-  .cp .m .meta button{border:0;background:none;color:var(--dim);padding:0;font-size:11px;cursor:pointer;text-decoration:underline}
-  .cp .m .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cp .m .bt a{padding:5px 12px;border:1px solid var(--rule,var(--line));border-radius:6px;font-size:13px}
-  .cp .m .fl{margin-top:4px}.cp .m.gone .tx{color:var(--dim);font-style:italic}
-  .cp .in{border-top:1px solid var(--rule,var(--line));padding-top:8px}
-  .cp .in .re{font-size:12px;color:var(--dim);margin-bottom:4px;display:flex;gap:8px}.cp .in .re span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cp .in form{display:flex;gap:8px;align-items:flex-end}.cp .in textarea{flex:1;resize:none;min-height:2.4em;max-height:9em;font:inherit;padding:6px 8px;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line))}
-  .cp .say{min-height:1.3em;font-size:12px;color:var(--dim)}.cp .say.bad{color:var(--bad)}
-  .cp .in .clip{display:flex;align-items:center;justify-content:center;padding:6px 8px;background:none;border:1px solid var(--rule,var(--line));border-radius:6px;color:var(--dim);cursor:pointer}.cp .in .clip:hover{color:var(--fg)}
-  .cp .at{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-  .cp .at .ch{display:flex;align-items:center;gap:6px;max-width:260px;padding:3px 2px 3px 3px;border:1px solid var(--rule,var(--line));border-radius:8px;background:var(--raised,var(--panel));font-size:12px}
-  .cp .at img,.cp .at .ic{width:40px;height:40px;object-fit:cover;border-radius:5px;flex:none}
-  .cp .at .ic{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--dim);font-size:10px;text-transform:uppercase;overflow:hidden}
-  .cp .at .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cp .at button{border:0;background:none;color:var(--dim);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px}.cp .at button:hover{color:var(--fg)}
-  .cp.drop .th{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px}.cp input.pick{display:none}
+  // (0.10.1) The look: a calm room for one conversation. Figtree (fonts/, OFL), roomy type, tonal surfaces from the
+  // theme instead of lines, the talk in a centred reading column, your words in soft bubbles and Kurooto's as plain
+  // prose beside its moss circle; the AI's settings ride in the composer and the rest folds into one menu.
+  // .cp .log also undoes style.css's .log (a 180 px box in 12 px monospace): the messages fill the page.
+  const CSS = `.cp{--cf:"Figtree",var(--ui,system-ui),sans-serif;--col:46rem;--tone:color-mix(in srgb,var(--fg) 4%,var(--bg));--tone2:color-mix(in srgb,var(--fg) 7%,var(--bg));--hov:color-mix(in srgb,var(--fg) 7%,transparent);--soft:color-mix(in srgb,var(--fg) 62%,var(--bg));--edge:color-mix(in srgb,var(--fg) 9%,transparent);--bub:color-mix(in srgb,var(--accent) 17%,var(--panel));--lift:0 18px 40px -22px rgba(0,0,0,.65),0 2px 6px -2px rgba(0,0,0,.25);--ez:cubic-bezier(.23,1,.32,1);
+    display:grid;grid-template-columns:minmax(220px,272px) minmax(0,1fr);gap:16px;height:100%;min-height:460px;font-family:var(--cf);font-size:15px;line-height:1.55;color:var(--fg);position:relative}
+  body:not(.dense) .cp{height:calc(100vh - 132px)}
+  body[data-design] .cp,body[data-design] .cp *{font-variant-numeric:normal!important}
+  .cp button,.cp input,.cp select,.cp textarea{font-family:var(--cf)}
+  .cp .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .cp :focus-visible{outline:2px solid color-mix(in srgb,var(--accent-text) 80%,transparent);outline-offset:2px}
+  .cp *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 16%,transparent) transparent}
+  .cp ::-webkit-scrollbar{width:10px;height:10px}.cp ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 16%,transparent);border-radius:10px;border:3px solid transparent;background-clip:content-box}
+  .cp .ib{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:10px;background:none;color:var(--soft);cursor:pointer;transition:background-color .15s,color .15s}
+  .cp .ib:hover{background:var(--hov);color:var(--fg)}.cp .ib:active{transform:scale(.94)}
+  /* the side: new chat, search, your chats */
+  .cp .ss{display:flex;flex-direction:column;gap:2px;overflow:auto;background:var(--tone);border-radius:20px;padding:12px 10px}
+  .cp .ss .newc{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:6px;border:0;border-radius:14px;background:var(--tone2);color:var(--fg);font-size:14.5px;font-weight:600;cursor:pointer;transition:background-color .15s}
+  .cp .ss .newc:hover{background:color-mix(in srgb,var(--fg) 11%,var(--bg))}
+  .cp .ss .fdw{display:flex;align-items:center;gap:8px;padding:0 12px;margin:2px 0 8px;border-radius:12px;color:var(--soft);transition:background-color .15s}
+  .cp .ss .fdw:focus-within,.cp .ss .fdw:hover{background:var(--hov)}
+  .cp .ss input.fd{flex:1;min-width:0;margin:0;padding:9px 0;font-size:14px;background:none;border:0;outline:0;color:var(--fg)}
+  .cp .ss input.fd::placeholder{color:var(--soft)}
+  .cp .ss .lbl{font-size:12px;font-weight:600;color:var(--soft);padding:10px 12px 4px}
+  .cp .ss button.s{display:flex;flex-direction:column;align-items:stretch;gap:1px;text-align:left;width:100%;padding:9px 12px;border:0;background:none;color:inherit;border-radius:12px;cursor:pointer;transition:background-color .15s}
+  .cp .ss button.s:hover{background:var(--hov)}.cp .ss button.s.on{background:var(--tone2)}
+  .cp .ss .top{display:flex;gap:8px;align-items:center}.cp .ss .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:500}
+  .cp .ss .ln{color:var(--soft);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cp .ss .un{background:var(--accent);color:var(--accent-contrast);border-radius:999px;min-width:20px;padding:1px 7px;font-size:11.5px;font-weight:700;text-align:center}
+  .cp .ss .wk{width:8px;height:8px;border-radius:50%;background:var(--accent-text);font-size:0;animation:cpbreathe 1.4s ease-in-out infinite}
+  .cp .ss .arch{margin-top:auto;padding:9px 12px;border:0;border-radius:12px;background:none;color:var(--soft);text-align:left;font-size:13px;cursor:pointer}.cp .ss .arch:hover{background:var(--hov);color:var(--fg)}
+  .cp .ss select.np{margin:0 0 6px;max-width:100%}
+  .cp select.np,.cp select.pj,.cp select.br{appearance:none;-webkit-appearance:none;font-size:13px;line-height:1.2;max-width:100%;padding:6px 28px 6px 12px;border:0;border-radius:999px;color:var(--fg);cursor:pointer;background:var(--tone2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/12px}
+  .cp select.br:hover,.cp select.pj:hover,.cp select.np:hover{background-color:color-mix(in srgb,var(--fg) 11%,var(--bg))}
+  .cp .ss .hit .ln{white-space:normal}
+  /* the conversation */
+  .cp .th{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+  .cp .hd{display:flex;gap:10px;align-items:center;min-height:48px;padding:2px 4px 2px 8px}
+  .cp .hd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .cp .hd .sp{flex:1}
+  .cp .hd .chip{font-size:12.5px;color:var(--soft);background:var(--tone);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .cp details.more{position:relative}.cp details.more>summary{list-style:none}.cp details.more>summary::-webkit-details-marker{display:none}
+  .cp details.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;min-width:236px;padding:6px;border-radius:16px;background:var(--panel);box-shadow:var(--lift);border:1px solid var(--edge);display:flex;flex-direction:column;animation:cpin .16s var(--ez)}
+  .cp details.more .menu button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--fg);font-size:14px;text-align:left;cursor:pointer}
+  .cp details.more .menu button:hover{background:var(--hov)}.cp details.more .menu button .ic{color:var(--soft)}
+  .cp details.more .menu .bad{color:var(--bad)}.cp details.more .menu .bad .ic{color:var(--bad)}
+  .cp details.more .menu hr{border:0;border-top:1px solid var(--edge);margin:5px 8px}
+  .cp .log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:26px;min-height:0;max-height:none;margin:0;padding:18px max(20px,calc((100% - var(--col))/2)) 28px;font:inherit;color:var(--fg);white-space:normal}
+  body .cp div.log{font-size:inherit;line-height:inherit;font-family:var(--cf)!important;letter-spacing:normal;color:var(--fg)} /* home-new.css sets .log in #ov-body monospace (an id outranks any class here) */
+  .cp .day{align-self:center;color:var(--soft);font-size:12px;font-weight:500;margin:4px 0 -10px}
+  .cp .m{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:14px;align-items:start}
+  .cp .m:not(.you)::before{content:"";grid-row:1/span 12;width:26px;height:26px;margin-top:1px;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--accent-text),var(--accent) 62%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.18)}
+  .cp .m:not(.you)>*{grid-column:2}
+  .cp .m.you{display:flex;flex-direction:column;align-items:flex-end;align-self:flex-end;max-width:min(82%,36rem)}
+  .cp .m.you>.tx{background:var(--bub);border-radius:22px 22px 6px 22px;padding:10px 16px}
+  .cp .m .tx{font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+  .cp .m .tt{font-weight:600;font-size:15px;margin-bottom:2px}
+  .cp .m .lab{font-size:12.5px;font-weight:600;color:var(--soft);margin:3px 0 4px}
+  .cp .m .rc{font-size:12.5px;color:var(--soft);margin-top:10px}
+  .cp .m.ack .tx{color:var(--soft);font-size:14.5px}.cp .m.ack::before{transform:scale(.7);opacity:.7}
+  .cp .m .tx code{font-family:var(--code,var(--mono));font-size:.86em;background:color-mix(in srgb,var(--fg) 9%,transparent);padding:1px 5px;border-radius:6px}
+  .cp .m .q{background:var(--tone);border-radius:12px;padding:6px 12px;color:var(--soft);font-size:13px;margin-bottom:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .cp .m .meta{display:flex;gap:2px;align-items:center;margin-top:4px;min-height:32px;color:var(--soft);font-size:12px;opacity:0;transition:opacity .18s}
+  .cp .m:hover .meta,.cp .m:focus-within .meta,.cp .m:last-child .meta{opacity:1}
+  @media (hover:none){.cp .m .meta{opacity:1}}
+  .cp .m .meta .tm{margin-right:6px}.cp .m.you .meta{flex-direction:row-reverse}.cp .m.you .meta .tm{margin:0 0 0 6px}
+  .cp .m .meta .ib{width:30px;height:30px;border-radius:9px}.cp .m .meta .ib .ic{width:16px;height:16px}
+  .cp .m .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .cp .m .bt button,.cp .m .bt a{padding:7px 14px;border:1px solid var(--edge);border-radius:999px;background:var(--tone);color:var(--fg);font-size:13.5px;text-decoration:none;cursor:pointer;transition:background-color .15s}
+  .cp .m .bt button:hover,.cp .m .bt a:hover{background:var(--tone2)}
+  .cp .m .fl{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--tone);font-size:13.5px}
+  .cp .m .fl .d{color:var(--soft)}
+  .cp .m.gone .tx{color:var(--soft);font-style:italic;background:none}
+  .cp .m.flash .tx{box-shadow:0 0 0 2px var(--accent-text);border-radius:14px}
+  .cp .m.streaming .tx::after{content:"";display:inline-block;width:9px;height:9px;margin-left:6px;border-radius:50%;background:var(--accent-text);vertical-align:middle;animation:cpbreathe 1.1s ease-in-out infinite}
+  .cp .m.streaming .meta{opacity:1}
+  .cp .wt{margin:6px max(20px,calc((100% - var(--col))/2)) 0;padding:14px 18px;border-radius:18px;background:color-mix(in srgb,var(--accent) 11%,var(--panel));max-height:34%;overflow:auto}
+  .cp .wt h4{margin:0 0 6px;font-size:13px;font-weight:700}.cp .wi{padding:8px 0;border-top:1px solid var(--edge)}.cp .wi:first-of-type{border-top:0}
+  .cp .wi .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+  .cp .wi .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cp .wi .bt button,.cp .wi .bt a{padding:6px 13px;border:0;border-radius:999px;background:var(--tone2);color:var(--fg);font-size:13px;cursor:pointer}
+  /* nothing yet: a greeting and a few of your prompts */
+  .cp .empty{margin:auto;padding:24px 0 40px;text-align:center;max-width:34rem}
+  .cp .empty h2{color:var(--fg);text-transform:none;font-family:var(--cf);margin:0 0 10px;font-size:clamp(24px,2.6vw,30px);font-weight:600;letter-spacing:-.02em}
+  .cp .empty p{margin:0;color:var(--soft);font-size:15px}
+  .cp .empty .sugg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+  .cp .empty .sugg button{padding:9px 16px;border:1px solid var(--edge);border-radius:999px;background:none;color:var(--fg);font-size:14px;cursor:pointer;transition:background-color .15s}.cp .empty .sugg button:hover{background:var(--hov)}
+  /* the composer: a floating pill that carries the chat's AI, and turns Send into Stop while it works */
+  .cp .in{position:relative;padding:4px max(16px,calc((100% - var(--col))/2)) 6px}
+  .cp .in .re{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);margin:0 14px 6px}.cp .in .re span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cp .in .re button{border:0;background:none;color:var(--soft);cursor:pointer;font-size:13px;text-decoration:underline}
+  .cp .in form.cmp{display:flex;flex-direction:column;gap:4px;padding:10px 10px 8px 16px;border-radius:26px;background:var(--panel);border:1px solid var(--edge);box-shadow:var(--lift);transition:border-color .2s,box-shadow .2s}
+  .cp .in form.cmp:focus-within{border-color:color-mix(in srgb,var(--accent-text) 35%,transparent)}
+  .cp .in textarea{display:block;width:100%;box-sizing:border-box;margin:0;resize:none;min-height:28px;max-height:38vh;padding:6px 2px;border:0;outline:0;background:none;color:var(--fg);font-size:16px;line-height:1.55;caret-color:var(--accent-text)}
+  .cp .in textarea::placeholder{color:var(--soft)}
+  .cp .in .cbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+  .cp .in .cbar select{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cp .in .cbar>button{flex:none}
+  .cp .in .cbar .sp{flex:1}
+  .cp .in .clip{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--tone2);color:var(--fg);cursor:pointer}.cp .in .clip:hover{background:color-mix(in srgb,var(--fg) 12%,var(--bg))}
+  .cp .in .go{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--accent-contrast);cursor:pointer;transition:opacity .15s,transform .15s var(--ez)}
+  .cp .in .go:disabled{opacity:.32;cursor:default}.cp .in .go:not(:disabled):active{transform:scale(.92)}
+  .cp .in .go.stop{background:var(--fg);color:var(--bg)}.cp .in .go .ic{stroke-width:2.2}
+  .cp .say{min-height:1.4em;text-align:center;font-size:12.5px;color:var(--soft);padding-top:6px}.cp .say.bad{color:var(--bad)}
+  .cp .at{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+  .cp .at .ch{display:flex;align-items:center;gap:8px;max-width:260px;padding:4px 4px 4px 4px;border-radius:14px;background:var(--tone2);font-size:13px}
+  .cp .at img,.cp .at .ic{width:40px;height:40px;object-fit:cover;border-radius:10px;flex:none}
+  .cp .at .ic{display:flex;align-items:center;justify-content:center;background:var(--hov);color:var(--soft);font-size:10px;text-transform:uppercase;overflow:hidden;stroke:none}
+  .cp .at .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp .at .d{color:var(--soft)}
+  .cp .at button{border:0;background:none;color:var(--soft);cursor:pointer;font-size:16px;line-height:1;padding:2px 8px}.cp .at button:hover{color:var(--fg)}
+  .cp.drop .th{outline:2px dashed var(--accent-text);outline-offset:-6px;border-radius:22px}.cp input.pick{display:none}
+  .cp .pk{position:absolute;bottom:calc(100% - 2px);left:max(16px,calc((100% - var(--col))/2));right:max(16px,calc((100% - var(--col))/2));max-height:18em;overflow:auto;padding:6px;border-radius:16px;background:var(--panel);border:1px solid var(--edge);box-shadow:var(--lift);z-index:5}
+  .cp .pk button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--fg);font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cp .pk button.on,.cp .pk button:hover{background:var(--hov)}.cp .pk .d{color:var(--soft)}
+  /* formatted answers */
   .cp .m .tx.md{white-space:normal}.cp .m .tx.md>:first-child{margin-top:0}.cp .m .tx.md>:last-child{margin-bottom:0}
-  .cp .m.streaming{border-style:dashed}
-  .cp .cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;align-items:start}.cp .cmpg .m{max-width:none;margin:0}
-  .cp .cmpk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
-  .cp{position:relative}.cp .ins{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);overflow:auto;background:var(--panel);border-left:1px solid var(--rule,var(--line));padding:10px 14px;z-index:6}
-  .cp .ins .ih{display:flex;justify-content:space-between;align-items:center}.cp .ins pre{white-space:pre-wrap;word-break:break-word;font-size:.85em;max-height:40vh;overflow:auto;background:var(--bg);padding:6px}
-  .cp .ins summary{cursor:pointer;margin:6px 0}.cp .ins .insitems{margin:4px 0;padding-left:1.2em}.cp .ins .insitems li{margin:3px 0}
-  .cp.noart [data-art]{display:none}.cp .art .artb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cp .art pre{max-height:none}
-  .cp .art .arte{width:100%;min-height:50vh;font-family:var(--code,var(--mono));font-size:.9em;background:var(--bg);color:var(--fg);border:1px solid var(--rule,var(--line));padding:6px}
+  .cp .md p{margin:.6em 0}.cp .md h1,.cp .md h2,.cp .md h3,.cp .md h4{margin:1.1em 0 .4em;line-height:1.3;letter-spacing:-.01em}.cp .md h1{font-size:1.35em}.cp .md h2{font-size:1.2em}.cp .md h3,.cp .md h4{font-size:1.05em}
+  .cp .md ul,.cp .md ol{margin:.5em 0;padding-left:1.5em}.cp .md li{margin:.3em 0}.cp .md li.i1{margin-left:1.2em}.cp .md li.i2{margin-left:2.4em}
+  .cp .md blockquote{margin:.6em 0;padding:4px 14px;background:var(--tone);border-radius:12px;color:var(--soft)}.cp .md hr{border:0;border-top:1px solid var(--edge);margin:1em 0}
+  .cp .md table{border-collapse:separate;border-spacing:0;margin:.7em 0;display:block;overflow-x:auto;max-width:100%;border:1px solid var(--edge);border-radius:12px;font-size:14.5px}
+  .cp .md th,.cp .md td{border-bottom:1px solid var(--edge);padding:7px 12px;text-align:left}.cp .md tr:last-child td{border-bottom:0}.cp .md th{background:var(--tone);font-weight:600}
+  .cp .md .cb{margin:.8em 0;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--fg) 5%,var(--bg))}
+  .cp .md .cbh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;font-size:12px;color:var(--soft);background:color-mix(in srgb,var(--fg) 7%,var(--bg))}
+  .cp .md .cbh button{border:0;background:none;color:var(--soft);cursor:pointer;font-size:12px;padding:3px 8px;border-radius:7px}.cp .md .cbh button:hover{background:var(--hov);color:var(--fg)}
+  .cp .md pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--code,var(--mono));font-size:13.5px;line-height:1.55}
+  .cp .m .md pre code{background:none;padding:0;border-radius:0}.cp .md .kd{display:block;overflow-x:auto;margin:.6em 0}.cp .md .tex{font-family:var(--code,var(--mono));color:var(--soft)}
+  .cp .md a,.cp .m .tx a{color:var(--link,var(--accent-text));text-underline-offset:3px}
+  /* compare: the answers side by side, each on its own card */
+  .cp .cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}
+  .cp .cmpg .m{background:var(--tone);border-radius:18px;padding:14px 16px 6px}
+  .cp .cmpk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .cp .cmpk label{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--tone2);font-size:13.5px;cursor:pointer}
+  .cp .cmpk button{padding:6px 14px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-contrast);font-size:13.5px;cursor:pointer}.cp .cmpk button+button{background:none;color:var(--soft)}
+  /* the side panels: what was sent, and an artifact */
+  .cp .ins{position:absolute;top:6px;right:6px;bottom:6px;width:min(580px,calc(100% - 12px));overflow:auto;background:var(--panel);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--lift);padding:16px 20px;z-index:6;animation:cpside .22s var(--ez)}
+  .cp .ins .ih{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.cp .ins .ih b{font-size:16px;font-weight:600}
+  .cp .ins .ih button{width:32px;height:32px;border:0;border-radius:10px;background:none;color:var(--soft);font-size:18px;cursor:pointer}.cp .ins .ih button:hover{background:var(--hov);color:var(--fg)}
+  .cp .ins p{margin:.5em 0}.cp .ins .d{color:var(--soft)}
+  .cp .ins pre{white-space:pre-wrap;word-break:break-word;font-size:12.5px;max-height:40vh;overflow:auto;background:var(--tone);border-radius:12px;padding:10px 12px}
+  .cp .ins details{border-radius:12px}.cp .ins summary{cursor:pointer;margin:8px 0;font-weight:500}.cp .ins .insitems{margin:4px 0;padding-left:1.2em}.cp .ins .insitems li{margin:5px 0}
+  .cp .ins .insitems button{border:0;background:var(--tone2);color:var(--fg);border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}
+  .cp.noart [data-art]{display:none}.cp .art .artb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}.cp .art pre{max-height:none}
+  .cp .art .artb button,.cp .art .artb a{padding:6px 13px;border:0;border-radius:999px;background:var(--tone2);color:var(--fg);font-size:13px;text-decoration:none;cursor:pointer}.cp .art .artb button:disabled{opacity:.4}
+  .cp .art .arte{width:100%;box-sizing:border-box;min-height:50vh;font-family:var(--code,var(--mono));font-size:13px;background:var(--tone);color:var(--fg);border:0;border-radius:12px;padding:10px 12px}
   .cp .art .artm{min-height:4em}
-  .cp .art .artf{width:100%;height:70vh;border:1px solid var(--rule,var(--line));background:#fff}
-  .cp .in{position:relative}.cp .pk{position:absolute;bottom:100%;left:0;right:0;max-height:16em;overflow:auto;background:var(--panel);border:1px solid var(--rule,var(--line));z-index:5}
-  .cp .pk button{display:block;width:100%;text-align:left;padding:4px 8px;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cp .pk button.on,.cp .pk button:hover{background:var(--rule,var(--line))}
-  .cp .ss input.fd{font:inherit;font-size:12px;width:100%;box-sizing:border-box;margin-bottom:6px;padding:4px 6px;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));border-radius:6px}
-  .cp .ss .hit .ln{white-space:normal}.cp .m.flash{outline:2px solid var(--accent);outline-offset:2px}
-  .cp .md p{margin:.45em 0}.cp .md h1,.cp .md h2,.cp .md h3,.cp .md h4{margin:.7em 0 .3em;line-height:1.25}.cp .md h1{font-size:1.25em}.cp .md h2{font-size:1.15em}.cp .md h3,.cp .md h4{font-size:1.02em}
-  .cp .md ul,.cp .md ol{margin:.35em 0;padding-left:1.4em}.cp .md li{margin:.15em 0}.cp .md li.i1{margin-left:1.2em}.cp .md li.i2{margin-left:2.4em}
-  .cp .md blockquote{margin:.4em 0;padding-left:.7em;border-left:3px solid var(--lav);color:var(--dim)}.cp .md hr{border:0;border-top:1px solid var(--rule,var(--line));margin:.6em 0}
-  .cp .md table{border-collapse:collapse;margin:.4em 0;display:block;overflow-x:auto;max-width:100%}.cp .md th,.cp .md td{border:1px solid var(--rule,var(--line));padding:3px 8px;text-align:left}.cp .md th{background:color-mix(in srgb,var(--fg) 6%,transparent)}
-  .cp .md .cb{margin:.45em 0;border:1px solid var(--rule,var(--line));border-radius:6px;overflow:hidden}.cp .md .cbh{display:flex;justify-content:space-between;align-items:center;padding:2px 8px;font-size:11px;color:var(--dim);background:color-mix(in srgb,var(--fg) 6%,transparent)}
-  .cp .md .cbh button{border:0;background:none;color:var(--dim);cursor:pointer;font-size:11px;text-decoration:underline;padding:0}.cp .md pre{margin:0;padding:8px 10px;overflow-x:auto;font-family:var(--code,var(--mono));font-size:.9em;line-height:1.4}
-  .cp .m .md pre code{background:none;padding:0;border-radius:0}.cp .md .kd{display:block;overflow-x:auto;margin:.4em 0}.cp .md .tex{font-family:var(--code,var(--mono));color:var(--dim)}
-  @media (max-width:720px){.cp{grid-template-columns:1fr;height:auto}.cp .ss{border-right:0;max-height:30vh}.cp .log{max-height:60vh}}`;
+  .cp .art .artf{width:100%;height:70vh;border:0;border-radius:12px;background:#fff}
+  @keyframes cpbreathe{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+  @keyframes cpin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @keyframes cpside{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.cp *{animation:none!important;transition:none!important}}
+  @media (max-width:760px){.cp{grid-template-columns:1fr;height:auto;gap:10px;padding-bottom:72px}.cp .ss{max-height:32vh;border-radius:16px}.cp .log{max-height:62vh;padding:12px 4px 20px}.cp .in{padding:4px 0}.cp .m.you{max-width:90%}.cp .wt{margin:6px 0 0}.cp .pk{left:0;right:0}.cp .in .cbar select{font-size:12px;padding:5px 24px 5px 10px;max-width:34vw}.cp .hd b{font-size:15px}}`;
+
+  // (0.10.1) the page's icons: drawn here in one stroke and weight, nothing fetched
+  const ICONS = {
+    plus: '<path d="M12 5v14M5 12h14"/>', up: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+    stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
+    again: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
+    edit: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14 8l2 2"/>',
+    branch: '<circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 8.2v7.6M18 10.2c0 4-6 3-10.3 6"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 16.5v-5M12 7.8v.2"/>',
+    reply: '<path d="M10 7 5 12l5 5M5 12h9a5 5 0 0 1 5 5v1"/>',
+    compare: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/>',
+    more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    phone: '<path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>',
+    term: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 15h4"/>',
+    down: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+    print: '<path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>',
+    keep: '<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16.5l-6.5 4V5A1.5 1.5 0 0 1 7 3.5z"/>',
+    pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>', arch: '<rect x="3" y="4" width="18" height="4.5" rx="1.5"/><path d="M5 8.5v9A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-9M10 12.5h4"/>',
+    trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12"/>',
+    file: '<path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M13.5 3v5.5H19"/>',
+    open: '<path d="m15.5 17.5 5-5.5-5-5.5M8.5 6.5l-5 5.5 5 5.5"/>',
+  };
+  const promptsOn = () => !S.list || (S.list.tools || {}).prompts !== false;
+  const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 
   // ------------------------------------------------------------------------------------------- helpers
   const here = () => S.body && S.body.isConnected && S.body.querySelector(".cp");
@@ -179,6 +291,10 @@
     S.body = body; S.api = api; S.opts = opts || {}; S.reply = null; S.note = "";
     try { S.sid = localStorage.getItem("kurooto.chat.session") || "main"; } catch { S.sid = "main"; }
     if (!document.getElementById("chat-css")) { const st = document.createElement("style"); st.id = "chat-css"; st.textContent = CSS; document.head.appendChild(st); }
+    if (!S.menuWatch) { // (0.10.1) a click anywhere else closes the header's menu
+      S.menuWatch = true;
+      document.addEventListener("click", (e) => { for (const m of document.querySelectorAll(".cp details.more[open]")) if (!m.contains(e.target)) m.open = false; });
+    }
     body.onclick = click; body.onsubmit = submit; body.onchange = (e) => { if (!projectPicked(e)) picked(e); };
     body.oninput = finding;
     body.innerHTML = '<p class="d">Loading the chat…</p>';
@@ -215,18 +331,18 @@
   function sessionsHtml() {
     const L = S.list, working = new Set(L.working || []), tl = L.tools || {};
     // (0.10.0, dashboard.chat_search) a search box at the top: its matches replace the list until it's emptied
-    const box = tl.search ? `<input class="fd" type="search" data-find="1" placeholder="Search all chats" aria-label="Search all chats" value="${esc(S.find)}">` : "";
+    const box = tl.search ? `<label class="fdw">${icon("search")}<input class="fd" type="search" data-find="1" placeholder="Search chats" aria-label="Search all chats" value="${esc(S.find)}"></label>` : "";
     if (tl.search && S.hits) {
       const hits = S.hits.length ? S.hits.map((h) => `<button class="s hit" data-hit="${esc(h.session)}" data-mid="${esc(h.id)}"><span class="top"><span class="nm">${esc(h.title || "Chat")}</span><span class="d">${esc(dayOf(h.at || 0))}</span></span><span class="ln">${h.from === "you" ? "you: " : ""}${esc(h.snip)}</span></button>`).join("") : '<p class="d">Nothing found.</p>';
       return `<nav class="ss" aria-label="chats">${box}${hits}</nav>`;
     }
     const archived = L.sessions.filter((r) => r.archived), shown = L.sessions.filter((r) => !r.archived || S.showArchived || r.id === S.sid);
-    const more = tl.archive && archived.length ? `<button class="new" data-showarch="1">${S.showArchived ? "hide archived" : `archived (${archived.length})`}</button>` : "";
-    const rows = shown.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.project_title ? `${esc(r.project_title)} · ` : ""}${esc(r.last || "")}</span></button>`).join("");
+    const more = tl.archive && archived.length ? `<button class="arch" data-showarch="1">${S.showArchived ? "Hide archived" : `Archived (${archived.length})`}</button>` : "";
+    const rows = shown.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk" title="working">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.project_title ? `${esc(r.project_title)} · ` : ""}${esc(String(r.last || "").replace(/^\[[^\]]{2,80}\]\s*/, ""))}</span></button>`).join("");
     const canNew = L.switches && L.switches.chat_sessions !== false;
     const projs = L.projects || []; // (0.10.0) a new chat can start in a project
-    const pick = canNew && projs.length ? `<select class="np" data-newproj="1" aria-label="Project for a new chat" title="Start the new chat in a project (its instructions, memory and files)"><option value="">no project</option>${projs.map((p) => `<option value="${esc(p.slug)}"${p.slug === S.newProject ? " selected" : ""}>${esc(p.title)}</option>`).join("")}</select>` : "";
-    return `<nav class="ss" aria-label="chats">${box}${rows}${canNew ? '<button class="new" data-new="1">+ new chat</button>' : ""}${pick}${more}</nav>`;
+    const pick = canNew && projs.length ? `<select class="np" data-newproj="1" aria-label="Project for a new chat" title="Start the new chat in a project (its instructions, memory and files)"><option value="">New chats: no project</option>${projs.map((p) => `<option value="${esc(p.slug)}"${p.slug === S.newProject ? " selected" : ""}>${esc(p.title)}</option>`).join("")}</select>` : "";
+    return `<nav class="ss" aria-label="chats">${canNew ? `<button class="newc" data-new="1">${icon("edit")}New chat</button>` : ""}${pick}${box}<div class="lbl">Chats</div>${rows}${more}</nav>`;
   }
   function waitingHtml() {
     const items = (S.list && S.list.waiting) || [];
@@ -240,14 +356,31 @@
       if (!it.qid) bits.push(`<button data-dismiss="${esc(it.id)}" title="take it off the list, here and on your phones">dismiss</button>`);
       return `<div class="wi"><div class="tx">${it.title ? `<b>${esc(it.title)}</b>\n` : ""}${rich(it.text)}</div><div class="bt">${bits.join(" ")}</div></div>`;
     };
-    return `<section class="wt" aria-label="waiting for you"><h4>Waiting for you</h4>${items.map(one).join("")}</section>`;
+    return `<div class="wt" role="region" aria-label="waiting for you"><h4>Waiting for you</h4>${items.map(one).join("")}</div>`; // a div: style.css hides every <section>
+  }
+  // (0.10.1) an AI answer as the jobs write it: "[AI · effort] what you asked" first (jobs.header) and the run receipt
+  // last (jobs.receipt). Here the first becomes a quiet label and the receipt a quiet line; the words are unchanged.
+  const HEAD = /^\[([^\]\n]{2,80})\][^\n]*\n+/;
+  function parts(t) {
+    let label = "", text = t, receipt = "";
+    const h = HEAD.exec(text);
+    if (h) { label = h[1]; text = text.slice(h[0].length); }
+    const cut = text.lastIndexOf("\n\n"), last = cut >= 0 ? text.slice(cut + 2).trim() : "";
+    if (last && last.length < 200 && !last.includes("\n") && (last.match(/ · /g) || []).length >= 2 && /\b\d+(\.\d+)?\s?(s|min)\b/.test(last)) {
+      receipt = last; text = text.slice(0, cut);
+    }
+    return { label, text, receipt };
   }
   function msgHtml(m) {
     const you = m.from === "you", gone = !!m.deleted;
-    let h = `<div class="m${you ? " you" : ""}${gone ? " gone" : ""}${S.flash && S.flash === m.id ? " flash" : ""}" data-id="${esc(m.id)}">`;
+    const ack = !you && /^(On it|Working on it|Noted)[.!]?$/i.test((m.text || "").trim());
+    let h = `<div class="m${you ? " you" : ""}${gone ? " gone" : ""}${ack ? " ack" : ""}${S.flash && S.flash === m.id ? " flash" : ""}" data-id="${esc(m.id)}">`;
     if (m.quote && !gone) h += `<div class="q">${esc((m.quote.from === "you" ? "you: " : "") + (m.quote.text || ""))}</div>`;
     if (m.title && !gone) h += `<div class="tt">${esc(m.title)}</div>`;
-    h += gone ? `<div class="tx">deleted</div>` : !you && mdOn() ? `<div class="tx md">${md(m.text || "")}</div>` : `<div class="tx">${rich(m.text || "")}</div>`;
+    const { label, text, receipt } = you || gone ? { label: "", text: m.text || "", receipt: "" } : parts(m.text || "");
+    if (label) h += `<div class="lab">${esc(label)}</div>`;
+    h += gone ? `<div class="tx">deleted</div>` : !you && mdOn() ? `<div class="tx md">${md(text)}</div>` : `<div class="tx">${rich(text)}</div>`;
+    if (receipt) h += `<div class="rc">${esc(receipt)}</div>`;
     for (const f of gone ? [] : m.files || (m.file ? [m.file] : [])) { // (0.9.0) files: all of them, when there are more than one
       const label = `${esc(f.name)} <span class="d">${size(f.size)}</span>`, kind = String(f.mime || "").startsWith("image/") ? "picture" : "file";
       h += `<div class="fl">${kind}: ${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : `${label} <span class="d">(on this computer)</span>`}</div>`;
@@ -262,7 +395,17 @@
     if (S.cmpFor === m.id) { // (0.10.0) which AIs to compare: two or three of those set up here
       h += `<div class="cmpk">${(S.list.brains || []).map((b) => `<label><input type="checkbox" data-cmpb="${esc(b.id)}"${(S.cmpPick || []).includes(b.id) ? " checked" : ""}> ${esc(b.label)}</label>`).join("")}<button data-cmpgo="${esc(m.id)}">ask these</button><button data-cmpfor="">cancel</button></div>`;
     }
-    h += `<div class="meta"><span>${marks.join(" · ")}</span>${gone ? "" : `<button data-reply="${esc(m.id)}">reply</button>`}${againable ? `<button data-again="${esc(m.id)}" title="${you ? "Ask this once more" : "Ask the message this answers once more (with this chat's AI as set now)"}">again</button>` : ""}${againable && you ? `<button data-editagain="${esc(m.id)}" title="Change this message and ask it again">edit</button>` : ""}${againable && you && (S.list.tools || {}).compare && (S.list.brains || []).length > 1 ? `<button data-cmpfor="${esc(m.id)}" title="Ask two or three AIs this, side by side">compare</button>` : ""}${!gone && !you && m.re && (S.list.tools || {}).inspect ? `<button data-inspect="${esc(m.id)}" title="What the AI was sent for this answer, and which AI answered">context</button>` : ""}${!gone && (S.list.tools || {}).branch ? `<button data-branch="${esc(m.id)}" title="A new chat that carries this one up to here">branch</button>` : ""}</div></div>`;
+    const T = S.list.tools || {}, ib = (data, ic, label) => `<button class="ib" ${data} title="${esc(label)}" aria-label="${esc(label)}">${icon(ic)}</button>`;
+    const acts = gone ? "" : [
+      ib(`data-copymsg="${esc(m.id)}"`, "copy", "Copy"),
+      ib(`data-reply="${esc(m.id)}"`, "reply", "Reply to this"),
+      againable ? ib(`data-again="${esc(m.id)}"`, "again", you ? "Ask this once more" : "Ask again (with this chat's AI as set now)") : "",
+      againable && you ? ib(`data-editagain="${esc(m.id)}"`, "edit", "Change this message and ask again") : "",
+      againable && you && T.compare && (S.list.brains || []).length > 1 ? ib(`data-cmpfor="${esc(m.id)}"`, "compare", "Ask two or three AIs, side by side") : "",
+      !you && m.re && T.inspect ? ib(`data-inspect="${esc(m.id)}"`, "info", "What the AI was sent, and which AI answered") : "",
+      T.branch ? ib(`data-branch="${esc(m.id)}"`, "branch", "Branch: a new chat from here") : "",
+    ].join("");
+    h += `<div class="meta"><span class="tm">${marks.join(" · ")}</span>${acts}</div></div>`;
     return h;
   }
   function threadHtml() {
@@ -284,7 +427,11 @@
     }
     const sofar = S.streams[S.sid];
     if (sofar) h += `<div class="m streaming"><div class="tx${mdOn() ? " md" : ""}">${mdOn() ? md(sofar) : rich(sofar)}</div><div class="meta"><span>writing…</span></div></div>`;
-    return h || `<p class="d">Nothing here yet. ${S.sid === "main" ? "Kurooto's own messages land here; write below to start." : "Write below to start this chat."}</p>`;
+    if (h) return h;
+    // (0.10.1) nothing yet: a greeting, and a few of your prompts to start from (the / picker's library)
+    if (S.prompts === undefined && promptsOn()) { S.prompts = null; S.api("chat/prompts").then((r) => { S.prompts = (r && r.ok && r.prompts) || []; if (!S.msgs.length) render(); }).catch(() => { S.prompts = []; }); }
+    const sugg = (S.prompts || []).slice(0, 4).map((p) => `<button data-prompt="${esc(p.name)}" title="${esc(p.description || "")}">${esc(p.title || p.name)}</button>`).join("");
+    return `<div class="empty"><h2>${S.sid === "main" ? `What can ${esc(S.list.name)} do for you?` : "What are we working on?"}</h2><p>${S.sid === "main" ? "Its own messages land here too, and this chat is the same one as on your phone." : "Ask anything, drop a file, or type / for your prompts."}</p>${sugg ? `<div class="sugg">${sugg}</div>` : ""}</div>`;
   }
   function render() {
     if (!S.body || !S.body.isConnected || !S.list) return;
@@ -295,27 +442,39 @@
     const s = session() || { id: "main", title: S.list.name };
     const own = s.id !== "main" && S.list.switches && S.list.switches.chat_sessions !== false;
     const projs = (S.list.projects || []);
-    const pj = own && projs.length ? `<select class="pj" data-proj="1" aria-label="This chat's project" title="Which project this chat works in">${["", ...projs.map((p) => p.slug)].map((v) => `<option value="${esc(v)}"${(s.project || "") === v ? " selected" : ""}>${v ? esc((projs.find((p) => p.slug === v) || {}).title) : "no project"}</option>`).join("")}</select>` : "";
+    const pj = own && projs.length ? `<select class="pj" data-proj="1" aria-label="This chat's project" title="Which project this chat works in">${["", ...projs.map((p) => p.slug)].map((v) => `<option value="${esc(v)}"${(s.project || "") === v ? " selected" : ""}>${v ? esc((projs.find((p) => p.slug === v) || {}).title) : "No project"}</option>`).join("")}</select>` : "";
     const brains = S.list.brains || [];
-    const bp = own && brains.length ? `<select class="br" data-brain="1" aria-label="Which AI answers in this chat" title="Which AI answers here (or start a message with @claude, @gemini ...)">${["", ...brains.map((b) => b.id)].map((v) => `<option value="${esc(v)}"${(s.brain || "") === v ? " selected" : ""}>${v ? esc((brains.find((b) => b.id === v) || {}).label) : "main AI"}</option>`).join("")}</select><select class="br" data-effort="1" aria-label="How hard it thinks" title="How hard it thinks">${["", "low", "medium", "high"].map((v) => `<option value="${v}"${(s.effort || "") === v ? " selected" : ""}>${v || "effort: auto"}</option>`).join("")}</select>${modelPick(s, brains)}` : "";
+    const bp = own && brains.length ? `<select class="br" data-brain="1" aria-label="Which AI answers in this chat" title="Which AI answers here (or start a message with @claude, @gemini ...)">${["", ...brains.map((b) => b.id)].map((v) => `<option value="${esc(v)}"${(s.brain || "") === v ? " selected" : ""}>${v ? esc((brains.find((b) => b.id === v) || {}).label) : "Your main AI"}</option>`).join("")}</select><select class="br" data-effort="1" aria-label="How hard it thinks" title="How hard it thinks">${["", "low", "medium", "high"].map((v) => `<option value="${v}"${(s.effort || "") === v ? " selected" : ""}>${v ? `Effort: ${v}` : "Effort: auto"}</option>`).join("")}</select>${modelPick(s, brains)}` : "";
     const tl = S.list.tools || {};
     const job = S.jobs[S.sid], busy = (S.list.working || []).includes(S.sid);
-    const callb = tl.call && own ? `<button data-callabout="1" title="A call now that starts from this chat; what's said comes back into it">call</button>` : "";
-    const hand = tl.handoff && S.opts.openTerm ? `<button data-handoff="1" title="Carry this chat on in agy or Claude Code, in a terminal here">terminal</button>` : "";
-    const stop = busy && job ? `<button data-stopjob="${esc(job)}" title="Stop the AI working on this chat">stop</button>` : "";
-    const extra = `${stop}${callb}${hand}${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button><button data-print="1" title="A print view of this chat: print it, or save it as a PDF">PDF</button><button data-keep="1" title="Keep this chat as a Markdown file in your files">keep</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
-    const tools = (own ? `${pj}${bp}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "") + extra;
+    // (0.10.1) the header: the chat's name and project; everything else in one menu
+    const mi = (data, ic, label, cls = "") => `<button ${data}${cls ? ` class="${cls}"` : ""}>${icon(ic)}${esc(label)}</button>`;
+    const items = [
+      tl.call && own ? mi('data-callabout="1"', "phone", "Call me about this") : "",
+      tl.handoff && S.opts.openTerm ? mi('data-handoff="1"', "term", "Continue in a terminal") : "",
+      tl.export ? mi('data-export="1"', "down", "Export as Markdown") + mi('data-print="1"', "print", "Save as PDF") + mi('data-keep="1"', "keep", "Keep in my files") : "",
+    ].join("");
+    const own2 = own ? [
+      mi('data-rename="1"', "edit", "Rename"), mi('data-pin="1"', "pin", s.pinned ? "Unpin" : "Pin"),
+      tl.archive ? mi('data-arch="1"', "arch", s.archived ? "Unarchive" : "Archive") : "",
+      mi('data-del="1"', "trash", "Delete", "bad"),
+    ].join("") : "";
+    const menu = items || own2 ? `<details class="more"><summary class="ib" title="More" aria-label="More">${icon("more")}</summary><div class="menu" role="menu">${items}${items && own2 ? "<hr>" : ""}${own2}</div></details>` : "";
+    const stop = busy && job; // Send turns into Stop while the AI works on this chat
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
-    S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
+    S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}">${sessionsHtml()}<div class="th"><div class="hd" title="The same chat as in the phone app"><b>${esc(s.title || "New chat")}</b>${pj || (s.project_title ? `<span class="chip">${esc(s.project_title)}</span>` : "")}<span class="sp"></span>${menu}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
-      <div class="in">${re ? `<div class="re"><span>replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}${trayHtml()}
-      <form>${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files on the page)" aria-label="Attach pictures or files">${CLIP}</button>` : ""}<div class="pk" role="listbox" aria-label="Prompts" hidden></div><textarea rows="2" aria-label="Write to ${esc(S.list.name)}" placeholder="Write to ${esc(S.list.name)}: Enter sends, Shift+Enter a new line"></textarea><button class="primary" type="submit">Send</button></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}${artHtml()}</div>`;
+      <div class="in">${re ? `<div class="re">${icon("reply")}<span>Replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}
+      <div class="pk" role="listbox" aria-label="Prompts" hidden></div>
+      <form class="cmp">${trayHtml()}<textarea rows="1" aria-label="Write to ${esc(S.list.name)}" placeholder="Message ${esc(S.list.name)}"></textarea>
+      <div class="cbar">${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files here)" aria-label="Attach pictures or files">${icon("plus")}</button>` : ""}${bp}<span class="sp"></span>${stop ? `<button type="button" class="go stop" data-stopjob="${esc(job)}" title="Stop" aria-label="Stop the AI working on this chat">${icon("stop")}</button>` : `<button class="go" type="submit" title="Send (Enter)" aria-label="Send">${icon("up")}</button>`}</div></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}${artHtml()}</div>`;
     const log = S.body.querySelector(".cp .log");
     if (atEnd || !old) log.scrollTop = log.scrollHeight;
     const nta = S.body.querySelector(".cp textarea");
     nta.value = draft; if (focused || re) nta.focus({ preventScroll: true });
     nta.addEventListener("keydown", keys);
     nta.addEventListener("input", promptPick);
+    nta.addEventListener("input", grow); grow(); // (0.10.1) the box grows with what you write; Send waits for words
     say(S.note);
     const ne = edit && S.art && S.art.i === edit.i && S.art.list.length === edit.n && S.body.querySelector(".cp .art textarea.arte");
     if (ne) { ne.value = edit.v; ne.setSelectionRange(edit.a, edit.b); if (edit.f) ne.focus({ preventScroll: true }); }
@@ -361,7 +520,7 @@
   function modelPick(s, brains) {
     const b = brains.find((x) => x.id === (s.brain || "")); if (!b) return "";
     const list = [...new Set([...(b.models || []), ...(s.model ? [s.model] : [])])];
-    return `<select class="br" data-model="1" aria-label="Which model of that AI" title="Which model of ${esc(b.label)} (default: the one its effort picks)"><option value="">model: by effort</option>${list.map((m) => `<option value="${esc(m)}"${s.model === m ? " selected" : ""}>${esc(m)}</option>`).join("")}<option value="\u0000other">other…</option></select>`;
+    return `<select class="br" data-model="1" aria-label="Which model of that AI" title="Which model of ${esc(b.label)} (default: the one its effort picks)"><option value="">Model: by effort</option>${list.map((m) => `<option value="${esc(m)}"${s.model === m ? " selected" : ""}>${esc(m)}</option>`).join("")}<option value="\u0000other">Other model…</option></select>`;
   }
   // (0.10.1) a Mermaid artifact's preview: the vendored Mermaid (loaded the first time, strict: no scripts or links
   // in diagrams) draws the SVG here, and it's shown in a sealed frame like HTML's
@@ -423,6 +582,12 @@
   // (0.10.0, dashboard.chat_prompts) "/" and a few letters at the start of an empty box: your prompt library (core/promptlib.py),
   // drawn in its own box so the page isn't redrawn while you type. Enter or Tab puts the prompt in the box to change or
   // send; Esc closes it.
+  function grow() {
+    const ta = S.body && S.body.querySelector(".cp .in textarea"); if (!ta) return;
+    ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, window.innerHeight * 0.38)}px`;
+    const go = S.body.querySelector(".cp .in .go:not(.stop)");
+    if (go) go.disabled = !ta.value.trim() && !S.files.length;
+  }
   async function promptPick() {
     const ta = S.body.querySelector(".cp textarea"), box = S.body.querySelector(".cp .pk");
     if (!ta || !box) return;
@@ -582,7 +747,7 @@
     const t = e.target; if (!t.matches) return false;
     if (t.matches(".cp select.np")) { S.newProject = t.value; return true; }
     if (t.matches(".cp select.br")) { // (0.10.0) the chat's AI and effort
-      const hd = t.closest(".hd"), brain = hd.querySelector("select[data-brain]").value, effort = hd.querySelector("select[data-effort]").value;
+      const hd = t.closest(".cp"), brain = hd.querySelector("select[data-brain]").value, effort = hd.querySelector("select[data-effort]").value;
       const ms = hd.querySelector("select[data-model]"); // (0.10.1) the model; another AI picked: its own default
       let model = ms && !t.matches("[data-brain]") ? ms.value : "";
       if (model === "\u0000other") { model = (prompt("The model's name (as that AI calls it):") || "").trim(); if (!model) { render(); return true; } }
@@ -604,6 +769,12 @@
   async function click(e) {
     const t = e.target.closest("button, a[data-page]"); if (!t || !S.body.contains(t)) return;
     const d = t.dataset;
+    const menu = t.closest("details.more"); if (menu && t.tagName === "BUTTON") menu.open = false; // a choice closes the menu
+    if (d.copymsg) { // (0.10.1) a message's words, copied
+      const m = S.msgs.find((x) => x.id === d.copymsg);
+      try { await navigator.clipboard.writeText((m && m.text) || ""); say("Copied."); } catch { say("Couldn't copy: the browser refused the clipboard.", true); }
+      return;
+    }
     if (d.page) { e.preventDefault(); if (S.opts.open) S.opts.open(d.page); return; }
     if (d.showarch) { S.showArchived = !S.showArchived; render(); return; }
     if (d.stopjob) { // (0.10.0) Stop: the request is cancelled, a running AI program with everything it started

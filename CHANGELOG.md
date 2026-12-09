@@ -2,6 +2,17 @@
 
 ## 0.10.1 (unreleased)
 
+- **The Chat and Projects pages, redesigned**: roomier and softer, in the spirit of the AI chat web apps. A new face
+  (Figtree, shipped with Kurooto), the conversation in a centred reading column, your messages in soft bubbles and
+  Kurooto's as plain text beside its moss circle, drawn icons instead of words under each message (copy, reply, ask
+  again, edit, compare, what was sent, branch), and one ⋯ menu in the header for call, terminal, export, PDF, keep,
+  rename, pin, archive and delete. The box to write in floats at the foot, grows as you write, carries the chat's AI,
+  effort and model, and its send button turns into Stop while the AI works. A new chat greets you with a few of your
+  prompts. An answer's "[AI · effort] ..." first line and its run receipt show as quiet lines. Projects is a project
+  home: its name and facts, a big "New chat in ..." button, and cards for chats, instructions, files, memory, linked
+  folders and its switches (now toggles).
+- **Fix: "Waiting for you" on the Chat page showed nothing.** It was a `<section>`, which the page's stylesheet hides;
+  questions waiting for you there now show.
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
 - **A chat goes where you are, and comes back**: on Telegram `/chat` lists your app chats and `/chat use <number>`
