@@ -505,6 +505,9 @@ it the page says so.
   of a chat downloads it as a Markdown file (`dashboard.chat_export`). **archive** takes one of your chats off the list
   without deleting it; it waits under **archived (n)** and comes back by itself when a new message arrives in it
   (`dashboard.chat_archive`). All of it reads and writes only on this computer.
+- (0.10.1) Beside **export**: **PDF** opens a print view of the chat, formatted as here with its maths, for the
+  browser's Print or "Save as PDF" (allow pop-ups for the dashboard if it's blocked); **keep** saves the chat's
+  Markdown in your files (your files folder's inbox, or the notes' inbox without one).
 - **Which AI answers** (0.10.0, `chat.pick_brain`, on): a chat of your own has two lists at the top, the AI that
   answers in it (the ones set up on this computer, your main AI first) and how hard it thinks (auto, low, medium,
   high). In any chat, Telegram too, start a message with **@claude**, **@gemini**, **@agy** or **@local** to send just

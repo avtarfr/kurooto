@@ -4,6 +4,8 @@
 
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- **A chat as a PDF, or kept in your files**: **PDF** at the top of a chat opens a print view formatted as on the page
+  (maths too) for the browser's Print or Save as PDF; **keep** saves its Markdown in your files (`dashboard.chat_export`).
 - **Fill in a prompt with Tab**: after you pick a prompt with `/`, Tab and Shift+Tab move between its `<fill this in>`
   spots (`dashboard.chat_prompts`).
 - **Step times on the AI jobs page**: a running request shows how long it has run and when each step came ("+12s").

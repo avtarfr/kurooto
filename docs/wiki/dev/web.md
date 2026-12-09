@@ -632,6 +632,9 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   `HANDOFF` profile from that program's agent profile (`key`): `--add-dir` the folder, then `-i <prompt>` for agy or
   the prompt as Claude Code's argument, replacing the last such tab; the page sets `TERM.shown` and opens Terminals
   (mount option `openTerm`).
+  (0.10.1) **PDF** (`data-print`) writes a standalone page (the messages through `md()` / `rich()`, KaTeX's CSS from
+  /static) into a `window.open("")` window, which carries the page's CSP, and calls `print()`; **keep** is `POST
+  chat/keep` (chat_api.py `keep`: `export`'s Markdown into layout's file place "inbox", never over a file).
   (0.10.1) After `usePrompt`, `S.filling` makes Tab / Shift+Tab call `nextMark` (the next / previous `<...>`, wrapping)
   until the message is sent or none is left.
   (0.10.0, `dashboard.chat_prompts`) the `/` picker reads core/promptlib.py, a view of modules/library.py's prompts

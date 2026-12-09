@@ -298,7 +298,7 @@
     const job = S.jobs[S.sid], busy = (S.list.working || []).includes(S.sid);
     const hand = tl.handoff && S.opts.openTerm ? `<button data-handoff="1" title="Carry this chat on in agy or Claude Code, in a terminal here">terminal</button>` : "";
     const stop = busy && job ? `<button data-stopjob="${esc(job)}" title="Stop the AI working on this chat">stop</button>` : "";
-    const extra = `${stop}${hand}${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
+    const extra = `${stop}${hand}${tl.export ? '<button data-export="1" title="Download this chat as a Markdown file">export</button><button data-print="1" title="A print view of this chat: print it, or save it as a PDF">PDF</button><button data-keep="1" title="Keep this chat as a Markdown file in your files">keep</button>' : ""}${own && tl.archive ? `<button data-arch="1">${s.archived ? "unarchive" : "archive"}</button>` : ""}`;
     const tools = (own ? `${pj}${bp}<button data-rename="1">rename</button><button data-pin="1">${s.pinned ? "unpin" : "pin"}</button><button data-del="1">delete</button>` : "") + extra;
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
     S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
@@ -625,6 +625,24 @@
       if (!r || !r.ok) { say((r && r.note) || "Couldn't export this chat.", true); return; }
       const a = document.createElement("a"); a.href = `data:text/markdown;charset=utf-8,${encodeURIComponent(r.text)}`; a.download = r.name; // data:, as the page's CSP allows
       document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    if (d.keep) { // (0.10.1) the chat's Markdown, kept in your files
+      let r; try { r = await S.api("chat/keep", { session: S.sid }); } catch { r = null; }
+      say((r && r.note) || "Couldn't keep it.", !(r && r.ok)); return;
+    }
+    if (d.print) { // (0.10.1) a print view, formatted as here (maths too), for the browser's Print or Save as PDF
+      const s = session(), title = (s && s.title) || "Chat";
+      const body = S.msgs.filter((m) => !m.deleted).map((m) => {
+        const you = m.from === "you", who = you ? "You" : S.list.name;
+        const text = !you && mdOn() ? md(m.text || "") : rich(m.text || "");
+        return `<section class="${you ? "y" : "k"}"><h4>${esc(who)} <small>${esc(dayOf(m.at || 0))} ${esc(hhmm(m.at || 0))}</small></h4><div class="tx">${text}</div></section>`;
+      }).join("");
+      const w = window.open("", "_blank");
+      if (!w) { say("The browser blocked the print view; allow pop-ups for this page.", true); return; }
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="${location.origin}/static/vendor/katex/katex.min.css"><style>body{font:14px/1.5 system-ui,sans-serif;max-width:46em;margin:2em auto;color:#111}h1{font-size:1.4em}section{border-top:1px solid #ddd;padding:.4em 0}section.y{background:#f6f6f6;padding-left:.6em}h4{margin:.2em 0;font-size:.95em}small{color:#777;font-weight:normal}pre{background:#f3f3f3;padding:.5em;white-space:pre-wrap}.cbh button,.cbh [data-art]{display:none}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 6px}</style></head><body><h1>${esc(title)}</h1>${body}</body></html>`);
+      w.document.close();
+      setTimeout(() => { try { w.focus(); w.print(); } catch { /* the view stays open to print by hand */ } }, 600);
       return;
     }
     if (d.arch) { const s = session(); const r = await S.api("chat/op", { op: "session.archive", session: S.sid, on: !(s && s.archived) }); say(r.note || "", !r.ok); if (r.sessions && S.list) S.list.sessions = r.sessions.map((x) => ({ ...((S.list.sessions || []).find((y) => y.id === x.id) || {}), ...x })); render(); return; }

@@ -45,7 +45,16 @@ if TYPE_CHECKING:
     from kurooto.app import App
 
 GETS = ("chat", "chat/thread", "chat/search", "chat/export", "chat/prompts", "chat/prompt", "chat/inspect")
-POSTS = ("chat/send", "chat/button", "chat/answer", "chat/op", "chat/upload", "chat/handoff", "chat/artifact")
+POSTS = (
+    "chat/send",
+    "chat/button",
+    "chat/answer",
+    "chat/op",
+    "chat/upload",
+    "chat/handoff",
+    "chat/artifact",
+    "chat/keep",
+)
 OFF = "The Chat page is off (Settings: look.chat_page)."
 ATTACH_OFF = "Attaching files on the Chat page is off (Settings: dashboard.chat_attach)."
 FILE_MAX = 20 * 2**20  # one file, at most (what Telegram lets a bot take)
@@ -248,6 +257,24 @@ def artifact(app: App, action: str, lang: str, code: str) -> tuple[int, dict]:
     }
 
 
+def keep(app: App, pc, ss, session: str) -> tuple[int, dict]:
+    """(0.10.1, dashboard.chat_export) "keep": the chat as export makes it, saved in the files place for what you keep
+    (layout's "inbox": your files folder's, else the notes'), never over a file that's there."""
+    from kurooto.core import layout
+
+    code, out = export(app, pc, ss, session)
+    if code != 200:
+        return code, out
+    folder = layout.file_dir(app, "inbox")
+    folder.mkdir(parents=True, exist_ok=True)
+    f, n = folder / out["name"], 2
+    while f.exists():
+        f, n = folder / f"{Path(out['name']).stem}-{n}.md", n + 1
+    f.write_text(out["text"], encoding="utf-8")
+    app.events.emit("chat_kept")
+    return 200, {"ok": True, "note": f"Kept: {layout.shown(app, f)}"}
+
+
 def handoff(app: App, pc, ss, session: str) -> tuple[int, dict]:
     """(0.10.0, dashboard.chat_handoff) Continue a chat in a terminal: the chat so far (as export makes it) goes to
     <state>/handoff/<chat>.md, and a terminal tab starts the chat's AI program (agy or Claude Code: the chat's own when
@@ -348,6 +375,8 @@ def post(app: App, path: str, b: dict) -> tuple[int, dict]:
     pc = calls.chat
     if path == "chat/upload":
         return upload(app, b)
+    if path == "chat/keep":  # (0.10.1, dashboard.chat_export) the chat's Markdown kept in your files
+        return keep(app, pc, calls.sessions, str(b.get("session") or ""))
     if path == "chat/artifact":  # (0.10.0, dashboard.chat_artifacts) save one, or make a PDF of LaTeX
         return artifact(app, str(b.get("action") or ""), str(b.get("lang") or ""), str(b.get("code") or ""))
     if path == "chat/handoff":  # (0.10.0, dashboard.chat_handoff) carry on in an AI program's terminal

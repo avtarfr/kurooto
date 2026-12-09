@@ -9316,13 +9316,14 @@ searched.
 
 ### `dashboard.chat_export`
 
-On the Chat page, export downloads the open chat as a Markdown file: who said what and when, files by name.
+On the Chat page, export downloads the open chat as Markdown, PDF opens a print view, keep saves it in your files.
 
-The file is made on this computer and handed to your browser to save; Kurooto keeps no copy. Deleted messages are left
-out.
+export: a Markdown file made on this computer and handed to your browser (who said what and when, files by name). PDF: a
+print view formatted as on the page, maths too, for the browser's Print or Save as PDF. keep: the Markdown saved in your
+files folder's inbox (or the notes' inbox), never over a file. Deleted messages are left out.
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off if you don't want the button.
+- **When to change it:** Turn it off if you don't want the buttons.
 - **Depends on:** `look.chat_page` on.
 
 ### `dashboard.chat_stream`

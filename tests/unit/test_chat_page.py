@@ -483,3 +483,18 @@ def test_an_artifact_is_kept_in_your_files_or_made_into_a_pdf(page, monkeypatch)
     assert code == 400 and "Undefined control sequence" in out["note"]
     app.settings.set("dashboard.chat_artifacts", False)
     assert api.post("chat/artifact", {"action": "save", "lang": "python", "code": "x"})[0] == 403
+
+
+def test_a_chat_is_kept_in_your_files_without_overwriting(page):
+    from kurooto.core import layout
+
+    app, api = page.app, page.api
+    app.handle = lambda msg: msg.reply("Paris.")
+    api.post("chat/send", {"session": "main", "text": "capital of France?"})
+    for _ in range(2):
+        code, out = api.post("chat/keep", {"session": "main"})
+        assert code == 200 and out["note"].startswith("Kept:")
+    kept = sorted(layout.file_dir(app, "inbox").glob("*.md"))
+    assert len(kept) == 2 and all("capital of France?" in f.read_text() for f in kept)
+    app.settings.set("dashboard.chat_export", False)
+    assert api.post("chat/keep", {"session": "main"})[0] == 403
