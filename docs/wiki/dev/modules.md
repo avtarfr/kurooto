@@ -525,7 +525,12 @@ One line of purpose and the internals worth knowing. Commands are Telegram comma
   `msg.text`) for that message, else the session's `brain` / `effort` (calls/sessions.py `set_brain`, op
   `session.brain`), else `(None, "auto")`; `ask` passes them to `jobs.submit` as `brain=` / `effort=` only when set. `Chat.mine` / `Chat.owns(jid)`: only Chat's own jobs are recorded into
   `chat/history.json` (see [core.md](core.md#jobs)); the set is in memory, so an answer finishing after a restart isn't
-  recorded. Commands `/new`, `/clear`, `/brain`, `/usage`.
+  recorded. Commands `/new`, `/clear`, `/brain`, `/usage`, and (0.10.0, `chat.prompts.on`) `/prompts` and `/p <name>
+  [text]`: core/promptlib.py reads the prompts folder (`chat.prompts.folder` under the notes, or an absolute folder
+  inside `places.read_roots`; `MAX_FILES`, `MAX_BYTES`, no symlinks, no hidden files, no README), names each by its
+  frontmatter `skill` or file stem (`slug`), and fills `$ARGUMENTS`; `/p` sets `msg.text` to the prompt and calls
+  `ask`. The dashboard reads the same through `GET chat/prompts` and `GET chat/prompt?name=&args=` (web/chat_api.py);
+  chat.js `promptPick` offers them for `/word` in an empty box, drawn in `.pk` without a redraw.
 - **cases** (`modules/cases.py`): the Wrong button on answers and a store of requests that fell through; a monthly
   review can turn one into a test case and teach a phrasing, only if the whole suite still passes. `cases/cases.json`,
   never backed up; cases that aren't test cases go after `cases.keep_days` (0: `privacy.keep_days`, via

@@ -21,6 +21,7 @@ import re
 import time
 
 from kurooto import providers
+from kurooto.core import promptlib
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave
 from kurooto.modules.base import Command, Incoming, Module
@@ -520,7 +521,35 @@ class Chat(Module):
             Command(
                 "usage", "AI requests per day over the last week, usage limits hit, and today's limits", self._usage
             ),
+            Command("prompts", "your prompt library (the prompts folder in your notes)", self._prompts),
+            Command("p", "send a prompt from your library: /p <name> [text for it]", self._prompt, "/p <name> [text]"),
         ]
+
+    def _prompts(self, msg: Incoming, arg: str) -> str:
+        """(0.10.0, chat.prompts.on) /prompts: the library's names, titles and descriptions (core/promptlib.py)."""
+        if not promptlib.on(self.app):
+            return "The prompt library is off (Settings: chat.prompts.on)."
+        rows = promptlib.listing(self.app)
+        if not rows:
+            where = self.app.settings.get("chat.prompts.folder") or "prompts"
+            return f"No prompts yet. Put Markdown files in the {where} folder of your notes, one prompt each."
+        want = arg.strip().lower()
+        rows = [r for r in rows if not want or want in (r["name"] + " " + r["title"]).lower()]
+        lines = [f"/p {r['name']}: {r['description']}" for r in rows[:40]]
+        more = f"\n(and {len(rows) - 40} more; /prompts <word> narrows it)" if len(rows) > 40 else ""
+        return ("\n".join(lines) or "No prompt matches that.") + more
+
+    def _prompt(self, msg: Incoming, arg: str) -> str:
+        """(0.10.0) /p <name> [text]: that prompt (with the text in place of $ARGUMENTS) is asked as your message."""
+        if not promptlib.on(self.app):
+            return "The prompt library is off (Settings: chat.prompts.on)."
+        name, _, rest = arg.strip().partition(" ")
+        body = promptlib.text(self.app, name, rest) if name else None
+        if body is None:
+            return f"There's no prompt {name!r}; /prompts lists them." if name else "Which prompt? /prompts lists them."
+        self.app.events.emit("prompt_used", chars=len(body))
+        msg.text = body
+        return self.ask(msg)
 
     def _cmd_new(self, msg: Incoming, arg: str) -> str:
         sid = str(getattr(msg, "session", "") or "")  # in a phone app chat: that chat starts over

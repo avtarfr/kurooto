@@ -285,6 +285,8 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `chat.context_line` | `true` | Each message carries one line for your AI on how it came: typed where, a call, stepped away from the desk. ([guide](wiki/user/settings-guide.md#chatcontextline)) |
 | `chat.context_places` | `false` | Add your phone's last saved place and the Wi-Fi's name you gave it to that line. ([guide](wiki/user/settings-guide.md#chatcontextplaces)) |
 | `chat.pick_brain` | `true` | Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local. ([guide](wiki/user/settings-guide.md#chatpickbrain)) |
+| `chat.prompts.folder` | `"prompts"` | Where your prompts are: a folder in your notes (prompts by default), or a full path inside what Kurooto may read. ([guide](wiki/user/settings-guide.md#chatpromptsfolder)) |
+| `chat.prompts.on` | `true` | Your prompt library: /prompts, /p <name> [text], and / in the dashboard's message box. ([guide](wiki/user/settings-guide.md#chatpromptson)) |
 
 ### `checkins`
 

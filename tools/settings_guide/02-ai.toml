@@ -243,6 +243,20 @@ what = "On the dashboard's Chat page, a chat of your own gets two lists at the t
 when = "Turn it off to have every message go to your main AI."
 cost = "Nothing new: the message goes to the AI you named instead of your main one."
 
+[parent."chat.prompts"]
+tip = "Your prompt library: reusable prompts kept as Markdown files in your notes."
+
+[s."chat.prompts.on"]
+tip = "Your prompt library: /prompts, /p <name> [text], and / in the dashboard's message box."
+what = "Reads the Markdown prompts in your notes' prompts folder (chat.prompts.folder), one per file, named by their frontmatter skill or their file name. /p sends one as your message, with the text after the name where it says $ARGUMENTS. Kurooto only reads the folder."
+when = "Turn it off to hide the commands and the picker."
+cost = "Nothing: a prompt goes to your AI only when you send it."
+
+[s."chat.prompts.folder"]
+tip = "Where your prompts are: a folder in your notes (prompts by default), or a full path inside what Kurooto may read."
+what = "Every .md file in it and its subfolders is a prompt, except README.md and hidden files; up to 300 files of 64 KB each."
+when = "Change it when your prompts live elsewhere in your notes."
+
 [s."chat.context_places"]
 tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."
 what = "From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."

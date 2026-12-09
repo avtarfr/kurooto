@@ -65,6 +65,8 @@ More: [Talking to Kurooto](talking-to-kurooto.md).
 | `/new`, `/clear` | start a fresh conversation (forget the recent chat turns) |
 | `/brain` | which AI answers, and whether it's working |
 | `/usage`, `/usage 14` | AI requests per day (7 days by default, up to 60), limits hit, today's limits and when they reset |
+| `/prompts`, `/prompts <word>` | your prompt library: the prompts folder in your notes (0.10.0) |
+| `/p <name> [text]` | send a prompt from your library as your message; the text goes where it says `$ARGUMENTS` |
 
 More: [AI models](ai-brains.md), [Talking to Kurooto](talking-to-kurooto.md#chat-with-your-ai).
 

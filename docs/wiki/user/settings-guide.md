@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 38 settings
+- [Your AI](#your-ai): 40 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -582,6 +582,27 @@ in your message. Kurooto's own chat is shared with Telegram, so it takes the @na
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have every message go to your main AI.
 - **Costs and what leaves this computer:** Nothing new: the message goes to the AI you named instead of your main one.
+
+### `chat.prompts.on`
+
+Your prompt library: /prompts, /p <name> [text], and / in the dashboard's message box.
+
+Reads the Markdown prompts in your notes' prompts folder (chat.prompts.folder), one per file, named by their frontmatter
+skill or their file name. /p sends one as your message, with the text after the name where it says $ARGUMENTS. Kurooto
+only reads the folder.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to hide the commands and the picker.
+- **Costs and what leaves this computer:** Nothing: a prompt goes to your AI only when you send it.
+
+### `chat.prompts.folder`
+
+Where your prompts are: a folder in your notes (prompts by default), or a full path inside what Kurooto may read.
+
+Every .md file in it and its subfolders is a prompt, except README.md and hidden files; up to 300 files of 64 KB each.
+
+- **Values:** Text. **Default:** `prompts`.
+- **When to change it:** Change it when your prompts live elsewhere in your notes.
 
 ### `chat.context_places`
 

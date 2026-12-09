@@ -53,6 +53,9 @@
   .cp.drop .th{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:8px}.cp input.pick{display:none}
   .cp .m .tx.md{white-space:normal}.cp .m .tx.md>:first-child{margin-top:0}.cp .m .tx.md>:last-child{margin-bottom:0}
   .cp .m.streaming{border-style:dashed}
+  .cp .in{position:relative}.cp .pk{position:absolute;bottom:100%;left:0;right:0;max-height:16em;overflow:auto;background:var(--panel);border:1px solid var(--rule,var(--line));z-index:5}
+  .cp .pk button{display:block;width:100%;text-align:left;padding:4px 8px;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cp .pk button.on,.cp .pk button:hover{background:var(--rule,var(--line))}
   .cp .ss input.fd{font:inherit;font-size:12px;width:100%;box-sizing:border-box;margin-bottom:6px;padding:4px 6px;background:var(--panel);color:var(--fg);border:1px solid var(--rule,var(--line));border-radius:6px}
   .cp .ss .hit .ln{white-space:normal}.cp .m.flash{outline:2px solid var(--accent);outline-offset:2px}
   .cp .md p{margin:.45em 0}.cp .md h1,.cp .md h2,.cp .md h3,.cp .md h4{margin:.7em 0 .3em;line-height:1.25}.cp .md h1{font-size:1.25em}.cp .md h2{font-size:1.15em}.cp .md h3,.cp .md h4{font-size:1.02em}
@@ -280,12 +283,13 @@
     S.body.innerHTML = `<div class="cp">${sessionsHtml()}<div class="th"><div class="hd"><b>${esc(s.title || "New chat")}</b><span class="d">${s.project_title ? `project: ${esc(s.project_title)} · ` : ""}the same chat as the phone app</span>${tools}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
       <div class="in">${re ? `<div class="re"><span>replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}${trayHtml()}
-      <form>${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files on the page)" aria-label="Attach pictures or files">${CLIP}</button>` : ""}<textarea rows="2" aria-label="Write to ${esc(S.list.name)}" placeholder="Write to ${esc(S.list.name)}: Enter sends, Shift+Enter a new line"></textarea><button class="primary" type="submit">Send</button></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div></div>`;
+      <form>${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files on the page)" aria-label="Attach pictures or files">${CLIP}</button>` : ""}<div class="pk" role="listbox" aria-label="Prompts" hidden></div><textarea rows="2" aria-label="Write to ${esc(S.list.name)}" placeholder="Write to ${esc(S.list.name)}: Enter sends, Shift+Enter a new line"></textarea><button class="primary" type="submit">Send</button></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div></div>`;
     const log = S.body.querySelector(".cp .log");
     if (atEnd || !old) log.scrollTop = log.scrollHeight;
     const nta = S.body.querySelector(".cp textarea");
     nta.value = draft; if (focused || re) nta.focus({ preventScroll: true });
     nta.addEventListener("keydown", keys);
+    nta.addEventListener("input", promptPick);
     say(S.note);
   }
 
@@ -302,7 +306,47 @@
   const CLIP = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // -------------------------------------------------------------------------------------------- acting
+  // (0.10.0, chat.prompts.on) "/" and a few letters at the start of an empty box: your prompt library (core/promptlib.py),
+  // drawn in its own box so the page isn't redrawn while you type. Enter or Tab puts the prompt in the box to change or
+  // send; Esc closes it. "/p name text" sent as it is works too (the /p command).
+  async function promptPick() {
+    const ta = S.body.querySelector(".cp textarea"), box = S.body.querySelector(".cp .pk");
+    if (!ta || !box) return;
+    const m = /^\/([\w-]*)$/.exec(ta.value);
+    if (!m) { box.hidden = true; S.pk = null; return; }
+    if (S.prompts === undefined) {
+      S.prompts = null;
+      try { const r = await S.api("chat/prompts"); S.prompts = (r && r.ok && r.prompts) || []; } catch { S.prompts = []; }
+    }
+    const want = m[1].toLowerCase(), rows = (S.prompts || []).filter((p) => p.name.includes(want) || p.title.toLowerCase().includes(want)).slice(0, 8);
+    if (!rows.length) { box.hidden = true; S.pk = null; return; }
+    S.pk = { rows, i: 0 };
+    drawPick();
+  }
+  function drawPick() {
+    const box = S.body.querySelector(".cp .pk"); if (!box || !S.pk) return;
+    box.innerHTML = S.pk.rows.map((p, i) => `<button type="button" role="option" aria-selected="${i === S.pk.i}" class="${i === S.pk.i ? "on" : ""}" data-prompt="${esc(p.name)}"><b>/${esc(p.name)}</b> <span class="d">${esc(p.description)}</span></button>`).join("");
+    box.hidden = false;
+  }
+  async function usePrompt(name) {
+    const ta = S.body.querySelector(".cp textarea"), box = S.body.querySelector(".cp .pk");
+    let r; try { r = await S.api(`chat/prompt?name=${encodeURIComponent(name)}`); } catch { r = null; }
+    if (box) box.hidden = true; S.pk = null;
+    if (!r || !r.ok || !ta) { say((r && r.message) || "Couldn't open that prompt.", true); return; }
+    ta.value = r.text; ta.focus();
+    const mark = /<[^<>\n]{1,40}>/.exec(r.text); // the first <fill this in>, selected
+    if (mark) ta.setSelectionRange(mark.index, mark.index + mark[0].length); else ta.setSelectionRange(r.text.length, r.text.length);
+  }
   function keys(e) {
+    if (S.pk && ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) {
+      e.preventDefault();
+      const n = S.pk.rows.length;
+      if (e.key === "ArrowDown") { S.pk.i = (S.pk.i + 1) % n; drawPick(); }
+      else if (e.key === "ArrowUp") { S.pk.i = (S.pk.i + n - 1) % n; drawPick(); }
+      else if (e.key === "Escape") { S.body.querySelector(".cp .pk").hidden = true; S.pk = null; }
+      else usePrompt(S.pk.rows[S.pk.i].name);
+      return;
+    }
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); }
     else if (e.key === "Escape" && S.reply) { e.preventDefault(); S.reply = null; render(); }
   }
@@ -445,6 +489,7 @@
       if (r.ok && r.said && r.said.length) { r.said.forEach(upsert); render(); }
       return;
     }
+    if (d.prompt) { usePrompt(d.prompt); return; }
     if (d.editagain) { // (0.10.0) change your message, then ask it again
       const m = S.msgs.find((x) => x.id === d.editagain);
       const v = prompt("Change your message:", (m && m.text) || ""); if (!v || !v.trim() || (m && v.trim() === m.text)) return;

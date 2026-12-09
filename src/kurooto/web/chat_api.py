@@ -44,7 +44,7 @@ from kurooto.providers.openai_compat import PICTURE_TYPES
 if TYPE_CHECKING:
     from kurooto.app import App
 
-GETS = ("chat", "chat/thread", "chat/search", "chat/export")
+GETS = ("chat", "chat/thread", "chat/search", "chat/export", "chat/prompts", "chat/prompt")
 POSTS = ("chat/send", "chat/button", "chat/answer", "chat/op", "chat/upload")
 OFF = "The Chat page is off (Settings: look.chat_page)."
 ATTACH_OFF = "Attaching files on the Chat page is off (Settings: dashboard.chat_attach)."
@@ -93,6 +93,19 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
     if no:
         return no
     pc, ss = calls.chat, calls.sessions
+    if path in ("chat/prompts", "chat/prompt"):  # (0.10.0, chat.prompts.on) the prompt library (core/promptlib.py)
+        from kurooto.core import promptlib
+
+        if not promptlib.on(app):
+            return 403, {"ok": False, "message": "The prompt library is off (Settings: chat.prompts.on)."}
+        if path == "chat/prompts":
+            return 200, {"ok": True, "prompts": promptlib.listing(app)}
+        body = promptlib.text(app, str(q.get("name") or ""), str(q.get("args") or ""))
+        return (
+            (200, {"ok": True, "text": body})
+            if body is not None
+            else (404, {"ok": False, "message": "No such prompt."})
+        )
     if path == "chat/search":
         return search(app, pc, ss, str(q.get("q") or ""))
     if path == "chat/export":

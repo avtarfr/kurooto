@@ -547,6 +547,9 @@ first to compare). *Leaves:* the message again, to the AI of that chat. *Undo:* 
 **Search, export and archive chats** (0.10.0): on the dashboard's Chat page, search every chat, download one as
 Markdown, archive one out of the list. *Leaves:* nothing. *Undo:* `dashboard.chat_search`, `dashboard.chat_export`,
 `dashboard.chat_archive` = `false`; unarchive from **archived (n)**.
+**Prompt library** (0.10.0): `/prompts`, `/p <name> [text]`, and `/` in the dashboard's message box, from the
+`prompts` folder in your notes. *Leaves:* the prompt, to your AI, when you send it. *Undo:* `chat.prompts.on` = `false`.
+
 **Pick the AI per chat or per message** (0.10.0): on the dashboard's Chat page a chat of your own picks its AI and
 effort at the top; anywhere, start a message with @claude, @gemini, @agy or @local to send that message to that AI.
 *Leaves:* the message, to the AI you named instead of your main one. *Undo:* `chat.pick_brain` = `false`.

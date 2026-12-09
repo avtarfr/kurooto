@@ -130,6 +130,7 @@ with `jobs.plan_line` = `false`. See [ai-brains.md](ai-brains.md#the-plan-line).
 | `/new` or `/clear` (also just "new" or "clear") | start a fresh conversation: forgets the previous turns |
 | `/brain` | which AI answers (main and fallback), and whether each is ready |
 | `/usage`, `/usage 14` | AI requests per day (last 7 days, or the days you give, up to 60), limits hit, today's limits |
+| `/prompts`, `/p <name> [text]` | (0.10.0) your prompt library, and sending one of its prompts; see [Your prompt library](#your-prompt-library) |
 | `/jobs`, `/jobs cancel <id>`, `/jobs cancel all` | what's running and waiting, with Cancel buttons |
 
 **How long its answers are** (`persona.register`, on). A short message (12 words or fewer) gets a short answer; a
@@ -432,3 +433,24 @@ settings. Dashboard → Settings → **Quick ask (hotkey)** shows the exact comm
 
 **Wayland.** On Wayland no program may take a key for itself, so Kurooto doesn't pretend to: your desktop (the rows
 above) runs the command when you press the key. That works on every Wayland desktop that has keyboard shortcuts.
+
+## Your prompt library
+
+(0.10.0, `chat.prompts.on`, on) Prompts you reuse live as Markdown files in a folder of your notes, `prompts` unless
+you set `chat.prompts.folder`, one prompt per file, in any subfolders. A file may start with frontmatter:
+
+```
+---
+title: Skeptical research critique
+description: theory-only critique, with a score out of 10
+skill: research-critique
+---
+Critique this plan: $ARGUMENTS
+```
+
+- Its name is `skill`, else the file's name (`exam-prep.md` is `exam-prep`). README.md and hidden files are left out.
+- `/prompts` lists them; `/p research-critique my L96 plan` sends the prompt with your words where it says
+  `$ARGUMENTS` (or after it, when it doesn't say). It goes to your AI like anything you type.
+- On the dashboard's Chat page, type `/` and a few letters in an empty box: your prompts are offered; Enter or Tab
+  puts one in the box, with its first `<fill this in>` selected, for you to change and send.
+- Kurooto only reads the folder. It's in your notes, so the phone's notes app edits the same prompts.
