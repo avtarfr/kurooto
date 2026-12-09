@@ -227,7 +227,8 @@ def test_an_instruction_added_mid_run_rides_on_the_next_tool_result(env):
     first = run_tool(app, "look", {}, tools, job=jid)
     assert first.startswith("looked") and "also fix the links" in first
     assert run_tool(app, "look", {}, tools, job=jid) == "looked"  # handed over once
-    assert [s["name"] for s in app.jobs.live_steps(jid)] == ["look", "look"]
+    steps = app.jobs.live_steps(jid)
+    assert [s["name"] for s in steps] == ["look", "look"] and all(s["at"] > 0 for s in steps)  # (0.10.1) step times
     app.settings.set("jobs.live_steps", False)
     assert app.jobs.live_steps(jid) == []
     app.settings.set("jobs.nudge", False)

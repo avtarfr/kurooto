@@ -1214,7 +1214,11 @@ class Jobs:
             log = self.steps.setdefault(jid, [])
             if len(log) < MAX_STEPS:
                 log.append(
-                    {"name": str(name)[:60], "args": json.dumps(args or {}, ensure_ascii=False, default=str)[:300]}
+                    {
+                        "name": str(name)[:60],
+                        "args": json.dumps(args or {}, ensure_ascii=False, default=str)[:300],
+                        "at": time.time(),  # (0.10.1) when, for the AI jobs page's step times
+                    }
                 )
 
     def _receipt(self, jid: str, used, level: str, seconds: float, model: str = "", fell: str = "") -> str:

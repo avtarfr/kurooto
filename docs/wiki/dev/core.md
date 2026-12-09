@@ -405,7 +405,8 @@ Every scheduled action takes the job's payload (`tests/unit/test_scheduled_actio
 `chars` and `tokens_about` (chars // 4). (0.10.0, `jobs.nudge`) `nudge(jid, text)` keeps an instruction for a running request (status running and in
 `_stops`, `NUDGE_MAX`); core/tools.py `run_tool` appends `take_nudges(job)` to the next tool result as "[Added by
 them while you work ...]", once, so every brain that works through Kurooto's tools gets it; `_run_safe` drops what's
-left when the job ends. `live_steps(jid)` (`jobs.live_steps`) is the last six of `steps`; web/live.py sends it with each
+left when the job ends. `live_steps(jid)` (`jobs.live_steps`) is the last six of `steps` (each with `at` since 0.10.1; the body feed adds the
+job's `started`); web/live.py sends it with each
 running job in the body feed, and the AI jobs page (home.js `runningRow`) draws it with the **Add to it** form
 (`POST jobs/nudge`), not redrawn while you type there.
 (0.10.1) `assembler.build(app, text, rows_out)` / `for_request(app, job, rows_out)` add the ledger rows that went in to

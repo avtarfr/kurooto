@@ -662,6 +662,7 @@ class Vitals:
                     "effort": j.effort,
                     "seconds": j.seconds,
                     "created": j.created,
+                    "started": j.started,  # (0.10.1) for a running request's step times
                     "brain": j.brain,
                     "model": j.model,  # the model that answered, and the run receipt (who decided, who answered)
                     "receipt": j.receipt or "",

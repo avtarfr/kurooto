@@ -4,6 +4,8 @@
 
 - **Forget a remembered item from the context panel**: **context** under an answer lists the remembered items it was
   sent, each with **forget** (as `/memory forget`), so no later request gets it (`jobs.inspect`).
+- **Step times on the AI jobs page**: a running request shows how long it has run and when each step came ("+12s").
+  Tokens aren't counted per step (agent programs don't say); they're in the receipt and **context** when it's done.
 - The rest of "one place for every AI" that needs decisions first (voice in the browser, an MCP hub, pictures from
   your Gemini key) is written up in docs/ROADMAP.md.
 

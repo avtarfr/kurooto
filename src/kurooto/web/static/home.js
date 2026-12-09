@@ -859,9 +859,12 @@ function renderPage(name, body) {
     if (typing) return; // not while you write in "add to it"
     // (0.10.0) a running request: its last tool uses as they happen (jobs.live_steps) and "add to it" (jobs.nudge)
     const runningRow = (j, span) => {
-      const steps = (j.steps || []).map((s) => `<li><b>${esc(s.name)}</b> <span class="d">${esc(String(s.args || "").slice(0, 140))}</span></li>`).join("");
+      const t0 = j.started || j.created || 0, now = Date.now() / 1000;
+      const at = (s) => (s.at && t0 ? `<span class="d" title="seconds since it started">+${Math.max(0, Math.round(s.at - t0))}s</span> ` : "");
+      const steps = (j.steps || []).map((s) => `<li>${at(s)}<b>${esc(s.name)}</b> <span class="d">${esc(String(s.args || "").slice(0, 140))}</span></li>`).join("");
+      const running = t0 ? `<span class="d">running ${Math.max(0, Math.round(now - t0))}s · ${(j.steps || []).length ? `${j.steps.length >= 6 ? "last 6 steps" : `${j.steps.length} steps`}` : "no step yet"} · tokens show in its receipt when it's done</span>` : "";
       const keep = body.querySelector(`form[data-nudge="${j.id}"] input`), typed = keep ? keep.value : "";
-      return `<tr class="steps"><td colspan="${span}">${steps ? `<ol class="jsteps" style="margin:2px 0 4px;padding-left:1.4em;font-size:.9em">${steps}</ol>` : '<span class="d">No tool used yet.</span>'}<form data-nudge="${esc(j.id)}" class="jnudge" style="display:flex;gap:6px;align-items:center"><input style="flex:1" placeholder="Add to it: it gets this with its next step" aria-label="Add an instruction to this request" value="${esc(typed)}"><button>add</button><span class="d"></span></form></td></tr>`;
+      return `<tr class="steps"><td colspan="${span}">${running}${steps ? `<ol class="jsteps" style="margin:2px 0 4px;padding-left:1.4em;font-size:.9em">${steps}</ol>` : ""}<form data-nudge="${esc(j.id)}" class="jnudge" style="display:flex;gap:6px;align-items:center"><input style="flex:1" placeholder="Add to it: it gets this with its next step" aria-label="Add an instruction to this request" value="${esc(typed)}"><button>add</button><span class="d"></span></form></td></tr>`;
     };
     // running and waiting requests get a Cancel button (a running agent program stops with what it started)
     // (0.9.0, look.jobs_source) where each came from; one from the phone app's chat opens that chat on the Chat page
