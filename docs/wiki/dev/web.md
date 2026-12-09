@@ -624,6 +624,9 @@ Nothing of its own is stored: it reads and acts on `modules/calls/chat.py:PhoneC
   **open** button (hidden by `.cp.noart` when off, since `md()` has no page state); `openArt` collects the versions
   (`artVersions`: every fenced block of that language in the chat's answers, `FENCE`) and `artHtml` draws the panel:
   earlier / later, copy, a `data:` download named by `EXT`, and for html / svg an `<iframe sandbox="">` with `srcdoc`.
+  `POST chat/artifact` (chat_api.py `artifact`, `ART_MAX`): `save` writes `artifact-<time>.<ext>` to layout's file
+  place "inbox"; `pdf` (latex/tex) frames a fragment in `TEX_FRAME`, compiles with modules/skills.py `compile_tex` in a
+  temporary folder under the cache, copies the PDF and .tex to the "latex" place and opens it (core/opener.py).
   (0.10.0, `dashboard.chat_handoff`) `POST chat/handoff` (chat_api.py `handoff`) writes `export`'s Markdown to
   `<state>/handoff/<chat>.md` and calls modules/terminals.py `handoff(program, prompt, [folder])`, which makes the
   `HANDOFF` profile from that program's agent profile (`key`): `--add-dir` the folder, then `-i <prompt>` for agy or

@@ -11,6 +11,8 @@
   (`dashboard.chat_branch`, on).
 - **Watch a running request and add to it**: the AI jobs page shows a running request's tool uses as they happen, and
   **Add to it** hands it an instruction with its next step (`jobs.live_steps`, `jobs.nudge`, on).
+- **Fix: a LaTeX compile that fails says why.** The engine's log was cleaned away before its errors were read, so the
+  AI's compile tool only ever got latexmk's "Collected error summary"; now it gets the first errors with their lines.
 - **Deep research**: `/deep <question>` has agy or Claude Code search the web, cross-check and write a report citing
   its sources, kept as a note in your inbox too (`chat.deep`, `chat.deep_note`).
 - **Continue a chat in a terminal**: **terminal** on the Chat page opens agy or Claude Code in a terminal tab with the
@@ -22,7 +24,8 @@
   (`jobs.inspect`; the last 50 requests, in memory only).
 - **Prompts and artifacts on the Chat page**: `/` in the message box offers your prompt library (the one `/prompts`
   lists; `dashboard.chat_prompts`), and **open** on a code block shows it beside the chat with its versions, download
-  and, for HTML and SVG, a sealed preview (`dashboard.chat_artifacts`).
+  and, for HTML and SVG, a sealed preview; **save** keeps it in your files and **PDF** compiles LaTeX and opens it
+  (`dashboard.chat_artifacts`).
 - **Ask again** on the dashboard's Chat page (`dashboard.chat_again`, on): **again** under an answer asks the same
   message once more, with the chat's AI as set now (so switching the AI first compares them), with no second copy.
 - **Search, export and archive chats** on the dashboard's Chat page (`dashboard.chat_search`, `chat_export`,

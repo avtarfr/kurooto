@@ -26,6 +26,7 @@ command:
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import os
 import re
@@ -508,6 +509,7 @@ def compile_tex(app: App, tex: Path, timeout: int = 900) -> tuple[bool, str]:
     if not exe and not own:
         return False, "There's no LaTeX engine (Tectonic isn't installed, and neither is LaTeX)"
     kept = {e for e in (".aux", ".log", ".out", ".toc", ".fls", ".fdb_latexmk") if tex.with_suffix(e).exists()}
+    logged: list[str] = []  # (0.10.0) the log's errors with their lines, read before the log is cleaned away
     try:
         if exe:
             env = {**os.environ, "TECTONIC_CACHE_DIR": str(app.paths.cache / "tectonic")}
@@ -549,12 +551,18 @@ def compile_tex(app: App, tex: Path, timeout: int = 900) -> tuple[bool, str]:
     except OSError as e:
         return False, str(e)
     finally:
+        log = tex.with_suffix(".log")
+        if log.is_file():
+            from kurooto.core.latexcheck import log_errors
+
+            with contextlib.suppress(OSError):
+                logged = log_errors(log.read_text(encoding="utf-8", errors="replace"))
         for e in (".aux", ".log", ".out", ".toc", ".fls", ".fdb_latexmk"):
             if e not in kept:
                 tex.with_suffix(e).unlink(missing_ok=True)  # what the engine leaves beside the PDF
     if res.ok and tex.with_suffix(".pdf").is_file():
         return True, ""
-    return False, _tex_errors(res)
+    return False, "\n".join(logged) if logged else _tex_errors(res)
 
 
 # ------------------------------------------------------------------------------------------- study packs

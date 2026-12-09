@@ -450,3 +450,36 @@ def test_a_chat_carries_on_in_an_ai_programs_terminal(page, tmp_path):
     assert str(f) in argv[3] and len(argv) == 4
     app.settings.set("dashboard.chat_handoff", False)
     assert api.post("chat/handoff", {"session": "main"})[0] == 403
+
+
+def test_an_artifact_is_kept_in_your_files_or_made_into_a_pdf(page, monkeypatch):
+    from kurooto.core import layout, opener
+    from kurooto.modules import skills
+
+    app, api = page.app, page.api
+    code, out = api.post("chat/artifact", {"action": "save", "lang": "python", "code": "print(42)\n"})
+    assert code == 200 and out["ok"]
+    saved = list(layout.file_dir(app, "inbox").glob("artifact-*.py"))
+    assert len(saved) == 1 and saved[0].read_text() == "print(42)\n"
+    compiled, opened = [], []
+
+    def fake_compile(app_, tex, timeout=900):
+        compiled.append(tex.read_text())
+        tex.with_suffix(".pdf").write_bytes(b"%PDF-1.4 fake")
+        return True, ""
+
+    monkeypatch.setattr(skills, "compile_tex", fake_compile)
+    monkeypatch.setattr(opener, "open_default", lambda p: opened.append(p) or True)
+    code, out = api.post("chat/artifact", {"action": "pdf", "lang": "latex", "code": r"$e^{i\pi}+1=0$"})
+    assert code == 200 and out["note"].startswith("PDF made")
+    assert compiled[0].startswith("\\documentclass{article}") and r"$e^{i\pi}+1=0$" in compiled[0]  # framed
+    assert opened and opened[0].suffix == ".pdf" and opened[0].exists()
+    whole = "\\documentclass{article}\\begin{document}x\\end{document}"
+    api.post("chat/artifact", {"action": "pdf", "lang": "tex", "code": whole})
+    assert compiled[-1] == whole  # a whole document is compiled as it is
+    assert api.post("chat/artifact", {"action": "pdf", "lang": "python", "code": "x"})[0] == 400
+    monkeypatch.setattr(skills, "compile_tex", lambda a, t, timeout=900: (False, "! Undefined control sequence"))
+    code, out = api.post("chat/artifact", {"action": "pdf", "lang": "latex", "code": r"\oops"})
+    assert code == 400 and "Undefined control sequence" in out["note"]
+    app.settings.set("dashboard.chat_artifacts", False)
+    assert api.post("chat/artifact", {"action": "save", "lang": "python", "code": "x"})[0] == 403

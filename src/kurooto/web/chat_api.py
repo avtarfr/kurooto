@@ -45,7 +45,7 @@ if TYPE_CHECKING:
     from kurooto.app import App
 
 GETS = ("chat", "chat/thread", "chat/search", "chat/export", "chat/prompts", "chat/prompt", "chat/inspect")
-POSTS = ("chat/send", "chat/button", "chat/answer", "chat/op", "chat/upload", "chat/handoff")
+POSTS = ("chat/send", "chat/button", "chat/answer", "chat/op", "chat/upload", "chat/handoff", "chat/artifact")
 OFF = "The Chat page is off (Settings: look.chat_page)."
 ATTACH_OFF = "Attaching files on the Chat page is off (Settings: dashboard.chat_attach)."
 FILE_MAX = 20 * 2**20  # one file, at most (what Telegram lets a bot take)
@@ -189,6 +189,65 @@ def inspect(app: App, pc, mid: str) -> tuple[int, dict]:
     return 200, {"ok": True, **got}
 
 
+ART_MAX = 2 * 2**20  # (0.10.0) an artifact saved or compiled, at most this many characters
+ART_EXT = {"python": "py", "py": "py", "javascript": "js", "js": "js", "typescript": "ts", "ts": "ts", "html": "html",
+           "svg": "svg", "css": "css", "json": "json", "latex": "tex", "tex": "tex", "bash": "sh", "sh": "sh",
+           "fish": "fish", "r": "R", "markdown": "md", "md": "md", "c": "c", "cpp": "cpp", "rust": "rs", "go": "go",
+           "java": "java", "yaml": "yaml", "toml": "toml", "sql": "sql"}  # fmt: skip
+TEX_FRAME = (
+    "\\documentclass{{article}}\n\\usepackage{{amsmath,amssymb}}\n\\begin{{document}}\n{body}\n\\end{{document}}\n"
+)
+
+
+def artifact(app: App, action: str, lang: str, code: str) -> tuple[int, dict]:
+    """(0.10.0, dashboard.chat_artifacts) An artifact from the Chat page's side panel. "save": into the files place
+    for what you keep (layout's "inbox": your files folder's, else the notes'), as artifact-<time>.<ext>. "pdf" (LaTeX
+    only): compiled the way skills compile (modules/skills.py compile_tex: Tectonic untrusted, or LaTeX with shell
+    escape off; a bare fragment gets a minimal article around it) in a folder of its own, the PDF put in the "latex"
+    place and opened in this computer's PDF viewer."""
+    import shutil
+    import tempfile
+
+    from kurooto.core import layout, opener
+
+    if app.settings.get("dashboard.chat_artifacts") is False:
+        return 403, {"ok": False, "note": "Artifacts are off (Settings: dashboard.chat_artifacts)."}
+    lang = lang.strip().lower()
+    if not code.strip() or len(code) > ART_MAX:
+        return 400, {"ok": False, "note": "Nothing to keep." if not code.strip() else "That's too big to keep here."}
+    stamp = dt.datetime.now().strftime("%Y-%m-%d-%H%M%S")
+    if action == "save":
+        folder = layout.file_dir(app, "inbox")
+        folder.mkdir(parents=True, exist_ok=True)
+        f = folder / f"artifact-{stamp}.{ART_EXT.get(lang, 'txt')}"
+        f.write_text(code, encoding="utf-8")
+        app.events.emit("artifact_saved", kind=lang[:12])
+        return 200, {"ok": True, "note": f"Saved: {layout.shown(app, f)}"}
+    if action != "pdf" or lang not in ("latex", "tex"):
+        return 400, {"ok": False, "note": "Only LaTeX becomes a PDF."}
+    from kurooto.modules.skills import compile_tex
+
+    body = code if "\\documentclass" in code else TEX_FRAME.format(body=code)
+    with tempfile.TemporaryDirectory(prefix="kurooto-art-", dir=str(app.paths.cache)) as tmp:
+        tex = Path(tmp) / f"artifact-{stamp}.tex"
+        tex.write_text(body, encoding="utf-8")
+        ok, said = compile_tex(app, tex, timeout=300)
+        pdf = tex.with_suffix(".pdf")
+        if not ok or not pdf.exists():
+            return 400, {"ok": False, "note": f"The PDF wasn't made: {said}"[:600]}
+        folder = layout.file_dir(app, "latex")
+        folder.mkdir(parents=True, exist_ok=True)
+        dest = folder / pdf.name
+        shutil.copy2(pdf, dest)
+        shutil.copy2(tex, folder / tex.name)
+    opened = opener.open_default(dest)
+    app.events.emit("artifact_pdf", opened=opened)
+    return 200, {
+        "ok": True,
+        "note": f"PDF made: {layout.shown(app, dest)}" + ("" if opened else " (open it from there)"),
+    }
+
+
 def handoff(app: App, pc, ss, session: str) -> tuple[int, dict]:
     """(0.10.0, dashboard.chat_handoff) Continue a chat in a terminal: the chat so far (as export makes it) goes to
     <state>/handoff/<chat>.md, and a terminal tab starts the chat's AI program (agy or Claude Code: the chat's own when
@@ -289,6 +348,8 @@ def post(app: App, path: str, b: dict) -> tuple[int, dict]:
     pc = calls.chat
     if path == "chat/upload":
         return upload(app, b)
+    if path == "chat/artifact":  # (0.10.0, dashboard.chat_artifacts) save one, or make a PDF of LaTeX
+        return artifact(app, str(b.get("action") or ""), str(b.get("lang") or ""), str(b.get("code") or ""))
     if path == "chat/handoff":  # (0.10.0, dashboard.chat_handoff) carry on in an AI program's terminal
         return handoff(app, pc, calls.sessions, str(b.get("session") or ""))
     if path == "chat/send":

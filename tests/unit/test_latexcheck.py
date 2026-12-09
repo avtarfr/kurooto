@@ -152,3 +152,26 @@ def test_a_real_compile_of_the_fixed_document(env, files):
     tex.write_text(HYPERREF_COLOUR.replace("\\usepackage{amsmath}", "\\usepackage{amsmath,xcolor}"), "utf-8")
     out = L.compile_checked(env.app, str(tex))
     assert out == f"Compiled: {files / 'real.pdf'}", out
+
+
+def test_a_failed_compile_reports_the_logs_errors_with_their_lines(tmp_path, monkeypatch):
+    """(0.10.0, a fix) compile_tex cleans the engine's .log away; it now reads the log's errors first, so the
+    compile tool and the Chat page's PDF button say which line failed instead of latexmk's summary."""
+    from types import SimpleNamespace
+
+    from kurooto.core import proc
+    from kurooto.modules import skills
+
+    tex = tmp_path / "doc.tex"
+    tex.write_text("\\documentclass{article}\n\\begin{document}\n\\badmacro\n\\end{document}\n")
+
+    def engine(argv, **kw):
+        tex.with_suffix(".log").write_text("! Undefined control sequence.\nl.3 \\badmacro\n")
+        return SimpleNamespace(ok=False, out="Collected error summary", err="", code=12)
+
+    monkeypatch.setattr(skills, "tectonic", lambda app: None)
+    monkeypatch.setattr(skills, "system_tex", lambda app: "/usr/bin/latexmk")
+    monkeypatch.setattr(proc, "run", engine)
+    ok, said = skills.compile_tex(SimpleNamespace(), tex)
+    assert not ok and "line 3" in said and "Undefined control sequence" in said
+    assert not tex.with_suffix(".log").exists()  # still cleaned away

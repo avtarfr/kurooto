@@ -9364,7 +9364,8 @@ Tab puts the chosen one in the box, with its first <fill this in> selected, for 
 On the Chat page, open on a code block shows it beside the chat, with its versions, download and preview.
 
 Its versions are every code block in the same language in this chat's answers, oldest first. Download saves it as a
-file; HTML and SVG get a preview in a sealed frame (no scripts, nothing from this computer).
+file; save keeps it in your files folder's inbox (or the notes' inbox); LaTeX gets PDF, compiled with shell escape off
+and opened; HTML and SVG get a preview in a sealed frame (no scripts, nothing from this computer).
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to hide the open button.

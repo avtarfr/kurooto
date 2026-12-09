@@ -344,7 +344,7 @@
       ? `<iframe class="artf" sandbox="" title="Preview" srcdoc="${esc(a.lang === "svg" ? `<!doctype html><body style="margin:0">${v.code}</body>` : v.code)}"></iframe>`
       : `<pre>${esc(v.code)}</pre>`;
     return `<div class="ins art" role="dialog" aria-label="Artifact"><div class="ih"><b>${esc(a.lang)} <span class="d">version ${a.i + 1} of ${a.list.length}</span></b><button data-closeart="1" aria-label="Close">×</button></div>
-      <p class="artb"><button data-artv="-1"${a.i ? "" : " disabled"}>‹ earlier</button><button data-artv="1"${a.i < a.list.length - 1 ? "" : " disabled"}>later ›</button>${canSee ? `<button data-artview="${a.view === "preview" ? "code" : "preview"}">${a.view === "preview" ? "code" : "preview"}</button>` : ""}<button data-artcopy="1">copy</button><a href="${esc(href)}" download="${esc(name)}">download</a></p>${body}</div>`;
+      <p class="artb"><button data-artv="-1"${a.i ? "" : " disabled"}>‹ earlier</button><button data-artv="1"${a.i < a.list.length - 1 ? "" : " disabled"}>later ›</button>${canSee ? `<button data-artview="${a.view === "preview" ? "code" : "preview"}">${a.view === "preview" ? "code" : "preview"}</button>` : ""}<button data-artcopy="1">copy</button><a href="${esc(href)}" download="${esc(name)}">download</a><button data-artsave="1" title="Keep it in your files">save</button>${a.lang === "latex" || a.lang === "tex" ? '<button data-artpdf="1" title="Compile it and open the PDF">PDF</button>' : ""}</p>${body}</div>`;
   }
   // (0.10.0, jobs.inspect) "context": what one answer's request was sent, and what came of it (core/jobs.py inspect)
   function inspectHtml() {
@@ -619,6 +619,12 @@
     if (d.closeart) { S.art = null; render(); return; }
     if (d.artv && S.art) { S.art.i = Math.max(0, Math.min(S.art.list.length - 1, S.art.i + Number(d.artv))); render(); return; }
     if (d.artview && S.art) { S.art.view = d.artview; render(); return; }
+    if ((d.artsave || d.artpdf) && S.art) { // (0.10.0) kept in your files, or a LaTeX artifact made into a PDF
+      t.disabled = true; say(d.artpdf ? "Making the PDF…" : "Saving…");
+      let r; try { r = await S.api("chat/artifact", { action: d.artpdf ? "pdf" : "save", lang: S.art.lang, code: S.art.list[S.art.i].code }); } catch { r = null; }
+      t.disabled = false; say((r && r.note) || "That didn't work.", !(r && r.ok));
+      return;
+    }
     if (d.artcopy && S.art) {
       try { await navigator.clipboard.writeText(S.art.list[S.art.i].code); say("Copied."); } catch { say("Couldn't copy: the browser refused the clipboard.", true); }
       return;
