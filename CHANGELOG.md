@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.1 (unreleased)
+## 0.10.1 (2026-12-09)
 
 - **The Chat and Projects pages, redesigned**: roomier and softer, in the spirit of the AI chat web apps. A new face
   (Figtree, shipped with Kurooto), the conversation in a centred reading column, your messages in soft bubbles and
