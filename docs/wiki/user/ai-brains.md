@@ -284,6 +284,15 @@ tool lists are kept, and a server's program starts the first time one of its too
 unused). What goes to a server: only the arguments its tools are called with. A program here may go online by itself
 (counted as handed to it in `/egress`). Turn it all off with `mcp.on`.
 
+## Running code (0.10.3, `code.on`, off)
+
+agy and Claude Code run code in their own sandboxes. Turn `code.on` on and the API AIs get `run_python`: the AI writes a
+Python program and Kurooto runs it here, in a sandbox (Linux with bubblewrap) that has **no internet**, sees the
+system's programs, the Python it runs and the folders the AI may read anyway (your notes, files, chat uploads)
+read-only, writes only its own folder (kept a week), and can't see the rest of your home folder or Kurooto's settings
+and secrets. It gets 60 seconds (`code.timeout_s`) and 2 GB. The AI reads what the program printed and the files it
+made (a plot you can then ask it to send). Point `code.python` at an environment with numpy and matplotlib.
+
 ## Hooks: your commands around the AI (0.10.3)
 
 `hooks.list` (Settings → AI) runs your own commands when the AI uses a tool or a request ends, as Claude Code's hooks do:

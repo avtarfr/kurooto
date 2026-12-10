@@ -556,6 +556,10 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Running code** (0.10.3, `code.on`, off; Linux with bubblewrap). `run_python` for every AI: a sandbox with no network,
+the read roots read-only, its own folder (`<state>/code-runs/`, 7 days) to write; `code.python`, `code.timeout_s` (60).
+*Undo:* `code.on` = `false`. *Leaves your computer:* nothing.
+
 **Hooks** (0.10.3, `hooks.on`; `hooks.list` empty). `[{"when": "before_tool"|"after_tool"|"job_end", "match":
 "edit_note|write_*", "run": ["cmd", ...]}]`: each gets the details as JSON on standard input; a before_tool hook that
 exits 2 stops the tool and its output is the result the AI reads. 10 s each; failures never block. *Undo:* empty the

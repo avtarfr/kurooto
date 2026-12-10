@@ -104,6 +104,14 @@ def _int(v, default: int) -> int:
 
 
 register_defaults(
+    "code",
+    {
+        "on": False,  # (0.10.3) a run_python tool for every AI, in a sandbox with no network (core/coderun.py)
+        "python": "",  # the Python it runs (e.g. a conda env's, for numpy and matplotlib); empty: python3
+        "timeout_s": 60,  # a run is stopped after this long
+    },
+)
+register_defaults(
     "hooks",
     {
         "on": True,  # (0.10.3) your own commands when the AI uses a tool or a request ends (core/hooks.py)

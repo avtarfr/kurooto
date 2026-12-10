@@ -376,6 +376,16 @@ work while Kurooto is stopped. `command(persistent=True)` (used for agy's saved
 registration) goes through the installed launcher so it survives updates; on Windows `pythonw.exe` is swapped for
 `python.exe` (`_console`).
 
+## Running code (0.10.3, `core/coderun.py`)
+
+`run_python(code)` when `code.on` and `bwrap` (Linux). `argv()`: `bwrap --die-with-parent --new-session
+--unshare-all --clearenv`, `/usr` read-only, `/bin` `/sbin` `/lib` `/lib64` as their symlinks (or bound), a few `ETC`
+files, `--proc`, `--dev`, a private `/tmp`, every prefix of the Python's link chain (a venv, uv's cpython, a conda
+base), each `places.read_roots` folder read-only, the run's folder `<state>/code-runs/<time>-<id>/` read-write as
+`HOME` and cwd; `python -I main.py`; `RLIMIT_AS` 2 GB, `code.timeout_s`. Output clipped to `OUT_MAX`; the files made
+are listed. Runs older than `KEEP_DAYS` (7) are swept. Tests (`tests/unit/test_coderun.py`) run the real sandbox: no
+network, no home, no secrets, read roots read-only, the time limit.
+
 ## Hooks (0.10.3, `core/hooks.py`)
 
 `run_tool` (core/tools.py), after the tap check and `note_step`: `hooks.before_tool` (exit `BLOCK` = 2: its stdout, or

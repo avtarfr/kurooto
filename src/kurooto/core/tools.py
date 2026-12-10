@@ -768,6 +768,9 @@ def agent_tools(app: App) -> list[Tool]:
     from kurooto.core import websearch  # (0.10.3, chat.web_search) Google Search through the Gemini key
 
     out += websearch.tools(app)
+    from kurooto.core import coderun  # (0.10.3, code.on) run_python in a sandbox with no network
+
+    out += coderun.tools(app)
     seen = {t.name for t in out}
     sources = [("ask", getattr(getattr(app, "ask", None), "agent_tools", None))]  # ask_user: a question to them
     for m in app.enabled():
