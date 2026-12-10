@@ -710,9 +710,9 @@ class PhoneChat:
             self.app.handle(inc)
 
     def scheduled(self, sid: str, text: str, label: str) -> str:
-        """(0.10.3, chat.every) A prompt you scheduled, asked in its chat as if typed there: a quiet line saying so,
-        then the request (the chat's project, AI and context apply), whose answer lands under that line. The job's
-        id."""
+        """(0.10.3) A routine set up in this chat (modules/skills.py /every), asked here as if typed: a quiet line
+        saying so, then the request (the chat's project, AI and context apply), whose answer lands under that line.
+        The job's id."""
         m = self.say(f"{label.capitalize()}: {text}", session=sid, quiet=True)
 
         def respond(t, buttons=None):

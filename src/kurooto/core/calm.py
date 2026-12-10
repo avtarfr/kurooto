@@ -827,7 +827,6 @@ REASONS: dict[str, Reason] = {
             setting="mail_digest.mail_in",
             stop=to(False, "Email in is off"),
         ),
-        R("chat.every", "a prompt you scheduled with /every", many="scheduled prompts", setting="chat.every"),
         # ---------------------------------------------------------------------------- notes and research
         R(
             "research.papers",

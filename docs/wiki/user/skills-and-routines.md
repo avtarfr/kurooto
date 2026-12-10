@@ -223,6 +223,10 @@ Summarise this paper in 5 bullets for a first-year student: $ARGUMENTS
 be a request (send, remind, tell, give, make, run, plan, summarise, check, quiz, review, prepare, draft...) or a
 `/command`; "every monday at 9 I have a lab" is a fact, not a routine, so it isn't taken as one.
 
+**In a phone app or dashboard chat** (0.10.3): a request for the AI set up there runs in that chat, as if you had
+typed it there (the chat's project, AI and context apply), under a quiet line saying which routine it is, and the
+answer comes in that chat. Set up on Telegram or in Kurooto's own chat, it comes as Kurooto's own message, as before.
+
 **`/routines`** lists them, each as its own message with a **Cancel** button ("Cancelled." or "Already gone.").
 
 **When it runs.**

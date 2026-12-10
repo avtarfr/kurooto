@@ -677,9 +677,10 @@ and shows the pickers in `ChatPickers.kt`. (0.10.3) Maths: `ChatRules.hasMath` p
 time) and `static/chatmd.js`, which `build.gradle.kts` (`ViewAssets`) cuts out of `web/static/chat.js` (its `md()`,
 as `tests/js/chatmd.mjs` does), so the phone and the dashboard share one formatter. Only those assets are served
 (`MathView.serve`), the page reports its height through `Kurooto.height`, Chrome < 80 falls back to native text.
-(0.10.3, `chat.every`) `PhoneChat.scheduled(sid, text, label)` asks a scheduled prompt (core/every.py) in its chat:
-a quiet "Every …: <prompt>" line, then an `Incoming(via="app", message_id="app:<that line>")` through `_handle`, so the
-answer lands under it; `/every` made on Telegram or in `main` is a plain `jobs.submit(why="chat.every")`.
+(0.10.3) `PhoneChat.scheduled(sid, text, label)` runs a routine (modules/skills.py `/every`) set up in an app or
+dashboard chat in that chat: a quiet "<label>: <prompt>" line, then an `Incoming(via="app", message_id="app:<that
+line>")` through `_handle`, so the answer lands under it. The routine keeps `session`; a slash command, or a routine
+set up on Telegram or in `main`, runs as before.
 Notifications and the list's last line use `ChatRules.tex` (Unicode). `main` first, then pinned, then latest. `commands` are
 Telegram's "/" menu (`/help`, each feature's commands that's on, the core ones, skills), at most 100. Sent to the line
 after every session change (`chat-sessions`); the line pushes `{"kind": "sessions", "srev", "sessions"?, "tags":

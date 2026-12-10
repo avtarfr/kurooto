@@ -940,7 +940,9 @@ class Skills(Module):
             f"skills:routine:{r['id']}", r["spec"], "skills.routine", {"id": r["id"]}, module=self.id
         )
 
-    def add_routine(self, text: str) -> str:
+    def add_routine(self, text: str, session: str = "") -> str:
+        """session (0.10.3): the phone app or dashboard chat it was set up in; a plain request then runs there, as if
+        typed in that chat (its project, AI and context), and its answer lands in it (calls/chat.py scheduled)."""
         r = parse_every(text)
         what = r["what"]
         if what.startswith("/"):
@@ -954,6 +956,8 @@ class Skills(Module):
             if len(items) >= MAX_ROUTINES:
                 return f"That's {MAX_ROUTINES} routines already; /routines lets you cancel some."
             r = {"id": uuid.uuid4().hex[:6], **r, "created": now().isoformat()}
+            if session and session != "main":
+                r["session"] = session
             self._save_routines([*items, r])
         self.app.scheduler.action("skills.routine", self._routine)
         self._schedule(r)
@@ -973,8 +977,9 @@ class Skills(Module):
         return len(keep) != len(items)
 
     def _every(self, msg: Incoming, arg: str) -> str:
+        sid = str(getattr(msg, "session", "") or "") if msg is not None and msg.via == "app" else ""
         try:
-            return self.add_routine(arg)
+            return self.add_routine(arg, sid)
         except ValueError as e:
             return str(e)
 
@@ -998,6 +1003,17 @@ class Skills(Module):
             return "not today"
         what = r["what"]
         self.app.events.emit("routine_ran", what=what.split()[0][:40])
+        calls = self.app.modules.get("calls")
+        sid = str(r.get("session") or "")
+        if (
+            sid
+            and not what.startswith("/")
+            and calls is not None
+            and hasattr(calls, "chat")
+            and calls.sessions.get(sid)
+        ):
+            calls.chat.scheduled(sid, what, r["label"])  # (0.10.3) in the chat it was set up in
+            return "asked in its chat"
         if what.startswith("/"):
             m = re.match(r"/([\w-]+)(?:@\S+)?\s*(.*)\Z", what, re.S)
             name, args = (m[1].lower(), m[2]) if m else ("", "")

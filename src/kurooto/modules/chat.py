@@ -48,7 +48,6 @@ register_defaults(
         # kind of request, and it uses the key's free limit
         "web_search": False,
         "web_search_model": "gemini-flash-latest",  # (0.10.3) the Gemini model that searches
-        "every": True,  # (0.10.3) /every <when> <prompt>: asked on a schedule, in that chat (core/every.py)
     },
 )
 # (0.10.0, chat.pick_brain) "@claude what's ..." at the start of a message: that AI answers this one message. Names
@@ -130,9 +129,6 @@ class Chat(Module):
     def start(self):
         # (0.10.2, projects.memory.suggest) project chats gone quiet: lines worth keeping (core/projectspace.py)
         self.every("project_keep", "every 5m", lambda p: self._project_keep(), thread=True)
-        from kurooto.core import every  # (0.10.3, chat.every) the prompts you scheduled
-
-        every.start(self.app)
 
     def _project_keep(self) -> int:
         from kurooto.core import projectspace
@@ -741,13 +737,6 @@ class Chat(Module):
                 "deep", "deep research: a cited report on a question, kept as a note", self._deep, "/deep <question>"
             ),
             Command("chat", "your app chats; /chat use <number> carries one on here, /chat use none", self._chat_cmd),
-            Command(
-                "every",
-                "a prompt on a schedule, answered in this chat: /every mon 09:00 <prompt>, /every day 08:00 …, "
-                "/every 6h …; /every lists them, /every stop <n>",
-                self._every,
-                "/every <when> <prompt>",
-            ),
             Command("image", "a picture from your Gemini key: /image <what to draw> (images.on)", self._image),
         ]
 
@@ -759,13 +748,6 @@ class Chat(Module):
             return "Pictures are off (Settings: images.on, with a Gemini key)."
         msg.reply("Drawing it…")
         return images.make_and_send(self.app, arg).replace("to them", "to you")
-
-    def _every(self, msg: Incoming, arg: str) -> str:
-        """(0.10.3, chat.every) core/every.py; the chat it's typed in is where the answers go."""
-        from kurooto.core import every
-
-        sid = str(getattr(msg, "session", "") or "") if msg.via == "app" else ""
-        return every.command(self.app, arg, sid or MAIN)
 
     def _deep(self, msg: Incoming, arg: str) -> str | None:
         """(0.10.0, chat.deep) /deep <question>: one long request to an AI program that searches the web (agy or Claude

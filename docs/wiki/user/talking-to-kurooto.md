@@ -153,12 +153,6 @@ or pinned note aren't sent yet.
 as the last one was within 2 hours; after 2 hours of quiet a new message starts fresh. Requests from a terminal start
 fresh every time. Background requests (digests, the look back) never become part of the chat.
 
-**Prompts on a schedule** (0.10.3, `chat.every`, on). `/every mon 09:00 summarise the new papers on stochastic forcing`
-asks your AI that every Monday at 09:00, in the chat you typed it in: in a phone app or dashboard chat, the answer
-comes there (that chat's project, AI and context apply); on Telegram, as Kurooto's own message. When: `day 08:00`,
-`mon 09:00` (any weekday), `weekday 07:30` (Monday to Friday), `6h` (every 1 to 24 hours). `/every` lists them,
-`/every stop <n>` ends one, `/every now <n>` asks one now.
-
 **Long chats keep their beginning** (0.10.3, `chat.compact`, on). A chat in the phone app or on the dashboard sends its
 latest turns, about 16,000 characters. The turns before them aren't dropped any more: they're folded into a running
 summary of the chat (decisions, facts, open questions, names), made by the offline helper's model on this computer when

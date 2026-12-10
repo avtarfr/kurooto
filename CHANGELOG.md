@@ -17,8 +17,8 @@
   change something ask first (Approve / Deny); tokens live in the secrets store (`kurooto hub key`) (`mcp.on`).
 - **Web search for API AIs.** A `web_search` tool through your Gemini key (Google Search, answered with its sources),
   so a Gemini-key or Ollama chat can look things up as agy and Claude Code do. Off by default (`chat.web_search`).
-- **Prompts on a schedule.** `/every mon 09:00 <prompt>` (or `day 08:00`, `weekday 07:30`, `6h`) asks your AI that on
-  a schedule, answered in the chat you typed it in; `/every` lists them, `/every stop <n>` (`chat.every`).
+- **Routines answer in their chat.** `/every mon 09:00 <request>` set up in a phone app or dashboard chat now runs in
+  that chat (its project, AI and context) and answers there.
 - **Kurooto as a worker for your scripts.** `kurooto ask --json` with `--brain`, `--model`, `--effort`, `--no-tools`,
   `--project` and `--file`: one AI request exactly as given, its answer and how it ran as one JSON object
   (`jobs.scripts`).

@@ -416,12 +416,6 @@ tip = "The Gemini model that does web_search's searching."
 when = "Change it when Google renames its models or you want a bigger one."
 needs = "`chat.web_search` and the Gemini key."
 
-[s."chat.every"]
-tip = "/every <when> <prompt>: your AI asked that on a schedule, answered in the chat you typed it in."
-what = "/every day 08:00 <prompt>, /every mon 09:00 …, /every weekday 07:30 …, /every 6h …. In a phone app or dashboard chat the answer comes in that chat (its project, AI and context apply) under a quiet line saying what was asked; on Telegram or Kurooto's own chat it comes as Kurooto's own message, which Calm counts. /every lists them, /every stop <n> ends one, /every now <n> asks one now. Up to 20."
-when = "Turn it off to pause them all (they stay listed)."
-cost = "Each run is one request to your AI."
-
 [s."chat.context_places"]
 tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."
 what = "From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."
