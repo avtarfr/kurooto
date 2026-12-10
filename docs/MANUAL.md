@@ -572,6 +572,11 @@ key.
 the read roots read-only, its own folder (`<state>/code-runs/`, 7 days) to write; `code.python`, `code.timeout_s` (60).
 *Undo:* `code.on` = `false`. *Leaves your computer:* nothing.
 
+**Talk to the Chat page** (0.10.3, `dashboard.chat_voice`, `dashboard.chat_speak`, on; needs Voice notes). The
+microphone: click, speak, click; recorded here as WAV (≤ 2 min), heard by Voice notes, answered; the answer read aloud by
+an on-device browser voice. *Undo:* either switch `false`. *Leaves your computer:* the recording, to Google with your
+Gemini key, as a voice note.
+
 **Evals** (0.10.3, with `jobs.scripts`). `kurooto eval SET.json --brains A,B[:model] [--judge J] [--no-tools]
 [--project P]`: each case on each AI, checked by `expect` (`contains`, `not`, `regex`), graded by `--judge` against
 `rubric`; the table is printed and kept in `<state>/evals/`. *Undo:* nothing to undo; delete the reports.

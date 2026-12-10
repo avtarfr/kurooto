@@ -359,7 +359,9 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `dashboard.chat_markdown` | `true` | On the Chat page, answers show formatted: headings, lists, tables, code blocks with Copy, and maths typeset. ([guide](wiki/user/settings-guide.md#dashboardchatmarkdown)) |
 | `dashboard.chat_prompts` | `true` | On the Chat page, / and a few letters in an empty message box offers your prompt library. ([guide](wiki/user/settings-guide.md#dashboardchatprompts)) |
 | `dashboard.chat_search` | `true` | On the Chat page, a box above the chats searches every chat's messages; a match opens its chat at that message. ([guide](wiki/user/settings-guide.md#dashboardchatsearch)) |
+| `dashboard.chat_speak` | `true` | On the Chat page, the answer to what you said aloud is read aloud too, by a voice on this computer. ([guide](wiki/user/settings-guide.md#dashboardchatspeak)) |
 | `dashboard.chat_stream` | `true` | On the Chat page, an answer shows as it's written (from an AI that can stream), and stop ends the request. ([guide](wiki/user/settings-guide.md#dashboardchatstream)) |
+| `dashboard.chat_voice` | `true` | On the Chat page, a microphone: click, say your message, click again; it's heard as a voice note and answered. ([guide](wiki/user/settings-guide.md#dashboardchatvoice)) |
 
 ### `date_offers`
 

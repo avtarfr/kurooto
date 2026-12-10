@@ -475,6 +475,10 @@ it the page says so.
   (Claude Code, a Gemini key, Ollama, an OpenAI-compatible service) answers, a dashed bubble at the foot of the chat
   fills in; the finished answer takes its place. agy's answers come whole. **stop** at the top of a working chat
   cancels the request, ending a running AI program with everything it started. Your phones get the finished answer.
+- **Talk to it** (0.10.3, `dashboard.chat_voice`, on, with Voice notes): the microphone by the send button. Click,
+  say your message, click again: it's recorded here (2 minutes at most), heard as a voice note ("Heard: …"), and
+  answered in the chat; with `dashboard.chat_speak` the answer is read aloud by one of your browser's on-device voices
+  (never an online one). The microphone is used only between your two clicks.
 - **Ask again** (0.10.0, `dashboard.chat_again`, on): **again** under an answer asks the message it answers once more
   (under your own message, that message), without a second copy of it in the chat; the new answer comes in below. The
   chat's AI and effort apply as set at the top, so switch the AI first to ask another one. A message sent with files is

@@ -109,7 +109,7 @@
   .cp .in .cbar select{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cp .in .cbar>button{flex:none}
   .cp .in .cbar .sp{flex:1}
-  .cp .in .clip{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--tone2);color:var(--fg);cursor:pointer}.cp .in .clip:hover{background:color-mix(in srgb,var(--fg) 12%,var(--bg))}
+  .cp .in .clip{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--tone2);color:var(--fg);cursor:pointer}.cp .in .clip:hover{background:color-mix(in srgb,var(--fg) 12%,var(--bg))}.cp .in .mic.on{background:#c0392b;color:#fff;animation:cppulse 1.2s ease-in-out infinite}@keyframes cppulse{50%{opacity:.7}}
   .cp .in .go{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--accent-contrast);cursor:pointer;transition:opacity .15s,transform .15s var(--ez)}
   .cp .in .go:disabled{opacity:.32;cursor:default}.cp .in .go:not(:disabled):active{transform:scale(.92)}
   .cp .in .go.stop{background:var(--fg);color:var(--bg)}.cp .in .go .ic{stroke-width:2.2}
@@ -165,6 +165,7 @@
   // (0.10.1) the page's icons: drawn here in one stroke and weight, nothing fetched
   const ICONS = {
     plus: '<path d="M12 5v14M5 12h14"/>', up: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+    mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
     stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
     copy: '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
     again: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
@@ -467,7 +468,7 @@
       <div class="in">${re ? `<div class="re">${icon("reply")}<span>Replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}
       <div class="pk" role="listbox" aria-label="Prompts" hidden></div>
       <form class="cmp">${trayHtml()}<textarea rows="1" aria-label="Write to ${esc(S.list.name)}" placeholder="Message ${esc(S.list.name)}"></textarea>
-      <div class="cbar">${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files here)" aria-label="Attach pictures or files">${icon("plus")}</button>` : ""}${bp}<span class="sp"></span>${stop ? `<button type="button" class="go stop" data-stopjob="${esc(job)}" title="Stop" aria-label="Stop the AI working on this chat">${icon("stop")}</button>` : `<button class="go" type="submit" title="Send (Enter)" aria-label="Send">${icon("up")}</button>`}</div></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}${artHtml()}</div>`;
+      <div class="cbar">${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files here)" aria-label="Attach pictures or files">${icon("plus")}</button>` : ""}${bp}<span class="sp"></span>${(S.list.tools || {}).voice ? `<button type="button" class="clip mic${S.rec ? " on" : ""}" data-mic="1" title="${S.rec ? "Stop and send" : "Say it (click, talk, click again)"}" aria-label="${S.rec ? "Stop and send what you said" : "Say a message"}">${icon(S.rec ? "stop" : "mic")}</button>` : ""}${stop ? `<button type="button" class="go stop" data-stopjob="${esc(job)}" title="Stop" aria-label="Stop the AI working on this chat">${icon("stop")}</button>` : `<button class="go" type="submit" title="Send (Enter)" aria-label="Send">${icon("up")}</button>`}</div></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}${artHtml()}</div>`;
     const log = S.body.querySelector(".cp .log");
     if (atEnd || !old) log.scrollTop = log.scrollHeight;
     const nta = S.body.querySelector(".cp textarea");
@@ -672,6 +673,63 @@
       id = r.id;
     }
     throw { refused: `${f.name} didn't go.` };
+  }
+  // (0.10.3, dashboard.chat_voice) push-to-talk: the microphone only between your two clicks, recorded here as 16 kHz
+  // WAV (Web Audio, nothing fetched), sent as a voice note (Voice notes hears it: "Heard: …"), and with
+  // dashboard.chat_speak the answer read aloud by one of the browser's on-device voices (never an online one)
+  const TALK_MAX_S = 120;
+  async function startTalk() {
+    if (S.busy || S.rec) return;
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch { say("The browser didn't let this page use the microphone.", true); return; }
+    const ctx = new AudioContext(), src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+    const rec = { stream, ctx, src, node, chunks: [], rate: ctx.sampleRate, t0: Date.now() };
+    node.onaudioprocess = (e) => { rec.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); if (Date.now() - rec.t0 > TALK_MAX_S * 1000) stopTalk(); };
+    src.connect(node); node.connect(ctx.destination);
+    S.rec = rec; say("Listening… click again to send."); render();
+  }
+  function wav(chunks, rate) { // mono float -> 16 kHz 16-bit WAV
+    const n = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n);
+    let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+    const k = rate / 16000, m = Math.floor(n / k), buf = new ArrayBuffer(44 + m * 2), v = new DataView(buf);
+    const str = (at, t) => { for (let i = 0; i < t.length; i++) v.setUint8(at + i, t.charCodeAt(i)); };
+    str(0, "RIFF"); v.setUint32(4, 36 + m * 2, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, m * 2, true);
+    for (let i = 0; i < m; i++) { const x = Math.max(-1, Math.min(1, all[Math.floor(i * k)])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+  async function stopTalk() {
+    const rec = S.rec; if (!rec) return;
+    S.rec = null;
+    try { rec.node.disconnect(); rec.src.disconnect(); } catch { /* gone */ }
+    for (const t of rec.stream.getTracks()) t.stop();
+    try { await rec.ctx.close(); } catch { /* gone */ }
+    const secs = (Date.now() - rec.t0) / 1000;
+    if (secs < 0.6) { say("That was too short to hear."); render(); return; }
+    const blob = wav(rec.chunks, rec.rate), f = { file: blob, name: `talk-${Date.now()}.wav`, size: blob.size, thumb: "", id: "" };
+    S.busy = true; say("Sending what you said…"); render();
+    let r;
+    try {
+      const id = await upload(f, 1, 1);
+      r = await S.api("chat/send", { session: S.sid, text: "", voice: true, files: [id] });
+    } catch (err) { r = { ok: false, note: (err && err.refused) || "This page lost Kurooto. Is it running?" }; }
+    S.busy = false;
+    if (!r.ok) { say(r.note || "That didn't go.", true); render(); return; }
+    S.spoke = r.id; S.note = "";
+    for (const m of r.said || []) upsert(m);
+    render();
+  }
+  function speak(text) { // only a voice on this computer: the answer's words never go to an online voice
+    const synth = window.speechSynthesis; if (!synth) return;
+    const voices = synth.getVoices().filter((v) => v.localService);
+    if (!voices.length) { say("This browser has no on-device voice to read it aloud."); return; }
+    const div = document.createElement("div"); div.innerHTML = mdOn() ? md(text) : rich(text);
+    const u = new SpeechSynthesisUtterance((div.textContent || "").slice(0, 3000));
+    const lang = (navigator.language || "en").slice(0, 2);
+    u.voice = voices.find((v) => v.default) || voices.find((v) => v.lang.startsWith(lang)) || voices[0];
+    synth.cancel(); synth.speak(u);
   }
   // files to attach (pasted, dropped or picked), checked against the limits before anything goes
   function add(list) {
@@ -910,6 +968,7 @@
     if (d.reply) { S.reply = d.reply; render(); return; }
     if (d.noreply) { S.reply = null; render(); return; }
     if (d.clip) { const inp = S.body.querySelector(".cp input.pick"); if (inp) inp.click(); return; }
+    if (d.mic) { if (S.rec) await stopTalk(); else await startTalk(); return; }
     if (d.unattach) { if (!S.busy) { S.files.splice(Number(d.unattach), 1); render(); } return; }
     if (d.btn) { t.disabled = true; const r = await S.api("chat/button", { msg: d.btn, n: Number(d.n) }); say(r.note || (r.ok ? "" : "That button is out of date."), !r.ok); return; }
     if (d.ans || d.wbtn || d.dismiss) {
@@ -950,6 +1009,8 @@
     }
     if (m.kind === "msg" && m.msg) {
       if (m.msg.from !== "you") delete S.streams[m.msg.session || "main"];
+      // (0.10.3, dashboard.chat_speak) the answer to what you just said, read aloud (not the "Heard: …" line)
+      if (S.spoke && m.msg.from !== "you" && m.msg.re === S.spoke && !/^Heard:/.test(m.msg.text || "") && (S.list.tools || {}).speak && !m.msg.edited) { speak(m.msg.text || ""); S.spoke = null; }
       if (upsert(m.msg)) { render(); markRead(); }
       soon();
     } else if (m.kind === "status" && S.list) {

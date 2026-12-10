@@ -99,7 +99,12 @@ POST (in `Api.post`):
 (0.10.3, `jobs.scripts`) `run {prompt, brain?, model?, effort?, tools?, project?, title?}` is `kurooto ask --json`'s:
 one quiet `jobs.submit` exactly as given (`text_only` when `tools` is false; the brain checked against
 `providers.choices`, the model only with a brain, the project by `projectspace.find`); `job` now also returns `text`
-(the answer without the receipt) and `model`. `kurooto eval` (cli.py `eval_command`, core/evals.py) is a loop of
+(the answer without the receipt) and `model`. (0.10.3) Push-to-talk: `chat.js` records with `getUserMedia` +
+`ScriptProcessor` into 16 kHz WAV (`wav()`, no file fetched), uploads it (`chat/upload`) and sends `chat/send {voice:
+true, files: [id]}`; `chat_api` passes `voice` (with `dashboard.chat_voice`) to `PhoneChat.typed`, which takes the
+phone's voice-note path (`_yours(..., voice=True)`: Voice notes' `transcribe`, "Heard: …", the words as the message).
+`tools.voice` is on only with Voice notes and attaching on. The answer whose `re` is that message is spoken with
+`speechSynthesis` using `localService` voices only (`dashboard.chat_speak`). `kurooto eval` (cli.py `eval_command`, core/evals.py) is a loop of
 `run` + `job` per case and AI, with an optional judge request per answer (`evals.JUDGE`, `score()` reads `SCORE: n`);
 `evals.report` makes the Markdown table, kept in `<state>/evals/`.
 

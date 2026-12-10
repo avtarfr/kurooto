@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 45 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 47 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9774,6 +9774,32 @@ Kurooto's own chat and the Desk chat stay in the list. The phone app still lists
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you don't want the button.
 - **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_voice`
+
+On the Chat page, a microphone: click, say your message, click again; it's heard as a voice note and answered.
+
+The browser asks once for the microphone; it's used only between your two clicks (at most 2 minutes). What you said is
+recorded on this computer as a short WAV and goes the way a phone's voice note does: Voice notes hears it with your
+Gemini key, "Heard: …" shows in the chat, and the words go to the chat's AI.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you don't want the button.
+- **Costs and what leaves this computer:** The recording goes to Google with your Gemini key to be heard, as a voice
+  note does.
+- **Depends on:** Voice notes on, and `dashboard.chat_attach`.
+
+### `dashboard.chat_speak`
+
+On the Chat page, the answer to what you said aloud is read aloud too, by a voice on this computer.
+
+Only the browser's on-device voices are used (an online one would send the answer's words away); without one it says so
+and doesn't read.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to only read the answers.
+- **Costs and what leaves this computer:** Nothing leaves.
+- **Depends on:** `dashboard.chat_voice`.
 
 ### `look.settings_guide`
 

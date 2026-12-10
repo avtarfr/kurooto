@@ -19,6 +19,8 @@
 - **Kurooto as a worker for your scripts.** `kurooto ask --json` with `--brain`, `--model`, `--effort`, `--no-tools`,
   `--project` and `--file`: one AI request exactly as given, its answer and how it ran as one JSON object
   (`jobs.scripts`).
+- **Talk to the Chat page.** A microphone by the send button: say your message, it's heard as a voice note and
+  answered, and the answer can be read aloud by an on-device voice (`dashboard.chat_voice`, `dashboard.chat_speak`).
 - **Evals.** `kurooto eval tasks.json --brains agy,claude[:model]` runs your own cases on several AIs (or models),
   checks the answers, optionally has an AI judge them, and prints a table of passes, grades and times.
 - **Plan first, then do.** `/plan <task>` shows a short plan with Go and Cancel, then works through it step by step,

@@ -574,7 +574,9 @@ class PhoneChat:
         to_id = str(fields.get("reply") or fields.get("to") or "")
         return self._yours(mid, sid, text, to_id, path, sent, bool(fields.get("voice")) and path is not None)
 
-    def typed(self, text: str, session: str = "", reply: str = "", files: list | None = None) -> tuple[int, dict]:
+    def typed(
+        self, text: str, session: str = "", reply: str = "", files: list | None = None, voice: bool = False
+    ) -> tuple[int, dict]:
         """A message typed on the dashboard's Chat page (web/chat_api.py, behind the dashboard's key): handled exactly
         as one typed in the app (the same session, its AI context, replies), and your phones see it as yours. files
         (0.9.0): [(path, card)] attached on the page (chat_api.attached), sent with it as a phone's file is."""
@@ -584,6 +586,11 @@ class PhoneChat:
         text = str(text or "").strip()[:TEXT_MAX]
         if not text and not files:
             return 400, {"ok": False, "note": "The message was empty."}
+        if voice and files and len(files) == 1:  # (0.10.3, dashboard.chat_voice) push-to-talk: heard, as a voice note
+            path, card = files[0]
+            return self._yours(
+                uuid.uuid4().hex[:16], sid, text, str(reply or ""), path, card, voice=True, on="dashboard"
+            )
         return self._yours(uuid.uuid4().hex[:16], sid, text, str(reply or ""), on="dashboard", more=files or [])
 
     def press(self, mid: str, n) -> tuple[int, dict]:

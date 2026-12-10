@@ -145,9 +145,15 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "brains": _brains(app),  # (0.10.0, chat.pick_brain) the AIs a chat may pick; [] with it off
         "tools": {
             k: app.settings.get(f"dashboard.chat_{k}") is not False
-            for k in ("search", "export", "archive", "again", "branch", "compare", "artifacts", "handoff")
+            for k in ("search", "export", "archive", "again", "branch", "compare", "artifacts", "handoff", "speak")
         }
         | {"inspect": app.settings.get("jobs.inspect") is not False}
+        # (0.10.3) push-to-talk: needs Voice notes (it hears through them) and attaching files
+        | {
+            "voice": app.settings.get("dashboard.chat_voice") is not False
+            and app.is_on("voice_notes")
+            and attach_on(app)
+        }
         | {"call": app.settings.get("chat.handoff") is not False},
     }
 
@@ -411,7 +417,8 @@ def post(app: App, path: str, b: dict) -> tuple[int, dict]:
         files, no = attached(app, b.get("files"))
         if no:
             return no
-        return pc.typed(str(b.get("text") or ""), str(b.get("session") or ""), str(b.get("reply") or ""), files)
+        voice = bool(b.get("voice")) and app.settings.get("dashboard.chat_voice") is not False  # (0.10.3) talk
+        return pc.typed(str(b.get("text") or ""), str(b.get("session") or ""), str(b.get("reply") or ""), files, voice)
     if path == "chat/button":
         return pc.press(str(b.get("msg") or ""), b.get("n"))
     if path == "chat/answer":

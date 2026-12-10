@@ -56,6 +56,8 @@ class VoiceNotes(Module):
         mime = mimetypes.guess_type(str(path))[0] or "audio/ogg"
         if path.suffix.lower() in (".oga", ".ogg", ".opus"):
             mime = "audio/ogg"
+        elif path.suffix.lower() == ".wav":  # (0.10.3) the dashboard's push-to-talk; Python may say audio/x-wav
+            mime = "audio/wav"
         body = {
             "contents": [
                 {

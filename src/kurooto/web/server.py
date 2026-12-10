@@ -76,6 +76,8 @@ register_defaults(
         "chat_handoff": True,  # (0.10.0) "terminal" on a chat: carry it on in agy's or Claude Code's terminal
         "chat_branch": True,  # (0.10.0) branch: a new chat carrying this one up to a message
         "chat_archive": True,  # (0.10.0) the Chat page's "archive": a chat out of the list, kept, back any time
+        "chat_voice": True,  # (0.10.3) the Chat page's microphone: say a message, heard as a voice note (Voice notes)
+        "chat_speak": True,  # (0.10.3) ...and its answer read aloud, with the browser's on-device voices only
     },
 )
 register_defaults(
