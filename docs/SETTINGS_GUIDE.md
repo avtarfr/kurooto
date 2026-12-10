@@ -791,6 +791,14 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `mail_digest.save_note` | `true` | A copy of each digest goes into your notes (mail/). ([guide](wiki/user/settings-guide.md#maildigestsavenote)) |
 | `mail_digest.skip_confidential` | `true` | Mail marked confidential is only counted: never read by the AI, summarised or answered. ([guide](wiki/user/settings-guide.md#maildigestskipconfidential)) |
 
+### `mcp`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mcp.on` | `true` | The MCP hub: tools from the MCP servers you add go to every AI (API ones and agy or Claude Code alike). ([guide](wiki/user/settings-guide.md#mcpon)) |
+| `mcp.servers` | `{}` | The MCP servers: name -> {"command": [...], "env": {...}} or {"url": "https://…", "headers": {...}}, with "on" and "read_only". ([guide](wiki/user/settings-guide.md#mcpservers)) |
+| `mcp.timeout_s` | `60` | A tool call waits this many seconds for its MCP server. ([guide](wiki/user/settings-guide.md#mcptimeouts)) |
+
 ### `meetings`
 
 | Setting | Default | What it does |

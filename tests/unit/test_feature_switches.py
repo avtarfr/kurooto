@@ -38,6 +38,7 @@ PLUMBING = {
     "proposals:cleanup": "removes unanswered proposals and their scratch folders after proposals.keep_days",
     "reserve:refresh": "the Markdown copies of state the AI reads instead of running commands",
     "retention:expire": "the privacy promise: data past its retention is deleted (a fix-like guarantee, never off)",
+    "core:mcp_idle": "ends MCP server programs unused for 30 minutes (the hub itself is mcp.on)",
 }
 
 

@@ -556,6 +556,12 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**The MCP hub** (0.10.3, `mcp.on`, on; nothing until you add a server). `/mcp add <name> <command>` (a program here)
+or `/mcp add <name> https://…`; `kurooto hub key <name> <VAR>` keeps a token in the secrets store. Every AI request gets
+the servers' tools as `<server>__<tool>` (agent programs through `kurooto mcp`); one that may change something waits
+for Approve, unless the tool says it only reads or `/mcp read-only <name> on`. `/mcp` lists them; `/mcp test|off|remove
+<name>`. *Undo:* `/mcp remove <name>` or `mcp.on` = `false`. *Leaves your computer:* a tool's arguments, to that server.
+
 **Long chats keep their beginning** (0.10.3, `chat.compact`, on). Turns that no longer fit a chat's requests (about
 16 000 characters of the latest) are folded into a running summary of that chat, sent first; the helper's model here
 makes it, else one quiet text-only request to the chat's own AI. An API AI's long tool loop shortens its oldest tool

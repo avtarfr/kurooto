@@ -119,6 +119,12 @@ GUARDED: dict[str, Guard] = {
         "/installed (core/uninstall.py); only what's on the install receipt; never by the AI, a request or a "
         "schedule",
     ),
+    "mcp.call": Guard(
+        "use a tool of an MCP server you added that may change something",
+        ("call", "approval"),
+        "a tool of a server in mcp.servers that isn't read-only (core/mcphub.py), used by an AI request (it asks "
+        "first) or on a live call; /mcp read-only <name> on lets that server's tools run without asking (0.10.3)",
+    ),
     "voice.enrol": Guard(
         "enrol or change the voice Kurooto knows as yours",
         ("typed", "button"),

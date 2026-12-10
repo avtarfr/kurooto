@@ -9,6 +9,9 @@
 - **Maths in the phone app with KaTeX.** A message with maths is drawn exactly as on the dashboard's Chat page
   (fractions, matrices, aligned equations), by the same formatter; notifications show symbols. Replaces 0.10.2's
   Unicode reading in the chat (Settings → Chat → **Maths with KaTeX**).
+- **The MCP hub.** Add an MCP server once (`/mcp add <name> <command | https address>`, `kurooto hub`), and every AI
+  gets its tools: API AIs in Kurooto's tool loop, agy and Claude Code through Kurooto's MCP server. Tools that may
+  change something ask first (Approve / Deny); tokens live in the secrets store (`kurooto hub key`) (`mcp.on`).
 ## 0.10.2 (2026-12-10)
 
 - **Projects search by meaning.** With Ollama's `nomic-embed-text` on your computer, `search_project` also finds by

@@ -376,6 +376,22 @@ work while Kurooto is stopped. `command(persistent=True)` (used for agy's saved
 registration) goes through the installed launcher so it survives updates; on Windows `pythonw.exe` is swapped for
 `python.exe` (`_console`).
 
+## The MCP hub (0.10.3, `core/mcphub.py`)
+
+`agent_tools()` appends `mcphub.tools(app)`: for each server in `mcp.servers` that's on, the tools kept in
+`<state>/mcp/<name>.json` (`refresh()`: `/mcp add`, `/mcp test`, and a background `refresh_all` at start), as
+`Tool("<server>__<tool>", "[<server>, an MCP server] …", params = inputSchema.properties, required, writes = not
+read-only, guarded = "" if read-only else "mcp.call")`. Read-only: the server's `read_only` or the tool's
+`annotations.readOnlyHint`. `Server` speaks JSON-RPC 2.0: stdio (one message a line, a reader thread, `initialize` then
+`notifications/initialized`, `START_S` 90 s for the first answer, the program in its own session with stderr in
+`<state>/mcp/<name>.log`, `egress.handed`) or streamable HTTP (a POST per message, JSON or SSE answers,
+`Mcp-Session-Id` kept; `egress.urlopen(own=True)`; https or loopback only). `tools/list` pages through `nextCursor`
+(`TOOLS_MAX` 80); `tools/call` joins text content (others "[… left out]"), `isError` says so, `RESULT_MAX` 20 000. A
+dead program starts again on the next call. `idle()` (scheduler `core:mcp_idle`, every 10 minutes) ends programs
+unused for `IDLE_S` (30 min); `App.close` ends them all. Values `"secret:<name>"` in `env` or `headers` come from
+`app.secrets` (`kurooto hub key` writes both). `/mcp` is `mcphub.command`; `kurooto hub` is `cli.hub_command`. Tests:
+`tests/unit/test_mcphub.py` with `tests/fixtures/fake_mcp.py`.
+
 ## Read and write allow-lists
 
 `providers/agy.py:COMMANDS` holds only commands that can't start another program whatever their arguments: `find`

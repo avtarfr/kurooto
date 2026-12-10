@@ -231,6 +231,7 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 | /run | all: every nightly process that's on, now, in order (books, inbox, concept graph, look-alike notes, garden) with a progress line; /run all status, /run all stop |
 | /helper | the offline helper: on, off, test |
 | /installed | what Kurooto installed on this computer (programs, Ollama models) with sizes and what uses each; Remove… asks first, and only what Kurooto put there goes |
+| /mcp | the MCP hub: servers whose tools every AI gets; /mcp add <name> <command \| https address>, /mcp test\|remove\|on\|off <name>, /mcp read-only <name> on\|off (tools that change things ask first) |
 | /egress | where my requests went in the last 7 days: each host and feature, requests, bytes, any blocked |
 | /health | what isn't working, with Fix buttons (/health now checks online too) |
 | /fixme | what's wrong and what to do, by rules (no AI needed); /fixme <what you see>, /fixme ai explains |
@@ -258,6 +259,7 @@ You never do these by yourself. A tool that would is turned into an Approve / De
 | `data.delete` | delete your data | typed, confirm, button |
 | `camera.open` | open the camera for face enrolment, a face test, calibrating your eyes or adding a look | typed, button |
 | `install.remove` | remove a program or model Kurooto installed | typed, approval |
+| `mcp.call` | use a tool of an MCP server you added that may change something | call, approval |
 | `voice.enrol` | enrol or change the voice Kurooto knows as yours | typed, button |
 
 Done without a tap (sure, only the user's own data, said in one line with Undo):
@@ -266,8 +268,8 @@ Done without a tap (sure, only the user's own data, said in one line with Undo):
 
 ## Settings
 
-1067 settings in 95 sections; each one, its default and what it does: docs/SETTINGS_GUIDE.md (on the site: SETTINGS_GUIDE). The ones that differ from their defaults are in reserve/settings.md. Sections:
+1070 settings in 96 sections; each one, its default and what it does: docs/SETTINGS_GUIDE.md (on the site: SETTINGS_GUIDE). The ones that differ from their defaults are in reserve/settings.md. Sections:
 
-`addons` (2), `agent_plan` (5), `agents` (3), `alarm` (13), `ask` (2), `autostart` (1), `availability` (11), `awake` (1), `backups` (8), `books` (15), `brain` (17), `calendar` (10), `calls` (48), `capture` (4), `cases` (10), `chat` (8), `checkins` (16), `classroom_notes` (6), `commitments` (3), `dashboard` (12), `date_offers` (1), `deadlines` (16), `doubts` (5), `drafts` (3), `dreaming` (20), `drive_upload` (3), `exam_season` (25), `face` (55), `files` (3), `finder` (3), `gbrain` (19), `google` (20), `google_calendar` (1), `handwritten` (15), `hardware` (3), `health` (3), `hints` (1), `infer` (11), `integrate` (27), `jobs` (12), `keep` (1), `learning` (9), `lidsafe` (4), `local_helper` (7), `look` (26), `mail_digest` (18), `meetings` (2), `memory` (6), `mind` (156), `modules` (1), `notes` (4), `notes_sync` (8), `notify` (31), `notinterested` (6), `overlay` (2), `persona` (7), `phone` (1), `power` (1), `presence` (4), `privacy` (6), `profile` (5), `projects` (15), `proposals` (7), `quests` (2), `quiz` (14), `quota` (5), `remember` (2), `reminders` (5), `repair` (1), `reply_drafts` (2), `repo_projects` (5), `research` (20), `research_addon` (7), `reserve` (1), `retro` (10), `runall` (1), `skills` (2), `sorter` (12), `sources` (7), `space` (7), `startby` (22), `study` (13), `studypack` (3), `subjects` (10), `telegram` (5), `terminal` (7), `tools` (1), `turnon` (1), `uninstall` (2), `updates` (6), `voice` (115), `voice_notes` (2), `web` (1), `weekly` (3), `you` (5).
+`addons` (2), `agent_plan` (5), `agents` (3), `alarm` (13), `ask` (2), `autostart` (1), `availability` (11), `awake` (1), `backups` (8), `books` (15), `brain` (17), `calendar` (10), `calls` (48), `capture` (4), `cases` (10), `chat` (8), `checkins` (16), `classroom_notes` (6), `commitments` (3), `dashboard` (12), `date_offers` (1), `deadlines` (16), `doubts` (5), `drafts` (3), `dreaming` (20), `drive_upload` (3), `exam_season` (25), `face` (55), `files` (3), `finder` (3), `gbrain` (19), `google` (20), `google_calendar` (1), `handwritten` (15), `hardware` (3), `health` (3), `hints` (1), `infer` (11), `integrate` (27), `jobs` (12), `keep` (1), `learning` (9), `lidsafe` (4), `local_helper` (7), `look` (26), `mail_digest` (18), `mcp` (3), `meetings` (2), `memory` (6), `mind` (156), `modules` (1), `notes` (4), `notes_sync` (8), `notify` (31), `notinterested` (6), `overlay` (2), `persona` (7), `phone` (1), `power` (1), `presence` (4), `privacy` (6), `profile` (5), `projects` (15), `proposals` (7), `quests` (2), `quiz` (14), `quota` (5), `remember` (2), `reminders` (5), `repair` (1), `reply_drafts` (2), `repo_projects` (5), `research` (20), `research_addon` (7), `reserve` (1), `retro` (10), `runall` (1), `skills` (2), `sorter` (12), `sources` (7), `space` (7), `startby` (22), `study` (13), `studypack` (3), `subjects` (10), `telegram` (5), `terminal` (7), `tools` (1), `turnon` (1), `uninstall` (2), `updates` (6), `voice` (115), `voice_notes` (2), `web` (1), `weekly` (3), `you` (5).
 
-<!-- settings fingerprint: 24a8432774da5e4a -->
+<!-- settings fingerprint: 616daf3784a1eee5 -->

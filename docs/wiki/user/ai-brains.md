@@ -260,6 +260,25 @@ delete Kurooto's lines from agy's settings (or put back the backup).
 **Your own agent programs** can use the same tools: add `kurooto mcp` as an MCP server in any MCP client (it works
 while Kurooto is running). See [add-ons.md](add-ons.md).
 
+## The MCP hub: more tools for every AI (0.10.3)
+
+Add an MCP server once, and every AI you use gets its tools: the API ones (a Gemini key, Ollama) in Kurooto's own tool
+loop, and agy or Claude Code through Kurooto's MCP server.
+
+- `/mcp add files npx -y @modelcontextprotocol/server-filesystem ~/Documents`: a program on this computer.
+- `/mcp add notion https://example.org/mcp`: a server on the web (https only).
+- `kurooto hub key <name> <VAR>`: keeps a token in Kurooto's secrets store, typed in a terminal, never shown, never
+  in a chat or settings. The server's program (or its web requests) reads it from there.
+- `/mcp` lists them with how many tools each has; `/mcp test <name>` asks a server again; `/mcp off <name>`,
+  `/mcp remove <name>`.
+
+A tool is named `<server>__<tool>`. **A tool that may change something asks you first** (Approve / Deny on your phone
+or Telegram), unless the server marks it as only reading or you say the whole server only reads (`/mcp read-only <name>
+on`). On a live call the AI on the line uses it while you're there. A request never waits for a server to start: the
+tool lists are kept, and a server's program starts the first time one of its tools is used (and ends after 30 minutes
+unused). What goes to a server: only the arguments its tools are called with. A program here may go online by itself
+(counted as handed to it in `/egress`). Turn it all off with `mcp.on`.
+
 ## AI requests and the queue (/jobs)
 
 Requests that may take minutes run in the background; Kurooto replies "On it." and the answer comes back as a reply to

@@ -124,6 +124,7 @@ def test_the_table_names_each_action_and_how_it_is_approved():
         "install.remove",
         "voice.enrol",  # (voice id) enrolling and changing the voice it knows: typed or a button, never by voice
         "camera.open",  # Face presence's Start and Test buttons (0.8.10)
+        "mcp.call",  # (0.10.3) a tool of an MCP server that isn't read-only
     }
     # never the AI, a plain-English request or a schedule; typed only for /face add-look (0.9.0)
     assert tap.GUARDED["camera.open"].ways == ("typed", "button")

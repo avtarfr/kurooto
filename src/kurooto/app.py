@@ -354,6 +354,12 @@ class App:
             self.rhythm.start()  # quiet hours learned, lighter days, absence (core/rhythm.py)
         except Exception as e:
             self.events.emit("module_failed", module="rhythm", error=f"{type(e).__name__}: {e}"[:300])
+        try:  # (0.10.3, mcp.on) the MCP hub: servers' tool lists, idle programs ended (core/mcphub.py)
+            from kurooto.core import mcphub
+
+            mcphub.start(self)
+        except Exception as e:
+            self.events.emit("module_failed", module="mcp", error=f"{type(e).__name__}: {e}"[:300])
         try:
             self.helper.start()  # the offline helper: the internet down or back, and its offer (core/helper.py)
         except Exception as e:
@@ -504,6 +510,11 @@ class App:
             if name == "jobs":  # what the AI is working on and what waits, with Cancel buttons (core/jobs.py)
                 text, buttons = self.jobs.command(arg)
                 msg.reply(text, buttons=buttons)
+                return
+            if name == "mcp":  # (0.10.3) the MCP hub: servers whose tools every AI gets (core/mcphub.py)
+                from kurooto.core import mcphub
+
+                msg.reply(mcphub.command(self, arg))
                 return
             if name == "egress":  # where Kurooto's requests went this week, per host and feature (core/egress.py)
                 from kurooto.core import egress
@@ -906,6 +917,9 @@ class App:
                         self.events.emit("module_failed", module=m.id, error=f"at shutdown: {e}"[:300])
         self.scheduler.close()
         self.jobs.close()
+        from kurooto.core import mcphub  # (0.10.3) the MCP servers' programs end with it
+
+        mcphub.stop_all(self)
         from kurooto.providers.claude import close_sessions  # (brain.claude.session) its kept programs end
 
         close_sessions()

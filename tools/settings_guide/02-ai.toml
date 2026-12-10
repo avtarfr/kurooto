@@ -195,6 +195,23 @@ what = "When the messages of one request grow past this, the oldest tool results
 when = "Lower it for a model with a small context window; raise it for one with a big one. 0 keeps every result whole."
 cost = "Nothing leaves: it only sends less."
 
+[s."mcp.on"]
+tip = "The MCP hub: tools from the MCP servers you add go to every AI (API ones and agy or Claude Code alike)."
+what = "Add a server with /mcp add <name> <command> (a program on this computer, such as npx -y @modelcontextprotocol/server-filesystem ~/Documents) or /mcp add <name> https://… (a server on the web). Its tools are named <server>__<tool> and every AI request gets them; agent programs get them through Kurooto's own MCP server. A tool that may change something asks you first (Approve / Deny) unless the server says it only reads or you mark the server read-only (/mcp read-only <name> on). Tokens go in the secrets store with `kurooto hub key <name> <VAR>`, never in settings. Off: no server's tools go anywhere; the servers stay listed."
+when = "Turn it off to keep every AI to Kurooto's own tools."
+cost = "A tool's arguments go to that server: a program here (which may go online by itself) or the address you gave."
+
+[s."mcp.servers"]
+tip = "The MCP servers: name -> {\"command\": [...], \"env\": {...}} or {\"url\": \"https://…\", \"headers\": {...}}, with \"on\" and \"read_only\"."
+what = "Set them with /mcp or `kurooto hub` rather than by hand. A value \"secret:<name>\" in env or headers is read from Kurooto's secrets store. Each server's tool list is kept from the last time it was asked (/mcp test <name>, adding it, and once at start), so a request never waits for a server to start; a program starts the first time one of its tools is used and ends after 30 minutes unused."
+when = "/mcp add, /mcp remove, /mcp on|off <name>, /mcp read-only <name> on|off."
+needs = "`mcp.on`."
+
+[s."mcp.timeout_s"]
+tip = "A tool call waits this many seconds for its MCP server."
+when = "Raise it for a slow server (one that searches or builds)."
+needs = "`mcp.on`."
+
 [s."jobs.receipt"]
 tip = "One quiet line under each answer: which AI, effort, time, limit used and what it did."
 when = "Turn it off if you don't care which AI answered. Nothing else changes; the AI jobs page keeps the same record."

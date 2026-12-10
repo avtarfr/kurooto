@@ -762,6 +762,9 @@ def agent_tools(app: App) -> list[Tool]:
     from kurooto.core.rightnow import now_tools  # kurooto_now (face.tools)
 
     out += now_tools(app) + studyflow.tools(app)
+    from kurooto.core import mcphub  # (0.10.3, mcp.on) the MCP servers you added: their tools, kept lists only
+
+    out += mcphub.tools(app)
     seen = {t.name for t in out}
     sources = [("ask", getattr(getattr(app, "ask", None), "agent_tools", None))]  # ask_user: a question to them
     for m in app.enabled():

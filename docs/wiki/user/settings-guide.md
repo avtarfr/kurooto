@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 53 settings
+- [Your AI](#your-ai): 56 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -504,6 +504,44 @@ manage their own context.
 - **When to change it:** Lower it for a model with a small context window; raise it for one with a big one. 0 keeps
   every result whole.
 - **Costs and what leaves this computer:** Nothing leaves: it only sends less.
+
+### `mcp.on`
+
+The MCP hub: tools from the MCP servers you add go to every AI (API ones and agy or Claude Code alike).
+
+Add a server with /mcp add <name> <command> (a program on this computer, such as npx -y
+@modelcontextprotocol/server-filesystem ~/Documents) or /mcp add <name> https://… (a server on the web). Its tools are
+named <server>__<tool> and every AI request gets them; agent programs get them through Kurooto's own MCP server. A tool
+that may change something asks you first (Approve / Deny) unless the server says it only reads or you mark the server
+read-only (/mcp read-only <name> on). Tokens go in the secrets store with `kurooto hub key <name> <VAR>`, never in
+settings. Off: no server's tools go anywhere; the servers stay listed.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep every AI to Kurooto's own tools.
+- **Costs and what leaves this computer:** A tool's arguments go to that server: a program here (which may go online by
+  itself) or the address you gave.
+
+### `mcp.servers`
+
+The MCP servers: name -> {"command": [...], "env": {...}} or {"url": "https://…", "headers": {...}}, with "on" and
+"read_only".
+
+Set them with /mcp or `kurooto hub` rather than by hand. A value "secret:<name>" in env or headers is read from
+Kurooto's secrets store. Each server's tool list is kept from the last time it was asked (/mcp test <name>, adding it,
+and once at start), so a request never waits for a server to start; a program starts the first time one of its tools is
+used and ends after 30 minutes unused.
+
+- **Values:** A JSON object. **Default:** none.
+- **When to change it:** /mcp add, /mcp remove, /mcp on|off <name>, /mcp read-only <name> on|off.
+- **Depends on:** `mcp.on`.
+
+### `mcp.timeout_s`
+
+A tool call waits this many seconds for its MCP server.
+
+- **Values:** A whole number. **Default:** `60`.
+- **When to change it:** Raise it for a slow server (one that searches or builds).
+- **Depends on:** `mcp.on`.
 
 ### `jobs.receipt`
 

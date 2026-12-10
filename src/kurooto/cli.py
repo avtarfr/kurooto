@@ -1224,6 +1224,67 @@ def skills_command(a) -> int | None:
     return None
 
 
+# ------------------------------------------------------------------------------- the MCP hub (`kurooto hub`)
+def hub_parsers(sub) -> None:
+    h = sub.add_parser("hub", help="the MCP hub (0.10.3): MCP servers whose tools every AI gets; list, add, test, key")
+    hs = h.add_subparsers(dest="hub_cmd")
+    hs.add_parser("list", help="the servers and how many tools each has (the default)")
+    ad = hs.add_parser("add", help="add a server: kurooto hub add <name> <command ...> | <https address>")
+    ad.add_argument("name")
+    ad.add_argument("target", nargs=argparse.REMAINDER)
+    for verb, what in (("test", "ask a server for its tools again"), ("remove", "remove a server")):
+        x = hs.add_parser(verb, help=what)
+        x.add_argument("name")
+    k = hs.add_parser("key", help="keep a token for a server in the secrets store (typed here, never shown or logged)")
+    k.add_argument("name")
+    k.add_argument("var", help="the environment variable (a program) or header (a web address) it goes in")
+
+
+def hub_command(a) -> int:
+    """`kurooto hub`: the same as /mcp, plus `key`, which only a terminal does (a token never goes through a chat)."""
+    import getpass
+    import re
+
+    from kurooto.app import App
+    from kurooto.core import mcphub
+
+    app = App()
+    try:
+        sub = a.hub_cmd or "list"
+        if sub == "list":
+            print(mcphub.listing(app))
+            return 0
+        if sub == "add":
+            ok, said = mcphub.add(app, a.name, list(a.target))
+        elif sub == "test":
+            ok, said = mcphub.refresh(app, a.name)
+        elif sub == "remove":
+            ok, said = mcphub.remove(app, a.name)
+        else:
+            servers = dict(app.settings.get("mcp.servers") or {})
+            conf = servers.get(a.name)
+            var = str(a.var).strip()
+            if conf is None or not re.fullmatch(r"[A-Za-z_][\w-]{0,63}", var):
+                print(f"{var} isn't a name." if conf else f"There's no MCP server {a.name}.")
+                return 1
+            value = getpass.getpass(f"{var} for {a.name} (not shown): ").strip()
+            if not value:
+                print("Nothing kept.")
+                return 1
+            ref = f"mcp.{a.name}.{var.lower()}"
+            app.secrets.set(ref, value)
+            where = "headers" if conf.get("url") else "env"
+            conf = {**conf, where: {**(conf.get(where) or {}), var: f"secret:{ref}"}}
+            servers[a.name] = conf
+            app.settings.set("mcp.servers", servers)
+            ok, said = True, f"Kept {var} for {a.name} in the secrets store; its {where} reads it from there."
+        print(said)
+        return 0 if ok else 1
+    finally:
+        mcphub.stop_all(app)
+        app.close()
+
+
 # ------------------------------------------------------------------------- Kurooto Terminal (`kurooto term`)
 def term_parsers(sub) -> None:
     from kurooto.modules.terminal.run import parsers
@@ -2542,6 +2603,7 @@ def main(argv: list[str] | None = None) -> int:
     call_flags(ca)
     sub.add_parser("mcp", help="Kurooto's tools for agent programs: an MCP server on stdin/stdout")
     skills_parsers(sub)
+    hub_parsers(sub)
     fin = sub.add_parser("install-finish", help=argparse.SUPPRESS)
     fin.add_argument("--uv", required=True)
     fin.add_argument("--python", required=True)
@@ -2695,6 +2757,8 @@ def main(argv: list[str] | None = None) -> int:
         return serve()
     if a.cmd in ("send", "note"):
         return skills_command(a)
+    if a.cmd == "hub":
+        return hub_command(a)
     if a.cmd == "selftest":
         return selftest()
     if a.cmd == "install-finish":
