@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.3 (unreleased)
+## 0.10.3 (2026-12-10)
 
 - **Long chats keep their beginning.** A chat's turns that no longer fit its requests are folded into a running
   summary (by the model on your computer when the helper is set up, else one quiet request to that chat's AI), and each
