@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 65 settings
+- [Your AI](#your-ai): 67 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -585,6 +585,27 @@ A run_python run is stopped after this many seconds.
 - **Values:** A whole number. **Default:** `60`.
 - **When to change it:** Raise it for a slow simulation; lower it to keep runs short.
 - **Depends on:** `code.on`.
+
+### `images.on`
+
+/image and a make_image tool for every AI: pictures made or changed with your Gemini key.
+
+/image <what to draw> makes one now; the AI can make one, or change a picture of yours (from your notes, files or what
+you sent). Each is saved in your files folder's inbox as made-<time>.png and sent to you on Telegram and the phone app.
+
+- **Values:** On or off. **Default:** off.
+- **When to change it:** Turn it on if your Gemini key has image generation in its limits.
+- **Costs and what leaves this computer:** The description (and a picture to change) goes to Google with your Gemini
+  key. Image models have small free limits, and some keys have none.
+- **Depends on:** The Gemini key.
+
+### `images.model`
+
+Which Gemini image model makes your pictures (e.g. gemini-2.5-flash-image).
+
+- **Values:** Text. **Default:** `gemini-2.5-flash-image`.
+- **When to change it:** Change it when Google renames its image models.
+- **Depends on:** `images.on`.
 
 ### `hooks.on`
 

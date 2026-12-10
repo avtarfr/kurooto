@@ -649,6 +649,13 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `hooks.list` | `[]` | Hooks: [{"when": "before_tool" \| "after_tool" \| "job_end", "match": "edit_note\|write_*", "run": ["cmd", ...]}]. ([guide](wiki/user/settings-guide.md#hookslist)) |
 | `hooks.on` | `true` | Your own commands when the AI uses a tool or a request ends (hooks.list), as Claude Code's hooks are. ([guide](wiki/user/settings-guide.md#hookson)) |
 
+### `images`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `images.model` | `"gemini-2.5-flash-image"` | Which Gemini image model makes your pictures (e.g. gemini-2.5-flash-image). ([guide](wiki/user/settings-guide.md#imagesmodel)) |
+| `images.on` | `false` | /image and a make_image tool for every AI: pictures made or changed with your Gemini key. ([guide](wiki/user/settings-guide.md#imageson)) |
+
 ### `infer`
 
 | Setting | Default | What it does |

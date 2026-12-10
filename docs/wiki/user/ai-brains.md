@@ -284,6 +284,14 @@ tool lists are kept, and a server's program starts the first time one of its too
 unused). What goes to a server: only the arguments its tools are called with. A program here may go online by itself
 (counted as handed to it in `/egress`). Turn it all off with `mcp.on`.
 
+## Pictures (0.10.3, `images.on`, off)
+
+With your Gemini key: `/image a watercolour of a ring of 36 points` makes a picture and sends it to you (Telegram and
+the phone app), and every AI gets a `make_image` tool, also to change a picture of yours ("make the background white"
+on a photo you sent). Each is kept in your files folder's inbox as `made-<time>.png`. The description (and the picture
+to change) goes to Google with your key; image models have small free limits, and some keys have none, which the reply
+says. `images.model` picks the model.
+
 ## Running code (0.10.3, `code.on`, off)
 
 agy and Claude Code run code in their own sandboxes. Turn `code.on` on and the API AIs get `run_python`: the AI writes a

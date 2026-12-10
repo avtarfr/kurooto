@@ -235,6 +235,18 @@ tip = "A run_python run is stopped after this many seconds."
 when = "Raise it for a slow simulation; lower it to keep runs short."
 needs = "`code.on`."
 
+[s."images.on"]
+tip = "/image and a make_image tool for every AI: pictures made or changed with your Gemini key."
+what = "/image <what to draw> makes one now; the AI can make one, or change a picture of yours (from your notes, files or what you sent). Each is saved in your files folder's inbox as made-<time>.png and sent to you on Telegram and the phone app."
+when = "Turn it on if your Gemini key has image generation in its limits."
+cost = "The description (and a picture to change) goes to Google with your Gemini key. Image models have small free limits, and some keys have none."
+needs = "The Gemini key."
+
+[s."images.model"]
+tip = "Which Gemini image model makes your pictures (e.g. gemini-2.5-flash-image)."
+when = "Change it when Google renames its image models."
+needs = "`images.on`."
+
 [s."hooks.on"]
 tip = "Your own commands when the AI uses a tool or a request ends (hooks.list), as Claude Code's hooks are."
 when = "Turn it off to stop every hook at once (the list stays)."

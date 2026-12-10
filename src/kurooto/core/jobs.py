@@ -112,6 +112,13 @@ register_defaults(
     },
 )
 register_defaults(
+    "images",
+    {
+        "on": False,  # (0.10.3) /image and a make_image tool: pictures from your Gemini key (core/images.py)
+        "model": "gemini-2.5-flash-image",  # the Gemini model that draws
+    },
+)
+register_defaults(
     "hooks",
     {
         "on": True,  # (0.10.3) your own commands when the AI uses a tool or a request ends (core/hooks.py)

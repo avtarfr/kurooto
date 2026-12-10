@@ -771,6 +771,9 @@ def agent_tools(app: App) -> list[Tool]:
     from kurooto.core import coderun  # (0.10.3, code.on) run_python in a sandbox with no network
 
     out += coderun.tools(app)
+    from kurooto.core import images  # (0.10.3, images.on) make_image with the Gemini key
+
+    out += images.tools(app)
     seen = {t.name for t in out}
     sources = [("ask", getattr(getattr(app, "ask", None), "agent_tools", None))]  # ask_user: a question to them
     for m in app.enabled():

@@ -376,6 +376,14 @@ work while Kurooto is stopped. `command(persistent=True)` (used for agy's saved
 registration) goes through the installed launcher so it survives updates; on Windows `pythonw.exe` is swapped for
 `python.exe` (`_console`).
 
+## Pictures (0.10.3, `core/images.py`)
+
+`make_image(prompt, from_image?)` and `/image` (modules/chat.py `_image`) when `images.on` and `gemini.api_key`: one
+`generateContent` on `images.model` with `generationConfig.responseModalities = ["TEXT", "IMAGE"]`, the key in
+`x-goog-api-key`; a picture to change goes as `inline_data` only from `places.read_roots` (an image, `EDIT_MAX` 15 MB).
+The first `inlineData` part is saved to `layout.file_dir(app, "inbox")/made-<time><ext>` and sent with
+`modules/skills.send_file` (its text parts as the caption). Tests: `tests/unit/test_images.py`.
+
 ## Running code (0.10.3, `core/coderun.py`)
 
 `run_python(code)` when `code.on` and `bwrap` (Linux). `argv()`: `bwrap --die-with-parent --new-session

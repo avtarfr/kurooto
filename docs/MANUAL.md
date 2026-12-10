@@ -556,6 +556,11 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Pictures** (0.10.3, `images.on`, off; the Gemini key). `/image <what to draw>` and `make_image` (also to change a
+picture of yours from the read roots); saved as `made-<time>.png` in the files inbox and sent to you. `images.model`.
+*Undo:* `images.on` = `false`. *Leaves your computer:* the description (and a picture to change), to Google with your
+key.
+
 **Running code** (0.10.3, `code.on`, off; Linux with bubblewrap). `run_python` for every AI: a sandbox with no network,
 the read roots read-only, its own folder (`<state>/code-runs/`, 7 days) to write; `code.python`, `code.timeout_s` (60).
 *Undo:* `code.on` = `false`. *Leaves your computer:* nothing.

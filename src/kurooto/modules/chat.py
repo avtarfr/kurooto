@@ -748,7 +748,17 @@ class Chat(Module):
                 self._every,
                 "/every <when> <prompt>",
             ),
+            Command("image", "a picture from your Gemini key: /image <what to draw> (images.on)", self._image),
         ]
+
+    def _image(self, msg: Incoming, arg: str) -> str:
+        """(0.10.3, images.on) /image <what to draw>: a picture from the Gemini key, sent to you (core/images.py)."""
+        from kurooto.core import images
+
+        if not images.on(self.app):
+            return "Pictures are off (Settings: images.on, with a Gemini key)."
+        msg.reply("Drawing it…")
+        return images.make_and_send(self.app, arg).replace("to them", "to you")
 
     def _every(self, msg: Incoming, arg: str) -> str:
         """(0.10.3, chat.every) core/every.py; the chat it's typed in is where the answers go."""

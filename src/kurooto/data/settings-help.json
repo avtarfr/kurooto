@@ -415,6 +415,8 @@
 "hints.weak_sign": "Needing the last hint (the key step) counts as a small sign of a gap in Brain's model of what you know.",
 "hooks.list": "Hooks: [{\"when\": \"before_tool\" | \"after_tool\" | \"job_end\", \"match\": \"edit_note|write_*\", \"run\": [\"cmd\", ...]}].",
 "hooks.on": "Your own commands when the AI uses a tool or a request ends (hooks.list), as Claude Code's hooks are.",
+"images.model": "Which Gemini image model makes your pictures (e.g. gemini-2.5-flash-image).",
+"images.on": "/image and a make_image tool for every AI: pictures made or changed with your Gemini key.",
 "infer.aliases": "\"By POTA I mean Physics of the Atmosphere\" gives that subject a short name.",
 "infer.classes": "\"Every Monday at 9 I have a <subject> lab\" adds a class to your timetable.",
 "infer.commitments": "\"Every Tuesday at 7pm I go to the gym\" adds a commitment (it holds calls like a class).",
