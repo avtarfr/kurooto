@@ -693,6 +693,24 @@ class PhoneChat:
         with options(on_text=on_text, **opts):
             self.app.handle(inc)
 
+    def scheduled(self, sid: str, text: str, label: str) -> str:
+        """(0.10.3, chat.every) A prompt you scheduled, asked in its chat as if typed there: a quiet line saying so,
+        then the request (the chat's project, AI and context apply), whose answer lands under that line. The job's
+        id."""
+        m = self.say(f"{label.capitalize()}: {text}", session=sid, quiet=True)
+
+        def respond(t, buttons=None):
+            r = self.say(str(t), buttons, re_id=m["id"], session=sid)
+            return PREFIX + r["id"]
+
+        inc = Incoming(text, via="app", message_id=PREFIX + m["id"], respond=respond, session=sid)
+        self._handle(inc, sid)
+        jid = str(getattr(inc, "job", "") or "")
+        if jid:
+            self.working[jid] = (sid, time.time())
+            self.status(sid, "working", jid)
+        return jid
+
     def again(self, target: str) -> tuple[int, dict]:
         """(0.10.0, dashboard.chat_again) Ask again: your message that Kurooto's message `target` answers (or `target`
         itself, when it's yours) goes to Kurooto once more as if just typed, without a second copy of it in the chat.

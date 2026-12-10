@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 58 settings
+- [Your AI](#your-ai): 59 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -806,6 +806,19 @@ The Gemini model that does web_search's searching.
 - **Values:** Text. **Default:** `gemini-flash-latest`.
 - **When to change it:** Change it when Google renames its models or you want a bigger one.
 - **Depends on:** `chat.web_search` and the Gemini key.
+
+### `chat.every`
+
+/every <when> <prompt>: your AI asked that on a schedule, answered in the chat you typed it in.
+
+/every day 08:00 <prompt>, /every mon 09:00 …, /every weekday 07:30 …, /every 6h …. In a phone app or dashboard chat the
+answer comes in that chat (its project, AI and context apply) under a quiet line saying what was asked; on Telegram or
+Kurooto's own chat it comes as Kurooto's own message, which Calm counts. /every lists them, /every stop <n> ends one,
+/every now <n> asks one now. Up to 20.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to pause them all (they stay listed).
+- **Costs and what leaves this computer:** Each run is one request to your AI.
 
 ### `chat.context_places`
 

@@ -117,6 +117,7 @@ LABELS = {  # what scheduled work is, in a few words (/status, `kurooto top`)
     "calls.task_check": "call follow-up",
     "checkins.deferred": "morning check-in",
     "checkins.plan": "today's check-ins",
+    "chat.every": "scheduled prompt",
     "checkins.unstick": "check-in follow-up",
     "deadlines.tick": "deadline check",
     "notes_sync.soon": "notes sync",

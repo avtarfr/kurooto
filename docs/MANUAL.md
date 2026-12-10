@@ -556,6 +556,11 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Prompts on a schedule** (0.10.3, `chat.every`, on). `/every <when> <prompt>` (`day 08:00`, `mon 09:00`, `weekday
+07:30`, `6h`) asks your AI on a schedule, in the chat it was typed in (an app chat: its project and AI; Telegram:
+Kurooto's own message, counted by Calm). `/every`, `/every stop <n>`, `/every now <n>`. *Undo:* `/every stop <n>`;
+`chat.every` = `false` pauses all.
+
 **Web search for every AI** (0.10.3, `chat.web_search`, off). A `web_search` tool: Google Search through your Gemini
 key, answered with its sources. *Undo:* `chat.web_search` = `false`. *Leaves your computer:* the AI's query, to Google
 with your Gemini key (its free limit).
