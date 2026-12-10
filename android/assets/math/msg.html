@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- (0.10.3) One chat message with maths, drawn as the dashboard's Chat page draws it: its md() (static/chatmd.js, made at
+     build time from chat.js) and the vendored KaTeX. MathView.kt loads it, calls show(text, colours) and hears the
+     height through Kurooto.height(px). Nothing here reaches the network: MathView serves only the app's own files. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { font: 16px/1.5 sans-serif; color: var(--fg); overflow-wrap: anywhere; -webkit-user-select: none; user-select: none; }
+  #m > :first-child { margin-top: 0; } #m > :last-child { margin-bottom: 0; }
+  p { margin: 0 0 .5em; } a { color: var(--link); }
+  code { font-family: monospace; background: var(--code); border-radius: 4px; padding: 0 3px; }
+  pre { background: var(--code); border-radius: 12px; padding: 10px; white-space: pre-wrap; margin: .4em 0; }
+  pre code { background: none; padding: 0; }
+  .cbh { display: none; } .cb { margin: .4em 0; }
+  .kd { display: block; margin: .5em 0; text-align: center; }
+  .katex { font-size: 1.08em; }
+  table { border-collapse: collapse; margin: .4em 0; } td, th { border: 1px solid var(--line); padding: 2px 6px; }
+  blockquote { margin: .3em 0; padding-left: 8px; border-left: 3px solid var(--line); opacity: .9; }
+  ul, ol { margin: .2em 0 .5em; padding-left: 1.4em; } li.i1 { margin-left: 1.2em; } li.i2 { margin-left: 2.4em; }
+  h1, h2, h3, h4 { margin: .4em 0 .3em; font-size: 1.08em; } hr { border: 0; border-top: 1px solid var(--line); }
+</style>
+<script src="/static/vendor/katex/katex.min.js"></script>
+<script src="/static/chatmd.js"></script>
+</head><body><div id="m"></div>
+<script>
+  const m = document.getElementById("m");
+  function tell() { if (window.Kurooto) window.Kurooto.height(Math.ceil(m.getBoundingClientRect().height)); }
+  // a formula wider than the bubble is made smaller to fit (the bubble doesn't scroll sideways: holding it opens its menu)
+  function fit() {
+    for (const el of m.querySelectorAll(".kd, .katex")) {
+      el.style.fontSize = "";
+      const w = el.scrollWidth, room = m.clientWidth;
+      if (w > room && room > 0) el.style.fontSize = Math.max(0.5, room / w) + "em";
+    }
+  }
+  function show(text, c) {
+    for (const k in c) document.documentElement.style.setProperty("--" + k, c[k]);
+    m.innerHTML = window.kurootoMd ? window.kurootoMd(text) : "";
+    fit(); tell();
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => { fit(); tell(); }).observe(m);
+  if (document.fonts) document.fonts.ready.then(() => { fit(); tell(); });
+</script>
+</body></html>

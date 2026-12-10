@@ -108,16 +108,34 @@ abstract class ViewAssets : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val being: ConfigurableFileCollection
     @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val three: ConfigurableFileCollection
     @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val body: ConfigurableFileCollection
+    // (0.10.3) maths in the chat: the vendored KaTeX, and the Chat page's own formatter (md() cut out of chat.js, as
+    // tests/js/chatmd.mjs does), so a message with maths is drawn exactly as on the dashboard
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val katex: ConfigurableFileCollection
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val katexFonts: ConfigurableFileCollection
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val chatJs: ConfigurableFileCollection
     @get:OutputDirectory abstract val out: DirectoryProperty
 
     @TaskAction
     fun copy() {
         val o = out.get().asFile
         o.deleteRecursively()
-        for ((dir, files) in listOf("views" to views, "fonts" to fonts, "static" to being, "static/vendor/three" to three, "static/body" to body)) {
+        for ((dir, files) in listOf("views" to views, "fonts" to fonts, "static" to being, "static/vendor/three" to three, "static/body" to body,
+                "static/vendor/katex" to katex, "static/vendor/katex/fonts" to katexFonts)) {
             val d = File(o, dir).apply { mkdirs() }
             files.files.forEach { it.copyTo(File(d, it.name), overwrite = true) }
         }
+        val js = chatJs.singleFile.readText()
+        val a = js.indexOf("  function md(text) {")
+        val b = js.indexOf("  let mathAsked = false;")
+        check(a >= 0 && b > a) { "md() wasn't found in chat.js" }
+        File(o, "static/chatmd.js").writeText(
+            "// Made at build time from src/kurooto/web/static/chat.js (its md()): the app's maths messages (0.10.3)\n" +
+                "window.kurootoMd = (function () {\n" +
+                "  const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n" +
+                "  const mathWanted = () => {};\n" +
+                "  return " + js.substring(a, b).trim() + ";\n})();\n",
+        )
+        check(File(o, "static/vendor/katex/katex.min.js").isFile) { "KaTeX wasn't found in src/kurooto/web/static/vendor" }
         check(File(o, "views/phone.html").isFile) { "the views' files weren't found in src/kurooto/web/static" }
         check(File(o, "static/being.js").isFile && File(o, "static/body/anatomy.bin").isFile) { "the being's files weren't found" }
     }
@@ -130,6 +148,9 @@ val viewAssets = tasks.register<ViewAssets>("kurootoViewAssets") {
     being.from(static.resolve("being.js"), static.resolve("being-layout.js"), static.resolve("being-phone.js"))
     three.from(fileTree(static.resolve("vendor/three")) { include("*.js") })
     body.from(static.resolve("body/anatomy.bin"), static.resolve("body/cerebrum.vol"))
+    katex.from(static.resolve("vendor/katex/katex.min.js"), static.resolve("vendor/katex/katex.min.css"), static.resolve("vendor/katex/LICENSE"))
+    katexFonts.from(fileTree(static.resolve("vendor/katex/fonts")) { include("*.woff2") })
+    chatJs.from(static.resolve("chat.js"))
 }
 
 androidComponents {

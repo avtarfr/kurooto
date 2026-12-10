@@ -128,6 +128,8 @@ public class ChatTest {
         check(ChatRules.tex("$\\text{if} x \\in A$").equals("if x ∈ A"), "text inside maths");
         check(ChatRules.tex("$\\unknown{q}$").equals("\\unknownq"), "an unknown command stays");
         check(ChatRules.tex("plain words").equals("plain words") && ChatRules.tex(null) == null, "no maths: unchanged");
+        check(ChatRules.hasMath("so $x^2$ holds") && ChatRules.hasMath("$$a$$") && ChatRules.hasMath("\\(x\\)"), "(0.10.3) maths found");
+        check(!ChatRules.hasMath("it costs $5 and $10") && !ChatRules.hasMath("`$x$` only in code") && !ChatRules.hasMath(null), "no maths: money, code");
 
         System.out.println(failed == 0 ? "chat rules ok" : failed + " failed");
         if (failed > 0) System.exit(1);

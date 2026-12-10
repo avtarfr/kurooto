@@ -665,7 +665,12 @@ title}]`, none with projects off) and `brains` (`[{id, label, main, models}]`, t
 a minute: `Sessions.pickable`), and `switches` gains `chat_projects`, `chat_pick_brain`, `chat_archive` and
 `chat_again`, which the app reads as off when missing (`ChatSnapshot.offered`). The line keeps `projects` and `brains`
 (100 and 20 at most) and returns them in `GET /chat?sessions=1`; the app keeps them in `chat.json` (`Chat.setLists`)
-and shows the pickers in `ChatPickers.kt`. `main` first, then pinned, then latest. `commands` are
+and shows the pickers in `ChatPickers.kt`. (0.10.3) Maths: `ChatRules.hasMath` picks the messages `MathText`
+(`MathView.kt`) draws in a touchless WebView with `assets/math/msg.html`, KaTeX (`static/vendor/katex/`, copied at build
+time) and `static/chatmd.js`, which `build.gradle.kts` (`ViewAssets`) cuts out of `web/static/chat.js` (its `md()`,
+as `tests/js/chatmd.mjs` does), so the phone and the dashboard share one formatter. Only those assets are served
+(`MathView.serve`), the page reports its height through `Kurooto.height`, Chrome < 80 falls back to native text.
+Notifications and the list's last line use `ChatRules.tex` (Unicode). `main` first, then pinned, then latest. `commands` are
 Telegram's "/" menu (`/help`, each feature's commands that's on, the core ones, skills), at most 100. Sent to the line
 after every session change (`chat-sessions`); the line pushes `{"kind": "sessions", "srev", "sessions"?, "tags":
 ["stop", "sessions"]}` (the list inline when it's small; never `commands`: fetch `GET /chat?sessions=1`). A `read`

@@ -235,7 +235,7 @@ object ChatStore {
     }
 
     private fun lastLine(m: ChatMsg): String {
-        val t = if (m.deleted) "Deleted" else if (m.text.isNotBlank()) ChatRules.plain(m.text).replace('\n', ' ') else m.file?.let { Chat.fileWord(fileJson(it)) }.orEmpty()
+        val t = if (m.deleted) "Deleted" else if (m.text.isNotBlank()) ChatRules.tex(ChatRules.plain(m.text)).replace('\n', ' ') else m.file?.let { Chat.fileWord(fileJson(it)) }.orEmpty()
         return if (m.mine && t.isNotEmpty()) "You: $t" else t
     }
 
@@ -307,7 +307,7 @@ object ChatPrefs {
     val COMMANDS = Switch("commands", "Command list", "Typing / lists Kurooto's commands")
     val ENTER_SENDS = Switch("enter_sends", "Enter sends", "The keyboard's Enter key sends instead of starting a new line", default = false)
     val HAPTICS = Switch("haptics", "Haptics", "A small tick when a swipe reaches reply or a message is held")
-    val MATHS = Switch("maths", "Maths as symbols", "Maths in TeX (\$x^2\$, \\alpha) shown as x², α; off: as written")
+    val MATHS = Switch("maths", "Maths with KaTeX", "Maths in a message drawn as on your computer (fractions, matrices, equations); off: as written")
 
     val ALL = listOf(NOTIFY, INLINE_REPLY, SWIPE_REPLY, MARKDOWN, FOLD, AUTO_PHOTOS, COMMANDS, ENTER_SENDS, HAPTICS, MATHS)
 

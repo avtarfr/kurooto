@@ -630,11 +630,17 @@ private fun MessageText(cu: ChatUi, m: ChatMsg, fg: Color) {
     val cs = MaterialTheme.colorScheme
     val md = remember(ChatPrefs.rev) { ChatPrefs.on(cu.a, ChatPrefs.MARKDOWN) }
     val foldOn = remember(ChatPrefs.rev) { ChatPrefs.on(cu.a, ChatPrefs.FOLD) }
-    val maths = remember(ChatPrefs.rev) { ChatPrefs.on(cu.a, ChatPrefs.MATHS) }
-    val blocks = remember(m.text, md, maths) {
-        val t = if (maths) ChatRules.tex(m.text) else m.text // (0.10.2) TeX as Unicode symbols, outside `code`
-        if (md) ChatRules.blocks(t) else listOf(ChatRules.Block(ChatRules.PARA, t, ""))
+    // (0.10.3) maths with KaTeX: a message with maths is drawn by the dashboard's formatter in a small WebView
+    val maths = remember(ChatPrefs.rev) { ChatPrefs.on(cu.a, ChatPrefs.MATHS) && MathView.usable(cu.a) }
+    if (maths && remember(m.text) { ChatRules.hasMath(m.text) }) {
+        MathText(
+            m.text, fg, cs.primary,
+            if (m.mine) cs.onPrimaryContainer.copy(alpha = 0.1f) else cs.surfaceContainerHighest,
+            fg.copy(alpha = 0.3f),
+        )
+        return
     }
+    val blocks = remember(m.text, md) { if (md) ChatRules.blocks(m.text) else listOf(ChatRules.Block(ChatRules.PARA, m.text, "")) }
     val long = foldOn && !m.mine && (m.text.length > 700 || blocks.size > 8)
     val open = cu.expanded[m.id] == true
     val shown = remember(blocks, long, open) {

@@ -15,7 +15,8 @@ import java.util.regex.Pattern;
  * the Markdown the bubbles show (blocks and inline spans), session ids, the sealed file links ("f1": the key only in
  * the #fragment), how long your own message stays editable, the 10 MB limit, a new chat's title from its first words,
  * the date separators, the slash-command list, (0.8.16) your computer's read marks, and (0.10.2) maths written in
- * TeX shown with Unicode symbols.
+ * TeX shown with Unicode symbols (since 0.10.3 only where KaTeX can't draw: notifications, a chat's last line;
+ * hasMath picks the messages the chat draws with KaTeX).
  */
 final class ChatRules {
     private ChatRules() { }
@@ -365,6 +366,14 @@ final class ChatRules {
             out.append(k % 2 == 1 ? parts[k] : texOutside(parts[k]));
         }
         return out.toString();
+    }
+
+    /** (0.10.3) Has the text maths in TeX ($…$, $$…$$, \(…\), \[…\]) outside `code`? Then the chat draws it with KaTeX. */
+    static boolean hasMath(String text) {
+        if (text == null || (text.indexOf('$') < 0 && text.indexOf('\\') < 0)) return false;
+        String[] parts = text.split("`", -1);
+        for (int k = 0; k < parts.length; k += 2) if (MATH.matcher(parts[k]).find()) return true;
+        return false;
     }
 
     private static final Pattern MATH = Pattern.compile(

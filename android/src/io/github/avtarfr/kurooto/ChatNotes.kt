@@ -120,7 +120,7 @@ object ChatNotes {
 
     private fun lineOf(x: JSONObject): String {
         val t = x.optString("text")
-        if (t.isNotBlank()) return ChatRules.plain(t)
+        if (t.isNotBlank()) return ChatRules.tex(ChatRules.plain(t)) // (0.10.3) maths as symbols: a notification can't draw KaTeX
         return x.optJSONObject("file")?.let { Chat.fileWord(it) } ?: ""
     }
 

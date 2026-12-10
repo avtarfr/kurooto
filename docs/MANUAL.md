@@ -2141,9 +2141,9 @@ chats come back when it's on again); delete a chat to forget what was said in it
 the app asks which project the chat is in (or none); a chat's ⋯ menu has **Project…** and **AI and model…** (the AI,
 Auto/Low/Medium/High, and a model), shown under the chat's name; the list labels each chat's project. Hold a message (or
 Kurooto's answer to it) for **Ask again** (only while the computer is on). Archive now reaches the computer too. Maths in
-TeX shows with Unicode symbols (x², α, a/b, ℝ). The app shows each menu only while the computer says it's offered.
+TeX is drawn with KaTeX since 0.10.3 (symbols in notifications). The app shows each menu only while the computer says it's offered.
 *Undo:* `projects.chat.on`, `chat.pick_brain`, `dashboard.chat_again`, `dashboard.chat_archive` to `false` on the
-computer (the menus go); the app's Settings → Chat → **Maths as symbols** off. A chat's project or AI back to none or
+computer (the menus go); the app's Settings → Chat → **Maths with KaTeX** off. A chat's project or AI back to none or
 "Your main AI" from the same menus.
 
 **At the desk first (0.9.1, `calls.desk_first`, off).** A call Kurooto places by itself is offered aloud at your desk

@@ -617,9 +617,12 @@ The **call button** at the top of a chat (and of the list) calls Kurooto, as Tod
 - **Ask again** (0.10.2): hold your message, or Kurooto's answer to it → **Ask again**. It goes to Kurooto once more,
   with the chat's AI as it is now (so change the AI first to ask another one). Only while your computer is on, and not
   for a message sent with a file.
-- **Maths** (0.10.2): maths your AI writes in TeX (`$x^2 + \alpha$`, `$$\frac{a}{b}$$`) shows with symbols: x² + α,
-  a/b, √2, ℝ, →. A cheap reading, not a typesetter: anything it doesn't know stays as written, `code` is left alone, and
-  `$5` stays money. Copy and Share give the TeX as written. Switch: Settings → Chat → **Maths as symbols**.
+- **Maths** (0.10.3, KaTeX): a message with maths in TeX (`$x^2 + \alpha$`, `$$\frac{a}{b}$$`, matrices, aligned
+  equations) is drawn as on your computer's Chat page, with KaTeX: stacked fractions, integrals with limits, matrices.
+  `code` is left alone and `$5` stays money. A formula wider than the bubble is drawn smaller to fit. Links inside such a
+  message can't be tapped (Copy has them), and a long one isn't folded. Notifications and the chat list show maths as
+  symbols (x², α, a/b), since they can't draw KaTeX. Copy and Share give the TeX as written. It needs Android System
+  WebView 80 or newer; older ones show the TeX as written. Switch: Settings → Chat → **Maths with KaTeX**.
 - Long answers show their start and **Show more**; bold, italic, code, lists and links show as Kurooto writes them.
 - When you've scrolled up, a round button at the bottom right takes you back to the newest, with how many came since.
 
@@ -636,8 +639,8 @@ project with a small label. These menus show only while your computer offers the
 Projects page or with `/project`.
 
 **Chat settings on this phone** (Settings → Chat): message notifications, reply from the notification, swipe to reply,
-formatting, folding long answers, loading photos by themselves, the command list, Enter sends, haptics, and (0.10.2)
-maths as symbols. Each is a switch; all but Enter sends are on.
+formatting, folding long answers, loading photos by themselves, the command list, Enter sends, haptics, and (0.10.3)
+maths with KaTeX. Each is a switch; all but Enter sends are on.
 
 **iPhone (and any paired browser):** open Kurooto from the Home Screen and tap **Chat** (or open `<your call
 line>/talk`). It works like the Android chat: buttons, **Reply**, and "Waiting for your computer" while it's off. A
