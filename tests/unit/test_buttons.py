@@ -33,6 +33,7 @@ CORE |= {"oad"}  # an official add-on's Add / Update and the answer to its card 
 CORE |= {"rpo"}  # Set it up / Not now under "set up my project from <repository>" (core/repoproject.py)
 CORE |= {"uni"}  # Remove… under /installed: asks Remove / Keep (core/uninstall.py)
 CORE |= {"prop"}  # Apply / Change / Discard / Undo under a proposal (core/proposals.py)
+CORE |= {"pln"}  # (0.10.3) Go / Cancel / Continue under a plan (core/plans.py)
 CORE |= {"prj"}  # Undo / Forget under a project's memory line, Remove it / Keep it (core/projectspace.py)
 CORE |= {"fce"}  # Forget / Delete my face data / Keep it (modules/face: a core button, the feature may be off by then)
 NOT_BUTTONS = {

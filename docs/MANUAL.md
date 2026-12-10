@@ -556,6 +556,13 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Plan first, then do** (0.10.3, `jobs.plan`, on). `/plan <task>`: a plan (≤ 8 steps) with Go / Cancel; Go runs it
+with `plan_step`; Continue after a stop. *Undo:* Cancel; `jobs.plan` = `false` hides it.
+
+**Checkpoints and rewind** (0.10.3, `jobs.checkpoints`, on). Files an AI request changes through Kurooto's writer are
+kept by step for 14 days; `/rewind`, `/rewind <id> [<step>]`, `/rewind undo <id>`. *Undo:* `/rewind undo <id>`;
+`jobs.checkpoints` = `false` keeps none.
+
 **Pictures** (0.10.3, `images.on`, off; the Gemini key). `/image <what to draw>` and `make_image` (also to change a
 picture of yours from the read roots); saved as `made-<time>.png` in the files inbox and sent to you. `images.model`.
 *Undo:* `images.on` = `false`. *Leaves your computer:* the description (and a picture to change), to Google with your

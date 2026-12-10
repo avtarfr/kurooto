@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 67 settings
+- [Your AI](#your-ai): 69 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -629,6 +629,31 @@ has 10 seconds; one that fails is logged and never blocks.
 - **Costs and what leaves this computer:** Your commands run on this computer, as you; nothing leaves unless they send
   it.
 - **Depends on:** `hooks.on`.
+
+### `jobs.plan`
+
+/plan <task>: your AI makes a short plan first, you see it with Go and Cancel, then it's done step by step.
+
+The plan comes from one quiet text-only request (at most 8 steps). Nothing runs before Go. The run ticks each step off
+(plan_step) and keeps every file it changes by step, so /rewind can wind back after any step. If it stops before the
+last step, Continue starts again from the next one with the done steps noted.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to hide /plan.
+- **Costs and what leaves this computer:** One short request for the plan, then the run itself.
+
+### `jobs.checkpoints`
+
+Files an AI request changes through Kurooto's tools are kept as they were, step by step: /rewind winds them back.
+
+/rewind lists the recent requests that changed files with their steps; /rewind <id> <step> puts back every file changed
+after that step (no step: before the whole request); a file it made moves aside, never deleted; /rewind undo <id>
+reverses a rewind. Kept 14 days in Kurooto's state. What agy or Claude Code write by themselves isn't covered (their
+changes to your notes already come as proposals).
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep no copies.
+- **Costs and what leaves this computer:** Nothing leaves; the copies take a little disk for 14 days.
 
 ### `jobs.receipt`
 

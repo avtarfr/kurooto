@@ -170,7 +170,11 @@ def add_to_section(text: str, section: str, addition: str) -> str:
 
 def write_note_file(f: Path, text: str, create: bool = False) -> None:
     """Write a note. create=True: a new note only (FileExistsError if one appeared meanwhile). Otherwise the
-    change is atomic (a temporary file, then a rename) and keeps the file's own line endings."""
+    change is atomic (a temporary file, then a rename) and keeps the file's own line endings. (0.10.3) Inside an AI
+    request's tool call, the file as it was is kept first (core/checkpoints.py)."""
+    from kurooto.core import checkpoints
+
+    checkpoints.before_write(f)
     f.parent.mkdir(parents=True, exist_ok=True)
     if create:
         with open(f, "x", encoding="utf-8", newline="\n") as fh:
@@ -838,6 +842,9 @@ def _tools_for(app: App, job: str | None = None) -> list[Tool]:
         from kurooto.core import projectspace
 
         base = base + [t for t in projectspace.job_tools(app, job) if t.name not in {x.name for x in base}]
+        from kurooto.core import plans  # (0.10.3) a plan's own requests: plan_step
+
+        base = base + plans.job_tools(app, job)
     if job and app.settings.get("proposals.notes_edits"):
         return scratch.lazy_tools(app, job, base)
     return base
@@ -870,11 +877,16 @@ def run_tool(app: App, name: str, args: dict, tools: list[Tool] | None = None, v
     stopped = hooks.before_tool(app, name, args, job)
     if stopped is not None:
         return stopped
+    from kurooto.core import checkpoints  # (0.10.3, jobs.checkpoints) its writes kept as they were, by step
+
+    mark = checkpoints.begin(app, job, name)
     try:
         out = tool.run(args)
     except Exception as e:
         app.events.emit("tool_failed", name=name, error=f"{type(e).__name__}: {e}"[:200])
         return f"That failed: {type(e).__name__}: {e}"[:300]
+    finally:
+        checkpoints.end(mark)
     hooks.after_tool(app, name, args, job, out)
     from kurooto.mind import act  # (0.9.0, mind.act.record_asked) a change you asked for, for the Sunday digest
 

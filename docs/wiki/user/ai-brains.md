@@ -284,6 +284,18 @@ tool lists are kept, and a server's program starts the first time one of its too
 unused). What goes to a server: only the arguments its tools are called with. A program here may go online by itself
 (counted as handed to it in `/egress`). Turn it all off with `mcp.on`.
 
+## Plan first, then do, and wind back (0.10.3)
+
+**`/plan <task>`** (`jobs.plan`, on): for a bigger job ("move my thesis to the new template and fix the citations"),
+your AI first writes a short plan (at most 8 steps). You see it with **Go** and **Cancel**; nothing happens before Go.
+The run then works through the steps, ticking each off as it goes. If it stops before the end (a limit, a failure),
+**Continue** starts again from the next step, with the finished ones noted.
+
+**`/rewind`** (`jobs.checkpoints`, on): every note or file an AI request changes through Kurooto's tools is kept as it
+was, step by step, for 14 days. `/rewind` lists the recent requests that changed files; `/rewind <id> 3` keeps steps 1
+to 3 and puts everything changed after them back; `/rewind <id>` puts back the whole request; a file it made moves
+aside (never deleted); `/rewind undo <id>` reverses a rewind. What agy or Claude Code write on their own isn't covered.
+
 ## Pictures (0.10.3, `images.on`, off)
 
 With your Gemini key: `/image a watercolour of a ring of 36 points` makes a picture and sends it to you (Telegram and

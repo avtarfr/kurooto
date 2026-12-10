@@ -708,6 +708,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
+| `jobs.checkpoints` | `true` | Files an AI request changes through Kurooto's tools are kept as they were, step by step: /rewind winds them back. ([guide](wiki/user/settings-guide.md#jobscheckpoints)) |
 | `jobs.compact_tools` | `120000` | An API AI's long run of tool calls keeps itself within this many characters (0: never trimmed). ([guide](wiki/user/settings-guide.md#jobscompacttools)) |
 | `jobs.header` | `true` | A first line on each answer naming the AI and repeating what you asked. ([guide](wiki/user/settings-guide.md#jobsheader)) |
 | `jobs.inspect` | `true` | Keep what each recent AI request was sent, so context under an answer on the dashboard can show it. ([guide](wiki/user/settings-guide.md#jobsinspect)) |
@@ -717,6 +718,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `jobs.parallel.chk` | `1` | How many of the second kind of automatic work (checks) run at once. ([guide](wiki/user/settings-guide.md#jobsparallelchk)) |
 | `jobs.parallel.you` | `1` | How many of your own requests run at once. ([guide](wiki/user/settings-guide.md#jobsparallelyou)) |
 | `jobs.per_brain` | `{}` | At most this many requests at once on one AI, across lanes, e.g. {"agy": 1}. ([guide](wiki/user/settings-guide.md#jobsperbrain)) |
+| `jobs.plan` | `true` | /plan <task>: your AI makes a short plan first, you see it with Go and Cancel, then it's done step by step. ([guide](wiki/user/settings-guide.md#jobsplan)) |
 | `jobs.plan_line` | `true` | Before a long answer, one short line saying what it's about to do and roughly how long. ([guide](wiki/user/settings-guide.md#jobsplanline)) |
 | `jobs.receipt` | `true` | One quiet line under each answer: which AI, effort, time, limit used and what it did. ([guide](wiki/user/settings-guide.md#jobsreceipt)) |
 | `jobs.scripts` | `true` | `kurooto ask --json` (or --brain, --model, --effort, --no-tools, --project, --file): one AI request from a script. ([guide](wiki/user/settings-guide.md#jobsscripts)) |

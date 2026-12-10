@@ -63,6 +63,14 @@ CORE: tuple[tuple[tuple[str, ...], str], ...] = (
         "asks first, and only what Kurooto put there goes",
     ),
     (
+        ("plan",),
+        "a plan first: /plan <task> shows the steps with Go and Cancel, then does them in turn (Continue if stopped)",
+    ),
+    (
+        ("rewind",),
+        "wind back the files an AI request changed: /rewind lists them, /rewind <id> [<step>], /rewind undo <id>",
+    ),
+    (
         ("mcp",),
         "the MCP hub: servers whose tools every AI gets; /mcp add <name> <command | https address>, /mcp test|remove|"
         "on|off <name>, /mcp read-only <name> on|off (tools that change things ask first)",
@@ -196,7 +204,7 @@ GROUPS: tuple[Group, ...] = (
         "Settings and upkeep",
         "your-computer",
         ("backups", "profile", "space", "local_models", "awake", "terminals", "terminal", "overlay"),
-        ("health", "fixme", "keep", "calm", "why", "helper", "installed", "run", "mcp"),
+        ("health", "fixme", "keep", "calm", "why", "helper", "installed", "run", "mcp", "rewind", "plan"),
     ),
 )
 MORE = Group("more", "More", "index")  # a feature no group names (an add-on, a new one)

@@ -355,9 +355,13 @@ class App:
         except Exception as e:
             self.events.emit("module_failed", module="rhythm", error=f"{type(e).__name__}: {e}"[:300])
         try:  # (0.10.3, mcp.on) the MCP hub: servers' tool lists, idle programs ended (core/mcphub.py)
-            from kurooto.core import mcphub
+            from kurooto.core import checkpoints, mcphub
 
             mcphub.start(self)
+            checkpoints.start(self)  # (0.10.3) old checkpoints go, daily
+            from kurooto.core import plans
+
+            plans.register(self)  # (0.10.3, jobs.plan) /plan's then-actions
         except Exception as e:
             self.events.emit("module_failed", module="mcp", error=f"{type(e).__name__}: {e}"[:300])
         try:
@@ -510,6 +514,16 @@ class App:
             if name == "jobs":  # what the AI is working on and what waits, with Cancel buttons (core/jobs.py)
                 text, buttons = self.jobs.command(arg)
                 msg.reply(text, buttons=buttons)
+                return
+            if name == "plan":  # (0.10.3) a plan first, then Go (core/plans.py)
+                from kurooto.core import plans
+
+                msg.reply(plans.start(self, arg))
+                return
+            if name == "rewind":  # (0.10.3) wind an AI request's file changes back (core/checkpoints.py)
+                from kurooto.core import checkpoints
+
+                msg.reply(checkpoints.command(self, arg))
                 return
             if name == "mcp":  # (0.10.3) the MCP hub: servers whose tools every AI gets (core/mcphub.py)
                 from kurooto.core import mcphub
@@ -817,6 +831,10 @@ class App:
             from kurooto.core import threads
 
             return threads.button(self, ref, act)
+        if prefix == "pln":  # (0.10.3) Go / Cancel / Continue under a plan (core/plans.py)
+            from kurooto.core import plans
+
+            return plans.button(self, ref, act)
         if prefix == "prj":  # Undo / Forget / Remove it / Keep it in a project (core/projectspace.py)
             from kurooto.core import projectspace
 

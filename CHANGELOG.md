@@ -19,6 +19,10 @@
 - **Kurooto as a worker for your scripts.** `kurooto ask --json` with `--brain`, `--model`, `--effort`, `--no-tools`,
   `--project` and `--file`: one AI request exactly as given, its answer and how it ran as one JSON object
   (`jobs.scripts`).
+- **Plan first, then do.** `/plan <task>` shows a short plan with Go and Cancel, then works through it step by step,
+  with Continue if it stops (`jobs.plan`).
+- **Wind back what an AI request changed.** Every file it changes through Kurooto's tools is kept by step; `/rewind
+  <id> [<step>]` puts them back, `/rewind undo <id>` reverses it (`jobs.checkpoints`).
 - **Pictures from your Gemini key.** `/image <what to draw>`, and a `make_image` tool for every AI, also to change a
   picture of yours; kept in your files and sent to you (`images.on`, off).
 - **Running code for API AIs.** `run_python`: Python in a sandbox here (bubblewrap; no internet, your notes and files

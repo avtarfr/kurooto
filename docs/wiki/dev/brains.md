@@ -376,6 +376,21 @@ work while Kurooto is stopped. `command(persistent=True)` (used for agy's saved
 registration) goes through the installed launcher so it survives updates; on Windows `pythonw.exe` is swapped for
 `python.exe` (`_console`).
 
+## Plans and checkpoints (0.10.3, `core/plans.py`, `core/checkpoints.py`)
+
+`/plan` (App.handle): a quiet text-only request with the then-action `jobs.planned` (`plans.register` at start);
+`steps_of` reads numbered lines (`STEPS_MAX` 8); the plan goes out with `pln:<id>:go|no` (App.callback, CORE in
+test_buttons). Go submits `_prompt(plan)` with then `jobs.planned_end`; `tools_for(job)` adds `plan_step` only for a
+plan's own requests (`plans.job_tools`); `ended` offers `pln:<id>:more` when steps are left. State:
+`<state>/plans/<id>.json`.
+
+Checkpoints: `run_tool` wraps `tool.run` in `checkpoints.begin(app, job, name)` / `end` (a `contextvars` mark with the
+step number, `<state>/checkpoints/<job>/steps.json`); `write_note_file` calls `checkpoints.before_write(f)` first,
+which keeps the file (or "it didn't exist") once per step as `files/<step>-<hash>.json|.bin` (`FILE_MAX` 5 MB).
+`rewind(job, to_step)` restores the earliest snapshot after `to_step` per file, moves files the run made to `trash/`,
+and keeps the current state in `undo/` first. `core:checkpoints_sweep` (daily 04:10) deletes runs older than 14 days.
+Tests: `tests/unit/test_plans.py`, `tests/unit/test_checkpoints.py`.
+
 ## Pictures (0.10.3, `core/images.py`)
 
 `make_image(prompt, from_image?)` and `/image` (modules/chat.py `_image`) when `images.on` and `gemini.api_key`: one

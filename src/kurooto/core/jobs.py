@@ -91,6 +91,8 @@ register_defaults(
         # (0.10.3) an API brain's long tool loop shortens its oldest tool results to stay within this many characters
         # (0: never); the latest few stay whole
         "compact_tools": 120000,
+        "plan": True,  # (0.10.3) /plan <task>: a plan first, shown with Go / Cancel, then done step by step
+        "checkpoints": True,  # (0.10.3) files an AI request changes are kept as they were, step by step (/rewind)
         "scripts": True,  # (0.10.3) `kurooto ask --json/--brain/...`: an AI request from a script (tools_api.py run)
     },
 )
