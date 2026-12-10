@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 51 settings
+- [Your AI](#your-ai): 53 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -492,6 +492,19 @@ A request for an AI at its limit waits for one of them to finish. An AI not name
 - **Values:** A JSON object. **Default:** none.
 - **When to change it:** When an AI can't run two at once (agy's session, Ollama's one model in memory).
 
+### `jobs.compact_tools`
+
+An API AI's long run of tool calls keeps itself within this many characters (0: never trimmed).
+
+When the messages of one request grow past this, the oldest tool results (all but the latest 4) are cut to their first 1
+000 characters with a line saying so; the AI can call the tool again for the rest. Agent programs (agy, Claude Code)
+manage their own context.
+
+- **Values:** A whole number. **Default:** `120000`.
+- **When to change it:** Lower it for a model with a small context window; raise it for one with a big one. 0 keeps
+  every result whole.
+- **Costs and what leaves this computer:** Nothing leaves: it only sends less.
+
 ### `jobs.receipt`
 
 One quiet line under each answer: which AI, effort, time, limit used and what it did.
@@ -720,6 +733,20 @@ starting from that chat's last turns, and the call's transcript comes back into 
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to keep Telegram and calls on Kurooto's own chat only.
+
+### `chat.compact`
+
+A long chat keeps its beginning: turns that no longer fit its requests are kept as a summary of it.
+
+A chat's request carries its latest turns (about 16 000 characters). The turns before them are folded into a running
+summary (up to 3 000 characters: decisions, facts, open questions, names) once they add up to 3 000 characters, by the
+offline helper's model here when it's set up, else by one quiet text-only request to that chat's own AI. Each request
+then starts with the summary. Kurooto's own chat and Telegram keep their 2-hour window. /new forgets the summary.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to send only the latest turns, as before 0.10.3.
+- **Costs and what leaves this computer:** One short request now and then in a long chat, to the AI the chat uses (none
+  with the helper here).
 
 ### `chat.context_places`
 

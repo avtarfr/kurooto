@@ -332,6 +332,8 @@ class OpenAICompat(Brain):
             if left() < 5:
                 return Result(Verdict.TIMEOUT, "", time.monotonic() - t0, "ran out of time while using tools")
             final = rnd == MAX_ROUNDS
+            if compact(msgs, task.compact_chars):
+                usage["compacted"] = usage.get("compacted", 0) + 1
             if final:  # enough: an answer from what it has, with tools still declared but not allowed
                 msgs.append({"role": "user", "content": ENOUGH})
             # (0.10.0) each round's text as it's written, under its own key: one before a tool call isn't the answer
@@ -391,6 +393,35 @@ class OpenAICompat(Brain):
                 content = out if isinstance(out, str) else json.dumps(out, ensure_ascii=False, default=str)
                 msgs.append({"role": "tool", "tool_call_id": c["id"], "content": content[:20000]})
         return Result(Verdict.ERROR, "", time.monotonic() - t0, f"stopped after {MAX_ROUNDS} rounds of tool calls")
+
+
+KEEP_WHOLE = 4  # (0.10.3) the latest tool results that are never shortened
+SHORT = 1000  # what's left of an older one
+
+
+def compact(msgs: list[dict], limit: int) -> int:
+    """(0.10.3, jobs.compact_tools) A long tool loop stays within `limit` characters: the oldest tool results beyond
+    the latest KEEP_WHOLE are cut to their first SHORT characters with a line saying so (the AI can call the tool
+    again). The number shortened."""
+    if limit <= 0:
+        return 0
+
+    def size() -> int:
+        return sum(len(m["content"]) if isinstance(m.get("content"), str) else 0 for m in msgs)
+
+    tools = [i for i, m in enumerate(msgs) if m.get("role") == "tool"][:-KEEP_WHOLE]
+    n = 0
+    for i in tools:
+        if size() <= limit:
+            break
+        c = msgs[i].get("content")
+        if isinstance(c, str) and len(c) > SHORT + 200 and not c.endswith(TRIMMED_END):
+            msgs[i]["content"] = c[:SHORT] + f"\n[… {len(c) - SHORT} more characters" + TRIMMED_END
+            n += 1
+    return n
+
+
+TRIMMED_END = " left out to keep this run within its context; call the tool again if you need them]"
 
 
 def declaration(t) -> dict:

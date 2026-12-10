@@ -56,6 +56,9 @@ class Task:
     # (0.8.17) the conversation this request is a turn of ("main", a phone app chat's id): a brain that keeps a program
     # running per conversation (Claude Code, brain.claude.session) sends it there; "" is a request on its own
     session: str = ""
+    # (0.10.3, jobs.compact_tools) an API brain's tool loop keeps its messages within about this many characters by
+    # shortening the oldest tool results (the latest few stay whole); 0 leaves them all
+    compact_chars: int = 0
 
 
 @dataclass

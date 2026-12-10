@@ -284,6 +284,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
+| `chat.compact` | `true` | A long chat keeps its beginning: turns that no longer fit its requests are kept as a summary of it. ([guide](wiki/user/settings-guide.md#chatcompact)) |
 | `chat.context_line` | `true` | Each message carries one line for your AI on how it came: typed where, a call, stepped away from the desk. ([guide](wiki/user/settings-guide.md#chatcontextline)) |
 | `chat.context_places` | `false` | Add your phone's last saved place and the Wi-Fi's name you gave it to that line. ([guide](wiki/user/settings-guide.md#chatcontextplaces)) |
 | `chat.deep` | `true` | /deep <question>: a research report from agy or Claude Code that searches the web and cites its sources. ([guide](wiki/user/settings-guide.md#chatdeep)) |
@@ -682,6 +683,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
+| `jobs.compact_tools` | `120000` | An API AI's long run of tool calls keeps itself within this many characters (0: never trimmed). ([guide](wiki/user/settings-guide.md#jobscompacttools)) |
 | `jobs.header` | `true` | A first line on each answer naming the AI and repeating what you asked. ([guide](wiki/user/settings-guide.md#jobsheader)) |
 | `jobs.inspect` | `true` | Keep what each recent AI request was sent, so context under an answer on the dashboard can show it. ([guide](wiki/user/settings-guide.md#jobsinspect)) |
 | `jobs.live_steps` | `true` | Show a running request's last tool uses on the AI jobs page as they happen. ([guide](wiki/user/settings-guide.md#jobslivesteps)) |

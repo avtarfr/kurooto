@@ -189,6 +189,12 @@ tip = "At most this many requests at once on one AI, across lanes, e.g. {\"agy\"
 what = "A request for an AI at its limit waits for one of them to finish. An AI not named has no limit of its own."
 when = "When an AI can't run two at once (agy's session, Ollama's one model in memory)."
 
+[s."jobs.compact_tools"]
+tip = "An API AI's long run of tool calls keeps itself within this many characters (0: never trimmed)."
+what = "When the messages of one request grow past this, the oldest tool results (all but the latest 4) are cut to their first 1 000 characters with a line saying so; the AI can call the tool again for the rest. Agent programs (agy, Claude Code) manage their own context."
+when = "Lower it for a model with a small context window; raise it for one with a big one. 0 keeps every result whole."
+cost = "Nothing leaves: it only sends less."
+
 [s."jobs.receipt"]
 tip = "One quiet line under each answer: which AI, effort, time, limit used and what it did."
 when = "Turn it off if you don't care which AI answered. Nothing else changes; the AI jobs page keeps the same record."
@@ -317,6 +323,12 @@ needs = "Quiz on (Features)."
 tip = "Carry a chat elsewhere and back: /chat use on Telegram, and call on a dashboard chat."
 what = "On Telegram, /chat use <number> makes your messages turns of that app chat (its context, AI and project), each also landing in the chat, until /chat use none or 2 hours without a message. On the dashboard, call rings you with the call starting from that chat's last turns, and the call's transcript comes back into it."
 when = "Turn it off to keep Telegram and calls on Kurooto's own chat only."
+
+[s."chat.compact"]
+tip = "A long chat keeps its beginning: turns that no longer fit its requests are kept as a summary of it."
+what = "A chat's request carries its latest turns (about 16 000 characters). The turns before them are folded into a running summary (up to 3 000 characters: decisions, facts, open questions, names) once they add up to 3 000 characters, by the offline helper's model here when it's set up, else by one quiet text-only request to that chat's own AI. Each request then starts with the summary. Kurooto's own chat and Telegram keep their 2-hour window. /new forgets the summary."
+when = "Turn it off to send only the latest turns, as before 0.10.3."
+cost = "One short request now and then in a long chat, to the AI the chat uses (none with the helper here)."
 
 [s."chat.context_places"]
 tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."

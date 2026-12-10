@@ -153,6 +153,13 @@ or pinned note aren't sent yet.
 as the last one was within 2 hours; after 2 hours of quiet a new message starts fresh. Requests from a terminal start
 fresh every time. Background requests (digests, the look back) never become part of the chat.
 
+**Long chats keep their beginning** (0.10.3, `chat.compact`, on). A chat in the phone app or on the dashboard sends its
+latest turns, about 16,000 characters. The turns before them aren't dropped any more: they're folded into a running
+summary of the chat (decisions, facts, open questions, names), made by the offline helper's model on this computer when
+it's set up, else by one quiet request to that chat's own AI. Each request starts with that summary, then the latest
+turns in full. `/new` forgets it. And when an API AI (a Gemini key, Ollama) makes many tool calls in one request, its
+oldest tool results are shortened to keep the request within `jobs.compact_tools` characters.
+
 **What it remembers beyond that.** When your message refers to past things ("as we said on the call", "yesterday",
 "that thing", "did I ...", a weekday) or shares words with something you're in the middle of, the AI is also told the
 few remembered items it's about: open threads, one-line gists of earlier calls, requests and chats, meeting and

@@ -556,6 +556,13 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Long chats keep their beginning** (0.10.3, `chat.compact`, on). Turns that no longer fit a chat's requests (about
+16 000 characters of the latest) are folded into a running summary of that chat, sent first; the helper's model here
+makes it, else one quiet text-only request to the chat's own AI. An API AI's long tool loop shortens its oldest tool
+results to stay under `jobs.compact_tools` (120 000 characters). *Undo:* `chat.compact` = `false` (only the latest
+turns again); `jobs.compact_tools` = `0`; `/new` in a chat forgets its summary. *Leaves your computer:* the chat's older
+turns go once more to the chat's own AI, which already had them.
+
 **Carry a chat to Telegram or a call** (0.10.1): `/chat use <number>` on Telegram; **call** on a dashboard chat.
 *Leaves:* nothing new (your own Telegram and call line, as always). *Undo:* `/chat use none`; `chat.handoff` = `false`.
 

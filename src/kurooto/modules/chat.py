@@ -42,6 +42,8 @@ register_defaults(
         # (0.10.1) a chat carried elsewhere: /chat use <name> on Telegram, "call me about this" on the dashboard; its
         # turns come back into the chat
         "handoff": True,  # (0.10.1) "Make flashcards" under a /deep report's note (needs Quiz)
+        # (0.10.3) turns that no longer fit a long chat's request are kept as a summary of it (core/compact.py)
+        "compact": True,
     },
 )
 # (0.10.0, chat.pick_brain) "@claude what's ..." at the start of a message: that AI answers this one message. Names
@@ -51,7 +53,7 @@ MENTIONS = {"claude": "claude", "cc": "claude", "gemini": "gemini", "agy": "agy"
 MENTION = re.compile(r"^@([a-z][\w-]{0,30})\b[:,]?\s*", re.I)
 
 SHARED_S = 2 * 3600  # files shared from the phone this recently are mentioned to the AI when you talk of a file
-SESSION_KEEP = 40  # turns kept per phone app chat (session)
+SESSION_KEEP = 80  # turns kept per phone app chat (session); (0.10.3) older ones live on in its summary
 SESSION_CHARS = 16000  # of them, the latest that fit in this many characters go with each request
 JOBS_KEEP = 200  # which session each recent request was asked in (its answer becomes that session's turn)
 MAIN = "main"
@@ -114,6 +116,9 @@ class Chat(Module):
 
             # (0.10.2, projects.memory.suggest) lines worth keeping from a project chat gone quiet
             jobs.then_actions[projectspace.SUGGEST_THEN] = lambda j, r, p: projectspace.suggested(app, j, r, p)
+            from kurooto.core import compact
+
+            jobs.then_actions[compact.THEN] = lambda j, r, p: compact.compacted(app, j, r, p)  # (0.10.3) chat.compact
         self.mine: set[str] = set()  # the requests chat sent: only their answers become the conversation
         self.turns: dict[str, str] = {}  # (0.8.17) request -> its conversation ("main" or a session's id)
 
@@ -197,6 +202,9 @@ class Chat(Module):
         """A phone app chat was deleted: its context goes too."""
         if sid and sid != MAIN:
             self.session_file(sid).unlink(missing_ok=True)
+            from kurooto.core import compact
+
+            compact.forget(self, sid)
 
     def own(self, jid: str) -> None:
         """A request made for you elsewhere (a file shared from the phone) becomes part of the conversation."""
@@ -380,20 +388,21 @@ class Chat(Module):
         terminal = msg.via in ("terminal", "setup")
         quiet = terminal or msg.via == "voice"  # spoken (modules/voice): the answer comes back aloud, not on Telegram
         now_ts = time.time()
+        earlier = ""
         if sid:  # a session's context carries over for as long as it lives, as much of it as fits
-            recent, size = [], 0
-            for h in reversed(jload(self.session_file(sid), []) or []):
-                size += len(str(h.get("user") or "")) + len(str(h.get("assistant") or ""))
-                if size > SESSION_CHARS:
-                    break
-                recent.insert(0, h)
+            from kurooto.core import compact
+
+            whole = [h for h in jload(self.session_file(sid), []) or [] if isinstance(h, dict)]
+            start = compact.window(whole, SESSION_CHARS)
+            recent = whole[start:]
+            earlier = compact.line(self, sid, whole, start)  # (0.10.3, chat.compact) the turns before, summed up
         else:  # Only inject history if there is recent conversation within 2 hours
             history = jload(self.history_file, []) or []
             recent = [h for h in history if now_ts - h.get("at", 0) < 7200][-6:]
 
         desk = sid and sid == getattr(msg, "session", "") and msg.via == "terminal"  # (0.9.1) the board's box
         if recent and (not terminal or desk):  # ...with calls.chat_desk_history: the Desk chat's turns go with it
-            conv = ["Previous conversation:"]
+            conv = ([earlier, ""] if earlier else []) + ["Previous conversation:"]
             for h in recent:
                 conv.append(f"User: {h['user']}")
                 conv.append(f"Assistant: {h['assistant']}")
@@ -656,6 +665,7 @@ class Chat(Module):
             history = jload(f, []) or []
             history.append({"user": user_text[:4000], "assistant": reply[:4000].strip(), "at": time.time()})
             jsave(f, history[-SESSION_KEEP:])
+            self._compact(sid)
             if self.job_via(jid)[0] == "telegram" and self.setting("handoff") is not False:  # (0.10.1, /chat use)
                 calls = self.app.modules.get("calls")
                 if calls is not None and hasattr(calls, "chat"):
@@ -686,6 +696,16 @@ class Chat(Module):
         history = jload(f, []) or []
         history.append({"user": str(user)[:4000], "assistant": str(reply)[:4000].strip(), "at": time.time()})
         jsave(f, history[-SESSION_KEEP:])
+        self._compact(sid)
+
+    def _compact(self, sid: str) -> None:
+        """(0.10.3, chat.compact) Fold what fell out of the chat's window into its summary (core/compact.py)."""
+        from kurooto.core import compact
+
+        try:
+            compact.maybe(self.app, self, sid, SESSION_CHARS, SESSION_KEEP)
+        except Exception as e:
+            self.app.events.emit("chat_compact_failed", error=f"{type(e).__name__}"[:80])
 
     def _session_lives(self, sid: str) -> bool:
         calls = self.app.modules.get("calls")
@@ -694,6 +714,9 @@ class Chat(Module):
     def clear_history(self, sid: str = "") -> str:
         if sid:
             jsave(self.session_file(sid), [])
+            from kurooto.core import compact
+
+            compact.forget(self, sid)
             return "Started this chat over: what was said in it before is forgotten."
         jsave(self.history_file, [])
         return "Started a new conversation. Previous context cleared."

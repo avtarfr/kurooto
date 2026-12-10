@@ -195,7 +195,9 @@ CLI's code, not guessed.
 - `available()` needs a base URL, a key and a `medium` model.
 - `run()` is a function-calling loop: tools are declared with `declaration()`, each round's `tool_calls` are run
   through `task.run_tool` (results clipped to 20 000 chars), at most `MAX_ROUNDS = 16` rounds, then a final round with
-  `tool_choice: "none"` and the `ENOUGH` instruction. One short rate-limit wait (at most 60 s, not for a daily limit)
+  `tool_choice: "none"` and the `ENOUGH` instruction. (0.10.3) Before each round `compact(msgs, task.compact_chars)`
+  (`jobs.compact_tools`, 120 000; 0 off) shortens the oldest tool results beyond the latest `KEEP_WHOLE` (4) to `SHORT`
+  (1000) characters plus `TRIMMED_END`, until the messages fit; `usage["compacted"]` counts the rounds that did. One short rate-limit wait (at most 60 s, not for a daily limit)
   is retried. A 4xx saying the model can't take tools (`NO_TOOLS`) falls back to a plain chat.
 - A non-loopback service's single request is capped at `REQUEST_S[effort]` (180/300/600 s) so a dead connection fails
   early; a local one gets the request's whole time (`OpenAICompat.local`).

@@ -702,8 +702,12 @@ isn't there), `chat-sessions {rev, sessions, commands, switches, quiet}`, `chat-
 `<state>/calls/sessions.json` (`Sessions`): `{rev, sessions: {id: {id, title, created, updated, pinned, last, read,
 named}}}`, at most 100 chats; `named`: `fixed` (main), `you`, `words`, `ai`. `<state>/calls/chat.json` keeps the last
 100 messages of each chat (7 days) for buttons, replies and changes. `modules/chat.py`: `main` and Telegram share
-`chat/history.json` (6 turns from the last 2 hours, as before); each other chat has `chat/sessions/<id>.json` (40
-turns, each side 4000 characters), and its newest turns up to 16 000 characters go with every request, however old.
+`chat/history.json` (6 turns from the last 2 hours, as before); each other chat has `chat/sessions/<id>.json` (80
+turns since 0.10.3, each side 4000 characters), and its newest turns up to 16 000 characters go with every request,
+however old; (0.10.3, `chat.compact`) the turns before them are folded into `chat/sessions/<id>.summary.json` and sent
+first (core/compact.py: `maybe` after each kept turn, at 3 000 characters unfolded or near the 80-turn cap; one fold of
+at most 24 000 characters at a time; the helper's model, else a quiet text-only `chk` request to the chat's brain and
+model with the then-action `chat.compacted`).
 `chat/session-jobs.json` remembers which chat a request was asked in, so its answer becomes that chat's turn after a
 restart too (`core/jobs.py` passes `jid` to `record_turn`). `/new` in a chat starts that chat over. Retention
 (`privacy.keep_days`, `/forget`) and gists cover the sessions' turns (`modules/chat.py:history_files`).

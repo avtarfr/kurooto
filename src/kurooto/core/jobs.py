@@ -88,8 +88,19 @@ register_defaults(
         # many at once per AI ({"agy": 1}; an AI not named: no limit of its own)
         "parallel": {"you": 1, "bg": 1, "chk": 1},
         "per_brain": {},  # (0.10.0) the AI jobs page shows a running request's last tool uses as they happen
+        # (0.10.3) an API brain's long tool loop shortens its oldest tool results to stay within this many characters
+        # (0: never); the latest few stay whole
+        "compact_tools": 120000,
     },
 )
+
+
+def _int(v, default: int) -> int:
+    try:
+        return max(0, int(v if v is not None else default))
+    except (TypeError, ValueError):
+        return default
+
 
 LONG = 7000  # longer answers are also sent as a document
 PLAN_S = 20  # a request expected to take longer than this gets the plan line first
@@ -1006,6 +1017,7 @@ class Jobs:
             on_process=lambda pid: self._started(jid, pid, job),
             stop=stop,
             session="" if guest or sc is not None else self._conversation(jid),
+            compact_chars=_int(s.get("jobs.compact_tools"), 120000),
         )
         if s.get("jobs.inspect") is not False:
             parts = {"project": proj["block"] if proj is not None else "", "memory": memory, "selfdoc": doc,

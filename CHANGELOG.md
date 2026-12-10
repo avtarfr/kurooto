@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.3 (unreleased)
+
+- **Long chats keep their beginning.** A chat's turns that no longer fit its requests are folded into a running
+  summary (by the model on your computer when the helper is set up, else one quiet request to that chat's AI), and each
+  request starts with it (`chat.compact`). An API AI's long run of tool calls shortens its oldest tool results to stay
+  within its context (`jobs.compact_tools`).
 ## 0.10.2 (2026-12-10)
 
 - **Projects search by meaning.** With Ollama's `nomic-embed-text` on your computer, `search_project` also finds by
