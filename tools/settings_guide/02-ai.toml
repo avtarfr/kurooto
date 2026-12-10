@@ -232,6 +232,7 @@ needs = "`code.on`."
 
 [s."code.timeout_s"]
 tip = "A run_python run is stopped after this many seconds."
+when = "Raise it for a slow simulation; lower it to keep runs short."
 needs = "`code.on`."
 
 [s."hooks.on"]

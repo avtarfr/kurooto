@@ -328,6 +328,14 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `classroom_notes.max_file_mb` | `30` | Attached files bigger than this (MB) are only linked, not downloaded. ([guide](wiki/user/settings-guide.md#classroomnotesmaxfilemb)) |
 | `classroom_notes.skip` | `[]` | Courses to leave out, by words from their names (`/classnotes skip` fills it). ([guide](wiki/user/settings-guide.md#classroomnotesskip)) |
 
+### `code`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `code.on` | `false` | A run_python tool for every AI: Python in a sandbox on this computer, with no internet (Linux, bubblewrap). ([guide](wiki/user/settings-guide.md#codeon)) |
+| `code.python` | `""` | The Python run_python runs; empty: the system's python3. Point it at an environment with numpy and matplotlib. ([guide](wiki/user/settings-guide.md#codepython)) |
+| `code.timeout_s` | `60` | A run_python run is stopped after this many seconds. ([guide](wiki/user/settings-guide.md#codetimeouts)) |
+
 ### `commitments`
 
 | Setting | Default | What it does |

@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 62 settings
+- [Your AI](#your-ai): 65 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -554,6 +554,37 @@ answer prints, or with --json one object: ok, job, answer, brain, model, effort,
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to keep scripts from asking your AI.
 - **Costs and what leaves this computer:** Each one is a request to the AI it names.
+
+### `code.on`
+
+A run_python tool for every AI: Python in a sandbox on this computer, with no internet (Linux, bubblewrap).
+
+For calculations, a data file you sent, or a plot: the AI writes a program, Kurooto runs it in a sandbox that sees the
+system's programs, the Python it runs and the folders the AI may read anyway (read-only), writes only its own folder in
+Kurooto's state (kept 7 days), has no network and can't see the rest of your home folder or Kurooto's settings and
+secrets. The AI gets what it printed and the files it made. Without bubblewrap (or off Linux) the tool isn't offered.
+
+- **Values:** On or off. **Default:** off.
+- **When to change it:** Turn it on if you chat with an API AI (agy and Claude Code run code themselves).
+- **Costs and what leaves this computer:** Nothing leaves. A run uses this computer for up to `code.timeout_s` and 2 GB
+  of memory.
+- **Depends on:** Linux with bubblewrap (`bwrap`).
+
+### `code.python`
+
+The Python run_python runs; empty: the system's python3. Point it at an environment with numpy and matplotlib.
+
+- **Values:** Text. **Default:** empty.
+- **When to change it:** e.g. a conda environment's bin/python.
+- **Depends on:** `code.on`.
+
+### `code.timeout_s`
+
+A run_python run is stopped after this many seconds.
+
+- **Values:** A whole number. **Default:** `60`.
+- **When to change it:** Raise it for a slow simulation; lower it to keep runs short.
+- **Depends on:** `code.on`.
 
 ### `hooks.on`
 
