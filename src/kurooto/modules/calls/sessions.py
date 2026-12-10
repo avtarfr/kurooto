@@ -184,6 +184,9 @@ class Sessions:
         out["switches"]["chat_pick_brain"] = s.get("chat.pick_brain") is not False
         out["switches"]["chat_archive"] = s.get("dashboard.chat_archive") is not False
         out["switches"]["chat_again"] = s.get("dashboard.chat_again") is not False
+        out["switches"]["chat_compare"] = s.get("dashboard.chat_compare") is not False  # (0.10.3) the app's catch-up
+        out["switches"]["chat_inspect"] = s.get("jobs.inspect") is not False
+        out["switches"]["chat_handoff"] = s.get("chat.handoff") is not False
         if commands:  # (0.10.2) the projects a chat can be in and the AIs it can pick, for the app's menus
             out["projects"], out["brains"] = self.pickable()
         return out

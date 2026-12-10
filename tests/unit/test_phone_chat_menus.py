@@ -85,3 +85,48 @@ def test_the_call_line_keeps_the_archived_mark_and_the_lists():
     assert "archived: !!x?.archived" in js  # a chat's mark, so the phones see what the dashboard archived
     assert "await this.store.put('chatSessions', { rev, sessions, commands, switches, projects, brains });" in js
     assert "projects: list.projects || [], brains: list.brains || []" in js  # GET /chat?sessions=1 gives them back
+
+
+# ---------------------------------------------------------------------------------------- (0.10.3) the catch-up
+def test_the_project_sheet_ops_are_sealed_and_go_through_the_projects_page(chat, monkeypatch):  # noqa: F811
+    from kurooto.core import projectspace
+    from tests.unit.test_chat_sessions import opened
+
+    app = chat.app
+    rec, _ = projectspace.create(app, "Ring Model")
+    projectspace.remember(app, rec, "The ring has 36 sites", via="you")
+    code, out, _ = send(chat, op="project.get", args={"project": "ring"})
+    assert code == 200 and "project" not in out and ("k1" in out or "s1" in out)  # the line can't read it
+    got = opened(chat, out)
+    assert got["project"]["title"] == "Ring Model" and got["project"]["memory"][0]["text"] == "The ring has 36 sites"
+    assert opened(chat, send(chat, op="project.instructions", args={"project": "ring", "text": "Be brief."})[1])["ok"]
+    assert projectspace.instructions(app, rec["slug"]).strip() == "Be brief."
+    assert opened(chat, send(chat, op="project.memory.add", args={"project": "ring", "text": "Use viridis"})[1])["ok"]
+    rid = next(r["id"] for r in projectspace.memory(app, rec["slug"]) if r["text"] == "Use viridis")
+    send(chat, op="project.memory.forget", args={"project": "ring", "id": rid})
+    assert [r["text"] for r in projectspace.memory(app, rec["slug"])] == ["The ring has 36 sites"]
+    assert send(chat, sealed=False, op="project.get", args={"project": "ring"})[0] == 403  # only the paired phone
+
+
+def test_compare_and_call_from_the_phone_and_the_switches(chat, monkeypatch):  # noqa: F811
+    app = chat.app
+    code, out, mid = send(chat, text="what is a ring?")
+    asked = []
+
+    def compare(target, brains):
+        asked.append(target)
+        return 200, {"ok": True, "op": "msg.compare", "brains": brains}
+
+    monkeypatch.setattr(chat.pc, "compare", compare)
+    code, out, _ = send(chat, op="msg.compare", args={"target": mid, "brains": ["agy", "claude"]})
+    assert code == 200 and out["brains"] == ["agy", "claude"] and asked == [mid]
+    app.settings.set("dashboard.chat_compare", False)
+    assert send(chat, op="msg.compare", args={"target": mid, "brains": ["agy"]})[0] == 403
+    send(chat, op="session.new", args={"session": S1, "title": "Ring talk"})
+    called = []
+    monkeypatch.setattr(app.modules["chat"], "call_about", lambda sid: called.append(sid) or (True, "Calling."))
+    assert send(chat, op="session.call", args={"session": S1})[1]["note"] == "Calling." and called == [S1]
+    code, out = chat.pc.take(body(app, "f" * 16, op="session.call", args={"session": S1}), queued=True)
+    assert code == 409 and called == [S1]  # kept while the computer was off: stale
+    sw = chat.calls.sessions.message()["switches"]
+    assert sw["chat_compare"] is False and sw["chat_inspect"] and sw["chat_handoff"]

@@ -81,12 +81,21 @@ SESSION_OPS = (
     "session.archive", "read", "sync",
 )  # fmt: skip
 MSG_OPS = ("msg.edit", "msg.delete", "msg.pin")
+INSPECT_KEYS = ("id", "title", "status", "brain", "model", "effort", "seconds", "receipt", "tools", "parts", "order",
+                "chars", "tokens_about", "kept", "items")  # fmt: skip
+INSPECT_MAX = 60000  # (0.10.3) characters of a request's prompt and of its context the app is sent, each
 BEING_OPS = (
     "settings.set",
     "module",
     "note.get",
     "voice.mute",
     "voice.room",  # (0.9.2) Today's Room card: the room mode
+    # (0.10.3) the app's chat: what a request was sent (jobs.inspect), a project's sheet (projects.chat.on)
+    "msg.inspect",
+    "project.get",
+    "project.instructions",
+    "project.memory.add",
+    "project.memory.forget",
 )  # the being on the phone (Views): only sealed, only now
 OFF_NOW = "Your computer was off when you sent that, so it wasn't done. Try again now that it's on."
 # (0.9.0) bedside mode opening or closing on a paired phone reaches this computer as a flag (no sensor): the event
@@ -896,10 +905,20 @@ class PhoneChat:
             return self._session_op(op, args)
         if op in MSG_OPS:
             return self._msg_op(op, args)
-        if op == "msg.again":  # (0.10.2) the app's "again" (dashboard.chat_again): one kept while it was off is stale
-            if queued:
-                return 409, {"ok": False, "op": op, "note": OFF_NOW}
+        if op in ("msg.again", "msg.compare", "session.call") and queued:  # kept while it was off: stale by now
+            return 409, {"ok": False, "op": op, "note": OFF_NOW}
+        if op == "msg.again":  # (0.10.2) the app's "again" (dashboard.chat_again)
             return self.again(str(args.get("target") or ""))
+        if op == "msg.compare":  # (0.10.3) the app's "compare" (dashboard.chat_compare): answers as messages
+            if self.app.settings.get("dashboard.chat_compare") is False:
+                return 403, {"ok": False, "op": op, "note": "Comparing is off (Settings: dashboard.chat_compare)."}
+            return self.compare(str(args.get("target") or ""), list(args.get("brains") or []))
+        if op == "session.call":  # (0.10.3) "call me about this chat" from the app (chat.handoff)
+            chat = self.app.modules.get("chat")
+            if chat is None or not hasattr(chat, "call_about"):
+                return 400, {"ok": False, "op": op, "note": "Chat is off."}
+            ok, note = chat.call_about(str(args.get("session") or ""))
+            return (200 if ok else 400), {"ok": ok, "op": op, "note": note}
         return 400, {"ok": False, "op": op[:20], "note": "This computer doesn't know that yet. Update Kurooto."}
 
     def _bedside(self, on: bool, sealed: bool, queued: bool) -> tuple[int, dict]:
@@ -1077,6 +1096,18 @@ class PhoneChat:
                 if code == 200
                 else {"ok": False, "note": "Voice isn't on this computer (Features: Voice: talk and listen)."}
             )
+        elif op == "msg.inspect":  # (0.10.3) "what was sent" under one of Kurooto's answers (web/chat_api.py inspect)
+            from kurooto.web import chat_api
+
+            code, out = chat_api.inspect(self.app, self, str(a.get("target") or ""))
+            if code == 200:
+                res = {"ok": True, **{k: out.get(k) for k in INSPECT_KEYS}}
+                res["prompt"] = str(out.get("prompt") or "")[:INSPECT_MAX]
+                res["context"] = str(out.get("context") or "")[:INSPECT_MAX]
+            else:
+                res = {"ok": False, "note": str(out.get("message") or "Nothing to show.")}
+        elif op.startswith("project."):  # (0.10.3) a project's sheet in the app: the Projects page's own handlers
+            res = self._project_op(api, op, a)
         else:  # note.get
             nid = str(a.get("id") or a.get("note") or "")
             code, out = api.get("note", {"id": nid})
@@ -1098,6 +1129,38 @@ class PhoneChat:
             "ok": bool(res["ok"]),
             "op": op,
             "k1": line.seal_k1(self.app.secrets.get("calls.ntfy_key") or "", text),
+        }
+
+    def _project_op(self, api, op: str, a: dict) -> dict:
+        """(0.10.3) The app's project sheet: its instructions, files and memory (project.get), the instructions saved,
+        a memory line added or forgotten, through web/projects_api.py, as the dashboard's Projects page does."""
+        slug = str(a.get("project") or "")
+        if op == "project.get":
+            code, out = api.get("projects/one", {"project": slug})
+            if code != 200:
+                return {"ok": False, "note": str(out.get("note") or "There's no such project.")}
+            p = out["project"]
+            keep = (
+                "slug",
+                "title",
+                "instructions",
+                "instructions_cap",
+                "files",
+                "links",
+                "memory",
+                "memory_on",
+                "locked",
+            )
+            return {"ok": True, "project": {k: p.get(k) for k in keep}}
+        path, body = {
+            "project.instructions": ("projects/instructions", {"project": slug, "text": str(a.get("text") or "")}),
+            "project.memory.add": ("projects/memory/add", {"project": slug, "text": str(a.get("text") or "")}),
+            "project.memory.forget": ("projects/memory/forget", {"project": slug, "id": a.get("id")}),
+        }[op]
+        code, out = api.post(path, body)
+        return {
+            "ok": code == 200 and out.get("ok") is not False,
+            "note": str(out.get("note") or out.get("message") or ""),
         }
 
     def _phone_key(self, device: str) -> str:
