@@ -99,7 +99,9 @@ POST (in `Api.post`):
 (0.10.3, `jobs.scripts`) `run {prompt, brain?, model?, effort?, tools?, project?, title?}` is `kurooto ask --json`'s:
 one quiet `jobs.submit` exactly as given (`text_only` when `tools` is false; the brain checked against
 `providers.choices`, the model only with a brain, the project by `projectspace.find`); `job` now also returns `text`
-(the answer without the receipt) and `model`.
+(the answer without the receipt) and `model`. `kurooto eval` (cli.py `eval_command`, core/evals.py) is a loop of
+`run` + `job` per case and AI, with an optional judge request per answer (`evals.JUDGE`, `score()` reads `SCORE: n`);
+`evals.report` makes the Markdown table, kept in `<state>/evals/`.
 
 `web/tools_api.py` is the API for agent tools and terminal commands: `say` routes text through `App.handle` with
 `Incoming(via="terminal")` (a bigger request becomes a job whose answer is fetched with `job`); `call`, `call/list`,

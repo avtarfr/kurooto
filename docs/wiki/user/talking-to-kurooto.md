@@ -437,6 +437,19 @@ exactly as given (no chat history, no instant requests, never on Telegram) and p
 kurooto ask --json --no-tools --file notes.md "Summarise this in five bullets" | jq -r .answer
 ```
 
+**Evals** (0.10.3): before switching AI, model or instructions, run your own tasks on each and compare.
+`kurooto eval tasks.json --brains agy,claude,gemini` runs every case of a set on every AI (one quiet request each),
+checks each answer (`expect`: `contains`, `not`, `regex`) and, with `--judge claude`, has an AI grade it 0 to 10
+against the case's `rubric`. The table (pass or fail, the grade, the seconds, per case and AI, then each AI's totals)
+prints and is kept in Kurooto's state folder (`evals/`). A set is a JSON list:
+
+```json
+[{"name": "fourier", "prompt": "State the Gibbs overshoot for a unit jump.", "expect": {"contains": ["9%"]}},
+ {"name": "proof", "prompt": "Prove that sqrt 2 is irrational.", "expect": {"rubric": "a complete, correct proof"}}]
+```
+
+`claude:opus,claude:sonnet` compares two models of one AI; `--no-tools`, `--project <name>` as for `kurooto ask`.
+
 ## Quick ask (a hotkey)
 
 `kurooto ask --popup` opens a small window: type one request, press Enter, and the answer shows in the window (a

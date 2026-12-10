@@ -572,6 +572,10 @@ key.
 the read roots read-only, its own folder (`<state>/code-runs/`, 7 days) to write; `code.python`, `code.timeout_s` (60).
 *Undo:* `code.on` = `false`. *Leaves your computer:* nothing.
 
+**Evals** (0.10.3, with `jobs.scripts`). `kurooto eval SET.json --brains A,B[:model] [--judge J] [--no-tools]
+[--project P]`: each case on each AI, checked by `expect` (`contains`, `not`, `regex`), graded by `--judge` against
+`rubric`; the table is printed and kept in `<state>/evals/`. *Undo:* nothing to undo; delete the reports.
+
 **Hooks** (0.10.3, `hooks.on`; `hooks.list` empty). `[{"when": "before_tool"|"after_tool"|"job_end", "match":
 "edit_note|write_*", "run": ["cmd", ...]}]`: each gets the details as JSON on standard input; a before_tool hook that
 exits 2 stops the tool and its output is the result the AI reads. 10 s each; failures never block. *Undo:* empty the

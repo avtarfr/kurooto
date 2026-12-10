@@ -1263,6 +1263,69 @@ def skills_command(a) -> int | None:
     return None
 
 
+# ------------------------------------------------------------------------------------- evals (`kurooto eval`)
+def eval_parsers(sub) -> None:
+    e = sub.add_parser("eval", help="the same prompts on several AIs, checked side by side (0.10.3; core/evals.py)")
+    e.add_argument("set", help="a JSON list of cases: {name?, prompt, expect?: {contains, not, regex, rubric}}")
+    e.add_argument("--brains", required=True, help="AIs to compare: agy,claude,gemini or claude:opus,claude:sonnet")
+    e.add_argument("--no-tools", action="store_true", help="text only: no tools, no files")
+    e.add_argument("--judge", default="", help="an AI that grades each answer 0-10 against the case's rubric")
+    e.add_argument("--project", default="", help="run every case in this project")
+    e.add_argument("--timeout", type=int, default=20, help="minutes to wait for each answer (default 20)")
+
+
+def eval_command(a) -> int:
+    """`kurooto eval`: each case on each AI (one quiet request each, through the running Kurooto), checked, optionally
+    judged; the report printed and kept in <state>/evals/."""
+    from kurooto.core import evals
+
+    try:
+        cases = evals.load(Path(a.set).expanduser())
+    except (OSError, ValueError) as e:
+        print(f"That set can't be read: {e}", file=sys.stderr)
+        return 1
+    names = evals.brains(a.brains)
+    if not names:
+        print("Name the AIs to compare: --brains agy,claude", file=sys.stderr)
+        return 1
+    rows, total = [], len(cases) * len(names)
+    for c in cases:
+        for brain, model in names:
+            label = brain + (f":{model}" if model else "")
+            print(f"[{len(rows) + 1}/{total}] {c['name']} on {label}…", file=sys.stderr)
+            body = {"prompt": c["prompt"], "brain": brain, "model": model, "project": a.project,
+                    "title": f"Eval: {c['name']} on {label}"}  # fmt: skip
+            if a.no_tools:
+                body["tools"] = False
+            r = ask_running("run", body)
+            if r is None:
+                print("Kurooto isn't running (`kurooto on`).", file=sys.stderr)
+                return 1
+            row = {"case": c["name"], "brain": label, "ok": False, "passed": None, "why": "", "seconds": None}
+            if not r.get("ok"):
+                row["why"] = str(r.get("error") or "refused")[:80]
+                rows.append(row)
+                continue
+            ok, answer = wait_job(r["job"], a.timeout)
+            j = ask_running("job", {"id": r["job"]}) or {}
+            text = str(j.get("text") or answer or "")
+            row.update(ok=bool(ok), seconds=j.get("seconds"))
+            if ok:
+                row["passed"], row["why"] = evals.check(text, c["expect"])
+                if a.judge:
+                    rubric = str(c["expect"].get("rubric") or "it is correct, complete and useful")
+                    ask = evals.JUDGE.format(rubric=rubric, prompt=c["prompt"], answer=text[:12000])
+                    jr = ask_running("run", {"prompt": ask, "brain": a.judge, "tools": False, "title": "Judge"})
+                    if jr and jr.get("ok"):
+                        jok, jtext = wait_job(jr["job"], a.timeout)
+                        row["score"] = evals.score(jtext) if jok else None
+            rows.append(row)
+    text = evals.report(rows, [b + (f":{m}" if m else "") for b, m in names])
+    print(text)
+    print(f"Kept: {evals.save(paths().state, Path(a.set).stem, text)}", file=sys.stderr)
+    return 0
+
+
 # ------------------------------------------------------------------------------- the MCP hub (`kurooto hub`)
 def hub_parsers(sub) -> None:
     h = sub.add_parser("hub", help="the MCP hub (0.10.3): MCP servers whose tools every AI gets; list, add, test, key")
@@ -2651,6 +2714,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("mcp", help="Kurooto's tools for agent programs: an MCP server on stdin/stdout")
     skills_parsers(sub)
     hub_parsers(sub)
+    eval_parsers(sub)
     fin = sub.add_parser("install-finish", help=argparse.SUPPRESS)
     fin.add_argument("--uv", required=True)
     fin.add_argument("--python", required=True)
@@ -2808,6 +2872,8 @@ def main(argv: list[str] | None = None) -> int:
         return skills_command(a)
     if a.cmd == "hub":
         return hub_command(a)
+    if a.cmd == "eval":
+        return eval_command(a)
     if a.cmd == "selftest":
         return selftest()
     if a.cmd == "install-finish":
