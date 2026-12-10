@@ -128,6 +128,8 @@ public class ChatTest {
         check(ChatRules.tex("$\\text{if} x \\in A$").equals("if x ∈ A"), "text inside maths");
         check(ChatRules.tex("$\\unknown{q}$").equals("\\unknownq"), "an unknown command stays");
         check(ChatRules.tex("plain words").equals("plain words") && ChatRules.tex(null) == null, "no maths: unchanged");
+        List<ChatRules.Block> cb = ChatRules.blocks("Here:\n```HTML\n<b>x</b>\n```");
+        check(cb.size() == 2 && cb.get(1).kind == ChatRules.CODE && cb.get(1).marker.equals("html") && cb.get(1).text.equals("<b>x</b>"), "(0.10.3) a code block keeps its language");
         check(ChatRules.hasMath("so $x^2$ holds") && ChatRules.hasMath("$$a$$") && ChatRules.hasMath("\\(x\\)"), "(0.10.3) maths found");
         check(!ChatRules.hasMath("it costs $5 and $10") && !ChatRules.hasMath("`$x$` only in code") && !ChatRules.hasMath(null), "no maths: money, code");
 

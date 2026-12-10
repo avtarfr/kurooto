@@ -261,6 +261,13 @@ class ChatUi(val a: MainActivity, val ui: HomeState, val scope: CoroutineScope) 
         wantFocus = true
     }
 
+    /** (0.10.3) "Call me about this": a call that starts from this chat's last turns; what's said comes back into it. */
+    fun callAbout(s: ChatSession) {
+        if (demo) { say("Demo: there's no call line to call."); return }
+        if (ChatStore.snap.computer == "offline") { say("Your computer is off: ask once it's on."); return }
+        thread { val r = Chat.callAbout(a, s.id); a.h.post { if (r.ok) say(r.note.ifEmpty { "Calling you about it." }) } }
+    }
+
     /** (0.10.2) Ask again: your message, or the one Kurooto's answers, goes to Kurooto once more (only while your
      *  computer is on: one kept on the call line would be stale by the time it got there). */
     fun again(m: ChatMsg) {

@@ -614,6 +614,8 @@ a refusal is `{"ok": false, "op", "note"}` with 400 (bad), 403 (not allowed / of
 | `session.brain` (0.10.1: with `model`) | `session`, `brain` (a brain id from `providers.choices`, `""` for the main AI), `effort` (`low`, `medium`, `high`, `""` to decide) | same (0.10.0, `chat.pick_brain`); `main` refuses (it takes `@name` per message); an unknown AI or effort, or the switch off: 400 with the reason. The list gains `brain` and `effort` (`""` for the defaults), and the Worker keeps both |
 | `session.archive` | `session`, `on` | same (0.10.0, `dashboard.chat_archive`): the list's `archived` flag; `main` and the Desk chat refuse; a new message in the chat clears it (`touch`). (0.10.2) The app sends it with its own Archive while the computer's `chat_archive` switch says so, and the call line keeps `archived` in the list |
 | `msg.again` | `target` (a message id) | (0.10.0, `dashboard.chat_again`; the phone since 0.10.2): your message `target` answers (its `re`), or `target` itself when it's yours, is handed to Kurooto again as if typed, with no second copy; `{"ok", "op", "id", "said"}`; a message with files, a deleted one or none: 400/404 with the reason; from the phone, one kept on the line while the computer was off: 409 with `OFF_NOW` (never done late) |
+| `msg.compare` (0.10.3) | `target`, `brains` (2 or 3 ids) | the dashboard's compare (`dashboard.chat_compare`), from the app; from the outbox: 409 `OFF_NOW` |
+| `session.call` (0.10.3) | `session` | "call me about this" (`chat.handoff`, `Chat.call_about`); from the outbox: 409 |
 | `read` | `session`, `upto` (a message id) | same; the list goes to the line quietly (no notification) |
 | `sync` | — | `{"ok", "op", "kind": "sessions", "srev", "sessions", "commands", "switches"}`, and the line gets the list too |
 | `msg.edit` | `target`, `text` | `{"ok", "op", "msg": message}`; yours only, within 15 minutes, not deleted. The AI isn't asked again |
@@ -622,6 +624,11 @@ a refusal is `{"ok": false, "op", "note"}` with 400 (bad), 403 (not allowed / of
 | `settings.set` | `key`, `value` | sealed (below): `{"ok", "op", "key", "value", "note"}` |
 | `module` | `id`, `on` | sealed: `{"ok", "op", "id", "on", "note"}` |
 | `note.get` | `id` (a note's path in the notes folder without `.md`) | sealed: `{"ok", "op", "id", "text", "mtime"}` (front matter cut, 4000 characters, as `GET /api/note`) or `{"ok": false, "op", "id", "note"}` |
+
+(0.10.3) The app's chat also sends, the same sealed way, `msg.inspect {target}` (chat_api.inspect: `INSPECT_KEYS`,
+prompt and context at most `INSPECT_MAX` each), `project.get {project}`, `project.instructions {project, text}`,
+`project.memory.add {project, text}` and `project.memory.forget {project, id}` (web/projects_api.py). The app's
+`BeingRules.OPS` lists them; `ChatSheets.kt` shows them.
 
 **The being's requests** (`settings.set`, `module`, `note.get`): only from the paired Android app (a `k1` body;
 plain: 403), only now. Send them with the outer, unsealed `"live": true`: the Worker relays them even when the outbox

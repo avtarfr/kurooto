@@ -472,6 +472,24 @@ final class Chat {
         });
     }
 
+    /** (0.10.3) The same message to two or three AIs (op msg.compare): their answers come into the chat. */
+    static Sent compare(Context c, String mid, java.util.List<String> brains) {
+        try {
+            return op(c, "msg.compare", new JSONObject().put("target", mid).put("brains", new JSONArray(brains)));
+        } catch (Exception e) {
+            return new Sent(false, false, "That didn't go through.", null);
+        }
+    }
+
+    /** (0.10.3) "Call me about this chat" (op session.call): a call that starts from its last turns. */
+    static Sent callAbout(Context c, String sid) {
+        try {
+            return op(c, "session.call", new JSONObject().put("session", sid));
+        } catch (Exception e) {
+            return new Sent(false, false, "That didn't go through.", null);
+        }
+    }
+
     /** (0.10.2) Ask again (op msg.again): your message, or the one Kurooto's `mid` answers, goes to Kurooto once more
      *  with the chat's AI as it is now. Only while your computer is on (one kept for later would be stale). */
     static Sent again(Context c, String mid) {

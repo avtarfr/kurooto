@@ -214,10 +214,11 @@ final class ChatRules {
         if (text == null) return out;
         String[] lines = text.replace("\r\n", "\n").split("\n", -1);
         StringBuilder para = new StringBuilder(), code = null;
+        String lang = ""; // (0.10.3) a code block's language, from its fence (its marker): the app's artifact viewer
         for (String line : lines) {
             if (code != null) {
                 if (line.trim().startsWith("```")) {
-                    out.add(new Block(CODE, trimEnd(code.toString()), ""));
+                    out.add(new Block(CODE, trimEnd(code.toString()), lang));
                     code = null;
                 } else {
                     if (code.length() > 0) code.append('\n');
@@ -228,6 +229,7 @@ final class ChatRules {
             if (line.trim().startsWith("```")) {
                 flush(out, para);
                 code = new StringBuilder();
+                lang = line.trim().substring(3).trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9+#.-]", "");
                 continue;
             }
             Matcher m;

@@ -42,6 +42,11 @@ sealed class ChatPicker {
     object New : ChatPicker()
     class Project(val s: ChatSession) : ChatPicker()
     class Brain(val s: ChatSession) : ChatPicker()
+    // (0.10.3) ChatSheets.kt
+    class Compare(val m: ChatMsg) : ChatPicker()
+    class Context(val m: ChatMsg) : ChatPicker()
+    class ProjectInfo(val slug: String, val title: String) : ChatPicker()
+    class Artifact(val lang: String, val code: String) : ChatPicker()
 }
 
 @Composable
@@ -53,6 +58,10 @@ fun ChatPickers(cu: ChatUi) {
             is ChatPicker.New -> NewChatPick(cu) { leaving = true }
             is ChatPicker.Project -> ProjectPick(cu, p.s) { leaving = true }
             is ChatPicker.Brain -> BrainPick(cu, p.s) { leaving = true }
+            is ChatPicker.Compare -> CompareSheet(cu, p.m) { leaving = true }
+            is ChatPicker.Context -> ContextSheet(cu, p.m)
+            is ChatPicker.ProjectInfo -> ProjectSheet(cu, p.slug, p.title) { leaving = true }
+            is ChatPicker.Artifact -> ArtifactSheet(cu, p.lang, p.code)
         }
     }
 }

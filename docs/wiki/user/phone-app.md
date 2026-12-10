@@ -617,6 +617,10 @@ The **call button** at the top of a chat (and of the list) calls Kurooto, as Tod
 - **Ask again** (0.10.2): hold your message, or Kurooto's answer to it → **Ask again**. It goes to Kurooto once more,
   with the chat's AI as it is now (so change the AI first to ask another one). Only while your computer is on, and not
   for a message sent with a file.
+- **Compare, what was sent, artifacts** (0.10.3): hold one of Kurooto's answers for **Compare…** (the message it
+  answers asked of two or three AIs; their answers come into the chat) and **What was sent** (the request behind it:
+  its AI, tools, prompt and context, sealed for this phone so your call line can't read it). Tap a code block for a
+  full-screen view with Copy and Share; HTML and SVG also get **Preview**, drawn with no script and nothing fetched.
 - **Maths** (0.10.3, KaTeX): a message with maths in TeX (`$x^2 + \alpha$`, `$$\frac{a}{b}$$`, matrices, aligned
   equations) is drawn as on your computer's Chat page, with KaTeX: stacked fractions, integrals with limits, matrices.
   `code` is left alone and `$5` stays money. A formula wider than the bubble is drawn smaller to fit. Links inside such a
@@ -634,7 +638,10 @@ that chat.
 asks first: on its own, or in one of them. A chat's menu (⋯ at the top) has **Project…** to put it in one or take it out,
 and **AI and model…** for the AI that answers in it, how hard it thinks (Auto, Low, Medium, High) and its model (the
 ones it's set up with, or type another). The chat's project and AI show under its name, and the list marks each chat's
-project with a small label. These menus show only while your computer offers them: `projects.chat.on` and
+project with a small label. (0.10.3) In a project's chat the menu has **About <project>**: its instructions (edit and
+save), files and memory (keep a line, forget one), sealed for this phone; and every chat has **Call me about this**: a
+call that starts from the chat's last turns, whose transcript comes back into it. These menus show only while your
+computer offers them: `projects.chat.on` and
 `chat.pick_brain` turn them off there. A project's instructions, files and memory are edited on the dashboard's
 Projects page or with `/project`.
 

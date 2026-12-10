@@ -572,6 +572,11 @@ key.
 the read roots read-only, its own folder (`<state>/code-runs/`, 7 days) to write; `code.python`, `code.timeout_s` (60).
 *Undo:* `code.on` = `false`. *Leaves your computer:* nothing.
 
+**The phone app, further** (0.10.3). Hold an answer: Compare…, What was sent (sealed); a chat's ⋯: About <project>
+(instructions, files, memory; sealed), Call me about this; tap a code block: Copy, Share, Preview (HTML/SVG, no script,
+nothing fetched). *Undo:* `dashboard.chat_compare`, `jobs.inspect`, `chat.handoff`, `projects.chat.on` to `false` hide
+each.
+
 **Talk to the Chat page** (0.10.3, `dashboard.chat_voice`, `dashboard.chat_speak`, on; needs Voice notes). The
 microphone: click, speak, click; recorded here as WAV (≤ 2 min), heard by Voice notes, answered; the answer read aloud by
 an on-device browser voice. *Undo:* either switch `false`. *Leaves your computer:* the recording, to Google with your

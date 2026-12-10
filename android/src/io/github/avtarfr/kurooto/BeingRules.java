@@ -12,7 +12,9 @@ import java.util.regex.Pattern;
  * plain JVM (BeingTest). ViewsPane.ask does the sending.
  */
 final class BeingRules {
-    static final String[] OPS = {"settings.set", "module", "note.get", "voice.mute", "voice.room"};
+    static final String[] OPS = {"settings.set", "module", "note.get", "voice.mute", "voice.room",
+        // (0.10.3) the chat: what a request was sent, a project's sheet (sealed, like the being's)
+        "msg.inspect", "project.get", "project.instructions", "project.memory.add", "project.memory.forget"};
     static final int ARGS_MAX = 4000;
     static final String OFF = "Your computer is off: try again when it's on.";
     private static final Pattern TOKEN = Pattern.compile("\"(s1|k1)\"\\s*:\\s*\"([A-Za-z0-9_.-]{8,200000})\"");

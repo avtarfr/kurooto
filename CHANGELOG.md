@@ -6,6 +6,9 @@
   summary (by the model on your computer when the helper is set up, else one quiet request to that chat's AI), and each
   request starts with it (`chat.compact`). An API AI's long run of tool calls shortens its oldest tool results to stay
   within its context (`jobs.compact_tools`).
+- **The phone app catches up further.** Compare an answer across AIs, see what a request was sent, a project's sheet
+  (instructions, files, memory), "Call me about this" from a chat, and code blocks full screen with Copy, Share and a
+  sealed HTML or SVG preview.
 - **Maths in the phone app with KaTeX.** A message with maths is drawn exactly as on the dashboard's Chat page
   (fractions, matrices, aligned equations), by the same formatter; notifications show symbols. Replaces 0.10.2's
   Unicode reading in the chat (Settings → Chat → **Maths with KaTeX**).

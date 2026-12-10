@@ -196,6 +196,16 @@ private fun TopBar(cu: ChatUi, s: ChatSession?) {
                         { menu = false; cu.picker = ChatPicker.Project(s) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_chat_folder), null) },
                     )
+                    if (snap.offered("chat_projects") && s.project.isNotEmpty()) DropdownMenuItem( // (0.10.3) its sheet
+                        { Text("About ${s.projectTitle.ifEmpty { "the project" }}") },
+                        { menu = false; cu.picker = ChatPicker.ProjectInfo(s.project, s.projectTitle.ifEmpty { s.project }) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_chat_folder), null) },
+                    )
+                    if (snap.offered("chat_handoff")) DropdownMenuItem( // (0.10.3) a call that starts from this chat
+                        { Text("Call me about this") },
+                        { menu = false; cu.callAbout(s) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_call), null) },
+                    )
                     if (snap.offered("chat_pick_brain") && snap.brains.isNotEmpty()) DropdownMenuItem(
                         { Text("AI and model…") },
                         { menu = false; cu.picker = ChatPicker.Brain(s) },
@@ -476,6 +486,13 @@ private fun MessageMenu(cu: ChatUi, m: ChatMsg, open: Boolean, close: () -> Unit
         if (ChatStore.snap.offered("chat_again") && m.file == null && ((m.mine && m.text.isNotBlank() && m.state.isEmpty()) || (!m.mine && m.re.isNotEmpty()))) {
             DropdownMenuItem({ Text("Ask again") }, { close(); cu.again(m) }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_again), null) })
         }
+        val snap = ChatStore.snap // (0.10.3) compare and what was sent, under one of Kurooto's answers
+        if (!m.mine && m.re.isNotEmpty() && snap.offered("chat_compare") && snap.brains.size >= 2) {
+            DropdownMenuItem({ Text("Compare…") }, { close(); cu.picker = ChatPicker.Compare(m) }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_ai), null) })
+        }
+        if (!m.mine && m.re.isNotEmpty() && snap.offered("chat_inspect")) {
+            DropdownMenuItem({ Text("What was sent") }, { close(); cu.picker = ChatPicker.Context(m) }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_search), null) })
+        }
         if (text.isNotEmpty()) {
             DropdownMenuItem({ Text("Copy") }, { close(); cu.copy(text) }, leadingIcon = { Icon(painterResource(R.drawable.ic_chat_copy), null) })
         }
@@ -661,7 +678,10 @@ private fun MessageText(cu: ChatUi, m: ChatMsg, fg: Color) {
         shown.forEachIndexed { i, b ->
             val lastFolded = long && !open && i == shown.size - 1
             when (b.kind) {
-                ChatRules.CODE -> Surface(shape = RoundedCornerShape(12.dp), color = code, modifier = Modifier.fillMaxWidth()) {
+                ChatRules.CODE -> Surface( // (0.10.3) tap: the artifact viewer (copy, share, an HTML or SVG preview)
+                    onClick = { cu.picker = ChatPicker.Artifact(b.marker, b.text) },
+                    shape = RoundedCornerShape(12.dp), color = code, modifier = Modifier.fillMaxWidth(),
+                ) {
                     Text(
                         b.text, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium,
                         softWrap = false, modifier = Modifier.horizontalScroll(rememberScrollState()).padding(10.dp),
