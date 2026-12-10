@@ -1348,6 +1348,11 @@ class Api:
         "date_offers",
         "addons",
         "uninstall",
+        # (0.10.4, a fix) 0.10.3's core sections: running code, the MCP hub, hooks, pictures
+        "code",
+        "mcp",
+        "hooks",
+        "images",
     )
     # the core sections' titles where the section's name alone says little
     TITLES = {
@@ -1364,6 +1369,10 @@ class Api:
         "date_offers": "Dates offered (photos, mail, shared calendars)",
         "addons": "Add-ons by link",
         "uninstall": "What Kurooto installed",
+        "code": "Running code (run_python)",
+        "mcp": "MCP hub",
+        "hooks": "Hooks",
+        "images": "Pictures",
     }
     # Settings the page neither shows nor changes: who may talk to the bot and where it connects (set by pairing), brain
     # addresses and models (POST /api/brain sets those, with its checks), the subject list and timetable (their own

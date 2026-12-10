@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.4 (unreleased)
+
+- **Fix: 0.10.3's new settings couldn't be changed from Settings.** Running code, the MCP hub, hooks and pictures
+  (`code.*`, `mcp.*`, `hooks.*`, `images.*`) were refused by the dashboard's settings page; they're there now, and a
+  test keeps any new section from being left out.
+- The roadmap no longer lists browser voice, the MCP hub and pictures as planned: 0.10.3 built them.
+
 ## 0.10.3 (2026-12-10)
 
 - **Long chats keep their beginning.** A chat's turns that no longer fit its requests are folded into a running
