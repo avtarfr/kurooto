@@ -1103,6 +1103,45 @@ def plain(text: str, wait: bool, minutes: int, job: str = "") -> int:
     return 0 if ok else 1
 
 
+def script_ask(a) -> int:
+    """(0.10.3) `kurooto ask --json | --brain | --model | --effort | --no-tools | --project | --file`: one AI request
+    as given (no chat history, no instant requests, never on Telegram), waited for and printed; with --json one object
+    {ok, job, answer, brain, model, effort, seconds, verdict}. Exit 0 answered, 1 failed, 2 still going (--job
+    waits again)."""
+    if a.file:
+        text = sys.stdin.read() if a.file == "-" else Path(a.file).expanduser().read_text(encoding="utf-8")
+        text = (" ".join(a.text) + "\n\n" + text).strip()
+    else:
+        text = " ".join(a.text).strip()
+    body = {"prompt": text, "brain": a.brain, "model": a.model, "effort": a.effort, "project": a.project}
+    if a.no_tools:
+        body["tools"] = False
+
+    def out(obj: dict, plain_text: str, code: int) -> int:
+        print(json.dumps(obj, ensure_ascii=False) if a.json else plain_text)
+        return code
+
+    if a.job:
+        jid = a.job
+    else:
+        r = ask_running("run", body)
+        if r is None:
+            return out({"ok": False, "error": "Kurooto isn't running"}, "Kurooto isn't running (`kurooto on`).", 1)
+        if not r.get("ok"):
+            return out({"ok": False, "error": r.get("error")}, str(r.get("error") or "That didn't work."), 1)
+        jid = r["job"]
+        if a.no_wait:
+            return out({"ok": True, "job": jid}, jid, 0)
+    ok, _answer = wait_job(jid, a.timeout)
+    if ok is None:
+        return out({"ok": None, "job": jid, "error": "still going"}, f"Still going: kurooto ask --job {jid}", 2)
+    j = ask_running("job", {"id": jid}) or {}
+    obj = {"ok": bool(ok), "job": jid, "answer": j.get("text", _answer), "brain": j.get("brain"),
+           "model": j.get("model"), "effort": j.get("effort"), "seconds": j.get("seconds"),
+           "verdict": j.get("verdict")}  # fmt: skip
+    return out(obj, str(obj["answer"] or ""), 0 if ok else 1)
+
+
 def plain_loop(minutes: int) -> int:
     """Type requests one after another; answers to bigger ones print when they're ready. It looks like Kurooto
     Terminal's chat tab: the name, a few examples and the `kurooto ❯` prompt, in Kurooto's colours. "!command" runs
@@ -2592,6 +2631,14 @@ def main(argv: list[str] | None = None) -> int:
     ak.add_argument("--job", default="", help="wait for the answer to a request started with --no-wait")
     ak.add_argument("--timeout", type=int, default=60, help="minutes to wait for an answer (default 60)")
     ak.add_argument("--popup", action="store_true", help="a small window to type one request in (bind it to a hotkey)")
+    # (0.10.3, jobs.scripts) for scripts: one AI request as given, printed (or as JSON), on the AI you name
+    ak.add_argument("--json", action="store_true", help="for scripts: the answer and how it ran as one JSON object")
+    ak.add_argument("--brain", default="", help="the AI to ask (agy, claude, gemini, ollama, ...); default: your main")
+    ak.add_argument("--model", default="", help="a model of that AI (needs --brain)")
+    ak.add_argument("--effort", default="", choices=["", "low", "medium", "high"], help="how hard it thinks")
+    ak.add_argument("--no-tools", action="store_true", help="text only: no tools, no files")
+    ak.add_argument("--project", default="", help="make it in this project (its instructions, files and memory)")
+    ak.add_argument("--file", default="", help="read the prompt from this file (- : standard input)")
     ak.add_argument(
         "--shortcut", action="store_true", help="make a Quick ask entry in your app menu, to give a shortcut key"
     )
@@ -2746,6 +2793,8 @@ def main(argv: list[str] | None = None) -> int:
             from kurooto import popup
 
             return popup.run(min(a.timeout, 30))
+        if a.json or a.brain or a.model or a.effort or a.no_tools or a.project or a.file:
+            return script_ask(a)
         return plain(" ".join(a.text).strip(), not a.no_wait, a.timeout, a.job)
     if a.cmd == "call":
         if a.list or a.cancel:

@@ -427,6 +427,16 @@ refuses, the message says the name shows in Kurooto's messages, the app and the 
 to your AI and the answer prints in the terminal, not on Telegram, with the run receipt as its last line. `kurooto ask` alone opens a prompt for one request
 after another. More, including `kurooto notify` and `kurooto ask-me` for your own scripts: [add-ons.md](add-ons.md).
 
+**For scripts** (0.10.3, `jobs.scripts`, on): `kurooto ask --json --brain claude --effort high "…"` sends one AI request
+exactly as given (no chat history, no instant requests, never on Telegram) and prints one JSON object: `ok`, `job`,
+`answer`, `brain`, `model`, `effort`, `seconds`, `verdict`. `--model`, `--no-tools` (text only), `--project <name>`,
+`--file prompt.md` (or `-` for standard input) and `--no-wait` / `--job <id>` work too. Exit code 0 answered, 1 failed,
+2 still going. Use it as Kurooto's worker from your own scripts:
+
+```sh
+kurooto ask --json --no-tools --file notes.md "Summarise this in five bullets" | jq -r .answer
+```
+
 ## Quick ask (a hotkey)
 
 `kurooto ask --popup` opens a small window: type one request, press Enter, and the answer shows in the window (a

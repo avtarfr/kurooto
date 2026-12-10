@@ -76,7 +76,7 @@ POST (in `Api.post`):
 
 | Area | Paths |
 |---|---|
-| tools_api | `tools/call`, `say`, `job`, `call`, `call/list`, `call/cancel` |
+| tools_api | `tools/call`, `say`, `job`, `call`, `call/list`, `call/cancel`, (0.10.3) `run` |
 | AI | `brain`, `brain/test`, `brain/models`, `jobs/cancel`, `tryit` |
 | features | `modules/enable`, `modules/disable`, `modules/setup`, `modules/configure`, `modules/card` |
 | add-ons by link | `addons/look` (`{url, ref}`: clone and the card, `{token, card, text}`; `{official: name}`: an official add-on's, at its pinned commit), `addons/add` and `addons/update` (`{token, code}`: `code` true is the "I trust this code" box, needed when it runs code), `addons/check` (`{name}`: a newer commit's card and `changes_text`, or `same`), `addons/drop`, `addons/remove`, `addons/undo` (`{name}`), `addons/reload` (`kurooto addons` after its change); each change reloads them (`overlay.reload_linked`) and returns `modules` |
@@ -95,6 +95,11 @@ POST (in `Api.post`):
 | live stream | `stream/seen` (`{cid, visible}`: the dashboard is in sight or not, `Live.seen`; `ok: false` for no such page, 400 for a cid that isn't a number) |
 | waiting (0.9.1) | `GET waiting` (`core/waiting.py:view`: Calm's `held_rows()` in full, Face's `away_card`, counts of questions and proposals; `{off: true}` with `look.being_held_link` off), `waiting/send` (`Calm.send_held`), `waiting/away` (`Face.show_away`). The being's `HELDB` button over the held count calls `opts.openHeld` -> the Waiting page (Alt+W, `setWaitingPage`). The talk box posts `say` with `from: "board"` (`tools_api.say(board=True)`: the Desk chat, [calls-and-phone.md](calls-and-phone.md)) |
 | other | `research/save`, `research/preview`, `research/run`, `classpack/import`, `mail/confidential/settle`, `books/add` |
+
+(0.10.3, `jobs.scripts`) `run {prompt, brain?, model?, effort?, tools?, project?, title?}` is `kurooto ask --json`'s:
+one quiet `jobs.submit` exactly as given (`text_only` when `tools` is false; the brain checked against
+`providers.choices`, the model only with a brain, the project by `projectspace.find`); `job` now also returns `text`
+(the answer without the receipt) and `model`.
 
 `web/tools_api.py` is the API for agent tools and terminal commands: `say` routes text through `App.handle` with
 `Incoming(via="terminal")` (a bigger request becomes a job whose answer is fetched with `job`); `call`, `call/list`,

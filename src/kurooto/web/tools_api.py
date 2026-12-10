@@ -5,7 +5,9 @@ POST tools/call {name, args, job?}   run one (what `kurooto mcp` does for agent 
                                step of, counted in core/jobs.py)
 POST say {text}                plain English, as if typed on Telegram (`kurooto ask`); a bigger request becomes
                                a job whose answer comes back here instead of to Telegram
-GET  job?id= / POST job {id}   how that job is going, and its answer
+GET  job?id= / POST job {id}   how that job is going, and its answer (and, 0.10.3, `text`: the answer alone, `model`)
+POST run {prompt, brain?, model?, effort?, tools?, project?, title?}   (0.10.3, jobs.scripts) one AI request from a
+                               script (`kurooto ask --json`, `--brain` ...): quiet, never on Telegram; its job id
 POST call {reason, at, alarm, force}   ring your phone now or later (`kurooto call`)
 POST call/list · call/cancel {key}      the calls booked for later, and taking one off (`kurooto call --list/--cancel`)
 GET  usage?days=7              AI requests per day per brain, and usage-limit hits; agy's own count from its logs;
@@ -28,7 +30,7 @@ if TYPE_CHECKING:
     from kurooto.app import App
 
 GETS = ("tools", "job", "usage")
-POSTS = ("tools/call", "say", "job", "call", "call/list", "call/cancel")
+POSTS = ("tools/call", "say", "job", "call", "call/list", "call/cancel", "run")
 ON_A_CALL = "you're on a call"  # the reason a no-call rule gives while a call is live (see update/service.py)
 
 
@@ -90,6 +92,8 @@ def post(app: App, path: str, b: dict) -> tuple[int, dict]:
         return 200, {"ok": True, "result": run_tool(app, name, args or {}, tools, via=via, job=of)}
     if path == "say":
         return say(app, str(b.get("text") or ""), board=b.get("from") == "board")
+    if path == "run":
+        return run(app, b)
     if path == "job":
         return job(app, str(b.get("id", "")))
     if path == "call":
@@ -137,6 +141,48 @@ def say(app: App, text: str, board: bool = False) -> tuple[int, dict]:
     return 200, {"ok": True, "job": jid, "replies": [] if jid else replies}
 
 
+def run(app: App, b: dict) -> tuple[int, dict]:
+    """(0.10.3, jobs.scripts) One AI request for a script: the prompt as given (no chat history, no instant requests),
+    on the AI, model and effort asked for (the defaults otherwise), with Kurooto's tools or none, in a project or not.
+    Quiet: the answer is only for the caller (GET job?id=). (code, {"ok", "job"} or why not)."""
+    import re
+
+    from kurooto import providers
+
+    if app.settings.get("jobs.scripts") is False:
+        return 403, {"ok": False, "error": "Requests from scripts are off (Settings: jobs.scripts)."}
+    prompt = str(b.get("prompt") or "").strip()[:20000]
+    if not prompt:
+        return 400, {"ok": False, "error": "no prompt"}
+    brain = str(b.get("brain") or "").strip()
+    if brain and brain not in providers.choices(app):
+        return 400, {
+            "ok": False,
+            "error": f"There's no AI {brain} here (choices: {', '.join(providers.choices(app))}).",
+        }
+    effort = str(b.get("effort") or "").strip().lower()
+    if effort not in ("", "auto", "low", "medium", "high"):
+        return 400, {"ok": False, "error": "effort is low, medium, high or auto"}
+    model = str(b.get("model") or "").strip()
+    if model and (not brain or not re.fullmatch(r"[\w.:/-]{1,80}", model)):
+        return 400, {"ok": False, "error": "a model needs --brain, and its name is letters, digits and . : / _ -"}
+    slug = ""
+    if b.get("project"):
+        from kurooto.core import projectspace
+
+        rec = projectspace.find(app, str(b["project"]))
+        if rec is None:
+            return 400, {"ok": False, "error": f"There's no project {b['project']}."}
+        slug = rec["slug"]
+    title = str(b.get("title") or "").strip()[:80] or f"From a script: {' '.join(prompt.split())[:50]}"
+    jid = app.jobs.submit(
+        prompt, title=title, effort=effort or "auto", quiet=True, text_only=b.get("tools") is False,
+        brain=brain or None, model=model or None, project=slug, lane="you",
+    )  # fmt: skip
+    app.events.emit("script_request", tools=b.get("tools") is not False, brain=brain or "main")
+    return 200, {"ok": True, "job": jid}
+
+
 def job(app: App, jid: str) -> tuple[int, dict]:
     j = app.jobs.get(jid) if jid else None
     if not j:
@@ -150,6 +196,7 @@ def job(app: App, jid: str) -> tuple[int, dict]:
         "brain": j.brain,
         "effort": j.effort,
         "seconds": j.seconds,
+        "model": j.model or "",
     }
     if j.status in ("ok", "failed"):
         from kurooto import providers
@@ -160,6 +207,7 @@ def job(app: App, jid: str) -> tuple[int, dict]:
         except ValueError:
             v = Verdict.ERROR
         out["answer"] = j.result if j.status == "ok" else FRIENDLY.get(v, "It failed.").format(brain=label)
+        out["text"] = out["answer"]  # (0.10.3) the answer alone, without the receipt
         out["label"] = label
         tail = app.jobs.receipt(j.id)  # the run receipt (jobs.receipt), as a plain last line
         if tail:

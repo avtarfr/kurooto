@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 59 settings
+- [Your AI](#your-ai): 60 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -542,6 +542,18 @@ A tool call waits this many seconds for its MCP server.
 - **Values:** A whole number. **Default:** `60`.
 - **When to change it:** Raise it for a slow server (one that searches or builds).
 - **Depends on:** `mcp.on`.
+
+### `jobs.scripts`
+
+`kurooto ask --json` (or --brain, --model, --effort, --no-tools, --project, --file): one AI request from a script.
+
+The prompt goes as given (no chat history, no instant requests) to the AI you name, quietly (never on Telegram), and the
+answer prints, or with --json one object: ok, job, answer, brain, model, effort, seconds, verdict. Exit code 0 answered,
+1 failed, 2 still going.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep scripts from asking your AI.
+- **Costs and what leaves this computer:** Each one is a request to the AI it names.
 
 ### `jobs.receipt`
 

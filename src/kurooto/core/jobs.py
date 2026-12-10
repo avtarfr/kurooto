@@ -91,6 +91,7 @@ register_defaults(
         # (0.10.3) an API brain's long tool loop shortens its oldest tool results to stay within this many characters
         # (0: never); the latest few stay whole
         "compact_tools": 120000,
+        "scripts": True,  # (0.10.3) `kurooto ask --json/--brain/...`: an AI request from a script (tools_api.py run)
     },
 )
 

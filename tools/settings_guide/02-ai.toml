@@ -212,6 +212,12 @@ tip = "A tool call waits this many seconds for its MCP server."
 when = "Raise it for a slow server (one that searches or builds)."
 needs = "`mcp.on`."
 
+[s."jobs.scripts"]
+tip = "`kurooto ask --json` (or --brain, --model, --effort, --no-tools, --project, --file): one AI request from a script."
+what = "The prompt goes as given (no chat history, no instant requests) to the AI you name, quietly (never on Telegram), and the answer prints, or with --json one object: ok, job, answer, brain, model, effort, seconds, verdict. Exit code 0 answered, 1 failed, 2 still going."
+when = "Turn it off to keep scripts from asking your AI."
+cost = "Each one is a request to the AI it names."
+
 [s."jobs.receipt"]
 tip = "One quiet line under each answer: which AI, effort, time, limit used and what it did."
 when = "Turn it off if you don't care which AI answered. Nothing else changes; the AI jobs page keeps the same record."

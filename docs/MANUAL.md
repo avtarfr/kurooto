@@ -556,6 +556,11 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Kurooto as a worker for scripts** (0.10.3, `jobs.scripts`, on). `kurooto ask --json [--brain B] [--model M]
+[--effort E] [--no-tools] [--project P] [--file F|-] "prompt"`: one quiet AI request as given; prints the answer, or
+one JSON object (`ok`, `job`, `answer`, `brain`, `model`, `effort`, `seconds`, `verdict`); exit 0/1/2. Local API: `POST
+run` (web/tools_api.py). *Undo:* `jobs.scripts` = `false`.
+
 **Prompts on a schedule** (0.10.3, `chat.every`, on). `/every <when> <prompt>` (`day 08:00`, `mon 09:00`, `weekday
 07:30`, `6h`) asks your AI on a schedule, in the chat it was typed in (an app chat: its project and AI; Telegram:
 Kurooto's own message, counted by Calm). `/every`, `/every stop <n>`, `/every now <n>`. *Undo:* `/every stop <n>`;

@@ -697,6 +697,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `jobs.per_brain` | `{}` | At most this many requests at once on one AI, across lanes, e.g. {"agy": 1}. ([guide](wiki/user/settings-guide.md#jobsperbrain)) |
 | `jobs.plan_line` | `true` | Before a long answer, one short line saying what it's about to do and roughly how long. ([guide](wiki/user/settings-guide.md#jobsplanline)) |
 | `jobs.receipt` | `true` | One quiet line under each answer: which AI, effort, time, limit used and what it did. ([guide](wiki/user/settings-guide.md#jobsreceipt)) |
+| `jobs.scripts` | `true` | `kurooto ask --json` (or --brain, --model, --effort, --no-tools, --project, --file): one AI request from a script. ([guide](wiki/user/settings-guide.md#jobsscripts)) |
 | `jobs.stuck_min` | `10` | Minutes a request may sit with no AI at work and no program running before the watchdog stops it. ([guide](wiki/user/settings-guide.md#jobsstuckmin)) |
 
 ### `keep`

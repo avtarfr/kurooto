@@ -16,6 +16,9 @@
   so a Gemini-key or Ollama chat can look things up as agy and Claude Code do. Off by default (`chat.web_search`).
 - **Prompts on a schedule.** `/every mon 09:00 <prompt>` (or `day 08:00`, `weekday 07:30`, `6h`) asks your AI that on
   a schedule, answered in the chat you typed it in; `/every` lists them, `/every stop <n>` (`chat.every`).
+- **Kurooto as a worker for your scripts.** `kurooto ask --json` with `--brain`, `--model`, `--effort`, `--no-tools`,
+  `--project` and `--file`: one AI request exactly as given, its answer and how it ran as one JSON object
+  (`jobs.scripts`).
 ## 0.10.2 (2026-12-10)
 
 - **Projects search by meaning.** With Ollama's `nomic-embed-text` on your computer, `search_project` also finds by
