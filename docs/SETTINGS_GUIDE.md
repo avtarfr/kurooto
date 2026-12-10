@@ -292,6 +292,8 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `chat.deep_note` | `true` | Keep each /deep report as a note in your inbox too. ([guide](wiki/user/settings-guide.md#chatdeepnote)) |
 | `chat.handoff` | `true` | Carry a chat elsewhere and back: /chat use on Telegram, and call on a dashboard chat. ([guide](wiki/user/settings-guide.md#chathandoff)) |
 | `chat.pick_brain` | `true` | Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local. ([guide](wiki/user/settings-guide.md#chatpickbrain)) |
+| `chat.web_search` | `false` | A web_search tool for every AI: Google Search through your Gemini key, with the pages it used. ([guide](wiki/user/settings-guide.md#chatwebsearch)) |
+| `chat.web_search_model` | `"gemini-flash-latest"` | The Gemini model that does web_search's searching. ([guide](wiki/user/settings-guide.md#chatwebsearchmodel)) |
 
 ### `checkins`
 

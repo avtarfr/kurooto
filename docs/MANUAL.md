@@ -556,6 +556,10 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Web search for every AI** (0.10.3, `chat.web_search`, off). A `web_search` tool: Google Search through your Gemini
+key, answered with its sources. *Undo:* `chat.web_search` = `false`. *Leaves your computer:* the AI's query, to Google
+with your Gemini key (its free limit).
+
 **The MCP hub** (0.10.3, `mcp.on`, on; nothing until you add a server). `/mcp add <name> <command>` (a program here)
 or `/mcp add <name> https://…`; `kurooto hub key <name> <VAR>` keeps a token in the secrets store. Every AI request gets
 the servers' tools as `<server>__<tool>` (agent programs through `kurooto mcp`); one that may change something waits

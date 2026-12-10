@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 56 settings
+- [Your AI](#your-ai): 58 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -785,6 +785,27 @@ then starts with the summary. Kurooto's own chat and Telegram keep their 2-hour 
 - **When to change it:** Turn it off to send only the latest turns, as before 0.10.3.
 - **Costs and what leaves this computer:** One short request now and then in a long chat, to the AI the chat uses (none
   with the helper here).
+
+### `chat.web_search`
+
+A web_search tool for every AI: Google Search through your Gemini key, with the pages it used.
+
+Agent programs (agy, Claude Code) search the web themselves; this gives API AIs (a Gemini key, Ollama, another service)
+the same. The AI writes a query, Gemini answers it with Google Search, and the answer comes back with its sources, which
+the AI cites. With fetch_url it can then read a page.
+
+- **Values:** On or off. **Default:** off.
+- **When to change it:** Turn it on if you chat with an API AI and want current answers. It needs the Gemini key.
+- **Costs and what leaves this computer:** The query goes to Google with your Gemini key and counts against its free
+  limit.
+
+### `chat.web_search_model`
+
+The Gemini model that does web_search's searching.
+
+- **Values:** Text. **Default:** `gemini-flash-latest`.
+- **When to change it:** Change it when Google renames its models or you want a bigger one.
+- **Depends on:** `chat.web_search` and the Gemini key.
 
 ### `chat.context_places`
 

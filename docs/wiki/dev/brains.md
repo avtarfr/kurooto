@@ -376,6 +376,13 @@ work while Kurooto is stopped. `command(persistent=True)` (used for agy's saved
 registration) goes through the installed launcher so it survives updates; on Windows `pythonw.exe` is swapped for
 `python.exe` (`_console`).
 
+## Web search (0.10.3, `core/websearch.py`)
+
+`agent_tools()` appends `websearch.tools(app)`: `web_search(query)` when `chat.web_search` is on and `gemini.api_key`
+is set. One POST to `…/v1beta/models/<chat.web_search_model>:generateContent` with `tools: [{"google_search": {}}]`,
+the key in the `x-goog-api-key` header; the answer's text (`ANSWER_MAX`), then the unique `groundingChunks[].web`
+sources (`SOURCES_MAX` 8) and the `webSearchQueries`. Read-only, no tap. Tests: `tests/unit/test_websearch.py`.
+
 ## The MCP hub (0.10.3, `core/mcphub.py`)
 
 `agent_tools()` appends `mcphub.tools(app)`: for each server in `mcp.servers` that's on, the tools kept in

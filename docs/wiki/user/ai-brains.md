@@ -260,6 +260,11 @@ delete Kurooto's lines from agy's settings (or put back the backup).
 **Your own agent programs** can use the same tools: add `kurooto mcp` as an MCP server in any MCP client (it works
 while Kurooto is running). See [add-ons.md](add-ons.md).
 
+**Web search for every AI** (0.10.3, `chat.web_search`, off). agy and Claude Code search the web themselves. Turn this
+on and the API AIs (a Gemini key, Ollama) get a `web_search` tool too: Google Search through your Gemini key, answered
+with the pages it used, which the AI cites; `fetch_url` then reads a page. The query goes to Google with your key and
+counts against its free limit, so it's off until you turn it on.
+
 ## The MCP hub: more tools for every AI (0.10.3)
 
 Add an MCP server once, and every AI you use gets its tools: the API ones (a Gemini key, Ollama) in Kurooto's own tool

@@ -347,6 +347,17 @@ what = "A chat's request carries its latest turns (about 16 000 characters). The
 when = "Turn it off to send only the latest turns, as before 0.10.3."
 cost = "One short request now and then in a long chat, to the AI the chat uses (none with the helper here)."
 
+[s."chat.web_search"]
+tip = "A web_search tool for every AI: Google Search through your Gemini key, with the pages it used."
+what = "Agent programs (agy, Claude Code) search the web themselves; this gives API AIs (a Gemini key, Ollama, another service) the same. The AI writes a query, Gemini answers it with Google Search, and the answer comes back with its sources, which the AI cites. With fetch_url it can then read a page."
+when = "Turn it on if you chat with an API AI and want current answers. It needs the Gemini key."
+cost = "The query goes to Google with your Gemini key and counts against its free limit."
+
+[s."chat.web_search_model"]
+tip = "The Gemini model that does web_search's searching."
+when = "Change it when Google renames its models or you want a bigger one."
+needs = "`chat.web_search` and the Gemini key."
+
 [s."chat.context_places"]
 tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."
 what = "From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."

@@ -44,6 +44,10 @@ register_defaults(
         "handoff": True,  # (0.10.1) "Make flashcards" under a /deep report's note (needs Quiz)
         # (0.10.3) turns that no longer fit a long chat's request are kept as a summary of it (core/compact.py)
         "compact": True,
+        # (0.10.3) a web_search tool for every AI: Google Search through your Gemini key (core/websearch.py); off: a new
+        # kind of request, and it uses the key's free limit
+        "web_search": False,
+        "web_search_model": "gemini-flash-latest",  # (0.10.3) the Gemini model that searches
     },
 )
 # (0.10.0, chat.pick_brain) "@claude what's ..." at the start of a message: that AI answers this one message. Names
