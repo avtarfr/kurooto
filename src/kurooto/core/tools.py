@@ -859,11 +859,17 @@ def run_tool(app: App, name: str, args: dict, tools: list[Tool] | None = None, v
     note = getattr(getattr(app, "jobs", None), "note_step", None)
     if job and note is not None:
         note(job, name, args)
+    from kurooto.core import hooks  # (0.10.3, hooks.on) your before_tool and after_tool commands
+
+    stopped = hooks.before_tool(app, name, args, job)
+    if stopped is not None:
+        return stopped
     try:
         out = tool.run(args)
     except Exception as e:
         app.events.emit("tool_failed", name=name, error=f"{type(e).__name__}: {e}"[:200])
         return f"That failed: {type(e).__name__}: {e}"[:300]
+    hooks.after_tool(app, name, args, job, out)
     from kurooto.mind import act  # (0.9.0, mind.act.record_asked) a change you asked for, for the Sunday digest
 
     act.record_asked(app, tool, args, "call" if via == "call" else "chat")

@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 60 settings
+- [Your AI](#your-ai): 62 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -554,6 +554,29 @@ answer prints, or with --json one object: ok, job, answer, brain, model, effort,
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to keep scripts from asking your AI.
 - **Costs and what leaves this computer:** Each one is a request to the AI it names.
+
+### `hooks.on`
+
+Your own commands when the AI uses a tool or a request ends (hooks.list), as Claude Code's hooks are.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to stop every hook at once (the list stays).
+
+### `hooks.list`
+
+Hooks: [{"when": "before_tool" | "after_tool" | "job_end", "match": "edit_note|write_*", "run": ["cmd", ...]}].
+
+Each gets one JSON object on standard input: before_tool {tool, args, job}, after_tool the same plus result, job_end
+{job, title, ok, brain, model, seconds, answer}. A before_tool hook that exits 2 stops the tool, and what it printed is
+what the AI reads instead. match: tool names (or, for job_end, AI ids), | between choices, * and ? as wildcards. Each
+has 10 seconds; one that fails is logged and never blocks.
+
+- **Values:** A list, typed as JSON. **Default:** none.
+- **When to change it:** Run your formatter after the AI edits a note, refuse writes you don't want, log every request
+  to a file.
+- **Costs and what leaves this computer:** Your commands run on this computer, as you; nothing leaves unless they send
+  it.
+- **Depends on:** `hooks.on`.
 
 ### `jobs.receipt`
 

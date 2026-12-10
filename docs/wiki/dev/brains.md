@@ -376,6 +376,15 @@ work while Kurooto is stopped. `command(persistent=True)` (used for agy's saved
 registration) goes through the installed launcher so it survives updates; on Windows `pythonw.exe` is swapped for
 `python.exe` (`_console`).
 
+## Hooks (0.10.3, `core/hooks.py`)
+
+`run_tool` (core/tools.py), after the tap check and `note_step`: `hooks.before_tool` (exit `BLOCK` = 2: its stdout, or
+a fixed line, is returned as the tool's result and the tool isn't run), then the tool, then `hooks.after_tool`.
+`Jobs._finish` starts `hooks.job_end` on a daemon thread after `job_done`. A hook is `subprocess.run(run, input=JSON,
+timeout=TIMEOUT_S 10, cwd=<state>, env + KUROOTO_HOOK=<when>)`; other exits and failures emit `hook_failed` and go on.
+`match` is `fnmatch` over `|`-separated patterns (tool names; AI ids for `job_end`). Settings `hooks.on`, `hooks.list`
+are registered in core/jobs.py. Tests: `tests/unit/test_hooks.py` with `tests/fixtures/hook.py`.
+
 ## Web search (0.10.3, `core/websearch.py`)
 
 `agent_tools()` appends `websearch.tools(app)`: `web_search(query)` when `chat.web_search` is on and `gemini.api_key`

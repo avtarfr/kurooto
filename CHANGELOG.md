@@ -19,6 +19,8 @@
 - **Kurooto as a worker for your scripts.** `kurooto ask --json` with `--brain`, `--model`, `--effort`, `--no-tools`,
   `--project` and `--file`: one AI request exactly as given, its answer and how it ran as one JSON object
   (`jobs.scripts`).
+- **Hooks.** Your own commands before or after the AI uses a tool, or when a request ends, given the details as JSON;
+  a before-tool hook that exits 2 stops the tool and tells the AI why (`hooks.list`, `hooks.on`).
 ## 0.10.2 (2026-12-10)
 
 - **Projects search by meaning.** With Ollama's `nomic-embed-text` on your computer, `search_project` also finds by

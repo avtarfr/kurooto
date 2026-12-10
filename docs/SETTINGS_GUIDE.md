@@ -634,6 +634,13 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 |---|---|---|
 | `hints.weak_sign` | `true` | Needing the last hint (the key step) counts as a small sign of a gap in Brain's model of what you know. ([guide](wiki/user/settings-guide.md#hintsweaksign)) |
 
+### `hooks`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `hooks.list` | `[]` | Hooks: [{"when": "before_tool" \| "after_tool" \| "job_end", "match": "edit_note\|write_*", "run": ["cmd", ...]}]. ([guide](wiki/user/settings-guide.md#hookslist)) |
+| `hooks.on` | `true` | Your own commands when the AI uses a tool or a request ends (hooks.list), as Claude Code's hooks are. ([guide](wiki/user/settings-guide.md#hookson)) |
+
 ### `infer`
 
 | Setting | Default | What it does |

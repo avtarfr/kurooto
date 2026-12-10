@@ -103,6 +103,14 @@ def _int(v, default: int) -> int:
         return default
 
 
+register_defaults(
+    "hooks",
+    {
+        "on": True,  # (0.10.3) your own commands when the AI uses a tool or a request ends (core/hooks.py)
+        "list": [],  # [{"when": "before_tool" | "after_tool" | "job_end", "match": "edit_note|write_*", "run": [...]}]
+    },
+)
+
 LONG = 7000  # longer answers are also sent as a document
 PLAN_S = 20  # a request expected to take longer than this gets the plan line first
 PLAN_SAMPLES = 3  # past requests on that AI and effort needed before guessing
@@ -1219,7 +1227,15 @@ class Jobs:
             seconds=round(result.seconds),
             **({"fallback": True} if fell else {}),
         )
-        self._after(self.get(jid), result, used)
+        done_job = self.get(jid)
+        from kurooto.core import hooks  # (0.10.3, hooks.on) your job_end hooks, on a thread of their own
+
+        if hooks.on(self.app) and hooks.hooks(self.app, "job_end"):
+            threading.Thread(
+                target=hooks.job_end, args=(self.app, done_job, ok, used.id if used else None, result.model,
+                                            round(result.seconds, 1)), daemon=True,
+            ).start()  # fmt: skip
+        self._after(done_job, result, used)
 
     def _after(self, job: Job, result: Result, used=None, tell: bool = True) -> None:
         """A finished job: the answer to you (unless it's quiet), then its follow-up (then_action)."""

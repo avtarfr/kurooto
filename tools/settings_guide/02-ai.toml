@@ -218,6 +218,17 @@ what = "The prompt goes as given (no chat history, no instant requests) to the A
 when = "Turn it off to keep scripts from asking your AI."
 cost = "Each one is a request to the AI it names."
 
+[s."hooks.on"]
+tip = "Your own commands when the AI uses a tool or a request ends (hooks.list), as Claude Code's hooks are."
+when = "Turn it off to stop every hook at once (the list stays)."
+
+[s."hooks.list"]
+tip = "Hooks: [{\"when\": \"before_tool\" | \"after_tool\" | \"job_end\", \"match\": \"edit_note|write_*\", \"run\": [\"cmd\", ...]}]."
+what = "Each gets one JSON object on standard input: before_tool {tool, args, job}, after_tool the same plus result, job_end {job, title, ok, brain, model, seconds, answer}. A before_tool hook that exits 2 stops the tool, and what it printed is what the AI reads instead. match: tool names (or, for job_end, AI ids), | between choices, * and ? as wildcards. Each has 10 seconds; one that fails is logged and never blocks."
+when = "Run your formatter after the AI edits a note, refuse writes you don't want, log every request to a file."
+cost = "Your commands run on this computer, as you; nothing leaves unless they send it."
+needs = "`hooks.on`."
+
 [s."jobs.receipt"]
 tip = "One quiet line under each answer: which AI, effort, time, limit used and what it did."
 when = "Turn it off if you don't care which AI answered. Nothing else changes; the AI jobs page keeps the same record."

@@ -556,6 +556,11 @@ steps).
 **Deep research** (0.10.0): `/deep <question>`. *Leaves:* the question, to agy or Claude Code, which search the web.
 *Undo:* `chat.deep` = `false` (`chat.deep_note` = `false` keeps no note); delete the inbox note.
 
+**Hooks** (0.10.3, `hooks.on`; `hooks.list` empty). `[{"when": "before_tool"|"after_tool"|"job_end", "match":
+"edit_note|write_*", "run": ["cmd", ...]}]`: each gets the details as JSON on standard input; a before_tool hook that
+exits 2 stops the tool and its output is the result the AI reads. 10 s each; failures never block. *Undo:* empty the
+list, or `hooks.on` = `false`.
+
 **Kurooto as a worker for scripts** (0.10.3, `jobs.scripts`, on). `kurooto ask --json [--brain B] [--model M]
 [--effort E] [--no-tools] [--project P] [--file F|-] "prompt"`: one quiet AI request as given; prints the answer, or
 one JSON object (`ok`, `job`, `answer`, `brain`, `model`, `effort`, `seconds`, `verdict`); exit 0/1/2. Local API: `POST

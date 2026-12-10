@@ -284,6 +284,21 @@ tool lists are kept, and a server's program starts the first time one of its too
 unused). What goes to a server: only the arguments its tools are called with. A program here may go online by itself
 (counted as handed to it in `/egress`). Turn it all off with `mcp.on`.
 
+## Hooks: your commands around the AI (0.10.3)
+
+`hooks.list` (Settings → AI) runs your own commands when the AI uses a tool or a request ends, as Claude Code's hooks do:
+
+```json
+[{"when": "after_tool", "match": "edit_note|write_note", "run": ["~/bin/format-notes"]},
+ {"when": "before_tool", "match": "fetch_url", "run": ["~/bin/only-these-sites"]},
+ {"when": "job_end", "run": ["~/bin/log-request"]}]
+```
+
+Each command gets one JSON object on its standard input: `before_tool` `{tool, args, job}`, `after_tool` the same plus
+`result`, `job_end` `{job, title, ok, brain, model, seconds, answer}`. A `before_tool` hook that **exits 2** stops the
+tool, and what it printed is what the AI reads instead, so it can say why. Each has 10 seconds; one that fails is noted
+and never holds the AI up. Only you add hooks; `hooks.on` turns them all off.
+
 ## AI requests and the queue (/jobs)
 
 Requests that may take minutes run in the background; Kurooto replies "On it." and the answer comes back as a reply to
