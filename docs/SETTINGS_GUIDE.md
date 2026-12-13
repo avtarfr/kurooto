@@ -175,6 +175,9 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `brain.classify` | `"rules"` | Who decides how hard a request is (and so how much effort it gets). ([guide](wiki/user/settings-guide.md#brainclassify)) |
 | `brain.claude.ask_permission` | `true` | When Claude Code wants to do something its run isn't allowed to, it asks you (Allow / Allow for this run / Deny). ([guide](wiki/user/settings-guide.md#brainclaudeaskpermission)) |
 | `brain.claude.ask_wait_min` | `10` | How long a Claude Code run waits for your Allow or Deny before taking no answer as Deny. ([guide](wiki/user/settings-guide.md#brainclaudeaskwaitmin)) |
+| `brain.claude.efforts_extra` | `true` | Offer Claude Code's two levels above high, `xhigh` and `max`, in the effort pickers. ([guide](wiki/user/settings-guide.md#brainclaudeeffortsextra)) |
+| `brain.claude.offer` | `["haiku", "sonnet", "opus"]` | The Claude models the chat pickers list for Claude Code, so Opus is one tap away. ([guide](wiki/user/settings-guide.md#brainclaudeoffer)) |
+| `brain.claude.opus_step_down` | `false` | When Opus's limit is reached, answer the same request with Sonnet instead of failing or switching AI. ([guide](wiki/user/settings-guide.md#brainclaudeopusstepdown)) |
 | `brain.claude.session` | `true` | Keep Claude Code running between turns of a conversation, so each message doesn't start it again. ([guide](wiki/user/settings-guide.md#brainclaudesession)) |
 | `brain.claude.session_idle_min` | `10` | Minutes a kept Claude Code waits for your next message before it closes. ([guide](wiki/user/settings-guide.md#brainclaudesessionidlemin)) |
 | `brain.claude_accounts` | `{}` | Your extra Claude accounts, each its own AI you can pick (`claude:<name>`). ([guide](wiki/user/settings-guide.md#brainclaudeaccounts)) |

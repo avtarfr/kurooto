@@ -229,6 +229,27 @@ CLI's code, not guessed.
 
 Timeouts per level: `brain.timeout_min`.
 
+### Claude Code's xhigh and max (0.10.4)
+
+`providers/base.py:DEEP = ("xhigh", "max")`, `Brain.efforts` (Claude Code: `EFFORTS + DEEP`), `Task.deep`. Kurooto's own
+level stays low/medium/high everywhere (quota pools, `brain.timeout_min`, plan estimates, the effort picker's
+classifier): `Jobs.submit` turns `effort="max"` into `effort="high"` plus the `deep` column (migration in `Jobs.__init__`,
+next to `model_req`); a typed `high:` prefix wins and drops it. `Jobs._run` puts it on `Task.deep`; only
+`ClaudeCode.args` reads it: `--effort <deep>` when `brain.claude.efforts_extra` isn't false and the model isn't Haiku
+(otherwise the task's effort), `--model` = `task.model` else `brain.models.claude[effort]`, so Sonnet at max by default.
+The receipt and the `effort` column show `shown` (the deep level) only when Claude Code ran it and did not step down.
+A different `--effort` is a different command, so a chat's kept Claude Code (`brain.claude.session`) restarts when it
+changes. `calls/sessions.py:set_brain` accepts xhigh/max only for a `claude*` AI (the chat's, or `brain.main`);
+`web/chat_api.py:_efforts` lists `Brain.efforts` per AI and `_models` adds `brain.claude.offer` for Claude.
+
+`@opus` / `@sonnet` / `@haiku` (`modules/chat.py:MODEL_MENTIONS`) set `Incoming.model` and pick `claude`; `Chat.ask`
+prefers it to the chat's own model for that message.
+
+`brain.claude.opus_step_down`: `ClaudeCode.run` wraps `_run`. When Opus was asked for and the result is `RATE_LIMITED`,
+it runs `_run(replace(task, model="sonnet", deep=""))` once and, if that answered, returns it with
+`usage["stepped_down_from"] = "opus"`. The first attempt isn't metered (`_run(meter=False)`), so Opus's limit never marks
+the Claude pool (`core/quota.py`) as used up for Sonnet; if nothing answered it's metered as before.
+
 ## Fallback order for one job
 
 **A refused run is tried once more (0.7.3).** When a brain's run ends DENIED (agy tried a command unattended runs

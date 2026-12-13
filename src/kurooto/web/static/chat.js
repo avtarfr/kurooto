@@ -456,7 +456,7 @@
     const projs = (S.list.projects || []);
     const pj = own && projs.length ? `<select class="pj" data-proj="1" aria-label="This chat's project" title="Which project this chat works in">${["", ...projs.map((p) => p.slug)].map((v) => `<option value="${esc(v)}"${(s.project || "") === v ? " selected" : ""}>${v ? esc((projs.find((p) => p.slug === v) || {}).title) : "No project"}</option>`).join("")}</select>` : "";
     const brains = S.list.brains || [];
-    const bp = own && brains.length ? `<select class="br" data-brain="1" aria-label="Which AI answers in this chat" title="Which AI answers here (or start a message with @claude, @gemini ...)">${["", ...brains.map((b) => b.id)].map((v) => `<option value="${esc(v)}"${(s.brain || "") === v ? " selected" : ""}>${v ? esc((brains.find((b) => b.id === v) || {}).label) : "Your main AI"}</option>`).join("")}</select><select class="br" data-effort="1" aria-label="How hard it thinks" title="How hard it thinks">${["", "low", "medium", "high"].map((v) => `<option value="${v}"${(s.effort || "") === v ? " selected" : ""}>${v ? `Effort: ${v}` : "Effort: auto"}</option>`).join("")}</select>${modelPick(s, brains)}` : "";
+    const bp = own && brains.length ? `<select class="br" data-brain="1" aria-label="Which AI answers in this chat" title="Which AI answers here (or start a message with @claude, @gemini ...)">${["", ...brains.map((b) => b.id)].map((v) => `<option value="${esc(v)}"${(s.brain || "") === v ? " selected" : ""}>${v ? esc((brains.find((b) => b.id === v) || {}).label) : "Your main AI"}</option>`).join("")}</select><select class="br" data-effort="1" aria-label="How hard it thinks" title="How hard it thinks">${["", ...effortsOf(s, brains)].map((v) => `<option value="${v}"${(s.effort || "") === v ? " selected" : ""}>${v ? `Effort: ${v}` : "Effort: auto"}</option>`).join("")}</select>${modelPick(s, brains)}` : "";
     const tl = S.list.tools || {};
     const job = S.jobs[S.sid], busy = (S.list.working || []).includes(S.sid);
     // (0.10.1) the header: the chat's name and project; everything else in one menu
@@ -543,6 +543,12 @@
       <p class="artb"><button data-artv="-1"${a.i ? "" : " disabled"}>‹ earlier</button><button data-artv="1"${a.i < a.list.length - 1 ? "" : " disabled"}>later ›</button>${canSee && a.view !== "preview" ? '<button data-artview="preview">preview</button>' : ""}${a.view !== "code" ? '<button data-artview="code">code</button>' : ""}${a.view !== "edit" ? '<button data-artview="edit">edit</button>' : ""}<button data-artcopy="1">copy</button><a href="${esc(href)}" download="${esc(name)}">download</a><button data-artsave="1" title="Keep it in your files">save</button>${a.lang === "latex" || a.lang === "tex" ? '<button data-artpdf="1" title="Compile it and open the PDF">PDF</button>' : ""}</p>${body}</div>`;
   }
   // (0.10.1) the chat's model of its AI: the ones that AI is set up with, the one in use, or another typed in
+  // (0.10.4) the levels the chat's AI offers (Claude Code: xhigh and max too; the main AI when the chat has none)
+  function effortsOf(s, brains) {
+    const b = brains.find((x) => x.id === (s.brain || "")) || brains.find((x) => x.main);
+    const got = (b && b.efforts) || ["low", "medium", "high"];
+    return s.effort && !got.includes(s.effort) ? [...got, s.effort] : got;
+  }
   function modelPick(s, brains) {
     const b = brains.find((x) => x.id === (s.brain || "")); if (!b) return "";
     const list = [...new Set([...(b.models || []), ...(s.model ? [s.model] : [])])];

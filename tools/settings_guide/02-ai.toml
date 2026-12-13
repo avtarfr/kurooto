@@ -115,6 +115,30 @@ when = "Longer keeps it for slow conversations; shorter frees its memory sooner.
 cost = "Nothing is sent; a waiting program uses memory."
 needs = "`brain.claude.session`."
 
+[s."brain.claude.offer"]
+tip = "The Claude models the chat pickers list for Claude Code, so Opus is one tap away."
+what = "A list of model names Claude Code takes (`haiku`, `sonnet`, `opus`, or a full model id). They only fill the pickers (the dashboard's chat header, the phone's AI sheet); nothing changes until you pick one. Your AI still defaults to Haiku for quick requests and Sonnet for the rest."
+values = "A list, `[\"haiku\", \"sonnet\", \"opus\"]` by default."
+when = "Take Opus out if you never want it offered; add a model id to have it listed. You can also type any model name in a chat. `@opus`, `@sonnet` or `@haiku` at the start of a message sends that one message to Claude Code with that model."
+cost = "Opus uses more of your Claude plan's limit than Sonnet, and it has its own weekly limit."
+needs = "Claude Code as one of your AIs."
+
+[s."brain.claude.efforts_extra"]
+tip = "Offer Claude Code's two levels above high, `xhigh` and `max`, in the effort pickers."
+what = "Kurooto never picks them itself: only a chat you set to one runs at it, and its answers say which. They count as high for limits and waits. Off: the pickers show low, medium and high only, and a chat set to xhigh or max runs at high."
+values = "`true` (default) or `false`."
+when = "Turn it off if you'd rather Claude Code never thinks at its slowest, most limit-hungry levels."
+cost = "Much more of your Claude plan's limit per request than high; nothing else is sent."
+needs = "Claude Code as one of your AIs."
+
+[s."brain.claude.opus_step_down"]
+tip = "When Opus's limit is reached, answer the same request with Sonnet instead of failing or switching AI."
+what = "Claude Code keeps a limit for Opus that Sonnet doesn't share. With this on, a request that hit it is run once more on Sonnet, and the Opus attempt isn't counted as using up Claude's limit. The answer's receipt names Sonnet. Off: it's treated as any limit (another AI answers, if you set one)."
+values = "`true` or `false` (default)."
+when = "Turn it on if you pick Opus often and would rather have a Sonnet answer than none."
+cost = "A second request to Claude Code, only after the first hit its limit."
+needs = "Claude Code, and Opus picked for the chat, the message or the effort."
+
 [s."quota.on"]
 tip = "Keep part of each AI's free limit for what you're waiting on, so background work never uses it all."
 what = "Background work (digests, nightly reading) waits once a day's count reaches `quota.background_pct` of a known limit. Your own requests never wait."
@@ -372,7 +396,7 @@ cost = "One line more in each request to the AI you picked."
 
 [s."chat.pick_brain"]
 tip = "Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local."
-what = "On the dashboard's Chat page, a chat of your own gets two lists at the top: which AI answers in it (the ones set up on this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (Telegram, the phone app, the dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only. (0.10.1) With an AI picked, a third list picks its model (the ones that AI is set up with, or another typed in)."
+what = "On the dashboard's Chat page, a chat of your own gets two lists at the top: which AI answers in it (the ones set up on this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (Telegram, the phone app, the dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only. (0.10.1) With an AI picked, a third list picks its model (the ones that AI is set up with, or another typed in). (0.10.4) @opus, @sonnet and @haiku send the message to Claude Code with that model; Claude Code's effort list adds xhigh and max."
 when = "Turn it off to have every message go to your main AI."
 cost = "Nothing new: the message goes to the AI you named instead of your main one."
 

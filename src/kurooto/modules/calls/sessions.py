@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 
 from kurooto.core.lock import Lock
 from kurooto.core.state import jload, jsave
+from kurooto.providers.base import DEEP
 
 if TYPE_CHECKING:
     from kurooto.modules.calls import Calls
@@ -327,8 +328,12 @@ class Sessions:
         brain, effort = str(brain or "").strip(), str(effort or "").strip().lower()
         if brain and brain not in providers.choices(self.app):
             return False, f"There's no AI {brain} to pick."
-        if effort not in EFFORTS:
-            return False, "How hard it thinks: low, medium, high, or empty to let it decide."
+        deep = effort in DEEP and self.app.settings.get("brain.claude.efforts_extra") is not False
+        if deep:  # (0.10.4) xhigh and max are Claude Code's: its chat, or your main AI when that's it
+            whose = brain or str(self.app.settings.get("brain.main") or "")
+            deep = whose.split(":")[0] == "claude"
+        if effort not in EFFORTS and not deep:
+            return False, "How hard it thinks: low, medium, high (Claude Code: xhigh, max), or empty to let it decide."
         model = str(model or "").strip()
         if model and (not brain or not MODEL.fullmatch(model)):  # (0.10.1) a model belongs to an AI you picked
             return False, "Pick the AI first; a model's name is letters, digits and . : / _ - only."

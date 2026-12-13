@@ -23,6 +23,7 @@ class Verdict(StrEnum):
 
 
 EFFORTS = ("low", "medium", "high")
+DEEP = ("xhigh", "max")  # (0.10.4) Claude Code's two levels above high: asked for by name, never picked automatically
 TEXT_ONLY = "Answer with text only. Don't use any tools: don't read, write or run anything."
 
 
@@ -53,6 +54,9 @@ class Task:
     # (0.10.1) the model to run with instead of the one its effort picks (a chat's model, core/jobs.py model_req); ""
     # is the effort's own. Each brain passes it as its model id.
     model: str = ""
+    # (0.10.4) "xhigh" or "max": a chat's choice of Claude Code's own levels above high. `effort` is then "high" (what
+    # the limits, timeouts and estimates count by); only Claude Code reads this, and passes it as its --effort.
+    deep: str = ""
     # (0.8.17) the conversation this request is a turn of ("main", a phone app chat's id): a brain that keeps a program
     # running per conversation (Claude Code, brain.claude.session) sends it there; "" is a request on its own
     session: str = ""
@@ -106,6 +110,7 @@ def short_model(model: str | None, effort: str = "") -> str:
 class Brain:
     id = ""
     label = ""
+    efforts: tuple[str, ...] = EFFORTS  # the levels a chat may ask this AI for (Claude Code adds DEEP)
     kind = "api"  # api: quick to call; cli: a program with a slow start, one job at a time
     meter: Callable | None = None  # (model, Result or None for an answer) after each request: core/quota.py counts
 

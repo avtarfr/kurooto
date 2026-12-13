@@ -38,6 +38,7 @@ class Incoming:
     speaker_by: str = ""  # what decided it: "voice" (a face part may add "face"; "addon": an add-on's guest chat)
     # (0.8.17) a spoken turn's routing times: App.handle marks each step (monotonic seconds) for /voice's timing
     timing: dict | None = None
+    model: str = ""  # (0.10.4) "opus" for "@opus ..." (modules/chat.py): the model of Claude Code for this message
 
     def mark(self, step: str) -> None:
         if self.timing is not None:

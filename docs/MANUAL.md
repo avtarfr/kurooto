@@ -637,6 +637,8 @@ it). *Undo:* `dashboard.chat_prompts` = `false`; `dashboard.chat_artifacts` = `f
 **Pick the AI per chat or per message** (0.10.0): on the dashboard's Chat page a chat of your own picks its AI and
 effort at the top; anywhere, start a message with @claude, @gemini, @agy or @local to send that message to that AI.
 *Leaves:* the message, to the AI you named instead of your main one. *Undo:* `chat.pick_brain` = `false`.
+
+**Opus, xhigh and max for Claude Code (0.10.4).** Default unchanged (Haiku for low, Sonnet for the rest). A chat set to Claude Code lists `opus` among its models and `xhigh` and `max` among its efforts; `@opus`, `@sonnet`, `@haiku` at a message's start sends that one message to Claude Code with that model. Opus is never picked automatically. *Leaves:* the request, to Anthropic through Claude Code as before; xhigh and max use far more of the plan's limit. *Undo:* set the chat's model and effort back to Default / Auto; `brain.claude.offer` to `["haiku","sonnet"]` removes Opus from the pickers; `brain.claude.efforts_extra` = `false` removes xhigh and max (a chat set to one runs at high); `brain.claude.opus_step_down` (off) retries a limited Opus request on Sonnet.
 **Formatted answers on the Chat page** (0.10.0): headings, lists, tables, code blocks with Copy and LaTeX maths
 typeset locally. *Leaves:* nothing. *Undo:* `dashboard.chat_markdown` = `false` (plain text as before).
 **Files from the dashboard** (0.9.0): on the dashboard's Chat page, paste a picture (Ctrl+V), drop files or pick

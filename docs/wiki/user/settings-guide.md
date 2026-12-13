@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 68 settings
+- [Your AI](#your-ai): 71 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -366,6 +366,48 @@ Minutes a kept Claude Code waits for your next message before it closes.
 - **When to change it:** Longer keeps it for slow conversations; shorter frees its memory sooner.
 - **Costs and what leaves this computer:** Nothing is sent; a waiting program uses memory.
 - **Depends on:** `brain.claude.session`.
+
+### `brain.claude.offer`
+
+The Claude models the chat pickers list for Claude Code, so Opus is one tap away.
+
+A list of model names Claude Code takes (`haiku`, `sonnet`, `opus`, or a full model id). They only fill the pickers (the
+dashboard's chat header, the phone's AI sheet); nothing changes until you pick one. Your AI still defaults to Haiku for
+quick requests and Sonnet for the rest.
+
+- **Values:** A list, `["haiku", "sonnet", "opus"]` by default. **Default:** `["haiku", "sonnet", "opus"]`.
+- **When to change it:** Take Opus out if you never want it offered; add a model id to have it listed. You can also type
+  any model name in a chat. `@opus`, `@sonnet` or `@haiku` at the start of a message sends that one message to Claude
+  Code with that model.
+- **Costs and what leaves this computer:** Opus uses more of your Claude plan's limit than Sonnet, and it has its own
+  weekly limit.
+- **Depends on:** Claude Code as one of your AIs.
+
+### `brain.claude.efforts_extra`
+
+Offer Claude Code's two levels above high, `xhigh` and `max`, in the effort pickers.
+
+Kurooto never picks them itself: only a chat you set to one runs at it, and its answers say which. They count as high
+for limits and waits. Off: the pickers show low, medium and high only, and a chat set to xhigh or max runs at high.
+
+- **Values:** `true` (default) or `false`. **Default:** on.
+- **When to change it:** Turn it off if you'd rather Claude Code never thinks at its slowest, most limit-hungry levels.
+- **Costs and what leaves this computer:** Much more of your Claude plan's limit per request than high; nothing else is
+  sent.
+- **Depends on:** Claude Code as one of your AIs.
+
+### `brain.claude.opus_step_down`
+
+When Opus's limit is reached, answer the same request with Sonnet instead of failing or switching AI.
+
+Claude Code keeps a limit for Opus that Sonnet doesn't share. With this on, a request that hit it is run once more on
+Sonnet, and the Opus attempt isn't counted as using up Claude's limit. The answer's receipt names Sonnet. Off: it's
+treated as any limit (another AI answers, if you set one).
+
+- **Values:** `true` or `false` (default). **Default:** off.
+- **When to change it:** Turn it on if you pick Opus often and would rather have a Sonnet answer than none.
+- **Costs and what leaves this computer:** A second request to Claude Code, only after the first hit its limit.
+- **Depends on:** Claude Code, and Opus picked for the chat, the message or the effort.
 
 ### `quota.on`
 
@@ -834,7 +876,8 @@ this computer, your main AI first) and its effort (low, medium, high, or auto). 
 dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra
 Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays
 in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only. (0.10.1) With an AI
-picked, a third list picks its model (the ones that AI is set up with, or another typed in).
+picked, a third list picks its model (the ones that AI is set up with, or another typed in). (0.10.4) @opus, @sonnet and
+@haiku send the message to Claude Code with that model; Claude Code's effort list adds xhigh and max.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have every message go to your main AI.

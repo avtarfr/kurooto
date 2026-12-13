@@ -54,6 +54,7 @@ register_defaults(
 # people type -> the brain ids Kurooto offers (providers.choices: an extra Claude account by its own id too)
 MENTIONS = {"claude": "claude", "cc": "claude", "gemini": "gemini", "agy": "agy", "antigravity": "agy",
             "ollama": "ollama", "local": "ollama", "custom": "custom"}  # fmt: skip
+MODEL_MENTIONS = ("opus", "sonnet", "haiku")  # (0.10.4) "@opus ...": Claude Code, with that model, for this message
 MENTION = re.compile(r"^@([a-z][\w-]{0,30})\b[:,]?\s*", re.I)
 
 SHARED_S = 2 * 3600  # files shared from the phone this recently are mentioned to the AI when you talk of a file
@@ -236,9 +237,11 @@ class Chat(Module):
         if m:
             name = m.group(1).lower()
             offered = providers.choices(self.app)
-            bid = MENTIONS.get(name) or (name if name in offered else "")
+            model = name if name in MODEL_MENTIONS else ""
+            bid = MENTIONS.get(name) or ("claude" if model else "") or (name if name in offered else "")
             if bid and bid in offered:
                 msg.text = msg.text[m.end() :]
+                msg.model = model
                 return bid, "auto"
         if sid:
             calls = self.app.modules.get("calls")
@@ -371,7 +374,7 @@ class Chat(Module):
                 jsave(self._tg_file(), {"sid": scoped, "at": time.time()})
                 msg.session = sid0 = scoped
         brain, effort = self.pick(msg, "" if sid0 == MAIN else sid0)
-        model = self.model_of("" if sid0 == MAIN else sid0, brain)
+        model = msg.model or self.model_of("" if sid0 == MAIN else sid0, brain)
         text = msg.text.strip()
         sid = str(getattr(msg, "session", "") or "")
         sid = "" if sid == MAIN else sid  # a phone app chat of its own, or "" (Telegram, main: as before)

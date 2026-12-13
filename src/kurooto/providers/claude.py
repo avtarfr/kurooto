@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kurooto.core import egress, proc
-from kurooto.providers.base import AUTH_FAIL, RATE_LIMIT, Brain, Result, Task, Verdict
+from kurooto.providers.base import AUTH_FAIL, DEEP, EFFORTS, RATE_LIMIT, Brain, Result, Task, Verdict
 
 if TYPE_CHECKING:
     from kurooto.app import App
@@ -610,6 +610,7 @@ class ClaudeCode(Brain):
     label = "Claude Code"  # the brain's name everywhere; "Advanced" is only the setup page's grouping (web/api.py)
     kind = "cli"
     grace_s = 120
+    efforts = (*EFFORTS, *DEEP)  # (0.10.4) Claude Code takes xhigh and max too
 
     def __init__(
         self,
@@ -691,13 +692,22 @@ class ClaudeCode(Brain):
             c = tmp / "context.md"
             c.write_text(task.context, encoding="utf-8")
             args += ["--append-system-prompt-file", str(c)]
-        if task.effort in ("low", "medium", "high"):
-            args += ["--effort", task.effort]
-        if task.model:  # (0.10.1) a chat's model
-            args += ["--model", task.model]
-        elif self.models.get(task.effort):
-            args += ["--model", self.models[task.effort]]
+        model = task.model or self.models.get(task.effort) or ""  # (0.10.1) a chat's model, else its effort's
+        deep = task.deep if task.deep in DEEP and self._setting("efforts_extra", True) else ""
+        if deep and "haiku" in model.lower():
+            deep = ""  # Haiku has no levels above high: it runs at the effort Kurooto counted it by
+        if deep or task.effort in EFFORTS:
+            args += ["--effort", deep or task.effort]
+        if model:
+            args += ["--model", model]
         return args
+
+    def _setting(self, key: str, default):
+        """(0.10.4) brain.claude.<key>, or `default` when there's no app (a test) or it isn't set."""
+        if self.app is None:
+            return default
+        got = self.app.settings.get(f"brain.claude.{key}")
+        return default if got is None else got
 
     def _asks(self) -> bool:
         """(0.10.1, brain.claude.ask_permission) Does a run ask you (core/permit.py) for what it may not do?"""
@@ -806,6 +816,21 @@ class ClaudeCode(Brain):
         return r, secs
 
     def run(self, task: Task) -> Result:
+        asked = (task.model or self.models.get(task.effort) or "").lower()
+        if "opus" not in asked or not self._setting("opus_step_down", False):
+            return self._run(task)
+        # (0.10.4, brain.claude.opus_step_down) Opus's limit isn't Sonnet's: the same request once more on Sonnet, and
+        # the Opus run isn't counted as using up the limit Sonnet shares (core/quota.py) unless nothing answered
+        result = self._run(task, meter=False)
+        if result.verdict == Verdict.RATE_LIMITED and not (task.stop is not None and task.stop.is_set()):
+            again = self._run(replace(task, model="sonnet", deep=""))
+            if again.ok:
+                again.usage = {**(again.usage or {}), "stepped_down_from": "opus"}
+                return again
+        self.metered(None, result)
+        return result
+
+    def _run(self, task: Task, meter: bool = True) -> Result:
         if not self.exe:
             return Result(Verdict.ERROR, detail="Claude Code isn't installed")
         minutes = max(1, task.timeout_s // 60)
@@ -819,7 +844,8 @@ class ClaudeCode(Brain):
             r, secs = got
             result = self.verdict(r, secs, minutes)
             result.model = result.model or self.models.get(task.effort) or ""
-            self.metered(None, result)
+            if meter:
+                self.metered(None, result)
             return result
         with tempfile.TemporaryDirectory() as tmp:
             args = self.args(task, Path(tmp))
@@ -847,7 +873,8 @@ class ClaudeCode(Brain):
             secs = time.monotonic() - t0
         result = self.verdict(r, secs, minutes)
         result.model = result.model or self.models.get(task.effort) or ""  # what it said it used, else what was asked
-        self.metered(None, result)  # counted against its own limit (core/quota.py)
+        if meter:
+            self.metered(None, result)  # counted against its own limit (core/quota.py)
         return result
 
     def verdict(self, r, secs: float, minutes: int) -> Result:

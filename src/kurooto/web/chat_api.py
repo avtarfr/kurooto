@@ -368,10 +368,24 @@ def _models(brain) -> list[str]:
         if isinstance(levels, dict)
         else list((getattr(brain, "models", None) or {}).values())
     )
+    if str(getattr(brain, "id", "")).split(":")[0] == "claude":  # (0.10.4, brain.claude.offer) Opus and the others
+        offer = brain.app.settings.get("brain.claude.offer") if getattr(brain, "app", None) is not None else None
+        picks = [*picks, *(offer if isinstance(offer, list) else [])]
     for m in picks:
         if isinstance(m, str) and m and m not in seen:
             seen.append(m)
     return seen[:12]
+
+
+def _efforts(brain, app: App) -> list[str]:
+    """(0.10.4) The levels this AI offers a chat: low, medium, high; Claude Code's xhigh and max too, unless
+    brain.claude.efforts_extra is off."""
+    from kurooto.providers.base import DEEP
+
+    got = list(getattr(brain, "efforts", ("low", "medium", "high")))
+    if app.settings.get("brain.claude.efforts_extra") is False:
+        got = [e for e in got if e not in DEEP]
+    return got
 
 
 def _brains(app: App) -> list[dict]:
@@ -389,7 +403,8 @@ def _brains(app: App) -> list[dict]:
         except Exception:
             ok = False
         if ok:
-            out.append({"id": bid, "label": label, "main": bid == main, "models": _models(b)})
+            row = {"id": bid, "label": label, "main": bid == main, "models": _models(b), "efforts": _efforts(b, app)}
+            out.append(row)
     return sorted(out, key=lambda r: not r["main"])
 
 

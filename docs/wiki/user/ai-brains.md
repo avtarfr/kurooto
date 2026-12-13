@@ -176,6 +176,25 @@ time.
   is never treated as a quick lookup.
 - **Time limits:** a request is stopped after `brain.timeout_min` minutes: 10 for low, 15 for medium, 30 for high.
 
+### Opus, and Claude Code's higher levels (0.10.4)
+
+Claude Code's own models stay as they were: Haiku for low, Sonnet for medium and high. **Opus is a choice, never
+automatic.** Three ways to ask for it:
+
+- **A chat:** on the dashboard's Chat page, pick Claude Code for the chat, then its model (`opus`, `sonnet`, `haiku`
+  are listed; any other name can be typed). The effort picker for Claude Code also offers **xhigh** and **max**, the
+  two levels above high. They're for a chat you set to them on purpose: Kurooto never picks them itself, counts them as
+  high for limits and waiting times, and the run receipt names the level.
+- **One message:** start it with `@opus`, `@sonnet` or `@haiku` (Claude Code, that model, this message only).
+- **Settings:** `brain.models` `{"claude": {"high": "opus"}}` makes every high request Opus (not recommended: Opus has
+  its own weekly limit).
+
+Switches: `brain.claude.offer` (which models the pickers list), `brain.claude.efforts_extra` (xhigh and max in the
+pickers; off, a chat set to one runs at high), `brain.claude.opus_step_down` (off by default: when Opus's limit is
+reached, the same request is run once more on Sonnet, and the receipt says Sonnet answered). Haiku has no levels above
+high, so it runs at high. The phone app's effort sheet still shows low, medium and high; a chat you set to max on the
+dashboard keeps it.
+
 ## Free limits and the reserve
 
 Free AI has a daily limit, and Google doesn't say how much is left. Kurooto counts requests itself and keeps the end of
@@ -449,6 +468,9 @@ Dashboard → Settings → AI model (and quota, jobs, you):
 | `brain.classify` | `rules` | who judges how hard a request is: `rules`, `main` or `ollama` |
 | `brain.models` | `{}` | models per AI and effort, e.g. `{"custom": {"low": "...", "medium": "...", "high": "..."}}`, `{"claude": {"high": "opus"}}` |
 | `brain.base_urls` | `{}` | override a preset's address |
+| `brain.claude.offer` | `["haiku","sonnet","opus"]` | the Claude models the chat pickers list |
+| `brain.claude.efforts_extra` | `true` | xhigh and max in Claude Code's effort picker (off: they run at high) |
+| `brain.claude.opus_step_down` | `false` | when Opus's limit is reached, run the request once more on Sonnet |
 | `brain.timeout_min.low` / `.medium` / `.high` | `10` / `15` / `30` | minutes a request may run |
 | `brain.agy.io_mode` | `pipe` | how Kurooto talks to agy (leave it unless agy gives no output) |
 | `jobs.stuck_min` | `10` | minutes without progress before a request is stopped (Settings → AI jobs) |

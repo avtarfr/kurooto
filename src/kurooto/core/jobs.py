@@ -57,7 +57,7 @@ from kurooto.core.tools import run_tool, tools_for
 from kurooto.mind import records
 from kurooto.providers import effort as effort_mod
 from kurooto.providers.agy import Agy
-from kurooto.providers.base import Result, Task, Verdict, short_model
+from kurooto.providers.base import DEEP, Result, Task, Verdict, short_model
 from kurooto.providers.context import guest_context, headless_context
 
 if TYPE_CHECKING:
@@ -313,6 +313,7 @@ class Jobs:
             ("yield_until", "real"),
             ("project", "text"),
             ("model_req", "text"),
+            ("deep", "text"),
             ("bump", "integer default 0"),
         ):
             if col not in have:  # the lane; the agent program running it; the last sign of life; a try's deadline;
@@ -372,12 +373,15 @@ class Jobs:
         if opts is not None and "jid" not in opts:  # (turn_options) the first request queued on this thread only
             brain = opts.get("brain") or brain
             text_only = text_only or bool(opts.get("text_only"))
-            if effort == "auto" and opts.get("effort") in ("low", "medium", "high"):
+            if effort == "auto" and opts.get("effort") in ("low", "medium", "high", *DEEP):
                 effort = opts["effort"]
             model = model or str(opts.get("model") or "") or None
             if then is None and opts.get("then"):  # (0.10.0) a follow-up for it, e.g. /deep's note (modules/chat.py)
                 then, then_payload = str(opts["then"]), opts.get("then_payload") or then_payload
         forced, prompt_clean = effort_mod.strip_forced(prompt)
+        deep = ""
+        if effort in DEEP:  # (0.10.4) Claude Code's own levels above high: counted as high, asked of it as itself
+            deep, effort = effort, "high"
         jid = "j" + uuid.uuid4().hex[:8]
         if opts is not None and "jid" not in opts:
             opts["jid"] = jid
@@ -417,6 +421,8 @@ class Jobs:
             )
             if model and brain and audience != "guest":  # (0.10.1) a model of the AI it's pinned to
                 self._db.execute("update jobs set model_req=? where id=?", (str(model)[:120], jid))
+            if deep and audience != "guest" and not forced:
+                self._db.execute("update jobs set deep=? where id=?", (deep, jid))
         self.app.events.emit("job_queued", job=jid, chars=len(prompt_clean), lane=lane)
         if self._wake is not None and self._loop is not None:
             self._loop.call_soon_threadsafe(self._wake.set)
@@ -966,7 +972,11 @@ class Jobs:
         chosen = providers.fallback.chosen(self.app)  # brain.fallback: one AI, or a list of them (yours, in order)
         fallbacks = [b for k in chosen if (b := providers.build(self.app, k)) is not None]
         fallback = fallbacks[0] if fallbacks else None
-        want, model_req = self._read("select brain_req, model_req from jobs where id=?", (jid,)) or (None, None)
+        want, model_req, deep = self._read("select brain_req, model_req, deep from jobs where id=?", (jid,)) or (
+            None,
+            None,
+            "",
+        )
         if want:  # pinned to an AI (a role in the concept graph): another AI program stands in if it can't
             pinned = providers.build(self.app, want)
             if pinned is not None:
@@ -1020,6 +1030,7 @@ class Jobs:
         task = Task(
             prompt=job.prompt,
             effort=level,
+            deep=deep or "",
             title=job.title,
             cwd=guest_folder(self.app) if guest else sc.work if sc is not None else self.app.workspace,
             scratch=sc.work if sc is not None else None,
@@ -1212,7 +1223,18 @@ class Jobs:
             result.detail = used.denied_help
         ok = result.ok
         took = time.time() - (job.started or time.time())
-        receipt = self._receipt(jid, used, level, took, result.model, fell) if used else None
+        shown = level  # (0.10.4) what the receipt and the jobs list say: xhigh or max when Claude Code ran at it
+        if (
+            deep
+            and used is not None
+            and used.id.split(":")[0] == "claude"
+            and result.model
+            and "haiku" not in result.model
+            and "stepped_down_from" not in (result.usage or {})
+            and s.get("brain.claude.efforts_extra") is not False
+        ):
+            shown = deep
+        receipt = self._receipt(jid, used, shown, took, result.model, fell) if used else None
         with self._lock:
             done = self._db.execute(
                 "update jobs set status=?, verdict=?, brain=?, effort=?, finished=?, seconds=?, result=?, detail=?, "
@@ -1221,7 +1243,7 @@ class Jobs:
                     "ok" if ok else "failed",
                     result.verdict.value,
                     used.id if used else None,
-                    level,
+                    shown,
                     time.time(),
                     round(result.seconds, 1),
                     result.text,

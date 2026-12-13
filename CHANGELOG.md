@@ -9,6 +9,12 @@
   arrived, the page redrew and dropped you at the oldest message. It now keeps the message you were looking at where it
   was, stays at the end while maths, diagrams and pictures load (until you scroll away), and opens a chat you switch to
   at its end. Jumping to a quoted message (it threw an error before) works again.
+- **Opus, and Claude Code's xhigh and max.** Claude Code's models are as before (Haiku for low, Sonnet for medium and
+  high); Opus is now a choice: it's in a chat's model list (`brain.claude.offer`), `@opus`, `@sonnet` and `@haiku` send
+  one message to Claude Code with that model, and a chat set to Claude Code can ask for effort `xhigh` or `max`
+  (`brain.claude.efforts_extra`; counted as high for limits and waits; Kurooto never picks them itself). New, off:
+  `brain.claude.opus_step_down` runs a request that hit Opus's limit once more on Sonnet. The phone app's effort sheet
+  isn't changed yet.
 - The roadmap no longer lists browser voice, the MCP hub and pictures as planned: 0.10.3 built them.
 
 ## 0.10.3 (2026-12-10)
