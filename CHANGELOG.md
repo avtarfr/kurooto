@@ -21,6 +21,14 @@
   position and opacity, pauses with the tab and stays still for reduced motion. The phone app has the palette and the
   drifting background too (Look → Void; its moving-background switch and "Remove animations" make it still); no
   specks there.
+- **`/loop <goal>`: keep going until it's done** (`jobs.loop`, off). A planner (Opus by default) makes a plan you
+  approve with Go, then a driver (Sonnet) works in rounds, each an ordinary request you can stop and `/rewind`, and a
+  checker (Opus) says after each whether the goal is reached; it stops at the budget (`jobs.loop_rounds`,
+  `jobs.loop_minutes`), a failure, a plan limit or your Stop, with a report and Continue. Roles are settings
+  (`jobs.loop_planner`, `_driver`, `_checker`).
+- **Claude Code's own subagents** (`brain.claude.subagents`, off): they run under the same permissions as the run
+  (checked against a real Claude Code), with a read-only researcher and reviewer for that run, their steps on the
+  request, and never inside a loop's rounds unless `jobs.loop_subagents`.
 - The roadmap no longer lists browser voice, the MCP hub and pictures as planned: 0.10.3 built them.
 
 ## 0.10.3 (2026-12-10)

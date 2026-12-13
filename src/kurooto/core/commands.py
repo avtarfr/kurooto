@@ -67,6 +67,11 @@ CORE: tuple[tuple[tuple[str, ...], str], ...] = (
         "a plan first: /plan <task> shows the steps with Go and Cancel, then does them in turn (Continue if stopped)",
     ),
     (
+        ("loop",),
+        "keep going until it's done: /loop <goal> shows a plan with Go, then works in rounds, each checked (Continue "
+        "if stopped); /loop edit <id> <steps>, /loop status",
+    ),
+    (
         ("rewind",),
         "wind back the files an AI request changed: /rewind lists them, /rewind <id> [<step>], /rewind undo <id>",
     ),
@@ -204,7 +209,7 @@ GROUPS: tuple[Group, ...] = (
         "Settings and upkeep",
         "your-computer",
         ("backups", "profile", "space", "local_models", "awake", "terminals", "terminal", "overlay"),
-        ("health", "fixme", "keep", "calm", "why", "helper", "installed", "run", "mcp", "rewind", "plan"),
+        ("health", "fixme", "keep", "calm", "why", "helper", "installed", "run", "mcp", "rewind", "plan", "loop"),
     ),
 )
 MORE = Group("more", "More", "index")  # a feature no group names (an add-on, a new one)

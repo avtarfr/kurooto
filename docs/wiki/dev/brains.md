@@ -405,6 +405,29 @@ test_buttons). Go submits `_prompt(plan)` with then `jobs.planned_end`; `tools_f
 plan's own requests (`plans.job_tools`); `ended` offers `pln:<id>:more` when steps are left. State:
 `<state>/plans/<id>.json`.
 
+### Loops (0.10.4, `core/loops.py`)
+
+`/loop` (App.handle → `loops.command`) is `plans.py`'s shape with a checker: `start` (planner role, text-only, then
+`jobs.loop_plan`) → `planned` (steps, `lop:<id>:go|edit|no`) → `go` (`_budget`: `cap` = rounds, `deadline` = minutes) →
+`_round` (driver role, then `jobs.loop_do`, the job id in `rounds_jobs`) → `did` (failure, limit or cancel: `_stop` with
+`lop:<id>:more`; else the checker, text-only, then `jobs.loop_check`) → `checked` (`verdict_of` reads `{"done",
+"missing","next"}` from the answer, even in a fence; unreadable: asked once more with `try: 1`, then `_stop`; done →
+report; else `_round` while `round < cap` and before `deadline`). `role(app, name)` parses `jobs.loop_<name>`
+(`<AI>[:<model>][@<effort>]`; xhigh/max only for Claude Code; an AI that isn't set up → "" = the main AI) into
+`Jobs.submit(brain=, model=, effort=)`. A cancelled loop's in-flight round does nothing when it ends (`state` is read
+first). State: `<state>/loops/<id>.json` (goal, steps, rounds with answer and check, `rounds_jobs`). The settings are
+flat (`jobs.loop_rounds`, not `jobs.loop.rounds`) because `jobs.loop` is the switch.
+
+**Subagents.** `brain.claude.subagents` → `Task.subagents` (`Jobs._subagents`: false in a loop round —
+`loops.in_round` — unless `jobs.loop_subagents`; never for guests or text-only requests) → `permissions()` adds
+`Agent` and `Task` to the allow list (the run's own `--settings`, so a subagent has the same rules: checked with a real
+Claude Code 2.1.310 run, where a subagent wrote inside an allowed folder and was refused outside it), `args()` adds
+`--agents <json>` (`claude.AGENTS`: read-only `researcher` and `reviewer`; `brain.claude.subagent_roles`) and reads the
+run as stream-json (`streaming(task)`), where `Lines(on_text, on_step)` turns a subagent's tool uses and the start of
+one into `Task.on_step(name, args)` → `Jobs.note_step` ("subagent: Read", "subagent started"); a subagent's words never
+join the answer. Kept sessions (`brain.claude.session`) take the same arguments but surface the steps the same way
+through `Session.turn`'s `on_line`.
+
 Checkpoints: `run_tool` wraps `tool.run` in `checkpoints.begin(app, job, name)` / `end` (a `contextvars` mark with the
 step number, `<state>/checkpoints/<job>/steps.json`); `write_note_file` calls `checkpoints.before_write(f)` first,
 which keeps the file (or "it didn't exist") once per step as `files/<step>-<hash>.json|.bin` (`FILE_MAX` 5 MB).

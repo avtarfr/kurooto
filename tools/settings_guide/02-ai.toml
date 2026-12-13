@@ -288,6 +288,68 @@ what = "The plan comes from one quiet text-only request (at most 8 steps). Nothi
 when = "Turn it off to hide /plan."
 cost = "One short request for the plan, then the run itself."
 
+[s."jobs.loop"]
+tip = "/loop <goal>: a plan you approve, then rounds of work, each checked, until it's done or the budget is used."
+what = "A planner makes a short plan (one quiet text-only request) and you see it with Go, Edit and Cancel; nothing runs before Go. Then a driver works in rounds, each an ordinary request you can stop (/jobs) and wind back (/rewind), and a checker, by default a different model, says in one text-only request whether the goal is reached and what is missing. Not done and budget left: another round with what's missing. Done, out of rounds or minutes, a failure, a plan limit or your Stop: a report of what was done and what's left, with Continue."
+values = "`false` (default) or `true`."
+when = "Turn it on for jobs that take several tries: getting notes to compile, a clean-up across many files."
+cost = "Each round and each check is a request to your AI, so a loop uses several times what one request does. Opus as planner and checker uses Claude's Opus limit."
+
+[s."jobs.loop_rounds"]
+tip = "The most rounds of work one /loop may run before it stops and offers Continue."
+values = "A number, 4 by default."
+when = "Raise it for big goals, lower it to keep a loop short."
+cost = "Each round is a request, plus a check."
+needs = "`jobs.loop`."
+
+[s."jobs.loop_minutes"]
+tip = "The most minutes one /loop may run before it stops and offers Continue (counted from Go)."
+values = "A number, 30 by default."
+when = "Lower it so a loop can't go on while you're away."
+needs = "`jobs.loop`."
+
+[s."jobs.loop_planner"]
+tip = "Who makes a loop's plan: an AI, with an optional model and effort."
+values = "`<AI>[:<model>][@<effort>]`, e.g. `claude:opus@medium` (default), `agy`, `claude:sonnet@high`. An AI that isn't set up is replaced by your main one."
+when = "Change it to plan with another AI or model."
+needs = "`jobs.loop`."
+
+[s."jobs.loop_driver"]
+tip = "Who does a loop's work in each round: an AI, with an optional model and effort."
+values = "`<AI>[:<model>][@<effort>]`, e.g. `claude:sonnet@high` (default), `agy`. An AI that isn't set up is replaced by your main one."
+when = "Change it to work with another AI or model; the driver is the one that changes files."
+needs = "`jobs.loop`."
+
+[s."jobs.loop_checker"]
+tip = "Who checks, after each round, whether a loop's goal is reached."
+what = "It reads the goal, the plan and what the driver said it did, and answers in JSON: done, what's missing, what's next. It changes nothing. A different model from the driver's is the point: it's not the worker marking its own work."
+values = "`<AI>[:<model>][@<effort>]`, e.g. `claude:opus@medium` (default). An AI that isn't set up is replaced by your main one."
+when = "Use the same as the driver to save limit; a stronger one for harder goals."
+needs = "`jobs.loop`."
+
+[s."jobs.loop_subagents"]
+tip = "Let Claude Code use its own subagents inside a loop's rounds."
+what = "Off by default: a loop of rounds, each with subagents, can use a lot of your Claude plan's limit in an afternoon. Only matters with `brain.claude.subagents` on."
+values = "`true` or `false` (default)."
+when = "Turn it on if you want loops that can hand work to subagents."
+cost = "Much more of Claude's limit per round."
+needs = "`jobs.loop` and `brain.claude.subagents`."
+
+[s."brain.claude.subagents"]
+tip = "Let Claude Code use its own subagents (its Agent tool) in your requests."
+what = "A subagent is another Claude Code run inside the same one, for a part of the task. It works under the same permissions as the run that started it: the same folders, the same refused files, the same asked-for approvals. Its tool uses show on the request's steps (\"subagent: Read\"). It is not available in a loop's rounds unless `jobs.loop_subagents` is on, and never in text-only requests."
+values = "`true` or `false` (default)."
+when = "Turn it on for big, many-part requests (research, wide clean-ups) where Claude Code splitting the work helps."
+cost = "Each subagent is its own conversation, so a request can use several times the limit it would alone."
+needs = "Claude Code as one of your AIs."
+
+[s."brain.claude.subagent_roles"]
+tip = "With subagents, give Claude Code two read-only helpers: a researcher and a reviewer."
+what = "Given for that run only, on its command line (nothing is written into Claude Code's own settings): `researcher` reads and searches the web to answer one question, `reviewer` checks work against the request. Neither can change anything."
+values = "`true` (default) or `false`."
+when = "Turn it off to have Claude Code use only its own built-in kinds of subagent."
+needs = "`brain.claude.subagents`."
+
 [s."jobs.checkpoints"]
 tip = "Files an AI request changes through Kurooto's tools are kept as they were, step by step: /rewind winds them back."
 what = "/rewind lists the recent requests that changed files with their steps; /rewind <id> <step> puts back every file changed after that step (no step: before the whole request); a file it made moves aside, never deleted; /rewind undo <id> reverses a rewind. Kept 14 days in Kurooto's state. What agy or Claude Code write by themselves isn't covered (their changes to your notes already come as proposals)."

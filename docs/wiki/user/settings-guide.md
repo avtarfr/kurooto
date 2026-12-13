@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 71 settings
+- [Your AI](#your-ai): 80 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
@@ -683,6 +683,108 @@ last step, Continue starts again from the next one with the done steps noted.
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to hide /plan.
 - **Costs and what leaves this computer:** One short request for the plan, then the run itself.
+
+### `jobs.loop`
+
+/loop <goal>: a plan you approve, then rounds of work, each checked, until it's done or the budget is used.
+
+A planner makes a short plan (one quiet text-only request) and you see it with Go, Edit and Cancel; nothing runs before
+Go. Then a driver works in rounds, each an ordinary request you can stop (/jobs) and wind back (/rewind), and a checker,
+by default a different model, says in one text-only request whether the goal is reached and what is missing. Not done
+and budget left: another round with what's missing. Done, out of rounds or minutes, a failure, a plan limit or your
+Stop: a report of what was done and what's left, with Continue.
+
+- **Values:** `false` (default) or `true`. **Default:** off.
+- **When to change it:** Turn it on for jobs that take several tries: getting notes to compile, a clean-up across many
+  files.
+- **Costs and what leaves this computer:** Each round and each check is a request to your AI, so a loop uses several
+  times what one request does. Opus as planner and checker uses Claude's Opus limit.
+
+### `jobs.loop_rounds`
+
+The most rounds of work one /loop may run before it stops and offers Continue.
+
+- **Values:** A number, 4 by default. **Default:** `4`.
+- **When to change it:** Raise it for big goals, lower it to keep a loop short.
+- **Costs and what leaves this computer:** Each round is a request, plus a check.
+- **Depends on:** `jobs.loop`.
+
+### `jobs.loop_minutes`
+
+The most minutes one /loop may run before it stops and offers Continue (counted from Go).
+
+- **Values:** A number, 30 by default. **Default:** `30`.
+- **When to change it:** Lower it so a loop can't go on while you're away.
+- **Depends on:** `jobs.loop`.
+
+### `jobs.loop_planner`
+
+Who makes a loop's plan: an AI, with an optional model and effort.
+
+- **Values:** `<AI>[:<model>][@<effort>]`, e.g. `claude:opus@medium` (default), `agy`, `claude:sonnet@high`. An AI that
+  isn't set up is replaced by your main one. **Default:** `claude:opus@medium`.
+- **When to change it:** Change it to plan with another AI or model.
+- **Depends on:** `jobs.loop`.
+
+### `jobs.loop_driver`
+
+Who does a loop's work in each round: an AI, with an optional model and effort.
+
+- **Values:** `<AI>[:<model>][@<effort>]`, e.g. `claude:sonnet@high` (default), `agy`. An AI that isn't set up is
+  replaced by your main one. **Default:** `claude:sonnet@high`.
+- **When to change it:** Change it to work with another AI or model; the driver is the one that changes files.
+- **Depends on:** `jobs.loop`.
+
+### `jobs.loop_checker`
+
+Who checks, after each round, whether a loop's goal is reached.
+
+It reads the goal, the plan and what the driver said it did, and answers in JSON: done, what's missing, what's next. It
+changes nothing. A different model from the driver's is the point: it's not the worker marking its own work.
+
+- **Values:** `<AI>[:<model>][@<effort>]`, e.g. `claude:opus@medium` (default). An AI that isn't set up is replaced by
+  your main one. **Default:** `claude:opus@medium`.
+- **When to change it:** Use the same as the driver to save limit; a stronger one for harder goals.
+- **Depends on:** `jobs.loop`.
+
+### `jobs.loop_subagents`
+
+Let Claude Code use its own subagents inside a loop's rounds.
+
+Off by default: a loop of rounds, each with subagents, can use a lot of your Claude plan's limit in an afternoon. Only
+matters with `brain.claude.subagents` on.
+
+- **Values:** `true` or `false` (default). **Default:** off.
+- **When to change it:** Turn it on if you want loops that can hand work to subagents.
+- **Costs and what leaves this computer:** Much more of Claude's limit per round.
+- **Depends on:** `jobs.loop` and `brain.claude.subagents`.
+
+### `brain.claude.subagents`
+
+Let Claude Code use its own subagents (its Agent tool) in your requests.
+
+A subagent is another Claude Code run inside the same one, for a part of the task. It works under the same permissions
+as the run that started it: the same folders, the same refused files, the same asked-for approvals. Its tool uses show
+on the request's steps ("subagent: Read"). It is not available in a loop's rounds unless `jobs.loop_subagents` is on,
+and never in text-only requests.
+
+- **Values:** `true` or `false` (default). **Default:** off.
+- **When to change it:** Turn it on for big, many-part requests (research, wide clean-ups) where Claude Code splitting
+  the work helps.
+- **Costs and what leaves this computer:** Each subagent is its own conversation, so a request can use several times the
+  limit it would alone.
+- **Depends on:** Claude Code as one of your AIs.
+
+### `brain.claude.subagent_roles`
+
+With subagents, give Claude Code two read-only helpers: a researcher and a reviewer.
+
+Given for that run only, on its command line (nothing is written into Claude Code's own settings): `researcher` reads
+and searches the web to answer one question, `reviewer` checks work against the request. Neither can change anything.
+
+- **Values:** `true` (default) or `false`. **Default:** on.
+- **When to change it:** Turn it off to have Claude Code use only its own built-in kinds of subagent.
+- **Depends on:** `brain.claude.subagents`.
 
 ### `jobs.checkpoints`
 

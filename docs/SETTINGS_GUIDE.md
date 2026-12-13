@@ -180,6 +180,8 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `brain.claude.opus_step_down` | `false` | When Opus's limit is reached, answer the same request with Sonnet instead of failing or switching AI. ([guide](wiki/user/settings-guide.md#brainclaudeopusstepdown)) |
 | `brain.claude.session` | `true` | Keep Claude Code running between turns of a conversation, so each message doesn't start it again. ([guide](wiki/user/settings-guide.md#brainclaudesession)) |
 | `brain.claude.session_idle_min` | `10` | Minutes a kept Claude Code waits for your next message before it closes. ([guide](wiki/user/settings-guide.md#brainclaudesessionidlemin)) |
+| `brain.claude.subagent_roles` | `true` | With subagents, give Claude Code two read-only helpers: a researcher and a reviewer. ([guide](wiki/user/settings-guide.md#brainclaudesubagentroles)) |
+| `brain.claude.subagents` | `false` | Let Claude Code use its own subagents (its Agent tool) in your requests. ([guide](wiki/user/settings-guide.md#brainclaudesubagents)) |
 | `brain.claude_accounts` | `{}` | Your extra Claude accounts, each its own AI you can pick (`claude:<name>`). ([guide](wiki/user/settings-guide.md#brainclaudeaccounts)) |
 | `brain.effort_map` | `{}` | Effort changes Dreaming learned for your requests, e.g. low ones run at medium. ([guide](wiki/user/settings-guide.md#braineffortmap)) |
 | `brain.fallback` | `""` | Which AI takes over when your main one can't answer, in order. ([guide](wiki/user/settings-guide.md#brainfallback)) |
@@ -717,6 +719,13 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `jobs.header` | `true` | A first line on each answer naming the AI and repeating what you asked. ([guide](wiki/user/settings-guide.md#jobsheader)) |
 | `jobs.inspect` | `true` | Keep what each recent AI request was sent, so context under an answer on the dashboard can show it. ([guide](wiki/user/settings-guide.md#jobsinspect)) |
 | `jobs.live_steps` | `true` | Show a running request's last tool uses on the AI jobs page as they happen. ([guide](wiki/user/settings-guide.md#jobslivesteps)) |
+| `jobs.loop` | `false` | /loop <goal>: a plan you approve, then rounds of work, each checked, until it's done or the budget is used. ([guide](wiki/user/settings-guide.md#jobsloop)) |
+| `jobs.loop_checker` | `"claude:opus@medium"` | Who checks, after each round, whether a loop's goal is reached. ([guide](wiki/user/settings-guide.md#jobsloopchecker)) |
+| `jobs.loop_driver` | `"claude:sonnet@high"` | Who does a loop's work in each round: an AI, with an optional model and effort. ([guide](wiki/user/settings-guide.md#jobsloopdriver)) |
+| `jobs.loop_minutes` | `30` | The most minutes one /loop may run before it stops and offers Continue (counted from Go). ([guide](wiki/user/settings-guide.md#jobsloopminutes)) |
+| `jobs.loop_planner` | `"claude:opus@medium"` | Who makes a loop's plan: an AI, with an optional model and effort. ([guide](wiki/user/settings-guide.md#jobsloopplanner)) |
+| `jobs.loop_rounds` | `4` | The most rounds of work one /loop may run before it stops and offers Continue. ([guide](wiki/user/settings-guide.md#jobslooprounds)) |
+| `jobs.loop_subagents` | `false` | Let Claude Code use its own subagents inside a loop's rounds. ([guide](wiki/user/settings-guide.md#jobsloopsubagents)) |
 | `jobs.nudge` | `true` | Add an instruction to a running request from the AI jobs page; it gets it with its next step. ([guide](wiki/user/settings-guide.md#jobsnudge)) |
 | `jobs.parallel.bg` | `1` | How many automatic background requests (digests, the concept graph) run at once. ([guide](wiki/user/settings-guide.md#jobsparallelbg)) |
 | `jobs.parallel.chk` | `1` | How many of the second kind of automatic work (checks) run at once. ([guide](wiki/user/settings-guide.md#jobsparallelchk)) |

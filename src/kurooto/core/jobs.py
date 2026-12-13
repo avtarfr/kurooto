@@ -92,6 +92,16 @@ register_defaults(
         # (0: never); the latest few stay whole
         "compact_tools": 120000,
         "plan": True,  # (0.10.3) /plan <task>: a plan first, shown with Go / Cancel, then done step by step
+        # (0.10.4) /loop <goal>: a plan you approve, then rounds of work and a check until it's done or the budget is
+        # used (core/loops.py). Off by default. Roles are "<AI>[:<model>][@<effort>]"; an AI that isn't set up is
+        # replaced by your main one.
+        "loop": False,
+        "loop_rounds": 4,
+        "loop_minutes": 30,
+        "loop_planner": "claude:opus@medium",
+        "loop_driver": "claude:sonnet@high",
+        "loop_checker": "claude:opus@medium",
+        "loop_subagents": False,  # Claude Code's own subagents (brain.claude.subagents) inside a loop's rounds
         "checkpoints": True,  # (0.10.3) files an AI request changes are kept as they were, step by step (/rewind)
         "scripts": True,  # (0.10.3) `kurooto ask --json/--brain/...`: an AI request from a script (tools_api.py run)
     },
@@ -649,6 +659,16 @@ class Jobs:
             self._stops[row[0]] = threading.Event()
             return row[0]
 
+    def _subagents(self, jid: str) -> bool:
+        """(0.10.4, brain.claude.subagents) May Claude Code use its own subagents in this request? Not in a loop's
+        rounds (core/loops.py) unless jobs.loop_subagents: a loop of subagents is a lot of the plan's limit."""
+        s = self.app.settings
+        if not s.get("brain.claude.subagents"):
+            return False
+        from kurooto.core import loops
+
+        return bool(s.get("jobs.loop_subagents")) or not loops.in_round(self.app, jid)
+
     def _step_up(self, job: Job, level: str, brain) -> str:
         """(0.9.0) A boosted job whose effort was picked automatically goes one step up (low -> medium -> high),
         unless the free limit that step uses is kept for you or used up (core/quota.py). A forced or asked-for effort
@@ -1031,6 +1051,8 @@ class Jobs:
             prompt=job.prompt,
             effort=level,
             deep=deep or "",
+            subagents=not guest and not text_only and self._subagents(jid),
+            on_step=lambda name, args=None: self.note_step(jid, name, args),
             title=job.title,
             cwd=guest_folder(self.app) if guest else sc.work if sc is not None else self.app.workspace,
             scratch=sc.work if sc is not None else None,

@@ -315,6 +315,38 @@ was, step by step, for 14 days. `/rewind` lists the recent requests that changed
 to 3 and puts everything changed after them back; `/rewind <id>` puts back the whole request; a file it made moves
 aside (never deleted); `/rewind undo <id>` reverses a rewind. What agy or Claude Code write on their own isn't covered.
 
+## Keep going until it's done: `/loop` (0.10.4, `jobs.loop`, off)
+
+**`/loop <goal>`** is for goals that take several tries ("get my L96 notes to compile with no LaTeX errors"). It works
+like `/plan`, then keeps going:
+
+1. A **planner** (by default Opus at medium effort) makes a short plan. You see it with **Go**, **Edit** and **Cancel**;
+   nothing runs before Go. `/loop edit <id> 1. ... 2. ...` replaces the steps.
+2. A **driver** (by default Sonnet at high) works through it. Each round is an ordinary request: it's on `/jobs`, you
+   can stop it, `/rewind <id>` winds back what it changed through Kurooto's tools, and the usual permissions apply.
+3. A **checker** (by default Opus at medium, a different model from the driver on purpose) reads the goal, the plan
+   and what the driver said it did, and answers whether the goal is reached and what's missing. It changes nothing.
+4. Done: you get a report. Not done: another round with what's missing, until the budget (`jobs.loop_rounds`, 4, or
+   `jobs.loop_minutes`, 30) is used. A failure, a plan limit (it stops at once) or your Stop ends it too, with a report
+   of what was done, what's left, and **Continue**.
+
+`/loop status` lists the last few. The roles are `jobs.loop_planner`, `jobs.loop_driver` and `jobs.loop_checker`,
+written `<AI>[:<model>][@<effort>]` (`claude:opus@medium`, `agy`, `claude:sonnet@high`); an AI that isn't set up is
+replaced by your main one.
+
+The check is a model's opinion. When the goal has a command that proves it (the tests, `latexmk`), say so in the
+goal and ask for what it printed: the driver runs it, and the checker only sees what the driver reports. A loop uses several times the limit of one
+request, and Opus as planner and checker uses Claude's Opus limit.
+
+### Claude Code's own subagents (0.10.4, `brain.claude.subagents`, off)
+
+With this on, Claude Code may hand parts of a request to its own subagents. They run inside the same Claude Code run,
+so they have exactly its permissions (same folders, same refused files, same asked-for approvals). By default it also
+gets two read-only helpers for that run, a **researcher** and a **reviewer** (`brain.claude.subagent_roles`), given on
+its command line and never written into Claude Code's settings. Their tool uses show on the request's steps
+("subagent: Read"). Subagents are not used in a loop's rounds unless `jobs.loop_subagents` is on: a loop of subagents
+can use a week of your plan in an afternoon.
+
 ## Pictures (0.10.3, `images.on`, off)
 
 With your Gemini key: `/image a watercolour of a ring of 36 points` makes a picture and sends it to you (Telegram and
@@ -468,6 +500,12 @@ Dashboard → Settings → AI model (and quota, jobs, you):
 | `brain.classify` | `rules` | who judges how hard a request is: `rules`, `main` or `ollama` |
 | `brain.models` | `{}` | models per AI and effort, e.g. `{"custom": {"low": "...", "medium": "...", "high": "..."}}`, `{"claude": {"high": "opus"}}` |
 | `brain.base_urls` | `{}` | override a preset's address |
+| `brain.claude.subagents` | `false` | let Claude Code use its own subagents (same permissions) |
+| `brain.claude.subagent_roles` | `true` | with them, a read-only researcher and reviewer |
+| `jobs.loop` | `false` | `/loop <goal>`: plan, rounds of work and a check |
+| `jobs.loop_rounds` / `jobs.loop_minutes` | `4` / `30` | the budget of one loop |
+| `jobs.loop_planner` / `_driver` / `_checker` | `claude:opus@medium` / `claude:sonnet@high` / `claude:opus@medium` | who plans, works and checks |
+| `jobs.loop_subagents` | `false` | subagents inside a loop's rounds |
 | `brain.claude.offer` | `["haiku","sonnet","opus"]` | the Claude models the chat pickers list |
 | `brain.claude.efforts_extra` | `true` | xhigh and max in Claude Code's effort picker (off: they run at high) |
 | `brain.claude.opus_step_down` | `false` | when Opus's limit is reached, run the request once more on Sonnet |

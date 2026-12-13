@@ -52,6 +52,8 @@ register_defaults(
             "offer": ["haiku", "sonnet", "opus"],  # (0.10.4) the models its pickers list (any other can be typed)
             "efforts_extra": True,  # (0.10.4) xhigh and max in the effort pickers, for Claude Code
             "opus_step_down": False,  # (0.10.4) Opus's limit reached: the same request once more on Sonnet
+            "subagents": False,  # (0.10.4) Claude Code may use its own subagents (Agent), under the run's permissions
+            "subagent_roles": True,  # (0.10.4) with them, a read-only researcher and reviewer it can hand work to
         },
         "models": {},  # per brain: {"custom": {"low": ..., "medium": ..., "high": ...}}
         "base_urls": {},  # per brain, to override a preset's address

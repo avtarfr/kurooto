@@ -57,6 +57,10 @@ class Task:
     # (0.10.4) "xhigh" or "max": a chat's choice of Claude Code's own levels above high. `effort` is then "high" (what
     # the limits, timeouts and estimates count by); only Claude Code reads this, and passes it as its --effort.
     deep: str = ""
+    # (0.10.4, brain.claude.subagents) Claude Code may use its own subagents in this run (never in a loop round unless
+    # jobs.loop_subagents); on_step(name, args): what it reports of them, for the request's tool log (core/jobs.py)
+    subagents: bool = False
+    on_step: Callable | None = None
     # (0.8.17) the conversation this request is a turn of ("main", a phone app chat's id): a brain that keeps a program
     # running per conversation (Claude Code, brain.claude.session) sends it there; "" is a request on its own
     session: str = ""

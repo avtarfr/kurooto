@@ -211,6 +211,8 @@ def permissions(app: App | None, task: Task) -> tuple[dict, list[str]]:
     for f, name in safe_scripts(app) if app is not None and scratch is None else []:  # your scripts (agents.scripts)
         allow += [f"Bash({f})", f"Bash({f} *)", *([f"Bash({name})", f"Bash({name} *)"] if name else [])]
     allow += ["WebFetch", "WebSearch"]
+    if task.subagents and not task.text_only:  # (0.10.4) its own subagents, under these same permissions
+        allow += ["Agent", "Task"]  # the tool's name since 2.1; "Task" before
     if task.mcp:  # Kurooto's tools, and its resources (kurooto://self: what it's running)
         allow += ["mcp__kurooto", "ListMcpResourcesTool", "ReadMcpResourceTool"]
     if app is not None and gbrain_mcp(app) and scratch is None:
@@ -247,6 +249,22 @@ def mcp_servers(app: App | None, task: Task) -> dict:
     return servers
 
 
+# (0.10.4, brain.claude.subagent_roles) the two helpers a run with subagents is given, by --agents for that run only:
+# both read, neither changes anything
+AGENTS = {
+    "researcher": {
+        "description": "Reads files and searches the web to answer one question, and reports what it found.",
+        "prompt": "You answer one question by reading and searching. Report what you found, with where you found it. "
+        "Never change anything.",
+        "tools": ["Read", "Grep", "Glob", "WebFetch", "WebSearch"],
+    },
+    "reviewer": {
+        "description": "Checks finished work against what was asked, and lists what is missing or wrong.",
+        "prompt": "You check work against the request. Read what was done, list what is missing or wrong, and say "
+        "plainly if it is right. Never change anything.",
+        "tools": ["Read", "Grep", "Glob"],
+    },
+}
 PERMIT_TOOL = "ask_permission"  # (0.10.1) core/permit.py TOOL, through Kurooto's MCP server
 
 
@@ -267,14 +285,20 @@ def _has_flag(base: list, flag: str) -> bool:
     return flag in _FLAGS[key]
 
 
+def streaming(task: Task) -> bool:
+    """Is this run read line by line (stream-json)? For an answer written as it comes, and for the subagents' steps."""
+    return task.on_text is not None or (task.subagents and task.on_step is not None)
+
+
 class Lines:
     """(voice.speak.stream) Claude Code's stream-json, a line at a time, as on_text(key, text so far): the text deltas
     of each message (--include-partial-messages), else each whole assistant message. `key` is the message's id, so the
     words it wrote before a tool call are a message of their own and the answer the last one. A subagent's messages
     (parent_tool_use_id) are left out. A line that isn't JSON, or a mistake in on_text, never stops the run."""
 
-    def __init__(self, on_text):
+    def __init__(self, on_text, on_step=None):
         self.on_text = on_text
+        self.on_step = on_step  # (0.10.4) on_step(name, args): a subagent's use of a tool, and one being started
         self.key: str | None = None
         self.text = ""
         self.n = 0
@@ -289,12 +313,38 @@ class Lines:
         except Exception:
             pass
 
+    def _steps(self, d: dict) -> None:
+        """(0.10.4, brain.claude.subagents) A subagent's tool uses ("subagent: Read") and the start of one ("subagent
+        started": which, and what for), for the request's tool log. Its words never join the answer."""
+        if d.get("type") != "assistant":
+            return
+        msg = d.get("message") if isinstance(d.get("message"), dict) else {}
+        for b in msg.get("content") or []:
+            if not isinstance(b, dict) or b.get("type") != "tool_use":
+                continue
+            name, got = str(b.get("name") or ""), b.get("input") if isinstance(b.get("input"), dict) else {}
+            if d.get("parent_tool_use_id"):
+                label = f"subagent: {name}"
+                args = {k: got[k] for k in ("file_path", "pattern", "command", "url", "query") if k in got}
+            elif name in ("Agent", "Task"):
+                label, args = "subagent started", {k: got[k] for k in ("subagent_type", "description") if k in got}
+            else:
+                continue
+            try:
+                self.on_step(label, args)
+            except Exception:
+                pass
+
     def line(self, line: str) -> None:
         try:
             d = json.loads(line)
         except ValueError:
             return
-        if not isinstance(d, dict) or d.get("parent_tool_use_id"):
+        if not isinstance(d, dict):
+            return
+        if self.on_step is not None:
+            self._steps(d)
+        if d.get("parent_tool_use_id"):
             return
         kind = d.get("type")
         if kind == "stream_event":
@@ -656,7 +706,7 @@ class ClaudeCode(Brain):
     def args(self, task: Task, tmp: Path) -> list[str]:
         """The command for one run: its permissions, tools and prompt are files in `tmp`, gone after the run."""
         base = list(self.exe) if isinstance(self.exe, list) else [self.exe]
-        stream = task.on_text is not None  # (voice.speak.stream) the answer as it's written, line by line
+        stream = streaming(task)  # (voice.speak.stream) the answer as it's written, line by line
         args = [
             *base,
             "-p",
@@ -688,6 +738,8 @@ class ClaudeCode(Brain):
                 m = tmp / "mcp.json"
                 m.write_text(json.dumps({"mcpServers": servers}), encoding="utf-8")
                 args += ["--mcp-config", str(m), "--strict-mcp-config"]
+        if task.subagents and not task.text_only and self._setting("subagent_roles", True):
+            args += ["--agents", json.dumps(AGENTS)]  # this run only: nothing is written into Claude Code's settings
         if task.context:  # in a file: a command line has a length limit (Windows' is short)
             c = tmp / "context.md"
             c.write_text(task.context, encoding="utf-8")
@@ -799,7 +851,7 @@ class ClaudeCode(Brain):
                 text,
                 str(task.mcp_env.get(ENV_JOB) or ""),
                 task.timeout_s + self.grace_s,
-                on_line=Lines(task.on_text).line if task.on_text is not None else None,
+                on_line=Lines(task.on_text or (lambda k, t: None), task.on_step).line if streaming(task) else None,
             )
             secs = time.monotonic() - t0
         finally:
@@ -851,7 +903,7 @@ class ClaudeCode(Brain):
             args = self.args(task, Path(tmp))
             egress.handed("Claude Code", "AI requests")  # what it sends to Anthropic, it sends itself
             t0 = time.monotonic()
-            if task.on_text is not None:
+            if streaming(task):
                 r = stream_run(
                     args,
                     input=task.prompt,
@@ -859,7 +911,7 @@ class ClaudeCode(Brain):
                     cwd=task.cwd,
                     env=self.env(),
                     on_start=task.on_process,
-                    on_line=Lines(task.on_text).line,
+                    on_line=Lines(task.on_text or (lambda k, t: None), task.on_step).line,
                 )
             else:
                 r = proc.run(

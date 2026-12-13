@@ -559,6 +559,10 @@ steps).
 **Plan first, then do** (0.10.3, `jobs.plan`, on). `/plan <task>`: a plan (≤ 8 steps) with Go / Cancel; Go runs it
 with `plan_step`; Continue after a stop. *Undo:* Cancel; `jobs.plan` = `false` hides it.
 
+**Loops: keep going until it's done** (0.10.4, `jobs.loop`, off). `/loop <goal>`: a planner (Opus at medium) makes a plan with Go / Edit / Cancel; a driver (Sonnet at high) works in rounds, each an ordinary request you can stop and `/rewind`; a checker (Opus at medium) says after each whether the goal is reached and what's missing; done gives a report, otherwise another round until `jobs.loop_rounds` (4) or `jobs.loop_minutes` (30); a failure, a plan limit or your Stop gives a report with Continue. `/loop edit <id> <steps>`, `/loop status`. Roles: `jobs.loop_planner`, `_driver`, `_checker` (`<AI>[:<model>][@<effort>]`). *Leaves:* several requests to your AI per loop (the planner and checker may be Opus). *Undo:* Cancel; `jobs.loop` = `false`.
+
+**Claude Code's subagents** (0.10.4, `brain.claude.subagents`, off). Claude Code may hand parts of a request to its own subagents under the same permissions as the run; a read-only researcher and reviewer come with it (`brain.claude.subagent_roles`); their steps show on the request. Not inside a loop's rounds unless `jobs.loop_subagents`. *Leaves:* more requests to Anthropic through Claude Code, as it decides. *Undo:* `brain.claude.subagents` = `false`.
+
 **Checkpoints and rewind** (0.10.3, `jobs.checkpoints`, on). Files an AI request changes through Kurooto's writer are
 kept by step for 14 days; `/rewind`, `/rewind <id> [<step>]`, `/rewind undo <id>`. *Undo:* `/rewind undo <id>`;
 `jobs.checkpoints` = `false` keeps none.

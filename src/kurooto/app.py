@@ -362,6 +362,9 @@ class App:
             from kurooto.core import plans
 
             plans.register(self)  # (0.10.3, jobs.plan) /plan's then-actions
+            from kurooto.core import loops
+
+            loops.register(self)  # (0.10.4, jobs.loop) /loop's then-actions
         except Exception as e:
             self.events.emit("module_failed", module="mcp", error=f"{type(e).__name__}: {e}"[:300])
         try:
@@ -519,6 +522,11 @@ class App:
                 from kurooto.core import plans
 
                 msg.reply(plans.start(self, arg))
+                return
+            if name == "loop":  # (0.10.4) a plan, then rounds of work and a check until done (core/loops.py)
+                from kurooto.core import loops
+
+                msg.reply(loops.command(self, arg))
                 return
             if name == "rewind":  # (0.10.3) wind an AI request's file changes back (core/checkpoints.py)
                 from kurooto.core import checkpoints
@@ -835,6 +843,10 @@ class App:
             from kurooto.core import plans
 
             return plans.button(self, ref, act)
+        if prefix == "lop":  # (0.10.4) Go / Edit / Cancel / Continue under a loop (core/loops.py)
+            from kurooto.core import loops
+
+            return loops.button(self, ref, act)
         if prefix == "prj":  # Undo / Forget / Remove it / Keep it in a project (core/projectspace.py)
             from kurooto.core import projectspace
 
