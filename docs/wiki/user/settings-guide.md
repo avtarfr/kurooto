@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 47 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 49 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
 - [Face presence](#face-presence): 55 settings
@@ -9542,10 +9542,33 @@ Dense (everything on one full-screen board) or roomy (bigger panes and type).
 
 The colours of Kurooto's pages and terminals: its own palettes, your desktop's, or a named theme.
 
-- **Values:** `kuro`, `rose`, `system` (your desktop's accent and light or dark mode), or a named theme such as a
-  Catppuccin flavour. **Default:** `kuro`.
+- **Values:** `kuro`, `rose`, `void` (pure black for OLED screens), `system` (your desktop's accent and light or dark
+  mode), or a named theme such as a Catppuccin flavour. **Default:** `kuro`.
 - **When to change it:** Pick the one you like; the dots under it preview the dashboard's and the light pages' colours.
   The page reloads to take it.
+
+### `look.motion`
+
+Void's background: drifting colour fields (`drift`), the same still (`still`), or plain black (`off`).
+
+Only with `look.palette` = `void`. Three very dim colour fields move slowly behind the pages (one pass takes minutes),
+and almost the whole screen stays black. It moves nothing but position and opacity, stops while the tab is hidden, and
+is still when your computer asks for reduced motion.
+
+- **Values:** `drift` (default), `still` or `off`. **Default:** `drift`.
+- **When to change it:** Pick `still` or `off` if it distracts, or to save battery on a laptop.
+- **Costs and what leaves this computer:** A little GPU time while it drifts; nothing is sent anywhere.
+- **Depends on:** `look.palette` = `void`.
+
+### `look.dust`
+
+Void's background: a few tiny specks that twinkle (about fifty, one pixel each).
+
+- **Values:** `true` (default) or `false`. **Default:** on.
+- **When to change it:** Turn it off if the specks catch your eye.
+- **Costs and what leaves this computer:** A few percent of one core at most, 20 frames a second, only while the tab is
+  showing.
+- **Depends on:** `look.palette` = `void` and `look.motion` = `drift`.
 
 ### `look.theme_file`
 

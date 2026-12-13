@@ -15,6 +15,12 @@
   (`brain.claude.efforts_extra`; counted as high for limits and waits; Kurooto never picks them itself). New, off:
   `brain.claude.opus_step_down` runs a request that hit Opus's limit once more on Sonnet. The phone app's effort sheet
   isn't changed yet.
+- **Void: a pure-black theme for OLED screens** (Settings → Look → `look.palette` = `void`). Black `#000`, near-black
+  panes, one cool accent, readable text; light pages keep kuro's light colours. On the dashboard a very dim background
+  drifts behind the panes (`look.motion`: `drift`, `still` or `off`; `look.dust`: a few twinkling specks); it moves only
+  position and opacity, pauses with the tab and stays still for reduced motion. The phone app has the palette and the
+  drifting background too (Look → Void; its moving-background switch and "Remove animations" make it still); no
+  specks there.
 - The roadmap no longer lists browser voice, the MCP hub and pictures as planned: 0.10.3 built them.
 
 ## 0.10.3 (2026-12-10)

@@ -158,7 +158,7 @@ in step 6.
   [your-computer.md](your-computer.md).
 - **When this laptop is on battery** (laptops only): **★ Save battery** (Telegram keeps working; heavy work waits for
   the charger), **Keep everything running**, or **Pause everything**. This is `power.on_battery`.
-- **Colours:** Kurooto's own greens (kuro), the older pinks (rose), or this computer's own colours (system, marked ★
+- **Colours:** Kurooto's own greens (kuro), the older pinks (rose), pure black for OLED screens with a slow background (void, 0.10.4), or this computer's own colours (system, marked ★
   when Kurooto finds them). Only how Kurooto's pages look. See [dashboard.md](dashboard.md).
 
 ### 4. AI: pick the AI that answers you

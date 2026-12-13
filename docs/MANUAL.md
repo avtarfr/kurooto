@@ -3901,7 +3901,7 @@ The app looks for a new version each time you open it (at most every 2 minutes) 
 end of Today and in Settings → This phone; it opens the download.
 
 **Colours and the smaller screens (0.8.10).** Besides **Material You** (the default, as before), the app has its own
-**Apricot** palette (apricot and plum on near-black, warm cream in light mode) and **Kuro** (the app's Look settings).
+**Apricot** palette (apricot and plum on near-black, warm cream in light mode) and **Kuro** (the app's Look settings). 0.10.4 adds **Void**: pure black for OLED screens with a slow, very dim drifting background (still with the moving background off or "Remove animations"). *Undo:* pick another palette in Look.
 The question window, Quick note, Share to Kurooto and pairing are sheets floating at the bottom of the screen: tap
 outside, drag the handle down or swipe back to close them. Share to Kurooto lists each item with its size and a tick
 when it's sent. Places is a page of rounded cards (each place with its reminders, a box to add one, **Every time I
@@ -4191,6 +4191,12 @@ own and in named themes. Pick one on the setup page (step 3, **Colours**) or in 
 
 - **kuro** (the default): deep greens.
 - **rose**: the pinks of earlier versions.
+- **void** (0.10.4): pure black (`#000`) with near-black panes and one cool blue-violet accent, for OLED screens. On the
+  dashboard a very dim background drifts behind the panes (three huge colour fields that take minutes to cross, and
+  about fifty one-pixel specks that twinkle). It only moves position and opacity, stops while the tab is hidden, and
+  stays still when your computer asks for reduced motion. Light pages use kuro's light colours, since black is for dark
+  screens. *Undo:* `look.palette` back to `kuro`; `look.motion` = `still` or `off` stops or removes the background;
+  `look.dust` = `false` removes the specks.
 - **system**: this computer's own colours. Kurooto takes your desktop's accent colour and whether it's in light or
   dark mode, and follows them when they change (within half a minute, without reloading the page). It looks, best
   first:

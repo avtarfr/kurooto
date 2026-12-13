@@ -179,11 +179,43 @@ object Palettes {
         darkK = KColors(Color(0xFF8CCB98), Color(0xFFE8735A), light = false),
     )
 
-    /** Every named palette by name. */
-    val all: Map<String, Palette> = linkedMapOf(apricot.name to apricot, kuro.name to kuro)
+    /** "void" (0.10.4): pure black for OLED screens, near-black surfaces and one cool blue-violet accent (the dashboard's
+     *  Void palette); light: kuro's, since black is for dark screens. Its slow background is Sky.kt's VoidDrift. */
+    val void = Palette(
+        name = "void",
+        label = "Void",
+        light = kuro.light,
+        dark = darkColorScheme(
+            primary = Color(0xFF7C8CFF), onPrimary = Color(0xFF0A0F3D),
+            primaryContainer = Color(0xFF1E2466), onPrimaryContainer = Color(0xFFDDE0FF),
+            inversePrimary = Color(0xFF4A55D6),
+            secondary = Color(0xFFB4A7FF), onSecondary = Color(0xFF221B5C),
+            secondaryContainer = Color(0xFF2B2466), onSecondaryContainer = Color(0xFFE4DEFF),
+            tertiary = Color(0xFF5FD0C4), onTertiary = Color(0xFF00201D),
+            tertiaryContainer = Color(0xFF0E3D38), onTertiaryContainer = Color(0xFF9AF2E7),
+            background = Color(0xFF000000), onBackground = Color(0xFFECECEC),
+            surface = Color(0xFF000000), onSurface = Color(0xFFECECEC),
+            surfaceVariant = Color(0xFF1C1C1E), onSurfaceVariant = Color(0xFF8E8E93),
+            surfaceTint = Color(0xFF7C8CFF),
+            inverseSurface = Color(0xFFECECEC), inverseOnSurface = Color(0xFF111113),
+            error = Color(0xFFFF6B6B), onError = Color(0xFF3A0000),
+            errorContainer = Color(0xFF5C1010), onErrorContainer = Color(0xFFFFDAD6),
+            outline = Color(0xFF5A5A5F), outlineVariant = Color(0xFF1C1C1E),
+            surfaceBright = Color(0xFF2A2A2E), surfaceDim = Color(0xFF000000),
+            surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF0B0B0C),
+            surfaceContainer = Color(0xFF111113), surfaceContainerHigh = Color(0xFF161618),
+            surfaceContainerHighest = Color(0xFF1C1C1E),
+        ),
+        lightK = kuro.lightK,
+        darkK = KColors(Color(0xFF7FD8A4), Color(0xFFFF6B6B), light = false),
+    )
 
-    /** The Look's choices in order (name to label), for a Settings row: Material You, Apricot, Kuro. */
-    val choices: List<Pair<String, String>> = listOf(YOU to "Material You", apricot.name to apricot.label, kuro.name to kuro.label)
+    /** Every named palette by name. */
+    val all: Map<String, Palette> = linkedMapOf(apricot.name to apricot, kuro.name to kuro, void.name to void)
+
+    /** The Look's choices in order (name to label), for a Settings row: Material You, Apricot, Kuro, Void. */
+    val choices: List<Pair<String, String>> =
+        listOf(YOU to "Material You", apricot.name to apricot.label, kuro.name to kuro.label, void.name to void.label)
 
     fun named(name: String?): Palette = all[name] ?: kuro
 

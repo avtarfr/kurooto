@@ -4,6 +4,12 @@ import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.compose.ui.platform.LocalContext
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
@@ -61,6 +67,10 @@ import kotlin.math.sin
  */
 @Composable
 fun Sky(owner: LifecycleOwner, strength: () -> Float, scroll: () -> Float, modifier: Modifier = Modifier, fixedHour: Float? = null) {
+    if (Palettes.chosen(LocalContext.current) == Palettes.void.name) { // (0.10.4) Void: black with a slow drift, not the tissue
+        VoidDrift(strength, modifier)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     val k = LocalKurooto.current
     val reduced = LocalReducedMotion.current
@@ -417,4 +427,30 @@ private fun grain(light: Boolean): ImageBitmap {
         px[i] = ((if (light) 7 else 9) shl 24) or (g shl 16) or (g shl 8) or g
     }
     return android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+}
+
+/**
+ * Void's background (0.10.4), the dashboard's too: three huge, very dim colour fields (blue-violet, violet, teal) drifting
+ * across a black screen on loops of about 100 seconds, at 4 to 7% opacity, so nearly every pixel stays black. Only where
+ * the fields are drawn changes: the position comes from one animated value read while drawing, so nothing recomposes.
+ * Still (a frame at the middle of the drift) with "Remove animations" or the moving-background switch off; `strength`
+ * scales the opacity, as the Sky's does.
+ */
+@Composable
+private fun VoidDrift(strength: () -> Float, modifier: Modifier) {
+    val animate = !LocalReducedMotion.current && Prefs.moving(LocalContext.current)
+    val t = rememberInfiniteTransition(label = "void")
+    val moving by t.animateFloat(0f, 1f, infiniteRepeatable(tween(100_000, easing = LinearEasing), RepeatMode.Reverse), label = "drift")
+    Canvas(modifier) {
+        val p = if (animate) moving else 0.4f
+        val r = maxOf(size.width, size.height) * 0.75f
+        val a = strength().coerceIn(0f, 1f)
+        fun field(c: Color, alpha: Float, x0: Float, y0: Float, x1: Float, y1: Float) {
+            val at = Offset(size.width * (x0 + (x1 - x0) * p), size.height * (y0 + (y1 - y0) * p))
+            drawCircle(Brush.radialGradient(listOf(c.copy(alpha = alpha * a), Color.Transparent), center = at, radius = r), r, at)
+        }
+        field(Color(0xFF7C8CFF), 0.07f, 0.05f, 0.00f, 0.60f, 0.25f)
+        field(Color(0xFFB4A7FF), 0.055f, 0.98f, 0.40f, 0.35f, 0.65f)
+        field(Color(0xFF5FD0C4), 0.045f, 0.20f, 1.05f, 0.75f, 0.80f)
+    }
 }

@@ -35,7 +35,9 @@ if TYPE_CHECKING:
 
 register_defaults("web", {"port": 8770})
 register_defaults("look", {"palette": "kuro", "theme_file": ""})  # the pages' colours (core/palette.py, themes.py)
-PALETTES = ("kuro", "rose", "system")
+# (0.10.4) Void's background: drift (slow colour fields), still (not moving) or off; dust: a few twinkling specks
+register_defaults("look", {"motion": "drift", "dust": True})
+PALETTES = ("kuro", "rose", "void", "system")
 # the dashboard's layout: dense (one full-screen board, on screens 1280 px wide or more; narrower ones get roomy) or
 # roomy; projects: folders of git repositories its PROJECTS box shows (empty: Research's repositories); panes: the dense
 # board's hidden panes ("status", "systems", "notes", "terminal"); hidden_features: features off the Features page;
@@ -347,6 +349,7 @@ class Server:
         design = design if design in DESIGNS else "new"
         head = (
             f'<style id="kurooto-palette">{pal.css(self.app)}</style><script src="/static/palette.js" defer></script>'
+            '<link rel="stylesheet" href="/static/void.css"><script src="/static/void.js" defer></script>'
         )
         links = "here" if self.app.settings.get("look.links_in") == "here" else "default"  # never anything else
         head += f'<meta name="kurooto-links" content="{links}"><script src="/static/links.js" defer></script>'

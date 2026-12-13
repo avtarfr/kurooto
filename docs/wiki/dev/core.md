@@ -1492,7 +1492,7 @@ the best strictly better one (ties keep today's) is the area's proposal.
 ## Colours: palettes and named themes (`core/palette.py`, `core/themes.py`)
 
 `look.palette` picks the colours of every page, the dashboard's canvases, the terminals (kitty, Windows Terminal, the
-dashboard's xterm tabs) and `kurooto top`. `palette.NAMES` is `OWN` (`kuro`, `rose`, `system`) and then the named
+dashboard's xterm tabs) and `kurooto top`. `palette.NAMES` is `OWN` (`kuro`, `rose`, `void`, `system`) and then the named
 themes (0.7.0). Everything that draws asks `palette.py`: `current(app, mode)` (CSS variables, `kurooto top`),
 `css(app)` (the `<style id="kurooto-palette">` that `Server.fill` writes into each page and `static/palette.js`
 refreshes every 30 s), `describe(app)` (`GET /api/look`: choices, previews, vars, css), `settings_choices` and
@@ -1500,6 +1500,16 @@ refreshes every 30 s), `describe(app)` (`GET /api/look`: choices, previews, vars
 theme from `palette.role_map(name, "dark")`. The dashboard's canvases (SYSTEMS, the notes map, meters, the mesh)
 draw only with `PAL` in `home.js`, read from the CSS variables at load and again on the `kurooto:palette` event; a
 change in Settings reloads the dashboard.
+
+**Void (0.10.4).** `palette.VOID` (`STATIC["void"]`: its dark values; its light is kuro's) is served like a named theme
+(`css()` writes dark, light in the light media query, and the dark one for `body.home`). Its background is
+`static/void.css` + `static/void.js`, linked by `Server.fill` into every page: the script creates `#void-bg` (three
+`<i>` colour fields and an optional `<canvas>` of 52 specks at 20 fps) only when `html[data-palette]` is `void`,
+`data-motion` isn't `off` and the page is dark (the dashboard always is), and removes it otherwise. The attributes come
+from `/api/look` (`motion`, `dust`; `palette.motion(app)`), kept current by `palette.js`; the script watches them with a
+`MutationObserver`. Only `transform` runs in the keyframes; `look.motion = still` and `prefers-reduced-motion` stop
+them; the canvas stops with the tab hidden and with reduced motion. `html[data-void]` makes `body` transparent so the
+layer shows, and `.pane` is 72% opaque.
 
 **Roles** (`palette.KEYS`): `bg` the page, `panel` panes and cards, `line` borders, `fg` text, `dim` secondary text,
 `accent` the fill of buttons with `accent-contrast` as its text and `hover` its hover, `accent-text` the accent as

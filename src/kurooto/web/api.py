@@ -1580,7 +1580,8 @@ class Api:
         from kurooto.web.server import DESIGNS
 
         sec = key.split(".")[0]
-        if key in ("look.palette", "look.theme_file") and (wrong := look_check(self.app, key, value)):  # palette.py
+        looks = ("look.palette", "look.theme_file", "look.motion")  # palette.py checks them
+        if key in looks and (wrong := look_check(self.app, key, value)):
             return 400, {"error": wrong}
         if key == "look.design" and value not in DESIGNS:  # the dashboard's design (web/server.py)
             return 400, {"error": f"look.design is one of: {', '.join(DESIGNS)}"}

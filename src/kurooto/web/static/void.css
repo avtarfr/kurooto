@@ -1,0 +1,23 @@
+/* Void's background (0.10.4, look.palette = void; look.motion, look.dust): three huge, very dim colour fields drifting
+   slowly behind the pages, and a few specks. Only transform and opacity move (the browser composites them without
+   laying out or repainting anything), nothing blurs while it moves, and almost every pixel stays #000 so an OLED
+   screen stays dark. static/void.js adds #void-bg only for this palette and removes it for any other. */
+html[data-void="on"] body, html[data-void="on"] body.home { background: transparent; }
+html[data-void="on"][data-home] { background: #000; } /* the dashboard is dark whatever the browser prefers */
+html[data-void="on"] .pane { background: rgb(11 11 12 / .72); } /* a hint of the drift shows through; no blur, it would repaint */
+#void-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+#void-bg i {
+  position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; will-change: transform;
+  animation: 97s ease-in-out infinite alternate void-a;
+}
+#void-bg .f1 { left: -30vmax; top: -34vmax; background: radial-gradient(circle closest-side, rgb(124 140 255 / .07), transparent); }
+#void-bg .f2 { right: -36vmax; top: 6vmax; background: radial-gradient(circle closest-side, rgb(180 167 255 / .055), transparent);
+  animation-duration: 113s; animation-name: void-b; }
+#void-bg .f3 { left: 4vmax; bottom: -48vmax; background: radial-gradient(circle closest-side, rgb(95 208 196 / .045), transparent);
+  animation-duration: 83s; animation-name: void-c; }
+#void-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes void-a { from { transform: translate3d(-4vw, -3vh, 0); } to { transform: translate3d(16vw, 14vh, 0); } }
+@keyframes void-b { from { transform: translate3d(5vw, 4vh, 0); } to { transform: translate3d(-18vw, 16vh, 0); } }
+@keyframes void-c { from { transform: translate3d(-10vw, 6vh, 0); } to { transform: translate3d(14vw, -12vh, 0); } }
+html[data-motion="still"] #void-bg i { animation: none; }
+@media (prefers-reduced-motion: reduce) { #void-bg i { animation: none; } }

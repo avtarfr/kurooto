@@ -1372,7 +1372,7 @@ All three implementations must agree byte for byte: Python `modules/calls/line.p
     stays for the rest). `dynamic` (default): the palette chosen in Look, `Palettes.chosen(c)` (`palette` in the app's
     preferences, the same key as `Prefs.palette`: `you` for Material You, the default so an update changes nobody's
     colours, `apricot` or `kuro`; `Palettes.choose(c, name)` sets it,
-    `Palettes.choices` lists them for a Settings row); `dynamic = false`: the named `palette` (the dev builds' `palette`
+    `Palettes.choices` lists them for a Settings row; 0.10.4 adds `void`: pure black, kuro's light, and `Sky` draws `VoidDrift` for it, three dim radial fields moved by one `rememberInfiniteTransition` value read in the draw scope, still with "Remove animations" or `Prefs.moving` off); `dynamic = false`: the named `palette` (the dev builds' `palette`
     extra). `Palettes.apricot` is the Rail mockup's dark values (`build-specs/0.8.10/mockups/rail.py`) and, for light mode,
     the same hues' tones (primary 40, containers 90, on-containers 30). `LocalKurooto` adds Kurooto's ok, bad, hot (unread
     badges) and tonal pairs; `LocalVivid` the Vivid switch, read once per screen.

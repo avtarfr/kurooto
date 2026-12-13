@@ -784,11 +784,13 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `look.brain_monitor` | `"shown"` | BRAIN's part monitor: shown beside the model, or in a drawer behind a tab. ([guide](wiki/user/settings-guide.md#lookbrainmonitor)) |
 | `look.chat_page` | `true` | The Chat page (Alt+H): the phone app's chat on the dashboard, live, with its buttons, and a box to write in it. ([guide](wiki/user/settings-guide.md#lookchatpage)) |
 | `look.design` | `"new"` | The dashboard's design: new (sans-serif, rounded panes) or classic (the monospace look of 0.5.18). ([guide](wiki/user/settings-guide.md#lookdesign)) |
+| `look.dust` | `true` | Void's background: a few tiny specks that twinkle (about fifty, one pixel each). ([guide](wiki/user/settings-guide.md#lookdust)) |
 | `look.hidden_features` | `[]` | Features hidden from the Features list (they still run if they're on). ([guide](wiki/user/settings-guide.md#lookhiddenfeatures)) |
 | `look.jobs_source` | `true` | The AI jobs page says where each request came from (Telegram, the phone chat, the talk box, voice, by itself). ([guide](wiki/user/settings-guide.md#lookjobssource)) |
 | `look.layout` | `"dense"` | Dense (everything on one full-screen board) or roomy (bigger panes and type). ([guide](wiki/user/settings-guide.md#looklayout)) |
 | `look.links_in` | `"default"` | Where links to other sites open: this computer's default browser, or the browser showing the dashboard. ([guide](wiki/user/settings-guide.md#looklinksin)) |
 | `look.memory_page` | `true` | The dashboard's Memory page (Alt+U): everything Kurooto keeps about you, side by side. ([guide](wiki/user/settings-guide.md#lookmemorypage)) |
+| `look.motion` | `"drift"` | Void's background: drifting colour fields (`drift`), the same still (`still`), or plain black (`off`). ([guide](wiki/user/settings-guide.md#lookmotion)) |
 | `look.notes_mastery` | `true` | The NOTES map rings concept notes by what Brain thinks you know: known well, partly, or ready to learn next. ([guide](wiki/user/settings-guide.md#looknotesmastery)) |
 | `look.palette` | `"kuro"` | The colours of Kurooto's pages and terminals: its own palettes, your desktop's, or a named theme. ([guide](wiki/user/settings-guide.md#lookpalette)) |
 | `look.panes` | `[]` | Panes hidden from the dense board: status, systems, notes, terminal. ([guide](wiki/user/settings-guide.md#lookpanes)) |

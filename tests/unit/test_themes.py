@@ -88,7 +88,7 @@ def test_adjustments_are_minimal_and_documented():
 
 def test_export_for_other_apps():
     data = json.loads(json.dumps(palette.export()))
-    assert set(data["themes"]) == {"kuro", "rose", *themes.THEMES}
+    assert set(data["themes"]) == {"kuro", "rose", "void", *themes.THEMES}
     assert data["themes"]["nord"] == {"name": "Nord (light mode: Nord Light)", "family": "Nord", "dark": "nord",
                                       "light": "nord-light", "source": "https://github.com/nordtheme/nord",
                                       "licence": "MIT"}  # fmt: skip

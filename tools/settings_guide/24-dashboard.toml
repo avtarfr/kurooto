@@ -21,8 +21,23 @@ when = "Pick `roomy` on a small screen or if you want bigger type."
 
 [s."look.palette"]
 tip = "The colours of Kurooto's pages and terminals: its own palettes, your desktop's, or a named theme."
-values = "`kuro`, `rose`, `system` (your desktop's accent and light or dark mode), or a named theme such as a Catppuccin flavour."
+values = "`kuro`, `rose`, `void` (pure black for OLED screens), `system` (your desktop's accent and light or dark mode), or a named theme such as a Catppuccin flavour."
 when = "Pick the one you like; the dots under it preview the dashboard's and the light pages' colours. The page reloads to take it."
+
+[s."look.motion"]
+tip = "Void's background: drifting colour fields (`drift`), the same still (`still`), or plain black (`off`)."
+what = "Only with `look.palette` = `void`. Three very dim colour fields move slowly behind the pages (one pass takes minutes), and almost the whole screen stays black. It moves nothing but position and opacity, stops while the tab is hidden, and is still when your computer asks for reduced motion."
+values = "`drift` (default), `still` or `off`."
+when = "Pick `still` or `off` if it distracts, or to save battery on a laptop."
+cost = "A little GPU time while it drifts; nothing is sent anywhere."
+needs = "`look.palette` = `void`."
+
+[s."look.dust"]
+tip = "Void's background: a few tiny specks that twinkle (about fifty, one pixel each)."
+values = "`true` (default) or `false`."
+when = "Turn it off if the specks catch your eye."
+cost = "A few percent of one core at most, 20 frames a second, only while the tab is showing."
+needs = "`look.palette` = `void` and `look.motion` = `drift`."
 
 [s."look.theme_file"]
 tip = "A colours file of your own (a kitty theme, or matugen or pywal JSON) instead of the desktop's."

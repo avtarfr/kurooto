@@ -804,7 +804,9 @@ Credits (the palettes, under their own licences; Kurooto copies only the colour 
 
 | Setting | Default | Effect |
 |---|---|---|
-| `look.palette` | `kuro` | `kuro`, `rose`, `system` or a named theme (above); the dashboard reloads to take it |
+| `look.palette` | `kuro` | `kuro`, `rose`, `void`, `system` or a named theme (above); the dashboard reloads to take it |
+| `look.motion` | `drift` | Void's background: `drift` (slow colour fields), `still` or `off` |
+| `look.dust` | `true` | Void's background: the few twinkling specks |
 | `look.theme_file` | empty | a colours file to use instead of the desktop's |
 
 Also on the setup page's "Your computer" step (**Colours**). *Leaves your computer:* nothing.

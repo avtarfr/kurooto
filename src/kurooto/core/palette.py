@@ -2,6 +2,8 @@
 
   kuro     deep greens (the default)
   rose     the original pinks
+  void     (0.10.4) pure black for OLED screens, near-black surfaces and one cool accent; its light mode is kuro's. With
+           look.motion a slow background drifts behind the pages (static/void.js, void.css)
   system   this computer's own colours: its accent colour and light or dark mode (core/syscolors.py reads them from
            matugen, pywal, KDE, GNOME, GTK, Windows or macOS). Text stays readable: every text colour is moved
            lighter or darker until it passes WCAG AA (4.5:1) on the backgrounds it's used on. When nothing is found,
@@ -28,9 +30,10 @@ from kurooto.core.themes import FAMILIES, FLAVOURS, THEMES
 if TYPE_CHECKING:
     from kurooto.app import App
 
-OWN = ("kuro", "rose", "system")
+OWN = ("kuro", "rose", "void", "system")
 NAMES = (*OWN, *THEMES)
-LABELS = {"kuro": "Kuro (deep greens)", "rose": "Rose (the original pinks)", "system": "This computer's colours",
+LABELS = {"kuro": "Kuro (deep greens)", "rose": "Rose (the original pinks)", "void": "Void (pure black, for OLED)",
+          "system": "This computer's colours",
           **{t: th.label for t, th in THEMES.items()}}  # fmt: skip
 KEYS = ("bg", "fg", "dim", "line", "panel", "accent", "accent-text", "accent-contrast", "link", "hover",
         "lav", "pink", "peach", "sand", "rose", "ok", "warn", "bad")  # fmt: skip
@@ -56,7 +59,12 @@ ROSE = {
     "light": _v("#fbf3f2 #2a1c1f #7b6466 #e2cfcf #ffffff #ff4e79 #d72059 #1d1416 #a9536c #ec8fa8 "
                 "#766795 #a9536c #9f613b #896b43 #9c6058 #447a4f #9f613b #d72059"),
 }  # fmt: skip
-STATIC = {"kuro": KURO, "rose": ROSE}
+VOID = {
+    "dark": _v("#000000 #ececec #8e8e93 #1c1c1e #0b0b0c #7c8cff #a9b4ff #000000 #9fb0ff #94a1ff "
+               "#b4a7ff #f29bc4 #f5b38a #e6d3a8 #ff8fa3 #7fd8a4 #f2c46b #ff6b6b"),
+    "light": KURO["light"],  # a light page is kuro's: black is for dark screens
+}  # fmt: skip
+STATIC = {"kuro": KURO, "rose": ROSE, "void": VOID}
 OK_HEX = re.compile(r"#[0-9a-f]{6}")
 
 
@@ -340,9 +348,9 @@ def _block(selector: str, v: dict[str, str], mode: str) -> str:
 def css(app: App) -> str:
     """The <style> the pages get: empty for kuro and rose (style.css has them); for system, the page's colours in the
     computer's mode (both, by the browser's setting, when the mode isn't known) and the dark dashboard's; for a named
-    theme, its dark flavour, its light flavour in light mode, and the dark one for the dashboard."""
+    theme (and void), its dark flavour, its light flavour in light mode, and the dark one for the dashboard."""
     name, found = resolve(app)
-    if name in THEMES:
+    if name in THEMES or name == "void":
         page, dark = f':root[data-palette="{name}"]', variables(name, "dark")
         light = _block(page, variables(name, "light"), "light")
         return "\n".join([_block(page, dark, "dark"), f"@media (prefers-color-scheme: light) {{ {light} }}",
@@ -368,6 +376,12 @@ def _choice(n: str) -> dict:
             "light": FLAVOURS[t.light].name}  # fmt: skip
 
 
+def motion(app: App) -> str:
+    """(0.10.4, look.motion) Void's background: "drift", "still" or "off"."""
+    m = _settings(app).get("look.motion")
+    return m if m in ("drift", "still", "off") else "drift"
+
+
 def describe(app: App) -> dict:
     """For /api/look and Settings: what's chosen, what's in use, what this computer offers, and the CSS."""
     name, found = resolve(app)
@@ -388,6 +402,8 @@ def describe(app: App) -> dict:
         },
         "vars": current(app),
         "css": css(app),
+        "motion": motion(app),
+        "dust": _settings(app).get("look.dust") is not False,
     }
 
 
@@ -401,10 +417,17 @@ def settings_choices(app: App, section: str) -> dict:
         "choices": {
             "palette": [[n, LABELS[n] + (system if n == "system" else "")] for n in NAMES],
             "design": [["new", "new: a sans-serif typeface, calmer panes"], ["classic", "classic: the monospace look"]],
+            "motion": [
+                ["drift", "drift: slow colour fields (Void)"],
+                ["still", "still: the same, not moving"],
+                ["off", "off: plain black"],
+            ],  # fmt: skip
         },
         "help": {
             "design": "The dashboard's design. Classic is the look of 0.5.18 and earlier, set in a monospace font; "
             "the board, its keys and its data are the same in both.",
+            "motion": "Only for the Void palette: its background of drifting colour fields.",
+            "dust": "Only for the Void palette: a few tiny twinkling specks in its background.",
             "palette": "The colours of these pages and the terminals. This computer's colours follow your desktop's "
             "accent colour and light or dark mode. A named theme keeps its project's own colours: the dashboard and "
             "terminals in the flavour named first, the other pages in the light one when they're in light mode.",
@@ -419,6 +442,8 @@ def check(app: App, key: str, value) -> str | None:
     it at once (look.palette = system); either change reads the colours afresh."""
     if key == "look.palette" and value not in NAMES:
         return f"look.palette is one of: {', '.join(NAMES)}"
+    if key == "look.motion" and value not in ("drift", "still", "off"):
+        return "look.motion is drift, still or off"
     if key == "look.theme_file" and value:
         if not isinstance(value, str):
             return "look.theme_file is the path of a file"

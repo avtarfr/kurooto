@@ -16,6 +16,8 @@
       if (!r.ok) return;
       const look = await r.json();
       const root = document.documentElement;
+      const dust = look.dust === false ? "off" : "on", motion = look.motion || "drift";
+      root.dataset.motion = motion; root.dataset.dust = dust; // (0.10.4) Void's background follows them (static/void.js)
       if (root.dataset.palette === look.palette && style.textContent === look.css) return;
       root.dataset.palette = look.palette;
       style.textContent = look.css;
