@@ -4,6 +4,12 @@ couldn't be changed from Settings): a section is a feature's own (changed while 
 
 from __future__ import annotations
 
+import importlib
+import pkgutil
+import re
+from pathlib import Path
+
+import kurooto
 from kurooto.core import config
 from kurooto.web.api import Api
 
@@ -13,8 +19,19 @@ ELSEWHERE = {  # set by their own pages, commands or setup, not the Settings pag
 }  # fmt: skip
 
 
+def ours() -> set[str]:
+    """Every section Kurooto's own code registers, with every module imported first: what other tests happened to
+    import (or register for themselves) no longer decides what's checked."""
+    for m in pkgutil.walk_packages(kurooto.__path__, "kurooto."):
+        if not m.name.endswith("__main__"):
+            importlib.import_module(m.name)
+    src = "\n".join(p.read_text(encoding="utf-8") for p in Path(kurooto.__file__).parent.rglob("*.py"))
+    named = set(re.findall(r'register_defaults\(\s*"([a-z_]+)"', src))
+    return {s for s in config._DEFAULTS if s in named}
+
+
 def test_every_section_is_a_features_editable_or_set_elsewhere_on_purpose(env):
-    left = set(config._DEFAULTS) - set(env.app.modules) - set(Api.EDITABLE)
+    left = ours() - set(env.app.modules) - set(Api.EDITABLE)
     assert left == ELSEWHERE, f"decide where these are changed: {sorted(left - ELSEWHERE)}"
 
 

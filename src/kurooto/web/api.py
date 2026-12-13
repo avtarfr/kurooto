@@ -1353,6 +1353,12 @@ class Api:
         "mcp",
         "hooks",
         "images",
+        # (0.10.4, a fix) behaviour switches no page could change: two readings as buttons, offering to turn a feature
+        # on, today.md for AI requests, guessing from what you do
+        "repair",
+        "turnon",
+        "reserve",
+        "infer",
     )
     # the core sections' titles where the section's name alone says little
     TITLES = {

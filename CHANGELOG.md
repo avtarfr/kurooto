@@ -29,6 +29,9 @@
 - **Claude Code's own subagents** (`brain.claude.subagents`, off): they run under the same permissions as the run
   (checked against a real Claude Code), with a read-only researcher and reviewer for that run, their steps on the
   request, and never inside a loop's rounds unless `jobs.loop_subagents`.
+- **Fix: four switches couldn't be changed from Settings:** two readings as buttons (`repair.on`), offering to turn
+  a feature on (`turnon.offer`), today at a glance for AI requests (`reserve.today`) and guessing from what you do
+  (`infer.*`). The test that guards this now checks every section, whatever ran before it.
 - The roadmap no longer lists browser voice, the MCP hub and pictures as planned: 0.10.3 built them.
 
 ## 0.10.3 (2026-12-10)
