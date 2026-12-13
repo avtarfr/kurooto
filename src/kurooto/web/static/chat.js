@@ -436,7 +436,18 @@
   }
   function render() {
     if (!S.body || !S.body.isConnected || !S.list) return;
-    const old = S.body.querySelector(".cp .log"), atEnd = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 40;
+    const old = S.body.querySelector(".cp .log"), atEnd = !old || S.drawnSid !== S.sid || old.scrollHeight - old.scrollTop - old.clientHeight < 40;
+    // (0.10.4) scrolled up to read: remember the message at the top of the view and how far below the top it sits, so
+    // the redraw (every streamed chunk, message and poll) puts you back there instead of at the oldest message
+    let anchor = null;
+    if (old && !atEnd) {
+      const top = old.getBoundingClientRect().top;
+      for (const el of old.querySelectorAll(".m[data-id]")) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > top) { anchor = { id: el.dataset.id, off: r.top - top }; break; }
+      }
+    }
+    const keepTop = old ? old.scrollTop : 0;
     const ta = S.body.querySelector(".cp textarea"), draft = ta ? ta.value : "", focused = ta && document.activeElement === ta;
     const ae = S.body.querySelector(".cp .art textarea.arte"); // (0.10.1) an artifact being edited survives a redraw
     const edit = ae && S.art ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, f: document.activeElement === ae, i: S.art.i, n: S.art.list.length } : null;
@@ -470,7 +481,21 @@
       <form class="cmp">${trayHtml()}<textarea rows="1" aria-label="Write to ${esc(S.list.name)}" placeholder="Message ${esc(S.list.name)}"></textarea>
       <div class="cbar">${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files here)" aria-label="Attach pictures or files">${icon("plus")}</button>` : ""}${bp}<span class="sp"></span>${(S.list.tools || {}).voice ? `<button type="button" class="clip mic${S.rec ? " on" : ""}" data-mic="1" title="${S.rec ? "Stop and send" : "Say it (click, talk, click again)"}" aria-label="${S.rec ? "Stop and send what you said" : "Say a message"}">${icon(S.rec ? "stop" : "mic")}</button>` : ""}${stop ? `<button type="button" class="go stop" data-stopjob="${esc(job)}" title="Stop" aria-label="Stop the AI working on this chat">${icon("stop")}</button>` : `<button class="go" type="submit" title="Send (Enter)" aria-label="Send">${icon("up")}</button>`}</div></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}${artHtml()}</div>`;
     const log = S.body.querySelector(".cp .log");
-    if (atEnd || !old) log.scrollTop = log.scrollHeight;
+    S.drawnSid = S.sid;
+    if (S.pin) { S.pin.disconnect(); S.pin = null; }
+    if (atEnd || !old) {
+      log.scrollTop = log.scrollHeight;
+      // maths, diagrams and pictures finish after this and grow the thread: stay at the end until you scroll away
+      if (window.ResizeObserver && log.firstElementChild) {
+        let pinned = true;
+        log.addEventListener("scroll", () => { if (log.scrollHeight - log.scrollTop - log.clientHeight > 40) pinned = false; }, { passive: true });
+        S.pin = new ResizeObserver(() => { if (pinned) log.scrollTop = log.scrollHeight; });
+        for (const c of log.children) S.pin.observe(c);
+      }
+    } else {
+      const el = anchor && [...log.querySelectorAll(".m[data-id]")].find((x) => x.dataset.id === anchor.id);
+      log.scrollTop = el ? el.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - anchor.off : keepTop;
+    }
     const nta = S.body.querySelector(".cp textarea");
     nta.value = draft; if (focused || re) nta.focus({ preventScroll: true });
     nta.addEventListener("keydown", keys);
@@ -898,7 +923,7 @@
     if (d.hit) { // (0.10.0) a search match: its chat opens at that message
       S.flash = d.mid || ""; S.hits = null; S.find = "";
       await openThread(d.hit);
-      const el = S.body.querySelector(`.cp .m[data-id="${CSS.escape(S.flash)}"]`); if (el) el.scrollIntoView({ block: "center" });
+      const el = S.body.querySelector(`.cp .m[data-id="${window.CSS.escape(S.flash)}"]`); if (el) el.scrollIntoView({ block: "center" });
       setTimeout(() => { S.flash = ""; const x = S.body.querySelector(".cp .m.flash"); if (x) x.classList.remove("flash"); }, 2500);
       return;
     }

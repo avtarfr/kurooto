@@ -5,6 +5,10 @@
 - **Fix: 0.10.3's new settings couldn't be changed from Settings.** Running code, the MCP hub, hooks and pictures
   (`code.*`, `mcp.*`, `hooks.*`, `images.*`) were refused by the dashboard's settings page; they're there now, and a
   test keeps any new section from being left out.
+- **Fix: the dashboard's chat no longer jumps to the top.** Scrolled up to read while an answer was written or a message
+  arrived, the page redrew and dropped you at the oldest message. It now keeps the message you were looking at where it
+  was, stays at the end while maths, diagrams and pictures load (until you scroll away), and opens a chat you switch to
+  at its end. Jumping to a quoted message (it threw an error before) works again.
 - The roadmap no longer lists browser voice, the MCP hub and pictures as planned: 0.10.3 built them.
 
 ## 0.10.3 (2026-12-10)
