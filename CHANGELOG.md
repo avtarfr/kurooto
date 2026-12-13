@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.4 (unreleased)
+## 0.10.4 (2026-12-13)
 
 - **Fix: 0.10.3's new settings couldn't be changed from Settings.** Running code, the MCP hub, hooks and pictures
   (`code.*`, `mcp.*`, `hooks.*`, `images.*`) were refused by the dashboard's settings page; they're there now, and a
