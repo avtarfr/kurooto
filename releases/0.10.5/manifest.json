@@ -1,0 +1,25 @@
+{
+ "doc": {
+  "version": "0.10.5",
+  "notes": "",
+  "created": 1797317369.891103,
+  "files": {
+   "kurooto-0.10.5.tar.gz": {
+    "url": "https://avtarfr.github.io/kurooto/releases/0.10.5/kurooto-0.10.5.tar.gz",
+    "sha256": "f5492cfff29eb8b379d5aa8904948aebac57ba4d922c6c1819dee7933f5cd2be",
+    "size": 16473445
+   }
+  },
+  "android": {
+   "file": "kurooto.apk",
+   "url": "https://avtarfr.github.io/kurooto/releases/0.10.5/kurooto.apk",
+   "sha256": "0b9767bd13727e337dfc9d75b89f65352bcb25743fc66880c276a862a246ad84",
+   "size": 7232095,
+   "versionCode": 100059,
+   "versionName": "0.10.5",
+   "cert_sha256": "bad55b2e9de40d31a40d19767bf6e53ac372fb9e8e67e63d01d21e3d3ef8d325",
+   "source": "da0304c3accfae8489708904229e697699f98b285ce5bf4c6c9d40a38c72ef16"
+  }
+ },
+ "sig": "9/Z6C0SiO7QY/47P2lJEViT8dM+1V9aZf9QTQwiNw6n5N4/Jhg4chhoEF05dfRYpCc7VOq01gwk+RtwFh+FQDQ=="
+}
