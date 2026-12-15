@@ -422,7 +422,7 @@ It's built from Kurooto's own record of the run, never from the answer's words, 
 your notes" without using a tool for it shows up: the line says what it did.
 
 - **Which AI, which model and effort**: the one that answered (a fallback, if the main one couldn't), the model it
-  actually ran with, shortened (agy: the `--model` it was started with, `gemini-3.8-flash-medium` → `3.8-flash`;
+  actually ran with, shortened (agy: the `--model` it was started with, `gemini-4-hydrogen-medium` → `4-hydrogen`;
   Claude Code: the model it says it used, `claude-opus-4-5-...` → `opus-4.5`, or the one it was given), and how hard
   it thought.
 - **Who decided**: when a small model picked the effort (`brain.classify`) and it isn't the one that answered, the

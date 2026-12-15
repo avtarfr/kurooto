@@ -48,9 +48,9 @@ if TYPE_CHECKING:
     from kurooto.app import App
 
 LEVELS = {
-    "low": ("gemini-3.8-flash-low", "low"),
-    "medium": ("gemini-3.8-flash-medium", "medium"),
-    "high": ("gemini-3.8-flash-high", "high"),
+    "low": ("gemini-4-hydrogen-low", "low"),
+    "medium": ("gemini-4-hydrogen-medium", "medium"),
+    "high": ("gemini-4-hydrogen-high", "high"),
 }
 ARG_LIMIT = 20_000 if sys.platform == "win32" else 100_000  # longer prompts go through a file (handover)
 ALLOW = "mcp(kurooto/*)"  # agy's allow-list entry for every Kurooto tool
@@ -73,6 +73,7 @@ INTERPRETERS = {
     "npm", "npx", "uv", "uvx", "pip", "pip3", "docker", "podman", "ssh", "kurooto",
 }  # fmt: skip
 NON_WORKSPACE = {"allowNonWorkspaceAccess": True, "nonWorkspaceFileAccess": "allow"}  # set only when absent
+INVALID_MODEL = re.compile(r"invalid model selection|not supported for model|unknown model", re.I)
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][A-Z0-9]|\r")
 
 
@@ -153,9 +154,25 @@ class Agy(Brain):
             if long:
                 long[0].unlink(missing_ok=True)
         result = verdict(code, out, err, time.monotonic() - t0, minutes)
+        if not task.model and result.verdict != Verdict.OK and INVALID_MODEL.search(f"{out}\n{err}\n{result.detail}"):
+            # agy renamed or dropped the model (3.8 flash went, 4 hydrogen came): ask it what it has, once
+            found = self.listed_model(task.effort)
+            if found and found != self.levels.get(task.effort, self.levels["medium"])[0]:
+                self.levels[task.effort] = (found, self.levels.get(task.effort, self.levels["medium"])[1])
+                return self.run(task)
         result.model = task.model or self.model(task.effort)  # the --model it ran with (the run receipt names it)
         self.metered(None, result)  # agy's day's limit (core/quota.py); its own logs count the model requests
         return result
+
+    def listed_model(self, effort: str) -> str:
+        """The newest model agy itself lists for this effort (`agy models`: "<id>  <name>" lines, ids ending in the
+        effort), "" if none; used when the built-in id isn't there any more."""
+        if not isinstance(self.exe, str):
+            return ""
+        r = proc.run([self.exe, "models"], timeout=60)
+        ids = [ln.split()[0] for ln in (r.out or "").splitlines() if ln.strip() and re.match(r"^[\w.-]+\s", ln)]
+        ids = [i for i in ids if i.endswith(f"-{effort}") and i.startswith("gemini")]
+        return sorted(ids)[-1] if ids else ""
 
     def complete(self, prompt: str, system: str = "", effort: str = "low", timeout: int = 120) -> Result:
         return self.run(Task(prompt=prompt, context=system, effort=effort, timeout_s=timeout, text_only=True))

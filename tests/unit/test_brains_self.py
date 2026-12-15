@@ -4,6 +4,7 @@ and the self-aware manual (core/selfdoc.py, data/ai-manual.md). Fake agy and Cla
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -65,7 +66,7 @@ def test_agy_names_the_model_it_ran_with(monkeypatch):
 
     monkeypatch.setenv("FAKE_AGY_MODE", "ok")
     r = Agy(exe=FAKE_AGY).run(Task(prompt="hi", effort="high", text_only=True))
-    assert r.ok and r.model == "gemini-3.8-flash-high" and "gemini-3.8-flash-high" in r.text
+    assert r.ok and r.model == "gemini-4-hydrogen-high" and "gemini-4-hydrogen-high" in r.text
 
 
 class Fake:
@@ -83,8 +84,8 @@ def test_the_receipt_names_the_model_who_decided_and_who_stood_in():
     assert line.startswith("decided by gemma4:e4b, answered by Claude Code · opus-4.5 · high · 42 s")
     fell = "Claude Code hit its limit; agy answered"
     agy = type("A", (), {"id": "agy", "label": "Antigravity (agy)", "kind": "cli"})()
-    line = jobs_mod.receipt(agy, "medium", 9, None, [], model="gemini-3.8-flash-medium", fell=fell)
-    assert line.startswith("Claude Code hit its limit; agy answered · 3.8-flash · medium · 9 s")
+    line = jobs_mod.receipt(agy, "medium", 9, None, [], model="gemini-4-hydrogen-medium", fell=fell)
+    assert line.startswith("Claude Code hit its limit; agy answered · 4-hydrogen · medium · 9 s")
     steps = [{"name": n} for n in jobs_mod.ACTS]
     long = jobs_mod.receipt(agy, "medium", 9, 50, steps, 3, model="x" * 20, decided="y" * 10, fell=fell)
     assert len(long) <= jobs_mod.RECEIPT_MAX and long.endswith("50% of today's limit · used 3 remembered items")
@@ -151,9 +152,9 @@ def test_claude_at_its_limit_hands_over_to_agy_and_is_skipped_until_its_reset(tw
     mp.setenv("FAKE_CLI_MODE", "limit")
     mp.setenv("FAKE_AGY_MODE", "ok")
     job = ask(app)
-    assert job.status == "ok" and job.brain == "agy" and job.model == "gemini-3.8-flash-medium"
+    assert job.status == "ok" and job.brain == "agy" and job.model == "gemini-4-hydrogen-medium"
     line = app.jobs.receipt(job.id)
-    assert line.startswith("Claude Code hit its limit; agy answered · 3.8-flash · medium")
+    assert line.startswith("Claude Code hit its limit; agy answered · 4-hydrogen · medium")
     assert sent[-1].endswith(line)
     until = fallback.cooling(app, "claude")
     assert until and until > time.time() + 20 * 60  # no reset said: the back-off
@@ -432,3 +433,25 @@ def test_the_header_line_can_go_and_the_answer_comes_alone(two):
     app.settings.set("jobs.receipt", False)
     ask(app, "and tomorrow?")
     assert not sent[-1].startswith("[") and sent[-1].startswith("answer from")  # the answer alone
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a POSIX script stands in for agy")
+def test_agy_takes_the_model_it_lists_when_its_own_id_is_gone(tmp_path):
+    """(0.10.5) agy dropped gemini-3.8-flash-* for gemini-4-hydrogen-*: every run died on "invalid model selection". An
+    id agy refuses is replaced once, by the one `agy models` lists for that effort."""
+    exe = tmp_path / "agy"
+    exe.write_text(
+        '#!/bin/sh\nif [ "$1" = models ]; then\n'
+        '  printf "Fetching\\nnew-model-low\\tNew\\ngemini-9-x-low\\tX\\n"; exit 0; fi\n'
+        'case "$*" in *gemini-9-x-low*) echo ok-from-new; exit 0;; esac\n'
+        "echo 'error: invalid model selection (--model \"old\"): --effort is not supported' >&2; exit 1\n",
+        encoding="utf-8",
+    )
+    exe.chmod(0o755)
+    from kurooto.providers.agy import Agy
+    from kurooto.providers.base import Task
+
+    agy = Agy(exe=str(exe), models={"low": ("old", "low")})
+    r = agy.run(Task(prompt="hi", effort="low", timeout_s=60, text_only=True))
+    assert r.ok and "ok-from-new" in r.text and r.model == "gemini-9-x-low"
+    assert agy.model("low") == "gemini-9-x-low"

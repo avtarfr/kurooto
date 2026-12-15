@@ -669,6 +669,8 @@ class App:
                 h = getattr(m, "take_files", None)
                 if h:
                     out = h(msg)
+                    if out is None:  # not its to take (a question about the file): on to Chat
+                        continue
                     if out:
                         msg.reply(out)
                     return

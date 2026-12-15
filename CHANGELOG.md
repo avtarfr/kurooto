@@ -5,6 +5,12 @@
 - **Fix: agy asked for permission to use Kurooto's tools again after you had said yes.** A later question wiped the saved
   yes, and any change in the folders or add-on skills it was allowed counted as new. A yes now stays; only your own
   GBrain's tools (a separate kind) ask again.
+- **Fix: every agy request failed ("invalid model selection").** agy dropped the `gemini-3.8-flash-*` models for
+  `gemini-4-hydrogen-*`, so each run died in 7 seconds. The built-in ids are the new ones, and an id agy refuses is
+  replaced once by the one `agy models` lists for that effort.
+- **Fix: a file sent with a question was filed instead of answered.** "Explain how the derivation unfolds" with a PDF
+  became "file this and reply in one line". A caption that asks something now goes to Chat, which reads the file,
+  answers, and keeps it as a turn of that chat; a plain label ("for the ring model project") still files it.
 - **Fix: Void's moving background was too dim to see** (dashboard and phone app): the three colour fields are about
   four times stronger and the panes let more of them through. Still black at the edges, still off with
   `look.motion` = still or "Remove animations".

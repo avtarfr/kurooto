@@ -37,7 +37,7 @@ def test_agy_verdicts(mode, verdict, monkeypatch):
     r = Agy(exe=FAKE_AGY).run(Task(prompt="what's due?", effort="high", timeout_s=60))
     assert r.verdict == verdict, r
     if mode == "ok":
-        assert r.text == "answer from gemini-3.8-flash-high: what's due?"
+        assert r.text == "answer from gemini-4-hydrogen-high: what's due?"
 
 
 def test_agy_timeout_kills_it(monkeypatch):
