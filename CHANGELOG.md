@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.5 (unreleased)
+## 0.10.5 (2026-12-15)
 
 - **Fix: agy asked for permission to use Kurooto's tools again after you had said yes.** A later question wiped the saved
   yes, and any change in the folders or add-on skills it was allowed counted as new. A yes now stays; only your own
