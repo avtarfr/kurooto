@@ -36,7 +36,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Calendar](#calendar): 11 settings
 - [Quiz and exams](#quiz-and-exams): 45 settings
 - [Books, study time and handwritten notes](#books-study-time-and-handwritten-notes): 50 settings
-- [Notes, files and sync](#notes-files-and-sync): 30 settings
+- [Notes, files and sync](#notes-files-and-sync): 32 settings
 - [Notes brain (GBrain)](#notes-brain-gbrain): 19 settings
 - [Concept graph](#concept-graph): 27 settings
 - [Google: Classroom, Gmail, Calendar and Drive](#google-classroom-gmail-calendar-and-drive): 54 settings
@@ -4088,6 +4088,22 @@ A folder for files outside your notes (course files, PDFs); empty keeps them ins
 
 - **Values:** A full folder path, or empty. **Default:** empty.
 - **When to change it:** Set it to keep big files out of your notes (and out of Notes sync's repository).
+
+### `files.chat_first`
+
+A photo or file you send goes to Chat: the AI reads it and answers what you wrote; /file files it into your notes.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to have every file you send filed into your notes automatically, as before 0.10.5.
+- **Depends on:** Chat.
+
+### `files.recent_minutes`
+
+How far back /file looks for the file you meant, when you send it with nothing attached.
+
+- **Values:** A number of minutes. **Default:** `120`.
+- **When to change it:** Raise it if you often file a file long after sending it.
+- **Depends on:** Files into notes.
 
 ### `files.links`
 

@@ -8,9 +8,12 @@
 - **Fix: every agy request failed ("invalid model selection").** agy dropped the `gemini-3.8-flash-*` models for
   `gemini-4-hydrogen-*`, so each run died in 7 seconds. The built-in ids are the new ones, and an id agy refuses is
   replaced once by the one `agy models` lists for that effort.
-- **Fix: a file sent with a question was filed instead of answered.** "Explain how the derivation unfolds" with a PDF
-  became "file this and reply in one line". A caption that asks something now goes to Chat, which reads the file,
-  answers, and keeps it as a turn of that chat; a plain label ("for the ring model project") still files it.
+- **Files you send go to Chat, and `/file` files them.** A file sent with a question ("Explain how the derivation
+  unfolds" with a PDF) used to be turned into "file this and reply in one line", outside the chat, so it was never
+  answered and the chat had no turn to carry on from. Now the AI reads the file with what you wrote, answers, and
+  keeps it as a turn of that chat. `/file` (with the file, or just after sending it; `/file for the linear algebra
+  course` says what it's for) files it into your notes as before. New switches: `files.chat_first` (on; off files every
+  file as before) and `files.recent_minutes` (120).
 - **Fix: Void's moving background was too dim to see** (dashboard and phone app): the three colour fields are about
   four times stronger and the panes let more of them through. Still black at the edges, still off with
   `look.motion` = still or "Remove animations".

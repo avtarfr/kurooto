@@ -1229,8 +1229,10 @@ deadlines, reminders) is yours and stays.
 
 ### Files into notes
 Send a photo or PDF to your bot: it's saved in your notes folder's `inbox/` (or your files folder's, when you set one:
-[Your notes: layout and files](#your-notes-layout-and-files)). With Chat on, the AI files it properly
-(a note that describes and links it, in the right place). The caption tells it what it's for. With Skills on, a link
+[Your notes: layout and files](#your-notes-layout-and-files)). With Chat on, it goes to Chat: the AI reads it and answers
+what you wrote (`files.chat_first`, 0.10.5). `/file` (with the file, or just after sending it) has the AI file it properly
+(a note that describes and links it, in the right place); what you add after `/file` tells it what it's for. With
+`files.chat_first` off, every file is filed that way. With Skills on, a link
 sent on its own is filed the same way (the `/add-to-notes` skill).
 
 ### Help with your project

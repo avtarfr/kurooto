@@ -539,8 +539,10 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
+| `files.chat_first` | `true` | A photo or file you send goes to Chat: the AI reads it and answers what you wrote; /file files it into your notes. ([guide](wiki/user/settings-guide.md#fileschatfirst)) |
 | `files.folder` | `""` | A folder for files outside your notes (course files, PDFs); empty keeps them inside the notes. ([guide](wiki/user/settings-guide.md#filesfolder)) |
 | `files.links` | `""` | How notes link to files outside the notes folder. ([guide](wiki/user/settings-guide.md#fileslinks)) |
+| `files.recent_minutes` | `120` | How far back /file looks for the file you meant, when you send it with nothing attached. ([guide](wiki/user/settings-guide.md#filesrecentminutes)) |
 | `files.to_app` | `true` | A file Kurooto sends you also comes to the phone app's chat as a link, not only to Telegram. ([guide](wiki/user/settings-guide.md#filestoapp)) |
 
 ### `finder`

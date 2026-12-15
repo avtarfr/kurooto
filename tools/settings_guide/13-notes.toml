@@ -38,6 +38,18 @@ tip = "A folder for files outside your notes (course files, PDFs); empty keeps t
 values = "A full folder path, or empty."
 when = "Set it to keep big files out of your notes (and out of Notes sync's repository)."
 
+[s."files.chat_first"]
+tip = "A photo or file you send goes to Chat: the AI reads it and answers what you wrote; /file files it into your notes."
+values = "On or off."
+when = "Turn it off to have every file you send filed into your notes automatically, as before 0.10.5."
+needs = "Chat."
+
+[s."files.recent_minutes"]
+tip = "How far back /file looks for the file you meant, when you send it with nothing attached."
+values = "A number of minutes."
+when = "Raise it if you often file a file long after sending it."
+needs = "Files into notes."
+
 [s."files.links"]
 tip = "How notes link to files outside the notes folder."
 values = "Empty (the layout's way), `relative`, or `file` (`file://` links)."

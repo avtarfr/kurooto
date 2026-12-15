@@ -1290,7 +1290,7 @@ arrives. 0.9.0: `busy(t0, until)` is the planned-block ledger for Start-by and R
   - `/learned` (0.9.0): both this feature and Brain (`modules/mind.py:learned_cmd`) register it and `App.handle` runs
     the first enabled one, so each hands over: `run`/`retire` go to Brain's skill library, the listing is this
     feature's changes (each with Undo) followed by `skill_library.listing` when Brain is on.
-- **files** (`modules/files.py`): `take_files` for incoming files; with Chat on, an AI job files them.
+- **files** (`modules/files.py`): `take_files` for incoming files. 0.10.5: with Chat on and `files.chat_first` (default on) it returns None and `App.handle` goes on to Chat (the AI reads the file, the turn is kept in the session; `_remember` stores the files in `files-recent.json`); `/file [what for]` (`_file_cmd`, `file_them`) files the attached or last-sent files with an AI job (`files.recent_minutes`); `chat_first` off is the old behaviour. `App.handle`'s file loop continues past a module whose `take_files` returns None. Tests: `tests/unit/test_files_question.py`.
 - **projects** (`modules/projects.py:Projects`, 0.7.0, Help with your project) and the whole `/project` family:
   `command(app, msg, arg)` (`App.handle` sends every `/project` here; the module registers no command of its own):
   nothing or `list` → `listing()` (every source's project with its folder, "set up from it" for a repoproject folder,

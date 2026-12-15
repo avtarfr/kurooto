@@ -324,7 +324,8 @@ with the date and time. For a photo, the largest size is kept. The caption trave
 | a file with `/note` as the caption | a quick note that links it |
 | a file with a skill as the caption (`/add-to-notes`, `/study-log`) | the skill gets the file |
 | a reply to a question, with files | the files are kept with your answer |
-| any other file, with Files into notes on | "Saved; filing it into your notes…": with Chat on, the AI writes a note that says what it is and links it, in the right place, then replies where it went. Without Chat: "Saved to inbox/...". |
+| any other file, with Files into notes on and `files.chat_first` on (the default, 0.10.5) | it goes to Chat with what you wrote (or, with no words, "say what it is"): the AI opens the file and answers, and the exchange is a turn of that chat. Nothing is filed until you send `/file` (with the file, or just after sending it; `/file for the linear algebra course` says what it's for): then the AI writes a note that says what it is and links it, in the right place, and replies where it went |
+| any other file, with Files into notes on and `files.chat_first` off | "Saved; filing it into your notes…": with Chat on, the AI writes a note that says what it is and links it, in the right place, then replies where it went. Without Chat: "Saved to inbox/...". |
 | a link on its own, with Skills on | filed into your notes by the `/add-to-notes` skill |
 | any other file, with Files into notes off and Chat on | it goes to your AI with the caption (or, with none, "say what it is"); the AI is told where the file is and opens it. Only an AI that opens files itself (agy, Claude Code) can see a photo: with a Gemini key or another API service, type what's in it |
 | any other file, with both off | "Saved to inbox/.... To have your AI look at it, turn on Chat; to have it filed into your notes, turn on Files into notes (Features)." |
@@ -335,7 +336,7 @@ lets bots download files up to 20 MB". Put bigger files into the folder yourself
 **What leaves your computer:** files are saved on this computer. With Chat on, the AI you picked reads them to file
 them.
 
-**Turn it off:** Features → Files into notes. Files you send are still downloaded into the inbox, but nothing files
+**Switches:** `files.chat_first` (on: files go to Chat, `/file` files them; off: every file is filed as before) and `files.recent_minutes` (how far back `/file` with nothing attached looks, 120). **Turn it off:** Features → Files into notes. Files you send are still downloaded into the inbox, but nothing files
 them; with Chat on, the file and its caption go to your AI as a question instead.
 
 ## Getting files from Kurooto
