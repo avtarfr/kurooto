@@ -258,7 +258,7 @@ private fun ComputerNote() {
 
 /** How a group is set now, in a few words (the tile's second line). */
 private fun summary(a: MainActivity, ui: HomeState, g: SetGroup): String = when (g) {
-    SetGroup.LOOK -> (if (Prefs.vivid(a)) "Vivid" else "Calm") + " · " + (if (Prefs.palette(a) == Apricot.NAME) "Apricot" else youName())
+    SetGroup.LOOK -> (if (Prefs.vivid(a)) "Vivid" else "Calm") + " · " + (Palettes.choices.firstOrNull { it.first == Prefs.palette(a) && it.first != Palettes.YOU }?.second ?: youName())
     SetGroup.NOTIFICATIONS -> if (Build.VERSION.SDK_INT < 24 || (a.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()) "Allowed" else "Off: calls can't ring"
     SetGroup.CHAT -> "Sessions, files, replies"
     SetGroup.CALLS -> if (Prefs.newCallScreen(a)) "New call screen" else "The call screen from before"
@@ -368,24 +368,23 @@ private fun GroupPage(a: MainActivity, ui: HomeState, room: PaddingValues, g: Se
 @Composable
 private fun ColumnScope.Look(a: MainActivity) {
     Heading("Colours")
-    val apricot = Prefs.palette(a) == Apricot.NAME
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
-        ToggleButton(
-            checked = !apricot,
-            onCheckedChange = { a.setPalette("you") },
-            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-        ) { Text(youName(), maxLines = 1) }
-        ToggleButton(
-            checked = apricot,
-            onCheckedChange = { a.setPalette(Apricot.NAME) },
-            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-        ) { Text("Apricot and plum", maxLines = 1) }
+    val chosen = Prefs.palette(a)
+    // (0.10.5) every palette Look knows: Material You, Apricot, Kuro and Void (0.10.4's Void had no way to be picked), two a row
+    Palettes.choices.chunked(2).forEach { pair ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+            pair.forEachIndexed { i, (name, label) ->
+                ToggleButton(
+                    checked = chosen == name,
+                    onCheckedChange = { a.setPalette(name) },
+                    shapes = if (i == 0) ButtonGroupDefaults.connectedLeadingButtonShapes() else ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                ) { Text(if (name == Palettes.YOU) youName() else label, maxLines = 1) }
+            }
+        }
     }
     Footnote(
-        if (Build.VERSION.SDK_INT >= 31) "Material You takes its colours from your wallpaper; apricot and plum are the app's own, warm on near-black."
-        else "Kurooto's own greens, or apricot and plum, warm on near-black.",
+        if (Build.VERSION.SDK_INT >= 31) "Material You takes its colours from your wallpaper; Apricot, Kuro and Void are the app's own (Void is pure black, for OLED screens)."
+        else "Kurooto's own greens, Apricot, Kuro or Void (pure black, for OLED screens).",
     )
     Heading("Switches")
     Group(

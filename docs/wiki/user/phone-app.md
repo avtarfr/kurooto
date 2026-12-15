@@ -128,7 +128,7 @@ for Systems, the Notes map and the Brain console (see [The being on the phone](#
 
 | Setting | Now |
 |---|---|
-| Colours: Material You or **Apricot and plum** (new), **Vivid colours**, **Floating bar**, **Moving background** | Settings → Look |
+| Colours: Material You, **Apricot**, **Kuro** or **Void** (0.10.6: all four are picked here), **Vivid colours**, **Floating bar**, **Moving background** | Settings → Look |
 | The app's notifications and each kind of notification (opens Android's page for it) | Settings → Notifications |
 | The chat's own settings | Settings → Chat |
 | **New call screen**, **Connect straight to your call line**, Microphone, Full-screen calls | Settings → Calls |

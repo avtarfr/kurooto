@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.6 (unreleased)
+
+- **Fix: the phone app had no way to pick Void** (or Kuro). Settings → Look → Colours offered only Material You and
+  Apricot, so 0.10.4's Void theme could be set from the dashboard but not on the phone. It now lists all four.
+
 ## 0.10.5 (2026-12-15)
 
 - **Fix: agy asked for permission to use Kurooto's tools again after you had said yes.** A later question wiped the saved
