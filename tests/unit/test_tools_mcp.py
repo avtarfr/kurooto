@@ -359,6 +359,30 @@ def test_agy_tools_once_after_an_update(home, monkeypatch, tmp_path):
 
 
 @pytest.mark.skipif(os.name == "nt", reason="a POSIX script stands in for an installed agy")
+def test_agy_tools_a_yes_stays_a_yes_when_the_folders_change(home, monkeypatch, tmp_path):
+    """(0.10.4) A said yes isn't asked again because a folder or add-on skill came or went; the new question that
+    could have overwritten it keeps it."""
+    app = App()
+    try:
+        monkeypatch.setenv("FAKE_AGENT_LOG", str(tmp_path / "agy.log"))
+        monkeypatch.setenv("KUROOTO_AGY_TOOLS", "1")
+        exe = tmp_path / "agy"
+        exe.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{AGENT[1]}" "$@"\n', encoding="utf-8")
+        exe.chmod(0o755)
+        tools_once(app, Agy(exe=str(exe)))
+        (q,) = app.ask.pending()
+        app.ask.answer(q["id"], "Approve")
+        f = app.paths.state / "agy-tools.json"
+        data = json.loads(f.read_text(encoding="utf-8"))
+        f.write_text(json.dumps({**data, "granted": data["granted"][:-3]}), encoding="utf-8")  # more is wanted now
+        tools_once(app, Agy(exe=str(exe)))
+        assert not app.ask.pending() and len(log_of(tmp_path / "agy.log")) == 2
+        assert json.loads(consent_file(app.paths.state).read_text(encoding="utf-8")).get("approved")
+    finally:
+        app.close()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="a POSIX script stands in for an installed agy")
 def test_agy_tools_denied_holds_for_30_days(home, monkeypatch, tmp_path):
     app = App()
     try:

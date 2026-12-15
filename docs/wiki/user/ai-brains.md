@@ -271,8 +271,8 @@ nothing happened, tell it so and check `/jobs`.
 
 **agy's permission question.** agy gets Kurooto's tools once: when you test agy on the setup page (the page lists what
 it allows), or, if you set agy up before, when you tap **Approve** on the question Kurooto asks. **Deny** means agy
-works without Kurooto's tools, and Kurooto asks again after 30 days at the earliest; it also asks before adding more
-later (for example when you turn on add-ons). Approving adds Kurooto's rules to agy's own settings file (a backup is
+works without Kurooto's tools, and Kurooto asks again after 30 days at the earliest; it also asks before adding
+another kind of access later (your own GBrain's tools); a yes you gave stays a yes when folders or add-on skills change. Approving adds Kurooto's rules to agy's own settings file (a backup is
 kept in Kurooto's state folder → `backups/`; your own rules stay). To take them away: `agy mcp remove kurooto`, then
 delete Kurooto's lines from agy's settings (or put back the backup).
 

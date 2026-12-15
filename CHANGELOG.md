@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.5 (unreleased)
+
+- **Fix: agy asked for permission to use Kurooto's tools again after you had said yes.** A later question wiped the saved
+  yes, and any change in the folders or add-on skills it was allowed counted as new. A yes now stays; only your own
+  GBrain's tools (a separate kind) ask again.
+- **Fix: Void's moving background was too dim to see** (dashboard and phone app): the three colour fields are about
+  four times stronger and the panes let more of them through. Still black at the edges, still off with
+  `look.motion` = still or "Remove animations".
+
 ## 0.10.4 (2026-12-13)
 
 - **Fix: 0.10.3's new settings couldn't be changed from Settings.** Running code, the MCP hub, hooks and pictures

@@ -449,8 +449,8 @@ private fun VoidDrift(strength: () -> Float, modifier: Modifier) {
             val at = Offset(size.width * (x0 + (x1 - x0) * p), size.height * (y0 + (y1 - y0) * p))
             drawCircle(Brush.radialGradient(listOf(c.copy(alpha = alpha * a), Color.Transparent), center = at, radius = r), r, at)
         }
-        field(Color(0xFF7C8CFF), 0.07f, 0.05f, 0.00f, 0.60f, 0.25f)
-        field(Color(0xFFB4A7FF), 0.055f, 0.98f, 0.40f, 0.35f, 0.65f)
-        field(Color(0xFF5FD0C4), 0.045f, 0.20f, 1.05f, 0.75f, 0.80f)
+        field(Color(0xFF7C8CFF), 0.26f, 0.05f, 0.00f, 0.60f, 0.25f)
+        field(Color(0xFFB4A7FF), 0.21f, 0.98f, 0.40f, 0.35f, 0.65f)
+        field(Color(0xFF5FD0C4), 0.17f, 0.20f, 1.05f, 0.75f, 0.80f)
     }
 }

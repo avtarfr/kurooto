@@ -415,9 +415,14 @@ def tools_once(app: App, brain: Agy) -> None:
     covered = set(wanted_rules(app)) <= set(before.get("granted") or [])
     if before.get("command") == command(persistent=True) and covered:
         return
-    if not covered:  # never connected, or more is wanted than was agreed (e.g. add-ons turned on): yours to decide
-        ask_consent(app, brain.exe)
-        return
+    if not covered:  # never connected, or more is wanted than was agreed
+        missing = set(wanted_rules(app)) - set(before.get("granted") or [])
+        said_yes = bool((jload(consent_file(app.paths.state), {}) or {}).get("approved"))
+        # you already said yes to this list's kinds (tools, reading notes, writing notes, web, harmless commands);
+        # a changed folder or add-on skill is the same yes. Only your GBrain (a kind of its own) asks again.
+        if not (said_yes and GBRAIN_ALLOW not in missing):
+            ask_consent(app, brain.exe)
+            return
     try:
         connect_tools(app, brain.exe)
     except Exception as e:
@@ -469,7 +474,7 @@ def ask_consent(app: App, exe: str | None = None) -> str | None:
         title="agy",
         why="agy.consent",
     )
-    jsave(f, {"qid": qid, "asked": time.time()})
+    jsave(f, {**c, "qid": qid, "asked": time.time()})  # keeps "approved": a new question isn't a lost yes
     return qid
 
 
