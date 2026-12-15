@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.6 (unreleased)
+## 0.10.6 (2026-12-15)
 
 - **Fix: the phone app had no way to pick Void** (or Kuro). Settings → Look → Colours offered only Material You and
   Apricot, so 0.10.4's Void theme could be set from the dashboard but not on the phone. It now lists all four.
