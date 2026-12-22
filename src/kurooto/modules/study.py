@@ -11,6 +11,8 @@ linear algebra", "studied stats for an hour", or tell it on a call. /study shows
 ("how much did I study today?" works too). At 23:45 the day's hours go into your daily note ("## Study hours").
 The dashboard's Study mode (/study mode on|off, core/actions.py) has a timer: a focus session for a subject (focus
 time, so calls and messages wait, and the minutes logged here), then a break; pause and reset.
+Counted time can be taken out again (0.10.7, study.edit): "/study delete la yesterday", "delete my study times",
+/study sessions, or edit in the Study pane; it shows what goes and asks, with Undo (core/studyedit.py).
 With study.face (off, 0.9.0) Face presence helps: seen at the desk without typing, it asks once "on paper?" and
 counts only on Yes; stepping away in a focus offers a pause, and coming back a resume. With study.places (off) an
 arrival at a place you saved in the phone app offers a session there; leaving ends one that offer started.
@@ -35,13 +37,14 @@ import shutil
 import subprocess
 import sys
 
+from kurooto.core import studyedit
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.idle import IdleProbe
 from kurooto.core.lock import Lock
 from kurooto.core.state import jload, jsave
 from kurooto.modules import daily
-from kurooto.modules.base import Command, Incoming, Intent, Module
+from kurooto.modules.base import Answer, Command, Incoming, Intent, Module
 from kurooto.modules.calls.tools import Tool, arg
 from kurooto.modules.text import a_minutes, another_day
 
@@ -66,6 +69,10 @@ register_defaults(
         # ends a session that offer started. The place's name stays on this computer
         "places": False,
         "places_labels": [],  # ...only at these places (their names in the phone app); empty: any you saved
+        # (0.10.7) /study delete and the Study pane's edit: take counted time out again (a subject, a day, a range or
+        # everything), after showing what goes, with Undo
+        "edit": True,
+        "undo_days": 7,  # how many days that Undo works
     },
 )
 # "turn on study mode", "leave study mode", "study mode off": the dashboard's Study mode (core/actions.py)
@@ -392,7 +399,11 @@ class Study(Module):
         return said
 
     def callbacks(self):
-        return {"stf": self._face_button, "stp": self._place_button}
+        return {
+            "stf": self._face_button,
+            "stp": self._place_button,
+            "std": lambda ref, act: studyedit.button(self, ref, act),  # Delete it / Keep it / Undo (core/studyedit.py)
+        }
 
     # ------------------------------------------------------------------------------------- telling you
     def totals(self, days: int = 1, last: dt.date | None = None) -> dict[str, float]:
@@ -425,6 +436,7 @@ class Study(Module):
         if not slug:
             return f"I don't know the subject {m.group(3).strip()!r} (Subjects lists them)."
         self.add(slug, amount, manual=True)
+        studyedit.record(self, slug, amount, "logged")
         self.app.events.emit("study_logged", subject=slug, minutes=round(amount / 60))
         return f"Logged {amount / 3600:.1f} h of {self.app.modules['subjects'].name_of(slug)}."
 
@@ -484,6 +496,7 @@ class Study(Module):
             self.add(s["subject"], secs, day=start.date(), manual=True)
         else:
             self.add(s["subject"], secs, manual=True)
+        studyedit.record(self, s["subject"], secs, "focus" if s.get("timer") else "session", day=start.date())
         mins = round(secs / 60)
         self.app.events.emit(
             "study_session_end",
@@ -702,7 +715,9 @@ class Study(Module):
             Command(
                 "study",
                 "study time today (/study week); /study <subject> [minutes] starts a session, /study stop ends it; "
-                "/study mode on|off: the dashboard's Study mode",
+                "/study sessions lists what was logged; /study delete la yesterday (a day, a range, last session, "
+                "everything) "
+                "takes time out again, with Undo; /study mode on|off: the dashboard's Study mode",
                 self._cmd,
             ),
             Command(
@@ -719,6 +734,10 @@ class Study(Module):
             return self.report(7)
         if low in ("stop", "done", "end", "off", "finish", "finished"):
             return self.stop_session()
+        if low in ("sessions", "entries", "log"):
+            return Answer(*studyedit.listing(self))
+        if gone := re.match(r"(?:delete|remove|clear|reset)\b\s*(.*)$", a, re.I | re.S):  # (0.10.7) asks first
+            return Answer(*studyedit.offer(self, gone.group(1) or ("all" if low == "reset" else "")))
         mode = re.fullmatch(r"mode(?:\s+(on|off))?", low)
         if mode:  # the dashboard's Study mode (core/actions.py); "/study mode" on its own turns it on
             return self._mode(mode.group(1) != "off")
@@ -785,7 +804,35 @@ class Study(Module):
             )
             return {"on": m.group(2) != "off" and m.group(1) not in MODE_OFF} if m else None
 
+        def delete(text: str):
+            if self.setting("edit") is False:
+                return None
+            m = re.fullmatch(
+                r"(?:please |can you |could you )?(?:delete|remove|clear|reset|wipe|erase) "
+                r"(.*\bstud(?:y|ied|ying)\b.*)",
+                text.strip().rstrip(".!?"),
+                re.I,
+            )
+            # the time counted, not a deadline, a note or a plan about studying
+            if not m or not re.search(r"\b(?:times?|hours?|minutes|sessions?|data|log|tracker)\b", m.group(1), re.I):
+                return None
+            if re.search(r"\b(?:remind\w*|deadline|note|notes|plan|timer|event|calendar|alarm)\b", text, re.I):
+                return None
+            what = re.sub(
+                r"\b(?:tracker|data|log|counted|tracked|logged|i|studied|spent|did)\b", " ", m.group(1), flags=re.I
+            )
+            if re.fullmatch(r"(?:\s|my|the|all|of|study|studying|times?|hours?|minutes|sessions?)*", what, re.I):
+                what = "everything"  # "delete my study times": all of it, and the question says how much that is
+            return {"what": what}
+
         return [
+            Intent(
+                "study_delete",
+                "delete or reset counted study time (it shows what goes and asks first)",
+                delete,
+                lambda m, s: Answer(*studyedit.offer(self, s["what"])),
+                examples=("delete my study time for la yesterday",),
+            ),
             Intent(
                 "study_mode",
                 "Study mode on or off (the dashboard shows notes, the study timer and what's due)",
@@ -843,7 +890,29 @@ class Study(Module):
                 "Study hours per subject today and this week.",
                 lambda a: self.report(1) + "\n\n" + self.report(7),
             ),
+            *(
+                [
+                    Tool(
+                        "ask_delete_study",
+                        "Ask the user to confirm deleting counted study time. It deletes nothing itself: they get what "
+                        "would go, with Delete it / Keep it. what: a subject and a day or range ('la yesterday', "
+                        "'2026-12-01 to 2026-12-07', 'last session', 'everything').",
+                        self._ask_delete,
+                        {"what": arg()},
+                        ("what",),
+                    )
+                ]
+                if self.setting("edit") is not False
+                else []
+            ),
         ]
+
+    def _ask_delete(self, a: dict) -> str:
+        text, buttons = studyedit.offer(self, str(a.get("what") or ""))
+        if not buttons:
+            return text
+        self.app.notify(text, kind="question", buttons=buttons, why="asked")
+        return "Asked. Nothing is deleted until they tap Delete it. " + text
 
     def weekly_lines(self) -> list[str]:
         t = self.totals(7)

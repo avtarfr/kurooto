@@ -292,7 +292,13 @@ Backups never hold a runnable copy of Kurooto: the zip has settings, secrets and
 `stops.PROTECTED` lists files that change only through the owner's own commits:
 - the scorekeeper, the log and its tables, this file, the reward whitelist;
 - the harness, the gate and the signed core (from later stages);
-- `modules/mind.py`, `core/tap.py` and `tools/mind_harden.sh`.
+- `modules/mind.py`, `core/tap.py` and `tools/mind_harden.sh`;
+- (0.10.7) every file that enforces a permission: proposals, scratch, places, approvals (`permit.py`, `ask.py`,
+  `tools.py`), add-ons and their fence, hooks, MCP, egress, the code sandbox, guests, secrets, the agent programs'
+  allow-lists, `update/`, the dashboard's door and the call line's Worker.
+
+A new file in `core/`, `web/`, `update/` or `providers/` fails `tests/unit/test_protected_files.py` until it's listed
+there or as free. Paths are compared normalised and lower-case, so `core/../core/permit.py` and `Core/Permit.py` count.
 
 `stops.protected_hits(paths)` matches them under any folder, so a project that is Kurooto's own source is covered
 too. `core/proposals.py` refuses such a change twice:

@@ -945,6 +945,10 @@ One line of purpose and the internals worth knowing. Commands are Telegram comma
   `_timer_end`; focus time through `core/availability.py`; see
   [web.md](web.md#the-today-page-and-actions-coreactionspy)).
   `/study mode on|off` and the `study_mode` intent call `core/actions.py:study_mode`.
+  (0.10.7) `core/studyedit.py` (`study.edit`): `scope()` reads what's meant (an unknown subject is never "all"),
+  `offer()` the question (`std:<id>:yes|no|undo|one`), `delete()` / `undo()` per day and key under the tracker's lock,
+  `record()` each logged session; state `study-edits.json`. `ask_delete_study` only asks; actions `study.delete`,
+  `study.undelete`. `tests/unit/test_study_delete.py`.
   (0.9.0) `add_seen(slug, seconds)` for an add-on (`study.seen`): a known subject (or Research) and a number only,
   at most 600 s a call, refused while `session()` has a subject (sessions and the timer's focus); kept under
   `"<slug>|seen"`, so `totals()` counts it and `seen_seconds(days)` gives the line `report()` adds.

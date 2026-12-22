@@ -14,7 +14,8 @@ deadline.done {id} · deadline.move {id, when} ·
 alarm.set {when} · alarm.skip {day} · alarm.clear · alarm.daily {time or "off"} · checkin.skip {name} ·
 checkin.postpone {name, minutes} (later today) · checkin.defer {name} (to tomorrow morning) · ask {text} (a job: its
 answer comes like a chat answer) · question.answer {id, answer} · study.mode {on} · study.timer {do: start|pause|reset,
-subject?} · class.skip {subject, attend?} (today's class: skipping it, or going after all; look.today_class_actions)
+subject?} · study.delete {what, yes} (what would go; with yes, gone) · study.undelete {id} ·
+class.skip {subject, attend?} (today's class: skipping it, or going after all; look.today_class_actions)
 
     study_view(app, subject)        what the dashboard's Study mode shows (the timer, today's study per subject, what's
                                     due, start-by dates, recall cards, the subject's notes)
@@ -203,6 +204,7 @@ def study_view(app: App, subject: str | None = None) -> dict:
     out["folders"] = subj.folders() if subj else []  # folders of your notes a new subject can take as its own
     slugs = [s["slug"] for s in out["subjects"]]
     out["timer"] = st.timer_view() if st else None
+    out["can_edit"] = bool(st and st.setting("edit") is not False)
     out["focus_min"], out["break_min"] = (st.setting("focus_min"), st.setting("break_min")) if st else (25, 5)
     totals = st.totals(1) if st else {}
     out["today"] = [
@@ -275,6 +277,28 @@ def study_timer(app: App, args: dict) -> dict:
     else:
         raise Problem("Start, pause or reset?")
     return {"message": said, "timer": st.timer_view()}
+
+
+def study_delete(app: App, args: dict) -> dict:
+    """(0.10.7) The Study pane's edit: {"what", "yes": false} says what would go; {"what", "yes": true} deletes it."""
+    from kurooto.core import studyedit
+
+    st = _on(app, "study", "The Study tracker")
+    if st.setting("edit") is False:
+        raise Problem("Deleting study times is off (Settings: study.edit).")
+    sc = studyedit.scope(st, str(args.get("what") or ""))
+    if isinstance(sc, str):
+        raise Problem(sc)
+    if args.get("yes") is not True:
+        said, total = studyedit.preview(st, sc)
+        return {"message": said, "seconds": round(total)}
+    return studyedit.delete(st, sc)
+
+
+def study_undelete(app: App, args: dict) -> dict:
+    from kurooto.core import studyedit
+
+    return {"message": studyedit.undo(_on(app, "study", "The Study tracker"), str(args.get("id") or ""))}
 
 
 # ------------------------------------------------------------------------------------------- one course
@@ -503,6 +527,8 @@ ACTIONS = {
     "question.answer": question_answer,
     "study.mode": study_mode_act,
     "study.timer": study_timer,
+    "study.delete": study_delete,
+    "study.undelete": study_undelete,
     "subject.policy": subject_policy,
     "notes.pdf": notes_pdf,
     "draft.check": draft_check,

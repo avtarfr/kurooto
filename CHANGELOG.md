@@ -7,6 +7,10 @@
   and the last thing it had learned stayed for good. With the phone's screen sense on, your phone's last week now
   decides, and learned hours older than three weeks are dropped. The morning message and "Time to start" move with it,
   with Undo, as before.
+- **Delete or reset study times.** `/study delete la yesterday` (or a range, the last session, everything), "reset my
+  study times", or edit in Study mode. It shows what goes and asks first, and Undo works for a week (`study.edit`).
+- **Kurooto can't loosen its own rules.** The files that enforce approvals, folders, hosts, add-ons' limits, secrets and
+  updates are now protected from any change the AI proposes, and a test fails if a new one is left out.
 
 ## 0.10.6 (2026-12-15)
 

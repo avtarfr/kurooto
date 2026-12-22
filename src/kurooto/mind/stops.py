@@ -28,13 +28,16 @@ decisions (tests/unit/test_mind_stops.py).
 Protected files (invariant I-6). PROTECTED names the files no proposal, self-improvement, skill or Dreaming fix may
 touch, in any folder (a project that is Kurooto's own code included): the scorekeeper and the log, this file, the
 reward whitelist, the harness and the gate and the signed core (later stages), Brain's supervisor, the tap table and
-the hardening script. core/proposals.py refuses a change that touches one, when it's made and when it's applied.
+the hardening script, and (0.10.7) every file that enforces a permission: approvals, folders, hosts, sandboxes, add-ons'
+cards, secrets, updates and the dashboard's door. core/proposals.py refuses a change that touches
+one, when it's made and when it's applied.
 Changes to them come only from the owner's own commits.
 """
 
 from __future__ import annotations
 
 import fnmatch
+import posixpath
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -248,6 +251,44 @@ PROTECTED = (
     "kurooto/modules/mind.py",
     "kurooto/core/tap.py",
     "tools/mind_harden.sh",
+    # (0.10.7) what enforces a permission, a limit on where the AI may reach, or what gets installed: Kurooto may add
+    # to itself, but never loosen its own rules. tests/unit/test_protected_files.py makes every new file be sorted
+    "kurooto/core/proposals.py",  # refuses the changes to these files
+    "kurooto/core/scratch.py",  # keeps the AI's drafts out of your real files
+    "kurooto/core/places.py",  # which folders the AI may read and write
+    "kurooto/core/permit.py",  # approvals for Claude Code's runs
+    "kurooto/core/tools.py",  # runs the AI's tools, and asks first for the guarded ones
+    "kurooto/core/ask.py",  # the questions an approval waits on
+    "kurooto/core/addons.py",  # an add-on's card, its pinned commit and digest
+    "kurooto/core/official.py",
+    "kurooto/data/official_addons.json",
+    "kurooto/core/overlay.py",  # holds an add-on to its card
+    "kurooto/core/fence.py",
+    "kurooto/core/hooks.py",  # your own rules on the AI's tools
+    "kurooto/core/mcphub.py",  # which tools of an MCP server wait for a tap
+    "kurooto/core/mcp.py",
+    "kurooto/core/egress.py",  # the hosts Kurooto may reach
+    "kurooto/core/proc.py",
+    "kurooto/core/coderun.py",  # the sandbox for code the AI writes
+    "kurooto/core/guest.py",  # what a voice that isn't yours may do
+    "kurooto/core/secrets.py",
+    "kurooto/providers/agy.py",  # the allow-lists an agent program runs with
+    "kurooto/providers/claude.py",
+    "kurooto/update/*",  # what gets installed, and whose signature it needs
+    "kurooto/web/server.py",  # who may use the dashboard and its API
+    "kurooto/web/peer.py",
+    "kurooto/web/tools_api.py",  # the same for programs on this computer (kurooto mcp)
+    "kurooto/data/worker/*",  # your call line: which phones may reach this computer
+    "kurooto/modules/calls/line.py",
+    "kurooto/core/biometric.py",  # face and voice data: sealed, never sent
+    "kurooto/core/latexcheck.py",  # LaTeX runs with no shell
+    "kurooto/core/uninstall.py",  # what may be removed from this computer
+    "tools/release.py",
+    "tools/privacy_scan.py",
+    "tools/privacy_allow.txt",
+    "tests/unit/test_protected_files.py",
+    "tests/unit/test_mind_stops.py",
+    "tests/unit/test_tap.py",
 )
 
 
@@ -255,13 +296,14 @@ def protected_hits(paths: Iterable[str]) -> list[str]:
     """The paths (relative to any folder: a project that is Kurooto's own code too) that are protected files."""
     out = []
     for p in paths:
-        q = "/" + str(p).replace("\\", "/").lstrip("./")
+        # "a/../core/tap.py" and "Core/TAP.py" (the same file on Windows and macOS) are that file too
+        q = "/" + posixpath.normpath(str(p).replace("\\", "/")).lstrip("./").lower()
         if any(fnmatch.fnmatchcase(q, "*/" + g) or fnmatch.fnmatchcase(q, "*/src/" + g) for g in PROTECTED):
             out.append(str(p))
     return out
 
 
 PROTECTED_WHY = (
-    "it changes a file that keeps Kurooto's mind honest ({files}); those change only through the owner's own "
-    "commits, never a proposal"
+    "it changes a file that keeps Kurooto honest or holds its permissions ({files}); those change only through the "
+    "owner's own commits, never a proposal"
 )

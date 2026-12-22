@@ -3476,6 +3476,9 @@ window titles) and Linux on X11, Hyprland or Sway. Needs Subjects.
   stop` (or "done studying") ends it, and a timed one ends by itself with a nudge to take a break. While a session
   runs, the window doesn't count. Afterwards: `/studied 2h linear algebra` or "studied stats for an hour", or tell
   the evening call.
+- **Delete or reset (0.10.7):** `/study delete la yesterday` (a day, a range, `last session`, `everything`), "reset my
+  study times", or **edit** in Study mode. It shows what goes and asks. *Undo:* the button under the answer, for 7 days
+  (`study.undo_days`). *Turn it off:* `study.edit`.
 - **How much:** `/study` (today), `/study week`, "how much did I study today?".
 - **Study mode** on the dashboard (`/study mode on|off`, Alt+M): a focus and break timer for a subject that holds
   calls and messages during the focus and logs its minutes here (see [The dashboard](#the-dashboard)).

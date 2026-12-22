@@ -199,6 +199,19 @@ For swayidle: `swayidle timeout 300 'kurooto idle away' resume 'kurooto idle bac
 call include study hours. [Study mode](dashboard.md#study-mode) (Alt+M, `/study mode on`) keeps only your notes and a
 focus and break timer: a focus holds calls and messages and logs its minutes here.
 
+**Delete or reset study times** (`study.edit`, on, 0.10.7). Say what: a subject, a day, a range, one session, or all of it.
+
+- `/study delete la` (today's), `/study delete la yesterday`, `/study delete 2026-12-01 to 2026-12-07`,
+  `/study delete last week`, `/study delete last session`, `/study delete everything` (or `/study reset`).
+- In plain words: "delete my study time for la yesterday", "reset my study times".
+- In Study mode, **edit** under TODAY.
+- `/study sessions` lists the last sessions you logged, each with a Delete button.
+
+You see how much goes and from which subjects, then **Delete it** or **Keep it**. **Undo** works for
+`study.undo_days` (7) days and keeps whatever was counted since. The AI can put the question to you but never deletes.
+Window time is kept per subject and day, so only logged sessions (from 0.10.7 on) can be picked one by one. A session
+that's running isn't touched, and a "Study hours" line already in a past day's note stays there.
+
 **From Brain's study push** (`mind.study_push.start_timer`, on, 0.9.0). Yes under Brain's morning line still sets the
 reminder; when it comes, it carries **Start 25 min**, which starts Study mode's timer for that subject, tied to the
 deadline (Start-by counts those minutes for it). Study mode opens on that subject that day, and a tap on the being's
@@ -227,6 +240,7 @@ app), so home doesn't offer one. The place's name stays on this computer and nev
 | `study.timer_ends_mode` | off | Study mode ends when a focus ends, instead of a break |
 | `study.seen` | on | (0.9.0) an add-on may add minutes it saw you on a subject's topic, kept apart as "seen" |
 | `study.face` | off | Face presence asks "on paper?" and offers a pause or resume in a focus (0.9.0) |
+| `study.edit` / `study.undo_days` | on / 7 | deleting study times, and how many days Undo works (0.10.7) |
 | `study.places` / `study.places_labels` | off / `[]` | arriving at a saved place offers a session (0.9.0) |
 
 **What leaves your computer.** Nothing. Window titles are read here and thrown away.

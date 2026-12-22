@@ -1412,6 +1412,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 |---|---|---|
 | `study.break_min` | `5` | Minutes of break the Study mode timer gives after each focus session. ([guide](wiki/user/settings-guide.md#studybreakmin)) |
 | `study.daily_note` | `"23:45"` | When the day's study hours go into your daily note; none: never. ([guide](wiki/user/settings-guide.md#studydailynote)) |
+| `study.edit` | `true` | Take counted study time out again: `/study delete`, "delete my study times" and edit in the Study pane. ([guide](wiki/user/settings-guide.md#studyedit)) |
 | `study.face` | `false` | Face presence helps the tracker: "on paper?" when it sees you without typing, a pause offer when you step away in a focus. ([guide](wiki/user/settings-guide.md#studyface)) |
 | `study.focus_min` | `25` | Study mode's timer: minutes of focus (calls and messages wait, the time is logged). ([guide](wiki/user/settings-guide.md#studyfocusmin)) |
 | `study.idle_min` | `5` | Minutes without activity before study time stops counting. ([guide](wiki/user/settings-guide.md#studyidlemin)) |
@@ -1423,6 +1424,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `study.sample_s` | `30` | Seconds between looks at the window you're working in. ([guide](wiki/user/settings-guide.md#studysamples)) |
 | `study.seen` | `true` | Let an add-on add minutes it saw you on a subject's topic, kept apart as "seen". ([guide](wiki/user/settings-guide.md#studyseen)) |
 | `study.timer_ends_mode` | `false` | When a focus ends, Study mode ends too, instead of starting a break. ([guide](wiki/user/settings-guide.md#studytimerendsmode)) |
+| `study.undo_days` | `7` | How many days a deleted study time can be put back. ([guide](wiki/user/settings-guide.md#studyundodays)) |
 
 ### `studypack`
 

@@ -35,7 +35,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Classes and timetable](#classes-and-timetable): 19 settings
 - [Calendar](#calendar): 11 settings
 - [Quiz and exams](#quiz-and-exams): 45 settings
-- [Books, study time and handwritten notes](#books-study-time-and-handwritten-notes): 50 settings
+- [Books, study time and handwritten notes](#books-study-time-and-handwritten-notes): 52 settings
 - [Notes, files and sync](#notes-files-and-sync): 32 settings
 - [Notes brain (GBrain)](#notes-brain-gbrain): 19 settings
 - [Concept graph](#concept-graph): 27 settings
@@ -3876,6 +3876,25 @@ The places (their names in the phone app) where an arrival offers a session; emp
 - **Values:** A list of names, e.g. library, lab. **Default:** none.
 - **When to change it:** Set it so home doesn't offer a session.
 - **Depends on:** study.places.
+
+### `study.edit`
+
+Take counted study time out again: `/study delete`, "delete my study times" and edit in the Study pane.
+
+By subject, day, range, single logged session or everything. It shows what goes and asks first; the AI can only ask.
+Undo works for study.undo_days.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you never want study time to be deletable.
+- **Depends on:** The Study tracker.
+
+### `study.undo_days`
+
+How many days a deleted study time can be put back.
+
+- **Values:** A number of days, 1 or more. **Default:** `7`.
+- **When to change it:** Raise it if you'd want something back after more than a week.
+- **Depends on:** study.edit.
 
 ### `study.notes_workflow`
 

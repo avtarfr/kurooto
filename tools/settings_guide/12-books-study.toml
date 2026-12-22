@@ -201,6 +201,19 @@ values = "A list of names, e.g. library, lab."
 when = "Set it so home doesn't offer a session."
 needs = "study.places."
 
+[s."study.edit"]
+tip = "Take counted study time out again: `/study delete`, \"delete my study times\" and edit in the Study pane."
+what = "By subject, day, range, single logged session or everything. It shows what goes and asks first; the AI can only ask. Undo works for study.undo_days."
+values = "On or off."
+when = "Turn it off if you never want study time to be deletable."
+needs = "The Study tracker."
+
+[s."study.undo_days"]
+tip = "How many days a deleted study time can be put back."
+values = "A number of days, 1 or more."
+when = "Raise it if you'd want something back after more than a week."
+needs = "study.edit."
+
 [s."study.notes_workflow"]
 tip = "\"Study notes from my upload\" as one request: read the scan, build a study pack, write, compile and file the PDF."
 what = "Your AI gets the tools for it (find_uploads, read_handwritten, build_study_pack, save_course_file, study_progress), the skill `/study-notes-from-upload`, and \"make notes from my <course> notes from <topic>\" runs it. The PDF and the .tex go to the course's files folder with a source note linking them, never the notes' top folder."

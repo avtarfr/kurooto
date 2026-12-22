@@ -1978,7 +1978,10 @@ function smBuild() {
     <div id="sm-subj-list"></div>
     <form class="sm-sub" id="sm-subj-add"><input id="sm-subj-name" placeholder="add a subject, e.g. Linear Algebra" autocomplete="off" aria-label="a new subject's name"><input id="sm-subj-al" placeholder="short names: la, linalg" autocomplete="off" aria-label="its short names"><select id="sm-subj-folder" aria-label="the folder of your notes that is this subject's" title="the folder of your notes that is this subject: its notes show in Study mode and make a neighbourhood on the notes map"></select><button>add</button></form>
     <p class="sm-said" id="sm-subj-said" aria-live="polite"></p></div>
-  <div class="box"><div class="lab"><span class="t">TODAY</span><span class="meta" id="sm-today-meta"></span></div><div id="sm-today"><span class="k">loading…</span></div></div>
+  <div class="box"><div class="lab"><span class="t">TODAY</span><span class="meta" id="sm-today-meta"></span></div><div id="sm-today"><span class="k">loading…</span></div>
+    <details id="sm-edit" class="hidden"><summary class="k" title="take counted study time out again: a subject, a day, a range or everything. You see what goes first, and Undo works for a week">edit</summary>
+      <form class="sm-sub" id="sm-del"><input id="sm-del-what" placeholder="la yesterday · 2026-12-01 to 2026-12-07 · last session · everything" autocomplete="off" aria-label="the study time to delete"><button>look</button></form>
+      <p class="sm-said" id="sm-del-said" aria-live="polite" style="white-space:pre-line"></p><div class="sm-sub" id="sm-del-act"></div></details></div>
   <div class="box"><div class="lab"><span class="t">DUE</span><span class="meta">two weeks</span></div><div id="sm-due"></div></div>
   <div class="box" id="sm-recall-box"><div class="lab"><span class="t">RECALL</span><span class="meta" id="sm-recall-meta"></span></div><div id="sm-recall"></div></div>
   <div class="box hidden" id="sm-extra-box"><div class="lab"><span class="t">OPEN</span><span class="meta">doubts and what to learn next</span></div><div id="sm-extra"></div></div>
@@ -2002,6 +2005,24 @@ function smBuild() {
     if (!confirm(`Remove the subject ${b.dataset.name}? Its notes and files stay where they are.`)) return;
     const r = await api("subjects/remove", { slug: b.dataset.rm });
     sSay(r.message || "", !r.ok); SM.subject = null; smLoad();
+  };
+  // today's edit: take counted time out again (core/studyedit.py): what would go, then Delete it, then Undo
+  const dAct = async (action, args) => { try { return await api("act", { action, args }); } catch { return { ok: false, message: "Kurooto didn't answer (is it running?)." }; } };
+  const dSay = (r, buttons = "") => { const el = $("#sm-del-said"); if (!el) return; el.textContent = r.message || ""; el.className = "sm-said" + (r.ok ? "" : " bad"); $("#sm-del-act").innerHTML = buttons; };
+  let dWhat = "";
+  $("#sm-del").onsubmit = async (e) => {
+    e.preventDefault();
+    dWhat = $("#sm-del-what").value.trim(); if (!dWhat) return;
+    const r = await dAct("study.delete", { what: dWhat });
+    dSay(r, r.ok && r.seconds ? '<button data-del="yes">delete it</button><button data-del="no">keep it</button>' : "");
+  };
+  $("#sm-del-act").onclick = async (e) => {
+    const t = e.target.closest("[data-del]"); if (!t) return;
+    t.disabled = true;
+    if (t.dataset.del === "no") { dSay({ ok: true, message: "Kept; nothing was deleted." }); return; }
+    const r = t.dataset.del === "undo" ? await dAct("study.undelete", { id: t.dataset.id }) : await dAct("study.delete", { what: dWhat, yes: true });
+    dSay(r, r.ok && r.undo ? `<button data-del="undo" data-id="${esc(r.undo)}">undo</button>` : "");
+    smLoad();
   };
   // the course: its AI policy, its notes as a PDF, a draft to check (core/actions.py)
   const cSay = (text, bad) => { const el = $("#sm-csaid"); if (el) { el.textContent = text; el.className = "sm-said" + (bad ? " bad" : ""); } };
@@ -2071,6 +2092,7 @@ function smDraw() {
   $("#sm-check").classList.toggle("hidden", !on.has("drafts"));
   // today, per subject
   const today = v.today || [], top = Math.max(1, ...today.map((r) => r.seconds));
+  $("#sm-edit").classList.toggle("hidden", !v.can_edit);
   $("#sm-today-meta").textContent = today.length ? dur(today.reduce((a, r) => a + r.seconds, 0)) : "";
   $("#sm-today").innerHTML = !tracker ? off("The Study tracker") : today.slice(0, 5).map((r) => `<div class="row${r.slug === v.subject ? " on" : ""}"><span class="v sm-name">${esc(r.name)}</span>${meter(r.seconds / top)}<span class="v r sm-h">${dur(r.seconds)}</span></div>`).join("") ||
     '<div class="row"><span class="k">no study time yet today</span></div>';

@@ -100,6 +100,8 @@ GUARDED: dict[str, Guard] = {
         "/forget 7d and /forget all (after Forget everything), /memory forget, /gists forget, Undo and Drop buttons, "
         "/project remove <name> <file> and /project delete <name> (Remove it / Keep it; a project's files wait 30 days "
         "in a trash with Undo), a project's Forget buttons, "
+        'Delete it under /study delete, "delete my study times" and the AI\'s question about it, Delete in the Study '
+        "pane's edit (core/studyedit.py, Undo for 7 days), "
         "Keep A / Keep B under the morning message's \"Worth a look\", Delete Brain's data after Brain is turned off, "
         "Forget my voice (/voice id forget, the Your voice page), /face forget, Forget on the Face page, "
         "Delete my face data; the AI never deletes (a note it changes keeps its earlier version)",
@@ -141,6 +143,7 @@ BUTTONS: dict[str, str] = {
     "mnd": "data.delete",  # Delete Brain's data, offered when Brain is turned off (modules/mind.py)
     "vid": "data.delete",  # Forget my voice under /voice id forget (Voice ID, modules/voice/voiceid.py)
     "fce": "data.delete",  # Forget / Delete my face data (modules/face: /face forget, and when it's turned off)
+    "std": "data.delete",  # Delete it / Keep it / Undo under a question about study times (core/studyedit.py)
     "prj": "data.delete",  # Remove it / Keep it under /project delete (core/projectspace.py; files wait 30 days, Undo)
 }
 
