@@ -310,7 +310,9 @@ def test_q_lists_open_questions_with_buttons_and_replies_work(app, env):
     assert shown[0]["reply_markup"]["inline_keyboard"][0][0]["callback_data"] == f"ask:{a}:0"
     assert env.reply_to_last("done it") == "Got it: done it"  # the reply goes to the /q copy of the second
     assert app.ask.get(b)["answer"] == "done it"
-    assert "/q" in env.say("/help")
+    n = len(env.fake.texts())
+    env.say("/help")
+    assert "/q, /questions" in "\n".join(env.fake.texts()[n:])
 
 
 def test_status_counts_open_questions(app, env):

@@ -113,7 +113,7 @@ def test_aboutme_on_telegram(env):
     built(env)
     out = env.say("/aboutme")
     assert "A chemistry student; wants short, direct answers." in out and "#about" in out
-    assert "/aboutme" in env.say("/help")
+    assert "/aboutme" in env.app.help()
 
 
 def test_the_editor_is_on_both_pages():

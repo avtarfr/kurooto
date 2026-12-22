@@ -468,13 +468,15 @@ class Telegram(Module):
         """Telegram's "/" menu: /help, every enabled feature's commands, /q, /jobs, /fixme, /aboutme, /sync, then your
         skills (with "_" for "-": /term_setup runs term-setup). Names Telegram can't show are left out; at most
         100 (most: the phone app's and the dashboard's "/" lists take more)."""
+        from kurooto.core import commands
+
         out: dict[str, str] = {}
 
         def add(name: str, text: str) -> None:
             name = name.lower().replace("-", "_")
             if re.fullmatch(r"[a-z0-9_]{1,32}", name) and name not in out:
-                short = re.split(r" \(|: |; ", text.strip(), maxsplit=1)[0].strip()
-                out[name] = (short if len(short) >= 3 else text.strip() or name)[:100]
+                head = re.split(r" \(|: |; ", text.strip(), maxsplit=1)[0].strip()
+                out[name] = (head if len(head.split()) > 1 else commands.short(text) or name)[:100]
 
         add("help", "what I can do")
         # with the phone app's chat standing in, this is its "/" list too: /pause, /focus... are in it (app.basics)
@@ -499,8 +501,6 @@ class Telegram(Module):
         add("threads", "what you're in the middle of")  # core/threads.py
         if not self.app.is_on("notes_sync"):
             add("sync", "sync everything that's on")
-        from kurooto.core import commands
-
         for _, names, what, live in commands.every(self.app):  # (0.12.1) and every other one that's on: none is missing
             if live and names[0] != "help":
                 for n in names:

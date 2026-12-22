@@ -398,8 +398,10 @@ def test_commands_of_features_that_are_off_say_how_to_turn_them_on(env, monkeypa
         assert env.say("/jobs").startswith("Nothing running or waiting.")
         app.disable("chat")
         assert env.say("/jobs").startswith("Nothing running or waiting.")  # Kurooto's own: always answers
-        assert env.say("/help").startswith(app.name)
-        assert "/jobs" in env.say("/help") and "/jobs  what the AI is working on" in env.say("/help talking")
+        n = len(env.fake.texts())
+        env.say("/help")
+        assert env.fake.texts()[n].startswith(app.name)
+        assert "/jobs  what the AI is working on" in env.say("/help talking")
     finally:
         ai.close()
 

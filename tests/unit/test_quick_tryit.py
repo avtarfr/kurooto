@@ -96,7 +96,8 @@ def test_with_telegram_on_nothing_from_the_box_goes_there(env):
         code, r = Api(env.app).post("tryit", {"text": "what's the capital of France?"})
         assert env.app.jobs.run_next() == r["job"]
         assert len(env.fake.texts()) == before  # the answer is for the page only
-        assert env.say("/help").startswith("Kurooto, your assistant")  # Telegram itself is unchanged
+        env.say("/help")
+        assert env.fake.texts()[before].startswith("Kurooto, your assistant")  # Telegram itself is unchanged
     finally:
         ai.close()
 

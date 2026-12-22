@@ -208,6 +208,17 @@ def test_a_round_waits_for_everybody_and_then_reads_everybody(w):
     assert w.told[-1][0] == "Take the second." and ring.STORE.get(w.app, rid)["state"] == "done"
 
 
+def test_where_it_is_shows_in_one_line_that_changes(w, monkeypatch):
+    lines = []
+    monkeypatch.setattr(w.app, "notify", lambda text, **kw: w.told.append((text, kw)) or "app:line")
+    monkeypatch.setattr(w.app.notifier, "edit", lambda ref, msg: lines.append((ref, msg.text)) or True)
+    panel(w)
+    n = len(w.told)
+    w.answer(0, "maker idea")
+    assert len(w.told) == n and lines[-1][0] == "app:line"
+    assert "Maker" in lines[-1][1] and lines[-1][1].count("writing") == 2 and "round 1 of 3" in lines[-1][1]
+
+
 def test_a_seat_that_fails_is_out_and_the_rest_go_on(w):
     panel(w)
     w.answer(0, "one")

@@ -107,9 +107,7 @@ def parts_of(text: str, most: int) -> list[dict]:
 
 def board(rec: dict) -> str:
     done = sum(p["state"] in ("done", "failed") for p in rec["parts"])
-    head = (
-        "Putting their results together" if rec["state"] == "merging" else f"{done} of {len(rec['parts'])} parts done"
-    )
+    head = "Putting their results together" if rec["state"] == "merging" else f"{done} of {len(rec['parts'])} done"
     return f"Sub-agents on “{rec['q'][:80]}”: {head}\n" + "\n".join(
         f"{i}. {p['name']}: {WORD[p['state']]}" for i, p in enumerate(rec["parts"], 1)
     )
@@ -135,7 +133,7 @@ def planned(app: App, job, result, payload: dict) -> None:
              for i, p in enumerate(rec["parts"], 1)]  # fmt: skip
     who = arena.label(app, str(app.settings.get("jobs.agents_who") or ""))
     inchat.say(app, rec["chat"], f"{n} sub-agent{'s' if n > 1 else ''} ({who}) for “{rec['q'][:80]}”:\n"
-               + "\n".join(lines) + f"\n\nIt takes {n + (n > 1)} requests.",
+               + "\n".join(lines) + f"\n\nIt takes {f'{n + 1} requests' if n > 1 else '1 request'}.",
                [[("Go", f"sub:{rec['id']}:go"), ("Cancel", f"sub:{rec['id']}:no")]])  # fmt: skip
 
 
@@ -258,7 +256,7 @@ def stop(app: App) -> str:
 
 def button(app: App, rid: str, act: str) -> str:
     if act == "go":
-        return go(app, rid) or "They're at it."
+        return go(app, rid) or "ok"  # the line with who is at work says the rest
     if act == "stop":
         return stop(app)
     with arena.LOCK:

@@ -100,7 +100,7 @@ def test_add_ons_load_and_a_broken_one_never_stops_kurooto(env, tmp_path):
     assert env.say("/hello") == "hi there"
     app.settings.set("hello.greeting", "hey")
     assert env.say("/hello") == "hey there"
-    assert "/hello" in env.say("/help")  # badcmd's commands() raising doesn't break /help or other commands
+    assert "/hello" in env.app.help()  # badcmd's commands() raising doesn't break /help or other commands
     env.say("what's on my plate this week, roughly")  # its intent's match() raising doesn't break plain English
     assert "badcmd.commands" in " ".join(e["where"] for e in overlay.status(app)["errors"])
 

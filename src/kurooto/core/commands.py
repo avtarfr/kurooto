@@ -58,7 +58,7 @@ CORE: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         ("run",),
-        "all: every nightly process that's on, now, in order (books, inbox, concept graph, look-alike notes, "
+        "every nightly process that's on, now, in order: /run all (books, inbox, concept graph, look-alike notes, "
         "garden) with a progress line; /run all status, /run all stop",
     ),
     (("helper",), "the offline helper: on, off, test"),
@@ -73,8 +73,8 @@ CORE: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (
         ("agents",),
-        "sub-agents: /agents <task> splits it among several AIs that work at the same time and puts their results "
-        "together (you see the parts with Go first); /agents status, /agents stop",
+        "sub-agents that work on a task at the same time: /agents <task> splits it and puts their results together "
+        "(you see the parts with Go first); /agents status, /agents stop",
     ),
     (
         ("loop", "agent"),
@@ -96,7 +96,10 @@ CORE: tuple[tuple[tuple[str, ...], str], ...] = (
     (("keep",), "what you used of each feature that's on (last 30 days); /keep <feature> offers Quiet and Off"),
     (("calm",), "messages that come by themselves: today's count, the limit and what waits"),
     (("why",), "why the last message that came by itself came"),
-    (("notes",), "pdf <course>: a course's notes as one PDF; /notes pdf template: a copy of the template to edit"),
+    (
+        ("notes",),
+        "a course's notes as one PDF: /notes pdf <course>; /notes pdf template: a copy of the template to edit",
+    ),
     (
         ("project",),
         "your projects: /project lists them; /project add <github address | folder> [as <name>] sets one up from its "

@@ -21,7 +21,7 @@ FREE = {
         "__init__ aboutyou actions agent_export assembler autostart availability brainview calm checkpoints "
         "children choices clock commands compact conceptgraph config coursepdf dateoffers desktop dupes "
         "endsession evals events finder fixme gists graphmerge graphwrite hardware health health_checks "
-        "helper here hubs idle images inboxreader infer inhibit integrate_ai jobs keep layout leave ledger "
+        "helper here hubs idle images inboxreader inchat infer inhibit integrate_ai jobs keep layout leave ledger "
         "lock loops meetings memorypage nearby nightread notedupes notesfit notify notinterested opener "
         "palette pathfix paths pdfread persona plans policy power prereqs presence profile projectspace "
         "promptlib quota readbudget repair repoproject rerank reserve retention rhythm rightnow runall "
