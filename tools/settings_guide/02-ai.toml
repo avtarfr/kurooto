@@ -191,7 +191,7 @@ what = "Up to six of its latest tool uses (the tool and what it was given), refr
 when = "Turn it off for the plain list."
 
 [parent."jobs.parallel"]
-tip = "How many AI requests run at once in each lane (1 each by default, as before; at most 4)."
+tip = "How many AI requests run at once in each lane (1 each by default, 3 for the Arena; at most 4)."
 
 [s."jobs.parallel.you"]
 tip = "How many of your own requests run at once."
@@ -207,6 +207,11 @@ when = "Leave it at 1 unless a lot of automatic work queues up."
 tip = "How many of the second kind of automatic work (checks) run at once."
 what = "A second lane, so two AI programs can each have automatic work running."
 when = "Leave it at 1 unless checks queue up."
+
+[s."jobs.parallel.arena"]
+tip = "How many requests of Competition and Ring mode run at once. Your own never wait for them."
+when = "Set it to 1 if two seats share an AI that can't run two at once. A panel then takes about three times as long."
+needs = "Competition or Ring mode."
 
 [s."jobs.per_brain"]
 tip = "At most this many requests at once on one AI, across lanes, e.g. {\"agy\": 1}."
@@ -288,11 +293,36 @@ what = "The plan comes from one quiet text-only request (at most 8 steps). Nothi
 when = "Turn it off to hide /plan."
 cost = "One short request for the plan, then the run itself."
 
+[s."jobs.agents"]
+tip = "/agents <task>: the task is split among several AIs that work at the same time, then put together."
+what = "One short request splits the task into parts that don't touch the same files, and says which wait for which. You see them with Go and Cancel. Each part is an ordinary request with your AI's usual tools and approvals; one last request writes the single answer, in the chat you asked in. It works with any AI."
+values = "`true` (default) or `false`."
+when = "Turn it off to remove the command."
+cost = "One request for each part, and two more for splitting and putting together."
+
+[s."jobs.agents_max"]
+tip = "The most parts /agents splits a task into, so the most AIs at work on it."
+values = "2 to 8 (default 4)."
+when = "Lower it to save your AI's limit; raise it for work that falls into many separate pieces."
+cost = "Each part is a request."
+needs = "`jobs.agents`."
+
+[s."jobs.agents_ask"]
+tip = "Show the parts of an /agents task with Go and Cancel before any of them starts."
+when = "Turn it off to have them start at once."
+needs = "`jobs.agents`."
+
+[s."jobs.agents_who"]
+tip = "Who the sub-agents of /agents are: an AI, with an optional model and effort."
+values = "`<AI>[:<model>][@<effort>]`, e.g. `claude:sonnet@medium`, `agy`. Empty (default): your main AI."
+when = "Pick a lighter model for the parts to save limit."
+needs = "`jobs.agents`."
+
 [s."jobs.loop"]
 tip = "/loop <goal>: a plan you approve, then rounds of work, each checked, until it's done or the budget is used."
 what = "A planner makes a short plan (one quiet text-only request) and you see it with Go, Edit and Cancel; nothing runs before Go. Then a driver works in rounds, each an ordinary request you can stop (/jobs) and wind back (/rewind), and a checker, by default a different model, says in one text-only request whether the goal is reached and what is missing. Not done and budget left: another round with what's missing. Done, out of rounds or minutes, a failure, a plan limit or your Stop: a report of what was done and what's left, with Continue."
-values = "`false` (default) or `true`."
-when = "Turn it on for jobs that take several tries: getting notes to compile, a clean-up across many files."
+values = "`true` (default since 0.12.1) or `false`."
+when = "Turn it off to remove /loop and /agent. Use them for jobs that take several tries: getting notes to compile, a clean-up across many files."
 cost = "Each round and each check is a request to your AI, so a loop uses several times what one request does. Opus as planner and checker uses Claude's Opus limit."
 
 [s."jobs.loop_rounds"]
@@ -467,6 +497,12 @@ tip = "Fresh chats: the AI gets none of your notes, memory or profile. It can se
 what = "The Fresh chat button on the Chat page, and /fresh. The AI sees that chat's own messages and nothing else of yours, Kurooto's tools are left out, and nothing is learned from what's said."
 when = "Use one for a general question, or for an answer that isn't shaped by what it knows of you. Turn it off to remove the button and the command."
 cost = "Your words there go to your AI, as in any chat."
+
+[s."chat.commands_see"]
+tip = "Let /plan, /loop, /agents, /compete and /ring start with what was said in the chat you type them in."
+what = "The last messages of that chat (at most 8,000 characters) go with the request, so \"/ring which of those two?\" works. A fresh chat gives only its own."
+when = "Turn it off to send only what you typed after the command."
+cost = "The chat's last messages are read by each AI that takes part."
 
 [s."chat.deep"]
 tip = "/deep <question>: a research report from agy or Claude Code that searches the web and cites its sources."

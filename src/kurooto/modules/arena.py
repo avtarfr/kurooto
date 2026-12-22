@@ -7,6 +7,7 @@ import re
 
 from kurooto import arena
 from kurooto.arena import compete, ring
+from kurooto.core import inchat
 from kurooto.core.config import register_defaults
 from kurooto.modules.base import Command, Incoming, Intent, Module
 
@@ -97,11 +98,12 @@ class Compete(Module):
 
     def commands(self):
         return [Command("compete", "two AIs answer the same question; you and a judge pick. Alone: the score",
-                        lambda m, a: compete.start(self.app, a, m.message_id), "/compete <question>")]  # fmt: skip
+                        lambda m, a: compete.start(self.app, a, inchat.note(self.app, m)),
+                        "/compete <question>")]  # fmt: skip
 
     def intents(self):
         return [Intent("compete.start", "have two AIs compete", _match(COMPETE),
-                       lambda m, s: compete.start(self.app, s["q"], m.message_id),
+                       lambda m, s: compete.start(self.app, s["q"], inchat.note(self.app, m)),
                        examples=("have Claude and Antigravity compete on: explain Itô's lemma",))]  # fmt: skip
 
     def callbacks(self):
@@ -134,13 +136,13 @@ class Ring(Module):
 
     def commands(self):
         def run(msg: Incoming, arg: str) -> str:
-            return ring.start(self.app, arg, msg.message_id)
+            return ring.start(self.app, arg, inchat.note(self.app, msg))
 
         return [Command("ring", "a panel of AIs argues a question out; stop ends it", run, "/ring <question>")]
 
     def intents(self):
         return [Intent("ring.start", "get a panel of AIs on a question", _match(RING),
-                       lambda m, s: ring.start(self.app, s["q"], m.message_id),
+                       lambda m, s: ring.start(self.app, s["q"], inchat.note(self.app, m)),
                        examples=("get a panel to argue about: which thesis topic to take",))]  # fmt: skip
 
     def callbacks(self):

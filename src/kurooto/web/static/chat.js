@@ -629,7 +629,14 @@
       S.prompts = null;
       try { const r = await S.api("chat/prompts"); S.prompts = (r && r.ok && r.prompts) || []; } catch { S.prompts = []; }
     }
-    const want = m[1].toLowerCase(), rows = (S.prompts || []).filter((p) => p.name.includes(want) || p.title.toLowerCase().includes(want)).slice(0, 8);
+    if (S.cmds === undefined) { // (0.12.1, dashboard.chat_commands) every command, as the phone app's "/" list has them
+      S.cmds = null;
+      try { const r = await S.api("chat/commands"); S.cmds = ((r && r.ok && r.commands) || []).map((c) => ({ name: c.name, title: "", description: c.help, cmd: true })); } catch { S.cmds = []; }
+    }
+    const now = S.body.querySelector(".cp textarea"); if (!now || now.value !== ta.value) return;
+    const want = m[1].toLowerCase(), cmd = (S.cmds || []).filter((c) => c.name.includes(want));
+    cmd.sort((a, b) => b.name.startsWith(want) - a.name.startsWith(want));
+    const rows = [...cmd, ...(S.prompts || []).filter((p) => p.name.includes(want) || p.title.toLowerCase().includes(want))];
     if (!rows.length) { box.hidden = true; S.pk = null; return; }
     S.pk = { rows, i: 0 };
     drawPick();
@@ -638,9 +645,13 @@
     const box = S.body.querySelector(".cp .pk"); if (!box || !S.pk) return;
     box.innerHTML = S.pk.rows.map((p, i) => `<button type="button" role="option" aria-selected="${i === S.pk.i}" class="${i === S.pk.i ? "on" : ""}" data-prompt="${esc(p.name)}"><b>/${esc(p.name)}</b> <span class="d">${esc(p.description)}</span></button>`).join("");
     box.hidden = false;
+    const on = box.querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest" });
   }
   async function usePrompt(name) {
     const ta = S.body.querySelector(".cp textarea"), box = S.body.querySelector(".cp .pk");
+    if (S.pk && ta && (S.pk.rows.find((p) => p.name === name) || {}).cmd) { // a command: in the box, for its words or Enter
+      ta.value = `/${name} `; ta.focus(); if (box) box.hidden = true; S.pk = null; grow(); return;
+    }
     let r; try { r = await S.api(`chat/prompt?name=${encodeURIComponent(name)}`); } catch { r = null; }
     if (box) box.hidden = true; S.pk = null;
     if (!r || !r.ok || !ta) { say((r && r.message) || "Couldn't open that prompt.", true); return; }
@@ -665,6 +676,7 @@
       if (e.key === "ArrowDown") { S.pk.i = (S.pk.i + 1) % n; drawPick(); }
       else if (e.key === "ArrowUp") { S.pk.i = (S.pk.i + n - 1) % n; drawPick(); }
       else if (e.key === "Escape") { S.body.querySelector(".cp .pk").hidden = true; S.pk = null; }
+      else if (e.key === "Enter" && S.pk.rows.some((p) => p.cmd && `/${p.name}` === e.target.value)) { S.body.querySelector(".cp .pk").hidden = true; S.pk = null; e.target.form.requestSubmit(); } // typed whole
       else usePrompt(S.pk.rows[S.pk.i].name);
       return;
     }

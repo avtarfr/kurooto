@@ -1232,7 +1232,7 @@ export class Line {
       archived: !!x?.archived, // (0.10.2) out of the list until a new message
     });
     const sessions = (Array.isArray(m.sessions) ? m.sessions : []).map(clean).filter((x) => x.id === 'main' || SESSION_ID.test(x.id)).slice(0, SESSIONS_MAX);
-    const commands = (Array.isArray(m.commands) ? m.commands : []).slice(0, 100).map((c) => ({ name: String(c?.name || '').slice(0, 32), help: String(c?.help || '').slice(0, 100) })).filter((c) => c.name);
+    const commands = (Array.isArray(m.commands) ? m.commands : []).slice(0, 300).map((c) => ({ name: String(c?.name || '').slice(0, 32), help: String(c?.help || '').slice(0, 100) })).filter((c) => c.name);
     const switches = {};
     for (const [k, v] of Object.entries(m.switches || {})) if (/^chat_[a-z_]{1,30}$/.test(k)) switches[k] = !!v;
     const rev = Number(m.rev) || 0;

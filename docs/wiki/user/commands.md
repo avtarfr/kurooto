@@ -3,9 +3,12 @@
 Everything you can type, in one place: chat commands, the plain-English requests Kurooto understands instantly,
 the `kurooto` terminal commands, and the dashboard's keyboard shortcuts. Each row links to the page that explains it.
 
-- In the phone app's chat and on Telegram, typing `/` shows a menu of the commands of the features you have on, plus your skills. `/help` lists
-  the same as an index, one line per group with its commands; `/help <group>` (`/help calls`) shows one group in
-  full, with a line each and what you can just say, `/help all` every group.
+- In the phone app's chat and on Telegram, typing `/` shows a menu of the commands of the features you have on, plus your skills; so does the dashboard's Chat page (0.12.1). `/help` lists
+  **every** command there is, a line each, by group, with "(off)" after the ones whose feature is off; it comes in
+  several messages. `/help <group>` (`/help calls`) shows one group in full, with what you can just say, `/help all`
+  every group that way.
+- `/plan`, `/loop`, `/agents`, `/compete`, `/ring` and `/deep` work in the chat you type them in, and stay in it
+  ([Agents, competition and ring mode](#agents-competition-and-ring-mode)).
 - A command of a feature that's off answers "X is off: Features → X → Turn on" and does nothing else.
 - Commands work in any case (`/Remind` is `/remind`), and `/remind@yourbot` works in a group-style chat too.
 - Most commands take the rest of the line as their argument; `/journal` followed by a new line works as well.
@@ -22,9 +25,10 @@ These belong to Kurooto itself and answer whichever features are on.
 
 | Command | What it does | More |
 |---|---|---|
+| `/mcp` | the servers whose tools every AI gets; `/mcp add <name> <command or https address>`, `/mcp test`, `remove`, `on`, `off <name>` | [AI models](ai-brains.md) |
 | `/dream` | what Kurooto did since the last morning message, and the loose ends; `/dream policy`: what it tunes while you sleep (when messages reach you, effort, which AI first, Start-by sizes) and what it changed; `/dream proposal`: a fix for a skill, waiting for your OK (a proposal: Apply, Change, Discard); `/dream check`: duplicates and lines that disagree in what it remembers, now (Keep A / Keep B / Both true) | Dreaming |
 | `/inferred` · `/inferred undo <id>` | what was set up from what you said (a project, a meeting, a class, a recurring quiz, a commitment, a short name), and taking one back | Kurooto itself |
-| `/help`, `/start` | everything I can do, as an index: one line per group with its commands and its page in this wiki, then the features that are off. `/help <group>` (talking, voice, face, reminders, classes, study, quiz, calls, checkins, notes, projects, skills, research, google, teaching, privacy, settings) shows one group in full, `/help all` every group, `/help <word>` finds a command or feature, on or off | [Talking to Kurooto](talking-to-kurooto.md) |
+| `/help`, `/start` | every command there is, a line each, by group (0.12.1), "(off)" after those whose feature is off, then the features that are off. `/help <group>` (talking, voice, face, reminders, classes, study, quiz, calls, checkins, notes, projects, brain, skills, plugins, arena, research, google, teaching, privacy, settings) shows one group in full, `/help all` every group, `/help <word>` finds a command or feature, on or off | [Talking to Kurooto](talking-to-kurooto.md) |
 | `/status` | what's going on: calls held or allowed, focus, what's coming up, open questions, today's check-ins, what's due soon, the alarm, recent AI requests, the features that are on (answers from a terminal too) | [Talking to Kurooto](talking-to-kurooto.md) |
 | `/q` (or `/questions`) | the open questions Kurooto asked you, each with its buttons; reply to one to answer it | [Talking to Kurooto](talking-to-kurooto.md#questions-and-approvals) |
 | `/jobs` | what the AI is working on and what waits, with Cancel buttons, and the last few that finished; `/jobs cancel <id>` or `/jobs cancel all` | [AI models](ai-brains.md) |
@@ -79,21 +83,59 @@ More: [Alive](alive.md).
 
 More: [Build plugins](selfbuild.md).
 
-### Competition and ring mode
+### Agents, competition and ring mode
+
+All of these work in the chat you type them in: they start with what was said there, and their buttons, progress and
+result stay in it.
 
 | Command | What it does |
 |---|---|
-| `/compete <question>` | two AIs answer; you pick without the names, and a third judges |
+| `/agents <task>` | sub-agents: the task split among several AIs that work at the same time, then put together. `/agents status`, `/agents stop` |
+| `/loop <goal>`, `/agent <goal>` | keeps going until it's done: a plan, then rounds of work, each checked. `/loop status`, `/loop edit <id> <steps>` |
+| `/plan <task>` | a plan first, with Go and Cancel, then it does the steps in turn |
+| `/rewind` | the AI requests that changed files; `/rewind <id> [<step>]` winds one back, `/rewind undo <id>` |
+| `/compete <question>` | two AIs answer the same question, unnamed; you pick, and a third AI judges |
 | `/compete` | the score so far |
-| `/ring <question>` | a panel of AIs argues it out; you see the cost first |
+| `/ring <question>` | a panel of AIs argues it out in rounds and gives one result; shows the cost with Go first |
 | `/ring stop` | end the panel at work |
+| `/deep <question>` | a cited research report from the web |
 
-More: [Competition and ring mode](arena.md).
+More: [Agents, competition and ring mode](arena.md), [AI models](ai-brains.md).
+
+### Brain
+
+Each needs Brain on (Features → Brain).
+
+| Command | What it does |
+|---|---|
+| `/mind` | its scorekeeper and log; `/mind verify` checks all of it, `/mind gate` shows what it held back |
+| `/mood` | how it reads you, and what it expects of tomorrow |
+| `/model` | what it thinks you know, believe, want and prefer; `/model wrong <id>`, `/model forget <id>` |
+| `/beliefs [topic]` | what it believes, with where each came from and how sure it is |
+| `/thinking` | what's on its mind now, and why; `/thinking pin`, `mute` or `veto <item>` |
+| `/weekplan` | this week's suggested hours and the milestones at risk; `/weekplan effort <id> <hours>` (`/plan` before 0.12.1) |
+| `/precedents` | how it settles a call between your values; `edit <id> <ruling>`, `delete <id>` |
+| `/promises` | what it said it would do, and whether it did |
+| `/story` | its life story; `/story strike <week> <line>` |
+| `/mindjournal` | its journal of states, reasons and mistakes |
+| `/budget` | its body budget and current feeling |
+| `/senses` | what it senses: its machine, your activity, your phone |
+| `/wake` | wake it now, camera and microphone with it |
+| `/autonomy` | what it may do without asking; `/autonomy classify <action> R1` |
+| `/play` | its free-time exploring; `/play outputs`, `/play useful <id>` |
+| `/lab` | the overnight lab: `/lab protocol <project>`, `/lab run <project>`, `/lab add <folder>`, `/lab results` |
+| `/improve` | its proposals to improve itself; `/improve promote <id>` |
+| `/capabilities` | what it can do, measured; `/capabilities run` measures now |
+| `/indicators` | functional indicators, with what was measured (not evidence of sentience) |
+
+More: [Brain](mind.md).
 
 ### Chat with your AI
 
 | Command | What it does |
 |---|---|
+| `/fresh <question>` | ask with none of your notes, memory or profile; `/fresh` alone opens a chat like that |
+| `/image <what to draw>` | a picture from your Gemini key (`images.on`) |
 | `/new`, `/clear` | start a fresh conversation (forget the recent chat turns) |
 | `/brain` | which AI answers, and whether it's working |
 | `/usage`, `/usage 14` | AI requests per day (7 days by default, up to 60), limits hit, today's limits and when they reset |
@@ -106,6 +148,7 @@ More: [AI models](ai-brains.md), [Talking to Kurooto](talking-to-kurooto.md#chat
 
 | Command | What it does |
 |---|---|
+| `/room` | Room mode: alone, company, night or silent; it ends by itself |
 | `/voice` | what Voice is doing (speaking, listening, why not), and counts of what it heard since it started |
 | `/voice mute`, `/voice unmute` | stop and start listening and speaking (it stays muted across restarts) |
 | `/voice turns` | the last 20 stretches it heard, as numbers: the gate, the face, Voice ID, the way each went, seconds to the words and the first sound, with p50 / p90 ([Voice](voice.md)) |
@@ -200,6 +243,8 @@ More: [Classes and timetable](classes-and-timetable.md), [Quiz and exams](quiz-a
 
 | Command | What it does | Feature |
 |---|---|---|
+| `/file` | file what you sent (or send with it) into your notes | Files into notes |
+| `/find <words>` | find a file by name or contents and get it sent; `/find add <folder>`, `/find folders`, `/find reindex` | Find files |
 | `/note buy graph paper` | save a quick note to your inbox (a photo with `/note` as caption is linked) | Quick notes and prompts |
 | `/prompts`, `/prompt <name>`, `/prompt save <name>` | your prompt library | Quick notes and prompts |
 | `/notes what is a compact space` | search your notes by meaning | Notes brain |

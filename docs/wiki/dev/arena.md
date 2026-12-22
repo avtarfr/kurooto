@@ -1,11 +1,28 @@
-# Competition, Ring mode and fresh chats
+# Sub-agents, Competition, Ring mode and fresh chats
 
 0.12.1. `src/kurooto/arena/` has the steps, `modules/arena.py` the two features, the Arena page's data and its taps.
+
+## Staying in the chat (`core/inchat.py`)
+
+`App.handle` passes `inchat.note(app, msg)`, `{"reply_to", "session"}`, to whatever a command starts; it's kept in the
+work's own record, so it outlives a restart. `context()` is that chat's last turns (`chat.commands_see`), put before every
+prompt; `say()` posts there; `show()` edits one line in place (a ref of `"-"` means it can't be, so it's said once);
+`submit()` makes a request with the chat's project, `turn=False` for steps whose answers aren't turns of the chat;
+`keep()` appends the question and the outcome to the chat's history. `/plan` runs as a turn, so it needs no `keep()`.
+In a fresh chat `/plan`, `/loop` and `/agents` refuse (`FRESH`), and the arena's requests are sealed like the chat.
+
+## Sub-agents (`team.py`)
+
+`command` → the planner's request → `planned` (`parts_of()` reads its JSON; a wait for a later part is dropped, so the
+order always ends) → card → `go` → `_next` starts every part whose waits are over → `did` → at the end the merging
+request → `merged` → `_answer`. Parts are ordinary requests with tools, in the `arena` lane. Planner and merger use the
+loop's planner role. State changes happen under `arena.LOCK`, as in `ring.py`; button prefix `sub`.
 
 ## Seats
 
 A seat is `<AI>[:<model>][@<effort>]`, parsed by `core/loops.py seat()` (loops use it too). `arena.ask()` turns one into
-a quiet job with `text_only=TEXT_WEB`: no tool of Kurooto's and no files, but the web search. When a fallback AI answered
+a quiet job in a lane of its own (`arena`, three at once), so your own requests never wait for a panel, with
+`text_only=TEXT_WEB`: no tool of Kurooto's and no files, but the web search. When a fallback AI answered
 instead, `arena.stood_in()` says so: Competition then compares nothing, Ring mode keeps the post and shows who wrote it.
 
 ## Competition (`compete.py`)
@@ -39,4 +56,4 @@ A chat is fresh when its row says so (`calls/sessions.py`). `App.handle` sends i
 `chat.ask_fresh()`, before anything that reads, learns or acts; only slash commands still work. Its turns are in
 `chat/fresh/`, outside `history_files()`, which learning reads; `/forget` and retention reach both.
 
-Tests: `tests/unit/test_arena.py`, `tests/unit/test_fresh_chat.py`.
+Tests: `tests/unit/test_inchat.py`, `tests/unit/test_arena.py`, `tests/unit/test_fresh_chat.py`.

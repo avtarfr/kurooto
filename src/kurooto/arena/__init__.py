@@ -9,6 +9,7 @@ import threading
 import time
 from typing import TYPE_CHECKING
 
+from kurooto.core import inchat
 from kurooto.core.jobs import TEXT_WEB
 from kurooto.core.loops import seat
 from kurooto.core.state import jload, jsave
@@ -45,20 +46,27 @@ def ready(app: App, spec: str) -> bool:
 
 
 def label(app: App, spec: str) -> str:
-    """A seat as you'd say it: "Claude Code, sonnet"."""
+    """A seat as you'd say it: "Claude Sonnet", "Antigravity"."""
+    s = seat(app, spec)
+    name = program(app, spec)
+    if not s["model"]:
+        return name
+    return f"Claude {s['model'].capitalize()}" if name == "Claude Code" else f"{name}, {s['model']}"
+
+
+def program(app: App, spec: str) -> str:
+    """The AI whose limits a seat uses: "Claude Code"."""
     from kurooto import providers
 
-    s = seat(app, spec)
-    name = providers.label(s["brain"] or str(app.settings.get("brain.main") or ""), "your main AI")
-    name = name.replace("Antigravity (agy)", "Antigravity")
-    return f"{name}, {s['model']}" if s["model"] else name
+    bid = seat(app, spec)["brain"] or str(app.settings.get("brain.main") or "")
+    return providers.label(bid, "your main AI").replace("Antigravity (agy)", "Antigravity")
 
 
 def ask(app: App, spec: str, prompt: str, title: str, then: str, payload: dict, plain: bool = False) -> str:
     """One quiet request to a seat. plain: with none of your notes or memory (a fresh chat's, modules/chat.py)."""
     s = seat(app, spec)
     kw = {k: s[k] for k in ("brain", "model") if s[k]} | ({"audience": "fresh"} if plain else {})
-    return app.jobs.submit(prompt, title=title[:80], effort=s["effort"], lane="you", quiet=True, text_only=TEXT_WEB,
+    return app.jobs.submit(prompt, title=title[:80], effort=s["effort"], lane="arena", quiet=True, text_only=TEXT_WEB,
                            then=then, then_payload=payload, **kw)  # fmt: skip
 
 
@@ -68,9 +76,10 @@ def stood_in(app: App, spec: str, job) -> bool:
     return bool(want and getattr(job, "brain", None) and job.brain != want)
 
 
-def tell(app: App, rec: dict, prefix: str, text: str, *rows) -> None:
+def tell(app: App, rec: dict, prefix: str, text: str, *rows):
+    """A message in the chat it was asked in (core/inchat.py). Its ref."""
     buttons = [[(name, f"{prefix}:{rec['id']}:{act}") for name, act in row] for row in rows if row]
-    app.notify(text, kind="result", why="asked", reply_to=rec.get("reply_to"), buttons=buttons or None)
+    return inchat.say(app, rec.get("chat"), text, buttons)
 
 
 def stop_jobs(app: App, ids: list[str]) -> None:

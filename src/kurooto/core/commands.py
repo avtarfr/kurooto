@@ -2,21 +2,22 @@
 (CORE, answered in App.handle) and each feature's (Module.commands()), and the plain words each feature understands at
 once (Intent.examples), in groups, each with its page in the user wiki.
 
-    /help           the index: one line per group with its commands (of what's on), and "/help <group>" for the rest
-                    (always this form since 0.6.0: with everything merged, the full list no longer fits one message)
+    /help           every command there is, a line each, by group (0.12.1); a feature that's off says so
     /help <group>   one group in full (talking, reminders, calls, ...): what each command does, what you can just
                     say, the features in it that are off, and its wiki page
-    /help all       every group, one message each
+    /help all       every group in full
     /help <word>    what matches it, on or off
 
-Every message stays under Telegram's 4096 characters (LIMIT); an index that won't fit one comes in two, split between
-groups. A feature that isn't in a group lands in "More".
+Every message stays under Telegram's 4096 characters (LIMIT): a list that won't fit one goes on in the next, never cut
+short. every() is the one list, also behind the "/" menus (Telegram's, the phone app's, the dashboard chat's).
+A feature that isn't in a group lands in "More".
 tests/unit/test_help.py fails when a command registered anywhere isn't in /help, or when a plain-English request
 (a feature's Intent or one of Kurooto's own, CORE_SAY) isn't.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -37,7 +38,10 @@ CORE: tuple[tuple[tuple[str, ...], str], ...] = (
     ),
     (("threads",), 'what you\'re in the middle of, with Done, Drop and Undo; also "did I finish that thing?"'),
     (("tidied",), "duplicates I sorted out by myself in the last 30 days (what, why, Undo)"),
-    (("help", "start"), "this list; /help <group> shows one group in full, /help <word> finds a command or feature"),
+    (
+        ("help", "start"),
+        "every command; /help <group> shows one group in full, /help <word> finds a command or feature",
+    ),
     (("aboutme",), "what I know about you (your profile's In-brief part), and where to edit it"),
     (("persona",), "your persona card: how I talk to you (/persona tone: plain, /persona clear)"),
     (
@@ -68,7 +72,12 @@ CORE: tuple[tuple[tuple[str, ...], str], ...] = (
         "a plan first: /plan <task> shows the steps with Go and Cancel, then does them in turn (Continue if stopped)",
     ),
     (
-        ("loop",),
+        ("agents",),
+        "sub-agents: /agents <task> splits it among several AIs that work at the same time and puts their results "
+        "together (you see the parts with Go first); /agents status, /agents stop",
+    ),
+    (
+        ("loop", "agent"),
         "keep going until it's done: /loop <goal> shows a plan with Go, then works in rounds, each checked (Continue "
         "if stopped); /loop edit <id> <steps>, /loop status",
     ),
@@ -182,7 +191,14 @@ GROUPS: tuple[Group, ...] = (
     Group("brain", "Brain", "mind", ("mind", "alive")),
     Group("skills", "Skills and routines", "skills-and-routines", ("skills",)),
     Group("plugins", "Plugins built here", "selfbuild", ("selfbuild",)),
-    Group("arena", "Competition and ring mode", "arena", ("compete", "ring")),
+    Group(
+        "arena",
+        "Agents, competition and ring mode",
+        "arena",
+        ("compete", "ring"),
+        ("agents", "loop", "plan", "rewind"),
+        moved=("deep",),
+    ),
     Group("research", "Research", "research", ("research", "research_addon")),
     Group(
         "google",
@@ -212,7 +228,7 @@ GROUPS: tuple[Group, ...] = (
         "Settings and upkeep",
         "your-computer",
         ("backups", "profile", "space", "local_models", "awake", "terminals", "terminal", "overlay"),
-        ("health", "fixme", "keep", "calm", "why", "helper", "installed", "run", "mcp", "rewind", "plan", "loop"),
+        ("health", "fixme", "keep", "calm", "why", "helper", "installed", "run", "mcp"),
     ),
 )
 MORE = Group("more", "More", "index")  # a feature no group names (an add-on, a new one)
@@ -313,6 +329,47 @@ def _parts(app: App, g: Group, on: list[Module]):
     return lines, said, names
 
 
+SHORT = 110  # characters of what a command does, in the list of all of them
+
+
+def short(text: str) -> str:
+    """A command's help as one short line: up to its first "(" or ";", cut between words."""
+    t = " ".join(text.split())
+    head = re.split(r" \(|; ", t, maxsplit=1)[0].strip()
+    t = head if len(head) >= 3 else t
+    return t if len(t) <= SHORT else t[:SHORT].rsplit(" ", 1)[0].rstrip(",:;") + "…"
+
+
+def every(app: App) -> list[tuple[Group, tuple[str, ...], str, bool]]:
+    """Every command there is: (its group, its names, what it does, whether it's on), by group; your skills too."""
+    on = [*app.enabled(), *app.basics()]
+    out = []
+    for g in (*GROUPS, MORE):
+        for n in g.core:
+            c = SYNC if n == "sync" and not app.is_on("notes_sync") else next((x for x in CORE if x[0][0] == n), None)
+            if c:
+                out.append((g, c[0], c[1], True))
+        for m in app.modules.values():
+            mine = group_of(m.id) == g
+            for c in _commands(app, m):
+                if (mine and c.name not in _moved()) or c.name in g.moved:
+                    out.append((g, (c.name,), c.help, m in on))
+        sk = app.modules.get("skills")
+        if g.key == "skills" and sk is not None and sk in on:
+            taken = sk.reserved()
+            for name, skill in sorted(sk.all().items()):
+                if not skill.internal and name not in taken:
+                    out.append((g, (name,), skill.description or "a skill of yours", True))
+    once: dict[str, tuple] = {}  # /notes and /sync have two answers each (Kurooto's own, and a feature's): one line
+    for g, names, what, live in out:
+        if (was := once.get(names[0])) is None:
+            once[names[0]] = (g, names, what, live)
+        else:
+            both = was[2] if names[0] == "sync" else f"{short(was[2])}, or {short(what)}"
+            once[names[0]] = (*was[:2], both, was[3] or live)
+    return list(once.values())
+
+
 def _moved() -> set[str]:
     return {n for g in GROUPS for n in g.moved}
 
@@ -357,8 +414,16 @@ def _footer(app: App) -> list[str]:
     return out
 
 
-def _clip(text: str) -> str:
-    return text if len(text) <= LIMIT else text[: LIMIT - 2].rsplit("\n", 1)[0] + "\n…"
+def split(text: str) -> list[str]:
+    """A text as messages under LIMIT, broken between lines; nothing is left out."""
+    out = [""]
+    for line in text.split("\n"):
+        for piece in [line[i : i + LIMIT] for i in range(0, len(line), LIMIT)] or [""]:
+            if out[-1] and len(out[-1]) + 1 + len(piece) > LIMIT:
+                out.append(piece)
+            else:
+                out[-1] += ("\n" if out[-1] else "") + piece
+    return [x.strip("\n") for x in out if x.strip()]
 
 
 def help(app: App, arg: str = "") -> list[str]:
@@ -367,36 +432,26 @@ def help(app: App, arg: str = "") -> list[str]:
     on += [m for m in app.basics() if m not in on]  # Telegram's /pause, /focus... in the phone app's chat
     word = (arg or "").strip().lower()
     if word == "all":
-        return [_clip(section(app, g, on, offs=True)) for g in (*GROUPS, MORE) if _shown(app, g, on, True)]
+        return [p for g in (*GROUPS, MORE) if _shown(app, g, on, True) for p in split(section(app, g, on, offs=True))]
     g = find_group(word) if word else None
     if g is not None:
-        return [_clip(section(app, g, on, offs=True))]
+        return split(section(app, g, on, offs=True))
     if word:
-        return [_clip(find(app, word))]
-    head = (
-        f"{app.name}, your assistant. Plain words work; so do these commands, by group. /help <group> shows a group in "
-        "full: what each command does and what you can just say. /help all sends every group; /help <word> finds one."
-    )
-    index = []
+        return split(find(app, word))
+    rows = every(app)
+    out = [
+        f"{app.name}, your assistant. Plain words work; so do these {len(rows)} commands. /help <group> shows a group "
+        "in full, with what you can just say; /help <word> finds one."
+    ]
     for g in (*GROUPS, MORE):
-        if not _shown(app, g, on, False):
-            continue
-        _, said, names = _parts(app, g, on)
-        say = f" · {len(said)} thing{'s' if len(said) > 1 else ''} to just say" if said else ""
-        index.append(f"{g.title} (/help {g.key}; {wiki(g.page)}): {' '.join('/' + n for n in names)}{say}")
-    return _pack([head, *index, "\n".join(_footer(app))])
-
-
-def _pack(paragraphs: list[str]) -> list[str]:
-    """Paragraphs (blank lines between them) in as few messages under LIMIT as they fit; each one clipped to fit."""
-    out: list[str] = []
-    for p in paragraphs:
-        p = _clip(p)
-        if out and len(out[-1]) + 2 + len(p) <= LIMIT:
-            out[-1] += "\n\n" + p
-        else:
-            out.append(p)
-    return out
+        mine = [r for r in rows if r[0] == g]
+        if mine:
+            out += ["", f"{g.title} (/help {g.key}; {wiki(g.page)})"]
+            out += [_line(names, short(what)) + ("" if live else " (off)") for _, names, what, live in mine]
+    if any(not live for *_, live in rows):
+        out += ["", '(off): its feature is off; Features → Turn on, or say "turn on" and its name.']
+    out += ["", *_footer(app)]
+    return split("\n".join(out))
 
 
 def _shown(app: App, g: Group, on: list[Module], offs: bool) -> bool:

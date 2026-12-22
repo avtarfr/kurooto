@@ -61,7 +61,7 @@ all of them.
   on its own time (0.11.0), off until you turn it on.
 - [Build plugins](selfbuild.md): ask for something Kurooto can't do, and your AI writes it as a plugin of yours (0.12.0),
   off until you turn it on.
-- [Competition and ring mode](arena.md): two AIs answer the same question for you to judge blind, or a panel of three
+- [Agents, competition and ring mode](arena.md): sub-agents that share a task, two AIs answer the same question for you to judge blind, or a panel of three
   argues one out (0.12.1), both off until you turn them on.
 - [Google](google.md): Classroom, Gmail digest and reply drafts, Google Calendar, the Agent plan calendar, Drive upload, and setting up your own Google sign-in.
 
@@ -120,8 +120,8 @@ its commands with "X is off: Features → X → Turn on". Some features need ano
 | Stay awake on charger | the computer doesn't sleep while plugged in | | [Your computer](your-computer.md) |
 | Calendar | your calendar's events; no calls during them; class calendars others share, by link | | [Classes and timetable](classes-and-timetable.md#calendar), [Google](google.md) |
 | Build plugins | new abilities on request, written by your AI, each in a repository of yours | Claude Code or Antigravity | [Build plugins](selfbuild.md) |
-| Competition | the same question to two AIs, judged blind by you and a third | two AIs, e.g. Claude Code and Antigravity | [Competition and ring mode](arena.md) |
-| Ring mode | a panel of AIs argues a question out and gives one result | Claude Code or Antigravity | [Competition and ring mode](arena.md) |
+| Competition | the same question to two AIs, judged blind by you and a third | two AIs, e.g. Claude Code and Antigravity | [Agents, competition and ring mode](arena.md) |
+| Ring mode | a panel of AIs argues a question out and gives one result | Claude Code or Antigravity | [Agents, competition and ring mode](arena.md) |
 | Notes sync | your notes in your private GitHub repository | | [Notes](notes-and-concept-graph.md) |
 | Backups | a daily zip in a folder you pick | | [Updates and backups](updates-and-backups.md) |
 | Profile sync | your setup, encrypted, for a new computer | | [Updates and backups](updates-and-backups.md) |

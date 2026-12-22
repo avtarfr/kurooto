@@ -961,7 +961,7 @@ reads and schedules: the shared cached read L94 proposed isn't built. (3) Quiz c
 
 ## Stage 15: week-scale plans
 
-Code: `mind/plans/` (`tree.py`, `pace.py`, `rollout.py`, `score.py`, glue in `__init__.py`); `/plan` and jobs `plans` (06:10), `plans_weekly` (Sunday 19:20) in
+Code: `mind/plans/` (`tree.py`, `pace.py`, `rollout.py`, `score.py`, glue in `__init__.py`); `/weekplan` and jobs `plans` (06:10), `plans_weekly` (Sunday 19:20) in
 `modules/mind.py`; `workspace.clear_standing`; calm reason `mind.plan`; `stops.PROTECTED` gains `plans/score.py`. Tests: `test_mind_plans.py` (15). Switches: `mind.plans.{on, weeks, rollouts}`.
 
 `tree.build`: deadlines (`startby.size_of`, parts done give `done_frac`), repository milestones (`rec["milestones"]` if a record has them; none are invented) and stated goals with a `due`
@@ -970,8 +970,8 @@ Code: `mind/plans/` (`tree.py`, `pace.py`, `rollout.py`, `score.py`, glue in `__
 slots, earliest-deadline-first over the ready nodes (cycles in `depends_on` are cut); p50/p90 from the finish days (a node that never finishes in the horizon is late), the first seven days' allocation averaged.
 `score.calibration` needs six finished milestones and returns 1 - 2|frac - 0.5|.
 
-**Deviations.** (1) Scores are not fed to the `forecast_skill` variable: that would put plans among the reward sources (a protected whitelist) and risk crediting compliance; the score is shown in `/plan`. (2) No
-dashboard Plan page (the `/plan` text carries it); an effort edit is the `/plan effort` command. (3) Dependencies come from nothing yet (deadlines carry none): the machinery and tests have them, the
+**Deviations.** (1) Scores are not fed to the `forecast_skill` variable: that would put plans among the reward sources (a protected whitelist) and risk crediting compliance; the score is shown in `/weekplan`. (2) No
+dashboard Plan page (the `/weekplan` text carries it); an effort edit is the `/weekplan effort` command. (3) Dependencies come from nothing yet (deadlines carry none): the machinery and tests have them, the
 sources don't. (4) Syllabi and term notes aren't read as a source. (5) Kurooto's own preparation ahead of the risk is the workspace's standing bid only: no scheduler change. (6) Start-by's history-based sizes are used
 as Start-by computes them.
 

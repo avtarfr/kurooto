@@ -50,6 +50,22 @@ def test_the_ai_gets_nothing_of_yours(app, monkeypatch):
     assert list(t.cwd.iterdir()) == []
 
 
+def test_its_words_dont_stay_in_the_request_list(app, monkeypatch):
+    from kurooto.core import jobs
+
+    app.jobs.watchers.append(boom)
+    jid = app.jobs.submit(SECRET, title="Fresh chat", audience="fresh", quiet=True)
+    assert app.jobs._claim("you") == jid
+    app.jobs._run(jid)
+    j = app.jobs.get(jid)
+    assert j.prompt == "" and j.result  # a terminal is still waiting for the answer
+    assert app.jobs.finished_since(0) == []
+    later = jobs.time.time() + jobs.FRESH_KEEP_S + 5
+    monkeypatch.setattr(jobs.time, "time", lambda: later)
+    app.jobs._tick()
+    assert not app.jobs.get(jid).result
+
+
 def test_it_gets_no_tool_by_any_route_but_the_web_search(app):
     jid = app.jobs.submit("hello", title="Fresh chat", audience="fresh", quiet=True)
     assert {t.name for t in tools.tools_for(app, jid)} <= {"web_search"}

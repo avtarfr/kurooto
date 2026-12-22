@@ -269,23 +269,28 @@ def test_several_requests_go_to_the_ai(env):
     assert "turn on Chat" in env.say("remind me at 9 to call mum and skip the evening check-in")
 
 
-def test_help_lists_only_what_is_on(env):
-    env.on("reminders")
-    h = env.say("/help")
-    assert "/reminders" in h and "/deadlines" not in h and "Chat is off" in h
+def helped(env, text="/help"):
+    n = len(env.fake.texts())
+    env.say(text)
+    return "\n".join(env.fake.texts()[n:])  # a long answer comes in several messages
 
 
-def test_help_lists_everything_on_says_what_is_off_finds_a_word_and_points_at_the_wiki(env):
+def test_help_says_what_is_off(env):
     env.on("reminders")
-    out = env.say("/help")  # always the index of groups (0.6.0), each with /help <group> for the detail
+    lines = helped(env).split("\n")
+    assert "/reminders  your upcoming reminders" in lines and any("Chat is off" in x for x in lines)
+    assert next(x for x in lines if x.startswith("/deadlines")).endswith("(off)")
+
+
+def test_help_lists_everything_finds_a_word_and_points_at_the_wiki(env):
+    env.on("reminders")
+    out = helped(env)  # every command, by group (0.12.1), each with /help <group> for the detail
     assert "Reminders and deadlines (/help reminders; " in out and "/remind" in out
     assert "Off right now" in out and "Phone calls" in out and "/wiki/" in out and "/help <group>" in out
     out = env.say("/help reminders")
     assert "Reminders and deadlines (more: " in out and '"remind me at 9 to call mum"' in out
     assert '"remind me when I reach the library to return the book"' in out
-    n = len(env.fake.texts())
-    env.say("/help call")
-    found = "\n".join(env.fake.texts()[n:])  # a long answer comes in several messages
+    found = helped(env, "/help call")
     assert "Phone calls (off: turn it on in Features" in found and "/call" in found
     assert env.say("/help zzzz").startswith('Nothing here matches "zzzz"')
 

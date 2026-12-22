@@ -74,6 +74,7 @@ register_defaults(
         "chat_stream": True,  # (0.10.0) the Chat page shows an answer as it's written, with Stop while it runs
         "chat_again": True,  # (0.10.0) the Chat page's "again": ask Kurooto the same message once more
         "chat_compare": True,  # (0.10.0) compare: one message to two or three AIs, answers side by side
+        "chat_commands": True,  # (0.12.1) "/" in the Chat page's message box lists every command
         "chat_prompts": True,  # (0.10.0) "/" in the Chat page's message box offers your prompt library
         "chat_artifacts": True,  # (0.10.0) "open" on a code block: beside the chat, with versions, download, preview
         "chat_handoff": True,  # (0.10.0) "terminal" on a chat: carry it on in agy's or Claude Code's terminal

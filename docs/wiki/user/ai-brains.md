@@ -315,9 +315,9 @@ was, step by step, for 14 days. `/rewind` lists the recent requests that changed
 to 3 and puts everything changed after them back; `/rewind <id>` puts back the whole request; a file it made moves
 aside (never deleted); `/rewind undo <id>` reverses a rewind. What agy or Claude Code write on their own isn't covered.
 
-## Keep going until it's done: `/loop` (0.10.4, `jobs.loop`, off)
+## Keep going until it's done: `/loop` (0.10.4, `jobs.loop`, on since 0.12.1)
 
-**`/loop <goal>`** is for goals that take several tries ("get my L96 notes to compile with no LaTeX errors"). It works
+**`/loop <goal>`** (or `/agent <goal>`) is for goals that take several tries ("get my L96 notes to compile with no LaTeX errors"). It works
 like `/plan`, then keeps going:
 
 1. A **planner** (by default Opus at medium effort) makes a short plan. You see it with **Go**, **Edit** and **Cancel**;
@@ -337,6 +337,9 @@ replaced by your main one.
 The check is a model's opinion. When the goal has a command that proves it (the tests, `latexmk`), say so in the
 goal and ask for what it printed: the driver runs it, and the checker only sees what the driver reports. A loop uses several times the limit of one
 request, and Opus as planner and checker uses Claude's Opus limit.
+
+For a task that falls into separate pieces, `/agents` has several AIs do them at the same time:
+[Sub-agents](arena.md#sub-agents).
 
 ### Claude Code's own subagents (0.10.4, `brain.claude.subagents`, off)
 
@@ -502,7 +505,7 @@ Dashboard → Settings → AI model (and quota, jobs, you):
 | `brain.base_urls` | `{}` | override a preset's address |
 | `brain.claude.subagents` | `false` | let Claude Code use its own subagents (same permissions) |
 | `brain.claude.subagent_roles` | `true` | with them, a read-only researcher and reviewer |
-| `jobs.loop` | `false` | `/loop <goal>`: plan, rounds of work and a check |
+| `jobs.loop` | `true` | `/loop <goal>`: plan, rounds of work and a check |
 | `jobs.loop_rounds` / `jobs.loop_minutes` | `4` / `30` | the budget of one loop |
 | `jobs.loop_planner` / `_driver` / `_checker` | `claude:opus@medium` / `claude:sonnet@high` / `claude:opus@medium` | who plans, works and checks |
 | `jobs.loop_subagents` | `false` | subagents inside a loop's rounds |

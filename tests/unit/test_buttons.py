@@ -34,6 +34,7 @@ CORE |= {"rpo"}  # Set it up / Not now under "set up my project from <repository
 CORE |= {"uni"}  # Remove… under /installed: asks Remove / Keep (core/uninstall.py)
 CORE |= {"prop"}  # Apply / Change / Discard / Undo under a proposal (core/proposals.py)
 CORE |= {"tdy"}  # Undo under /tidied (core/tidy.py)
+CORE |= {"sub"}  # (0.12.1) Go / Cancel / Stop under sub-agents (arena/team.py)
 CORE |= {"lop"}  # (0.10.4) Go / Edit / Cancel / Continue under a loop (core/loops.py)
 CORE |= {"pln"}  # (0.10.3) Go / Cancel / Continue under a plan (core/plans.py)
 CORE |= {"prj"}  # Undo / Forget under a project's memory line, Remove it / Keep it (core/projectspace.py)

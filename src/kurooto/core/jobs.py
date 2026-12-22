@@ -86,22 +86,27 @@ register_defaults(
         "live_steps": True,
         # (0.10.1) how many requests each lane runs at once (you: your own; bg, chk: automatic work), and at most how
         # many at once per AI ({"agy": 1}; an AI not named: no limit of its own)
-        "parallel": {"you": 1, "bg": 1, "chk": 1},
+        "parallel": {"you": 1, "bg": 1, "chk": 1, "arena": 3},
         "per_brain": {},  # (0.10.0) the AI jobs page shows a running request's last tool uses as they happen
         # (0.10.3) an API brain's long tool loop shortens its oldest tool results to stay within this many characters
         # (0: never); the latest few stay whole
         "compact_tools": 120000,
         "plan": True,  # (0.10.3) /plan <task>: a plan first, shown with Go / Cancel, then done step by step
         # (0.10.4) /loop <goal>: a plan you approve, then rounds of work and a check until it's done or the budget is
-        # used (core/loops.py). Off by default. Roles are "<AI>[:<model>][@<effort>]"; an AI that isn't set up is
-        # replaced by your main one.
-        "loop": False,
+        # used (core/loops.py). On since 0.12.1: nothing runs until you type it and press Go. Roles are
+        # "<AI>[:<model>][@<effort>]"; an AI that isn't set up is replaced by your main one.
+        "loop": True,
         "loop_rounds": 4,
         "loop_minutes": 30,
         "loop_planner": "claude:opus@medium",
         "loop_driver": "claude:sonnet@high",
         "loop_checker": "claude:opus@medium",
         "loop_subagents": False,  # Claude Code's own subagents (brain.claude.subagents) inside a loop's rounds
+        # (0.12.1) /agents <task>: split among AIs that work at the same time, then put together (arena/team.py)
+        "agents": True,
+        "agents_max": 4,
+        "agents_ask": True,  # show the parts with Go before any starts
+        "agents_who": "",  # "<AI>[:<model>][@<effort>]"; empty: your main AI
         "checkpoints": True,  # (0.10.3) files an AI request changes are kept as they were, step by step (/rewind)
         "scripts": True,  # (0.10.3) `kurooto ask --json/--brain/...`: an AI request from a script (tools_api.py run)
     },
@@ -143,8 +148,15 @@ PLAN_S = 20  # a request expected to take longer than this gets the plan line fi
 PLAN_SAMPLES = 3  # past requests on that AI and effort needed before guessing
 NOTES_CUE = re.compile(r"(?i)\b(?:my|the|in|from|of)\s+(?:own\s+)?notes?\b|\bnotes?\s+(?:on|about)\b|\bvault\b")
 URL = re.compile(r"https?://\S+")
-LANES = ("you", "bg", "chk")  # your own requests; work nobody is waiting for; a second kind of that work, so two
+LANE_DEFAULT = {"arena": 3}  # (0.12.1) Competition's and Ring mode's: side by side, never in front of your own
+LANES = (
+    "you",
+    "bg",
+    "chk",
+    "arena",
+)  # your own requests; work nobody is waiting for; a second kind of that work, so two
 # AI programs (agy and Claude Code) can each have a job running at once
+FRESH_KEEP_S = 120  # (0.12.1) a fresh chat's answer stays here this long, for a terminal waiting for it
 TEXT_WEB = 2  # (0.12.1) submit's text_only: just text, with the web search allowed (kurooto/arena)
 GRACE_S = 120  # the watchdog's grace past a try's time limit (and the brain's own grace)
 ACTIVE = ("queued", "running")
@@ -349,6 +361,7 @@ class Jobs:
                 self._db.execute(f"alter table jobs add column {col} {kind}")
         self._stops: dict[str, threading.Event] = {}  # job -> set when it's cancelled or ended by the watchdog
         self._following: set[str] = set()  # jobs whose follow-up (then_action) is running in this process now
+        self._fresh_at = 0.0  # (0.12.1) when fresh chats' words were last cleared from here
         # lane -> [(job, the thread running it)]: up to jobs.parallel of them at once (0.10.1)
         self._lanes: dict[str, list[tuple[str, threading.Thread]]] = {}
         # (0.8.16) job -> its hooks from turn_options: on_text(key, text so far) as the answer is written, on_start(
@@ -382,7 +395,8 @@ class Jobs:
         TEXT_WEB (0.12.1): the same, but it may search the web.
         why: the answer's reason when it comes by itself (core/calm.py, e.g. "research.papers"); otherwise it's an
         answer to something asked, never held.
-        lane: "you" (your own request) or "bg" / "chk" (automatic work); unset, background work goes in "bg".
+        lane: "you" (your own request), "bg" / "chk" (automatic work) or "arena" (kurooto/arena); unset, background
+        work goes in "bg".
         brain: run it on this AI (agy, claude, gemini, ...) instead of the main one; another AI program takes over if
         it can't.
         offline: the internet is down and the caller told you it waits (modules/chat.py): it waits from now.
@@ -730,7 +744,7 @@ class Jobs:
     def parallel(self, lane: str) -> int:
         """(0.10.1, jobs.parallel) How many jobs this lane may run at once (1 to PARALLEL_MAX)."""
         try:
-            n = int((self.app.settings.get("jobs.parallel") or {}).get(lane, 1))
+            n = int((self.app.settings.get("jobs.parallel") or {}).get(lane, LANE_DEFAULT.get(lane, 1)))
         except (TypeError, ValueError, AttributeError):
             n = 1
         return max(1, min(PARALLEL_MAX, n))
@@ -761,9 +775,22 @@ class Jobs:
         self._lanes.setdefault(lane, []).append((jid, t))
         t.start()
 
+    def _forget_fresh(self, after: float = FRESH_KEEP_S) -> None:
+        """(0.12.1) Blank what fresh chats' requests said, this many seconds after they ended."""
+        with self._lock:
+            self._db.execute(
+                "update jobs set prompt='', result=null, detail=null, then_payload=null where audience='fresh' "
+                "and status not in ('queued','running') and (result is not null or detail is not null) "
+                "and coalesce(finished, created) <= ?",
+                (time.time() - after,),
+            )
+        self._fresh_at = time.time()
+
     def _tick(self) -> None:
         """One look at the queue: the watchdog, then jobs for each lane while it has room (jobs.parallel)."""
         self.watchdog()
+        if time.time() - self._fresh_at > 60:
+            self._forget_fresh()
         if self.app.power.current == "paused":
             return
         for lane in LANES:
@@ -1357,7 +1384,9 @@ class Jobs:
             steps = self.steps.pop(job.id, [])
         if aud == "fresh":  # (0.12.1) its words stay in its chat only: nothing here to learn from or look up
             with self._lock:
-                self._db.execute("update jobs set prompt='', result=null, detail=null where id=?", (job.id,))
+                self._db.execute("update jobs set prompt='' where id=?", (job.id,))  # finished_since leaves it out
+            # the terminal still has to read a quiet one's answer
+            self._forget_fresh(FRESH_KEEP_S if job.quiet or not tell else 0)
         if self.watchers and not aud:  # (voice id) nothing learns from a guest's turn, nor a fresh chat's
             try:
                 payload = json.loads((then[1] if then else None) or "{}")

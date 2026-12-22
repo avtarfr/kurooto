@@ -464,9 +464,10 @@ class Telegram(Module):
         return n
 
     # ----------------------------------------------------------------------------- the "/" menu
-    def menu(self) -> list[dict]:
+    def menu(self, most: int = 0) -> list[dict]:
         """Telegram's "/" menu: /help, every enabled feature's commands, /q, /jobs, /fixme, /aboutme, /sync, then your
-        skills (with "_" for "-": /term_setup runs term-setup). Names Telegram can't show are left out; at most 100."""
+        skills (with "_" for "-": /term_setup runs term-setup). Names Telegram can't show are left out; at most
+        100 (most: the phone app's and the dashboard's "/" lists take more)."""
         out: dict[str, str] = {}
 
         def add(name: str, text: str) -> None:
@@ -498,13 +499,19 @@ class Telegram(Module):
         add("threads", "what you're in the middle of")  # core/threads.py
         if not self.app.is_on("notes_sync"):
             add("sync", "sync everything that's on")
+        from kurooto.core import commands
+
+        for _, names, what, live in commands.every(self.app):  # (0.12.1) and every other one that's on: none is missing
+            if live and names[0] != "help":
+                for n in names:
+                    add(n, commands.short(what))
         sk = self.app.modules.get("skills")
         if sk is not None and self.app.is_on("skills"):
             taken = sk.reserved()
             for name, skill in sorted(sk.all().items()):
                 if not skill.internal and name not in taken:
                     add(name, skill.description)
-        return [{"command": k, "description": v} for k, v in list(out.items())[:MENU_MAX]]
+        return [{"command": k, "description": v} for k, v in list(out.items())[: most or MENU_MAX]]
 
     def sync_menu(self) -> bool:
         """Give Telegram the menu when it changed (telegram.menu off: take back the one Kurooto set). True if

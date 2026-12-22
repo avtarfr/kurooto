@@ -9,7 +9,7 @@ what happens. Plans shape only Kurooto's own preparation and quieter timing; the
     score.py     calibration against what finished, never compliance
 
     run(app)        make the plan now: the results, the allocation, what the workspace is told
-    view(app)       /plan: this week's suggested hours and each milestone's risk
+    view(app)       /weekplan: this week's suggested hours and each milestone's risk
     weekly(app)     Sunday: one line, at most one plan message a week, through the gate
 """
 
@@ -116,7 +116,7 @@ def view(app: App) -> str:
         if skill is None
         else f"\nHow well past plans held: {round(frac * 100)}% finished by their p50 (about 50% is calibrated)."
     )
-    lines.append("~ = a guess; /plan effort <id> <hours> sets your own. This is a suggestion, not a to-do.")
+    lines.append("~ = a guess; /weekplan effort <id> <hours> sets your own. This is a suggestion, not a to-do.")
     return "\n".join(lines)
 
 

@@ -17,6 +17,7 @@ import time
 import uuid
 from typing import TYPE_CHECKING
 
+from kurooto.core import inchat
 from kurooto.core.state import jload, jsave
 from kurooto.modules.calls.tools import Tool, arg
 
@@ -54,22 +55,35 @@ def steps_of(text: str) -> list[str]:
     return out[:STEPS_MAX]
 
 
-def start(app: App, task: str) -> str:
+def start(app: App, task: str, chat: dict | None = None) -> str:
     """/plan <task>: the planning request."""
     task = task.strip()
     if not on(app):
         return "Planning first is off (Settings: jobs.plan)."
     if len(task) < 8:
         return "What's the task? /plan <what to do>, e.g. /plan tidy my thesis bibliography and fix broken citations."
+    if inchat.fresh(app, chat):
+        return inchat.FRESH
     pid = uuid.uuid4().hex[:8]
+    seen = inchat.context(app, chat)  # (0.12.1) it's asked in a chat: what was said there goes with it
     save(
         app,
-        {"id": pid, "task": task[:4000], "steps": [], "done": {}, "jobs": [], "made": time.time(), "state": "planning"},
+        {
+            "chat": chat,
+            "seen": seen,
+            "id": pid,
+            "task": task[:4000],
+            "steps": [],
+            "done": {},
+            "jobs": [],
+            "made": time.time(),
+            "state": "planning",
+        },
     )
     prompt = (
-        f"Make a short plan for this task, to be done by an AI with tools on their computer (their notes and files). "
-        f"At most {STEPS_MAX} numbered steps, one line each, concrete and checkable, in the order to do them; no "
-        f"preamble.\n\nThe task: {task}"
+        f"{seen}Make a short plan for this task, to be done by an AI with tools on their computer (their notes and "
+        f"files). At most {STEPS_MAX} numbered steps, one line each, concrete and checkable, in the order to do them; "
+        f"no preamble.\n\nThe task: {task}"
     )
     app.jobs.submit(
         prompt,
@@ -93,20 +107,18 @@ def planned(app: App, job, result, payload: dict) -> None:
     if not steps:
         plan["state"] = "failed"
         save(app, plan)
-        app.notify(
-            "I couldn't make a plan for that; ask it directly, or /plan it again in other words.",
-            kind="result",
-            why="asked",
+        inchat.say(
+            app, plan.get("chat"), "I couldn't make a plan for that; ask it directly, or /plan it again in other words."
         )
         return
     plan["steps"], plan["state"] = steps, "waiting"
     save(app, plan)
     lines = "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
-    app.notify(
+    inchat.say(
+        app,
+        plan.get("chat"),
         f"The plan for “{plan['task'][:80]}”:\n{lines}\n\nGo runs it step by step; each change can be wound back.",
-        kind="result",
-        why="asked",
-        buttons=[[("Go", f"pln:{plan['id']}:go"), ("Cancel", f"pln:{plan['id']}:no")]],
+        [[("Go", f"pln:{plan['id']}:go"), ("Cancel", f"pln:{plan['id']}:no")]],
     )
 
 
@@ -119,7 +131,7 @@ def _prompt(plan: dict) -> str:
     left = [i for i in range(1, len(plan["steps"]) + 1) if str(i) not in done]
     start_at = left[0] if left else len(plan["steps"])
     return (
-        f"{plan['task']}\n\nWork through this plan in order"
+        f"{plan.get('seen') or ''}Current request:\n{plan['task']}\n\nWork through this plan in order"
         + (f", from step {start_at} (the ones marked done are done)" if done else "")
         + ". After finishing each step, call plan_step with its number and one line on what you did; if a step turns "
         "out wrong, say why in that line and adapt. At the end, say what was done.\n\n" + "\n".join(lines)
@@ -134,7 +146,9 @@ def go(app: App, pid: str) -> str:
         return {"running": "It's running.", "done": "That plan is done.", "cancelled": "That plan was cancelled."}[
             plan["state"]
         ]
-    jid = app.jobs.submit(
+    jid = inchat.submit(  # its answer is a turn of the chat it was asked in
+        app,
+        plan.get("chat"),
         _prompt(plan),
         title=f"Plan: {plan['task'][:50]}",
         effort="high",
@@ -157,11 +171,11 @@ def ended(app: App, job, result, payload: dict) -> None:
     plan["state"] = "done" if left <= 0 else "stopped"
     save(app, plan)
     if plan["state"] == "stopped":
-        app.notify(
+        inchat.say(
+            app,
+            plan.get("chat"),
             f"The plan for “{plan['task'][:60]}” stopped with {left} step(s) left.",
-            kind="result",
-            why="asked",
-            buttons=[[("Continue", f"pln:{plan['id']}:more")]],
+            [[("Continue", f"pln:{plan['id']}:more")]],
         )
 
 

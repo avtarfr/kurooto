@@ -42,7 +42,7 @@ MAX = 100  # sessions at most (main included)
 TITLE_MAX = 80
 LAST_MAX = 120
 WORDS = 6  # a title from the first message: this many words at most
-COMMANDS_MAX = 100
+COMMANDS_MAX = 300
 BRAINS_S = 60.0  # (0.10.2) the AIs the app may pick are checked again after this long
 
 
@@ -165,7 +165,7 @@ class Sessions:
         """The commands the "/" list offers, as Telegram's menu has them (/help, each feature's that's on, skills)."""
         tg = self.app.modules.get("telegram")
         try:
-            menu = tg.menu() if tg is not None else []
+            menu = tg.menu(COMMANDS_MAX) if tg is not None else []
         except Exception:
             menu = []
         return [{"name": m["command"], "help": m["description"]} for m in menu][:COMMANDS_MAX]

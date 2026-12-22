@@ -58,6 +58,7 @@
 "jobs.parallel.you" = { name = "Your own requests" }
 "jobs.parallel.bg" = { name = "Background requests" }
 "jobs.parallel.chk" = { name = "Background checks" }
+"jobs.parallel.arena" = { name = "Competition and Ring mode" }
 "jobs.per_brain" = { name = "Limit per AI" }
 "jobs.compact_tools" = { name = "Trim long tool runs at", unit = "characters" }
 "mcp.on" = { name = "Tool servers for every AI" }
@@ -72,6 +73,10 @@
 "hooks.on" = { name = "Run your own hooks" }
 "hooks.list" = { name = "Your hook commands", input = "code" }
 "jobs.plan" = { name = "Plan first with /plan" }
+"jobs.agents" = { name = "Split tasks with /agents" }
+"jobs.agents_max" = { name = "Most sub-agents per task", unit = "sub-agents" }
+"jobs.agents_ask" = { name = "Show the parts first" }
+"jobs.agents_who" = { name = "Sub-agent AI" }
 "jobs.loop" = { name = "Work in loops with /loop" }
 "jobs.loop_rounds" = { name = "Most rounds per loop", unit = "rounds" }
 "jobs.loop_minutes" = { name = "Longest loop", unit = "minutes" }
@@ -100,6 +105,7 @@
 "chat.context_line" = { name = "Tell AI how you asked" }
 "chat.pick_brain" = { name = "Pick the AI per chat" }
 "chat.fresh" = { name = "Fresh chats" }
+"chat.commands_see" = { name = "Commands read the chat" }
 "chat.deep" = { name = "Research reports with /deep" }
 "chat.deep_note" = { name = "Keep reports as notes" }
 "chat.deep_cards" = { name = "Offer flashcards from reports" }
@@ -1156,6 +1162,7 @@
 "dashboard.chat_export" = { name = "Export chats" }
 "dashboard.chat_stream" = { name = "Show answers as written" }
 "dashboard.chat_compare" = { name = "Compare AIs side by side" }
+"dashboard.chat_commands" = { name = "List commands while typing" }
 "dashboard.chat_prompts" = { name = "Prompt library shortcuts" }
 "dashboard.chat_artifacts" = { name = "Open code beside chat" }
 "dashboard.chat_handoff" = { name = "Continue chats in terminal" }

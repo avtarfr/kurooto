@@ -46,7 +46,8 @@ class World:
         """The n-th request (from 0) comes back, through the action it was submitted with."""
         _, kw = self.asked[n]
         res = Result(Verdict.OK if ok else Verdict.RATE_LIMITED, text)
-        self.app.jobs.then_actions[kw["then"]](Job(f"j{n + 1}", brain or kw["brain"]), res, kw["then_payload"])
+        job = Job(f"j{n + 1}", brain or kw.get("brain", "claude"))
+        self.app.jobs.then_actions[kw["then"]](job, res, kw["then_payload"])
 
     def buttons(self, i=-1):
         return [b[1] for row in self.told[i][1].get("buttons") or [] for b in row]
@@ -87,7 +88,7 @@ def test_both_get_the_same_question_and_may_only_write_text(w):
     (p1, k1), (p2, k2) = w.asked
     assert p1 == p2 and "Why is the sky blue?" in p1
     assert (k1["brain"], k1["model"], k2["brain"]) == ("claude", "sonnet", "agy")
-    assert all(k["text_only"] == TEXT_WEB and k["quiet"] for k in (k1, k2))
+    assert all(k["text_only"] == TEXT_WEB and k["quiet"] and k["lane"] == "arena" for k in (k1, k2))
     assert "audience" not in k1  # your profile goes to both unless you say no
     w.app.settings.set("compete.knows_you", False)
     compete.start(w.app, "Why is the sky blue?")
@@ -99,10 +100,12 @@ def test_names_stay_hidden_until_you_pick(w):
     shown = "\n".join(t for t, _ in w.told) + json.dumps(compete.page(w.app)["rows"])
     assert "from agy" in w.told[0][0] and "from sonnet" in w.told[1][0]  # A is seat b here
     assert not any(n in shown for n in ("Claude", "Antigravity", "sonnet@", "agy@"))
+    assert compete.totals(w.app) == []
     prompts = [p for p, _ in w.asked[2:]]
     assert not any("Claude" in p or "Antigravity" in p for p in prompts)
     w.answer(2, verdict(1))
     w.answer(3, verdict(2))
+    assert compete.totals(w.app) == []  # the score would give the judge's pick away
     out = compete.pick(w.app, rid, "a")
     assert "A was Antigravity" in out and "You picked Antigravity" in out and "both times" in out
 
@@ -125,7 +128,7 @@ def test_a_pick_before_the_verdict_waits_for_it(w):
     w.answer(2, verdict(1))
     n = len(w.told)
     w.answer(3, verdict(2))
-    assert len(w.told) == n + 1 and "A was Claude Code, sonnet" in w.told[-1][0]
+    assert len(w.told) == n + 1 and "A was Claude Sonnet" in w.told[-1][0]
 
 
 def test_scores_keep_your_picks_and_the_judges_apart(w):
@@ -134,11 +137,11 @@ def test_scores_keep_your_picks_and_the_judges_apart(w):
     w.answer(3, verdict(1))
     compete.pick(w.app, rid, "a")
     t = compete.totals(w.app)[0]
-    assert t["you"]["Claude Code, sonnet"] == 1 and t["judge"]["Antigravity"] == 1
+    assert t["you"]["Claude Sonnet"] == 1 and t["judge"]["Antigravity"] == 1
     assert (t["agreed"], t["both"]) == (0, 1)
     assert "you 0 to 1, the judge 1 to 0" in compete.score(w.app)
     compete.pick(w.app, rid, "b")  # one pick counts
-    assert compete.totals(w.app)[0]["you"]["Claude Code, sonnet"] == 1
+    assert compete.totals(w.app)[0]["you"]["Claude Sonnet"] == 1
 
 
 @pytest.mark.parametrize("how", ["failed", "another AI answered"])

@@ -279,7 +279,7 @@ def test_view_is_a_suggestion(app):
     tree.set_effort(app, "d:a", 6)
     text = plans.view(app)
     assert "A suggestion for this week" in text and "Lab report" in text and "% late" in text and "not a to-do" in text
-    assert "/plan effort" in text
+    assert "/weekplan effort" in text
     app.settings.set("mind.plans.on", False)
     assert "off" in plans.view(app) and plans.run(app) is None and plans.weekly(app) is False
 

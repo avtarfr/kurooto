@@ -19,6 +19,7 @@ from collections import Counter
 from typing import TYPE_CHECKING
 
 from kurooto import arena
+from kurooto.core import inchat
 
 if TYPE_CHECKING:
     from kurooto.app import App
@@ -86,13 +87,13 @@ def cost(app: App, panel: list[dict], rounds: int) -> str:
     """ "7 requests to Claude Code and 3 to Antigravity"."""
     used: Counter = Counter()
     for s in panel:
-        used[s["ai"].split(",")[0]] += rounds
-    used[arena.label(app, str(_set(app, "chair") or "")).split(",")[0]] += 1
+        used[arena.program(app, s["spec"])] += rounds
+    used[arena.program(app, str(_set(app, "chair") or ""))] += 1
     parts = [f"{n} request{'s' if n != 1 else ''} to {ai}" for ai, n in used.most_common()]
     return ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
 
 
-def start(app: App, question: str, reply_to=None, card: bool = True) -> str:
+def start(app: App, question: str, chat: dict | None = None, card: bool = True) -> str:
     """card=False: asked on the Arena page, where who sits and what it costs is beside the button."""
     q = question.strip()
     if q.lower() == "stop":
@@ -107,7 +108,8 @@ def start(app: App, question: str, reply_to=None, card: bool = True) -> str:
             "A panel needs at least two seats whose AI is set up here. Settings → Competition and ring mode picks them."
         )
     kinds = plan(_set(app, "rounds"))
-    rec = {"id": "r" + uuid.uuid4().hex[:8], "q": q[:6000], "at": arena.now(), "reply_to": reply_to, "seats": panel,
+    rec = {"id": "r" + uuid.uuid4().hex[:8], "q": q[:6000], "at": arena.now(), "chat": chat, "ref": None,
+           "seen": inchat.context(app, chat), "seats": panel,
            "plan": kinds, "round": 0, "posts": [], "out": [], "jobs": [], "state": "card", "result": ""}  # fmt: skip
     STORE.save(app, rec)
     app.events.emit("arena_step", id=rec["id"], what="ring")
@@ -135,7 +137,7 @@ def go(app: App, rid: str) -> str:
         rec["state"] = "running"
         STORE.save(app, rec)
     _round(app, rid)
-    where = " Watch it on the Arena page." if _set(app, "page") is not False else ""
+    where = " The Arena page shows what each writes." if _set(app, "page") is not False else ""
     return f"They're at it.{where} The result comes here."
 
 
@@ -146,6 +148,28 @@ def board(rec: dict, upto: int = 99) -> str:
             if p["round"] == n:
                 out.append(f"### {p['name']}, round {n + 1} ({kind})\n{p['text']}")
     return "\n\n".join(out)
+
+
+def _plain(app: App, rec: dict) -> bool:
+    return _set(app, "knows_you") is False or inchat.fresh(app, rec["chat"])
+
+
+def _line(app: App, rec: dict) -> None:
+    """Where the panel is, in the chat it was asked in: one line that changes in place."""
+    n, last = rec["round"], len(rec["plan"])
+    live = rec["state"] in ("running", "summing")
+    if rec["state"] == "running":
+        here = {p["name"] for p in rec["posts"] if p["round"] == n}
+        rows = [f"{s['name']} ({s['ai']}): {'done' if s['name'] in here else 'writing'}" for s in _in(rec)]
+        text = f"The panel, round {n + 1} of {last} ({rec['plan'][n]})\n" + "\n".join(rows)
+    else:
+        text = "The panel: " + {"summing": "the chair is writing the result", "done": f"done, {last} rounds"}.get(
+            rec["state"], "stopped"
+        )
+    ref = inchat.show(app, rec["chat"], rec.get("ref"), text, [[("Stop", f"ring:{rec['id']}:stop")]] if live else None)
+    if ref != rec.get("ref"):
+        with arena.LOCK:
+            STORE.save(app, {**(STORE.get(app, rec["id"]) or rec), "ref": ref})
 
 
 def _in(rec: dict) -> list[dict]:
@@ -160,13 +184,18 @@ def _round(app: App, rid: str) -> None:
         jobs = []
         for s in panel:
             others = ", ".join(f"{o['name']} ({o['angle'].split(':')[0]})" for o in panel if o is not s)
-            prompt = RULES.format(name=s["name"], n=len(panel), angle=s["angle"], others=others, q=rec["q"]) + "\n"
+            prompt = (
+                rec["seen"]
+                + RULES.format(name=s["name"], n=len(panel), angle=s["angle"], others=others, q=rec["q"])
+                + "\n"
+            )
             prompt += ROUND[kind] + (f"\n\n{board(rec, n)}" if n else "")
             jobs.append(arena.ask(app, s["spec"], prompt, f"Panel: {s['name']}, round {n + 1}", POSTED,
                                   {"id": rid, "seat": s["name"], "round": n},
-                                  plain=_set(app, "knows_you") is False))  # fmt: skip
+                                  plain=_plain(app, rec)))  # fmt: skip
         rec["jobs"] = jobs
         STORE.save(app, rec)
+        _line(app, rec)
     app.events.emit("arena_step", id=rid, what="ring", round=n + 1)
 
 
@@ -193,14 +222,16 @@ def posted(app: App, job, result, payload: dict) -> None:
                 rec["state"] = "summing"
         STORE.save(app, rec)
     app.events.emit("arena_step", id=rec["id"], what="ring", seat=name)
+    if waiting or rec["state"] != "running":
+        _line(app, rec)
     if waiting:
         return
     if rec["state"] == "failed":
         arena.tell(app, rec, "ring", "The panel stopped: fewer than two of its AIs could answer. They may be at their "
                                      "limits; try again later.")  # fmt: skip
     elif rec["state"] == "summing":
-        jid = arena.ask(app, str(_set(app, "chair") or ""), CHAIR.format(q=rec["q"], board=board(rec)),
-                        "Panel: the result", SUMMED, {"id": rec["id"]})  # fmt: skip
+        jid = arena.ask(app, str(_set(app, "chair") or ""), rec["seen"] + CHAIR.format(q=rec["q"], board=board(rec)),
+                        "Panel: the result", SUMMED, {"id": rec["id"]}, plain=_plain(app, rec))  # fmt: skip
         with arena.LOCK:
             STORE.save(app, {**(STORE.get(app, rec["id"]) or rec), "jobs": [jid]})
     else:
@@ -216,10 +247,12 @@ def summed(app: App, job, result, payload: dict) -> None:
         rec["state"] = "done"
         STORE.save(app, rec)
     app.events.emit("arena_step", id=rec["id"], what="ring")
+    _line(app, rec)
     text = rec["result"] or f"The chair couldn't write it up, so here is what they said last:\n\n{_last(rec)}"
     if rec["out"]:
         text += f"\n\n({', '.join(rec['out'])} dropped out: that AI couldn't answer.)"
     arena.tell(app, rec, "ring", text, [("Keep as a note", "note"), ("Another round", "more")])
+    inchat.keep(app, rec["chat"], rec["q"], text)
 
 
 def _last(rec: dict) -> str:
@@ -238,7 +271,7 @@ def more(app: App, rid: str) -> str:
         if len(rec["plan"]) >= 8:
             return "They've been at it for 8 rounds. Start a new one with what's still open."
         rec["plan"] = [*rec["plan"], "answers", "picks"]
-        rec["state"] = "running"
+        rec["state"], rec["ref"] = "running", None  # a new line, below the result
         STORE.save(app, rec)
     _round(app, rid)
     return f"Two more rounds: {cost(app, _in(rec), 2)}."
@@ -265,6 +298,7 @@ def stop(app: App) -> str:
         STORE.save(app, rec)
     arena.stop_jobs(app, rec["jobs"])
     app.events.emit("arena_step", id=rec["id"], what="ring")
+    _line(app, rec)
     return "Stopped the panel. What they'd written is on the Arena page."
 
 

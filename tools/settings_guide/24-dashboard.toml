@@ -134,6 +134,11 @@ what = "Tick the AIs set up on this computer; each gets your message as a reques
 when = "Turn it off to hide the compare button."
 cost = "One request per AI you tick."
 
+[s."dashboard.chat_commands"]
+tip = "On the Chat page, / in an empty message box lists every command that's on, with what each does."
+what = "The same list the phone app shows. Type a few letters to narrow it, Tab or Enter puts the command in the box, and Enter on a command typed whole sends it."
+when = "Turn it off to type / without the list."
+
 [s."dashboard.chat_prompts"]
 tip = "On the Chat page, / and a few letters in an empty message box offers your prompt library."
 what = "The same prompts /prompts lists: the Markdown files in your notes' prompts folder, and your add-ons' prompts. Enter or Tab puts the chosen one in the box, with its first <fill this in> selected, for you to change and send."

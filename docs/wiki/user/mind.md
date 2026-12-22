@@ -383,10 +383,10 @@ know it. Brain's own log keeps only that a forget happened (a hash and a count),
 ## Plans over weeks
 
 Every deadline, repository milestone and goal you stated with a date becomes a node with an effort estimate (from Start-by: what similar items took, or what you
-told it once; a `~` marks a guess and `/plan effort <id> <hours>` sets your own). Brain learns your real pace, hours a day by weekday from the study tracker and the
+told it once; a `~` marks a guess and `/weekplan effort <id> <hours>` sets your own). Brain learns your real pace, hours a day by weekday from the study tracker and the
 activity stream, as a spread rather than one number, and runs **1,000 simulated futures** of the next six weeks: each draws your hours for every day (never more than
 the day's free time), makes every estimate a bit wrong, and gives the hours to what's due first, never starting a task before what it waits for. Out come, per milestone,
-the likely finish date (p50, with a p90 for a bad run) and the chance of missing the due date. `/plan` shows this week's suggested hours a day and the risks. It is a
+the likely finish date (p50, with a p90 for a bad run) and the chance of missing the due date. `/weekplan` shows this week's suggested hours a day and the risks. It is a
 suggestion, not a to-do: it never nags and never re-sends a reminder because of the plan.
 
 What it does with the plan is inward: a milestone that may be missed gets a standing bid in the workspace (so its preparation, outlines, sources and lab runs come
@@ -769,7 +769,7 @@ class. The night and Kurooto's sleep window count as not free (`mind.presence_fo
 - **Your AI and calls can ask (0.9.0, `mind.tools.on`, on with Brain):** the tool `brain_free_time` answers in words
   ("Likely free from 16:00", "Likely free now"), never a chance or a number; "call me back when I'm free" books the
   call for that hour (`schedule_call` with when "when I'm free"; it still asks for your Approve outside a call). Two more
-  read-only tools: `brain_plan` (this week's suggested hours and the milestones at risk, as `/plan` shows) and
+  read-only tools: `brain_plan` (this week's suggested hours and the milestones at risk, as `/weekplan` shows) and
   `brain_precedents` (your rulings, as `/precedents` shows). Off: none of the three, and "when I'm free" asks for a time.
 - **"How are you? Why do you feel low?" (0.9.3, `mind.tools.feelings`, on with Brain's feelings):** the read-only tool
   `brain_feelings`, which calls and desk Live are told to use for these questions, answers from its own state in words:
@@ -905,7 +905,7 @@ What learns from it, as a starting point that your days since then soon outweigh
   the two signals the past really holds (it doesn't hold wake or sleep times, alarm snoozes or how fast you answer, so
   none are made up). A forecast channel without ten days of numbers yet starts from at least three of the same
   weekday in the past.
-- **Week plans** (`/plan`): your real study time on each weekday, instead of a flat two hours, while there are few recent
+- **Week plans** (`/weekplan`): your real study time on each weekday, instead of a flat two hours, while there are few recent
   days.
 - **The model of you** (`/model goal`): how you finish deadlines ("usually marks assignments done about 2 days before
   they're due"), hedged and marked inferred.

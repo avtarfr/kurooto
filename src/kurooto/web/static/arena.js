@@ -26,7 +26,7 @@ window.ARENA = (() => {
     if (r.state === "failed") return "Stopped: fewer than two of its AIs could answer";
     const here = new Set(r.posts.filter((p) => p.round === r.round).map((p) => p.name));
     const wait = r.seats.map((s) => s.name).filter((n) => !here.has(n) && !r.out.includes(n));
-    return `Round ${r.round + 1} of ${last}. Waiting for ${wait.join(" and ") || "the next round"}`;
+    return `Round ${r.round + 1} of ${last}. Waiting for ${(wait.length > 2 ? `${wait.slice(0, -1).join(", ")} and ${wait[wait.length - 1]}` : wait.join(" and ")) || "the next round"}`;
   }
   function panel(r) {
     const live = r.state === "running" || r.state === "summing";
@@ -60,7 +60,7 @@ window.ARENA = (() => {
     const head = (i) => `<h4>${"AB"[i]}${r.who.length ? `: ${esc(r.who[i])}` : ""}${r.you === i ? " (your pick)" : ""}</h4>`;
     const st = r.state === "asking" ? "Both are answering" : r.state === "failed" ? "One of them couldn't answer" : r.picked && r.state === "judging" ? "Noted. It's still being judged" : "";
     return `<article class="ar-duel"><h3>${esc(r.q)}</h3><p class="ar-q" role="status">${st || when(r.at)}</p>
-      ${two ? `<div class="ar-two">${[0, 1].map((i) => `<div>${head(i)}${text(`${r.id}.${i}`, r.answers[i])}${r.picked ? "" : `<button type="button" class="ar-go" data-what="compete" data-id="${esc(r.id)}" data-act="${"ab"[i]}">${"AB"[i]} is better</button>`}</div>`).join("")}</div>` : ""}
+      ${two ? `<div class="ar-two">${[0, 1].map((i) => `<div>${head(i)}${r.picked ? text(`${r.id}.${i}`, r.answers[i]) : md(r.answers[i])}${r.picked ? "" : `<button type="button" class="ar-go" data-what="compete" data-id="${esc(r.id)}" data-act="${"ab"[i]}">${"AB"[i]} is better</button>`}</div>`).join("")}</div>` : ""}
       ${two && !r.picked ? `<p class="ar-acts"><button type="button" data-what="compete" data-id="${esc(r.id)}" data-act="tie">The same</button><button type="button" data-what="compete" data-id="${esc(r.id)}" data-act="none">Just show who's who</button></p>` : ""}
       ${r.said ? `<p class="ar-said">${esc(r.said)}</p>` : ""}</article>`;
   }
@@ -90,8 +90,10 @@ window.ARENA = (() => {
       e.preventDefault();
       const box = f.querySelector("textarea"), b = f.querySelector("button"); b.disabled = true;
       const r = await api("arena", { what: f.dataset.form, q: box.value }).catch(() => null);
-      b.disabled = false; say(r ? r.message : "That didn't work. Try again.");
-      if (r && box.value.trim().length >= 8) { box.value = ""; open = ""; }
+      const n = (D[f.dataset.form].rows[0] || {}).id; D = await api("arena").catch(() => D);
+      const began = (D[f.dataset.form].rows[0] || {}).id !== n; // it shows below: nothing more to say
+      b.disabled = false; say(!r ? "That didn't work. Try again." : began ? "" : r.message);
+      if (began) { box.value = ""; open = ""; }
       live();
     };
     body.onclick = async (e) => {

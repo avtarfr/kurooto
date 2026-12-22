@@ -530,10 +530,10 @@ class Mind(Module):
                 usage="/play [outputs|useful <id>]",
             ),
             Command(
-                "plan",
-                "this week's suggested hours and which milestones may be missed: /plan, /plan effort <id> <hours>",
+                "weekplan",
+                "this week's suggested hours and which milestones may be missed; /weekplan effort <id> <hours>",
                 self.plan_cmd,
-                usage="/plan [effort <id> <hours>]",
+                usage="/weekplan [effort <id> <hours>]",
             ),
             Command(
                 "model",
@@ -700,7 +700,7 @@ class Mind(Module):
             return (
                 f"Noted: {w[1]} is {w[2]} hours."
                 if ok
-                else "Use /plan effort <id> <hours> (the id is in brackets in /plan)."
+                else "Use /weekplan effort <id> <hours> (the id is in brackets in /weekplan)."
             )
         return mind_plans.view(self.app)
 

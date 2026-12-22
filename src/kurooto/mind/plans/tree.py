@@ -3,11 +3,10 @@ estimate.
 
     Node {id, title, kind (milestone | task), due, effort_h, depends_on, done_frac, source, guessed}
 
-Sources: your deadlines (effort from Start-by's sizes, which come from what similar items took, or what you told it
-once),
-the milestones of a repository project, and the goals you stated (stage 14). You can change an estimate (`/plan effort
-<id>
-<hours>`); that one is yours and no longer a guess. A node with `done_frac` 1 is finished and drops out.
+Sources: your deadlines (effort from Start-by's sizes, which come from what similar items took, or what
+you told it once),
+the milestones of a repository project, and the goals you stated (stage 14). You can change an estimate
+(`/weekplan effort <id> <hours>`); that one is yours and no longer a guess. A node with `done_frac` 1 is finished and drops out.
 """
 
 from __future__ import annotations

@@ -77,25 +77,57 @@ def test_each_message_fits_telegram(app):
             assert parts and all(0 < len(p) < 4096 for p in parts), (on, arg)
 
 
-def test_help_is_always_the_index_and_a_group_has_the_detail(app):
+def registered(app) -> set[str]:
+    return {n for names, _ in (*commands.CORE, commands.SYNC) for n in names} | {
+        c.name for m in app.modules.values() for c in m.commands()
+    }
+
+
+@pytest.mark.parametrize("on", ["none", "some", "all"])
+def test_help_lists_every_command_whatever_is_on_a_line_each(app, on):
+    app.settings.set("modules.enabled", {"none": [], "some": ["reminders"], "all": list(app.modules)}[on])
+    text = "\n".join(app.help_parts())
+    lines = [x for x in text.split("\n") if x.startswith("/")]
+    there = [n.strip("/,") for x in lines for n in x.split("  ")[0].split()]
+    assert not registered(app) - set(there), "not in /help"
+    assert len(there) == len(set(there)), "twice in /help"
+    clash = {n for n in there if sum(n == c.name for m in app.modules.values() for c in m.commands()) > 1}
+    own = {n for names, _ in commands.CORE for n in names} & {
+        c.name for m in app.modules.values() for c in m.commands()
+    }
+    assert clash <= {"learned"} and own <= {"notes"}  # both answer for the other; any other pair hides one of the two
+    assert all(len(x.split("  ", 1)[1]) > 3 for x in lines)  # each says what it does
+    assert f"these {len(lines)} commands" in text
+
+
+def test_the_wikis_commands_page_has_every_one_too(app):
+    page = (ROOT / "docs" / "wiki" / "user" / "commands.md").read_text()
+    own = {n for g, names, _, _ in commands.every(app) if g.key != "skills" for n in names}
+    assert not [n for n in sorted(own) if not re.search(rf"/{re.escape(n)}\b", page)]
+
+
+def test_help_says_which_are_off(app):
     app.settings.set("modules.enabled", ["reminders"])
-    (index,) = app.help_parts()  # a short list is an index too (0.6.0): one line per group, /help <group> for more
-    assert index.startswith("Kurooto, your assistant") and "/help <group>" in index
-    assert "Reminders and deadlines (/help reminders; " in index and "wiki/user/reminders-and-deadlines.html" in index
-    assert "/remind" in index and "/remind  a reminder" not in index and "Off right now" in index
+    text = "\n".join(app.help_parts())
+    remind = next(x for x in text.split("\n") if x.startswith("/remind "))
+    call = next(x for x in text.split("\n") if x.startswith("/call "))
+    assert not remind.endswith("(off)") and call.endswith("(off)") and "Turn on" in text
     detail = app.help_parts("reminders")[0]
     assert "/remind  a reminder" in detail and '"remind me at 9 to call mum"' in detail
+
+
+def test_nothing_is_cut_from_a_long_list():
+    text = "\n".join(f"/c{i}  {'does a thing ' * 8}" for i in range(200))
+    parts = commands.split(text)
+    assert len(parts) > 3 and "\n".join(parts) == text and all(len(p) <= commands.LIMIT for p in parts)
+
+
+def test_the_slash_lists_have_every_command_thats_on(app):
     everything(app)
-    parts = app.help_parts()
-    index = "\n\n".join(parts)
-    assert len(parts) <= 2 and "/help <group>" in parts[0] and "Calls and phone (/help calls; " in index
-    assert "wiki/user/calls.html): /hold /calls /call" in index and "/alarm" in index
-    assert "/alarm  the wake-up call" not in index  # what each does: /help calls
-    calls = app.help_parts("calls")[0]
-    assert calls.startswith("Calls and phone (more: ") and "/alarm  the wake-up call" in calls
-    assert '"wake me at 6:45"' in calls and "Just say:" in calls
-    groups = app.help_parts("all")
-    assert len(groups) == len(commands.GROUPS) and groups[0].startswith("Talking")
+    names = {c["name"] for c in app.modules["calls"].sessions.commands()}
+    wanted = {n.lower().replace("-", "_") for n in registered(app)} - {"start"}
+    assert not wanted - names
+    assert len(app.modules["telegram"].menu()) <= 100
 
 
 def test_wording_trimmed_to_fit_is_whole_again(app):
@@ -120,7 +152,7 @@ def test_examples_are_what_each_request_understands(app):
     for m in app.modules.values():
         for it in m.intents():
             assert it.examples, f"{m.id}.{it.name}: add examples for /help"
-            if it.name == "call_when":  # "I didn't wake up at 7": it depends on the time of day
+            if it.name in ("call_when", "selfbuild.also"):  # the time of day; a plugin you've built
                 continue
             for ex in it.examples:
                 assert it.match(tidy(ex)) is not None, f"{it.name}: {ex!r}"

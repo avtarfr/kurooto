@@ -308,6 +308,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | Name | What it does |
 |---|---|---|---|
+| `chat.commands_see` | `true` | Commands read the chat | Let /plan, /loop, /agents, /compete and /ring start with what was said in the chat you type them in. ([guide](wiki/user/settings-guide.md#chatcommandssee)) |
 | `chat.compact` | `true` | Summarise long chats | A long chat keeps its beginning: turns that no longer fit its requests are kept as a summary of it. ([guide](wiki/user/settings-guide.md#chatcompact)) |
 | `chat.context_line` | `true` | Tell AI how you asked | Each message carries one line for your AI on how it came: typed where, a call, stepped away from the desk. ([guide](wiki/user/settings-guide.md#chatcontextline)) |
 | `chat.context_places` | `false` | Include your last place | Add your phone's last saved place to that line. ([guide](wiki/user/settings-guide.md#chatcontextplaces)) |
@@ -390,6 +391,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `dashboard.chat_artifacts` | `true` | Open code beside chat | On the Chat page, open on a code block shows it beside the chat, with its versions, download and preview. ([guide](wiki/user/settings-guide.md#dashboardchatartifacts)) |
 | `dashboard.chat_attach` | `true` | Attach files to chat | On the Chat page: paste a picture (Ctrl+V), drop files or pick them with the paperclip to send with a message. ([guide](wiki/user/settings-guide.md#dashboardchatattach)) |
 | `dashboard.chat_branch` | `true` | Branch a chat | On the Chat page, branch under a message starts a new chat that carries this one up to there. ([guide](wiki/user/settings-guide.md#dashboardchatbranch)) |
+| `dashboard.chat_commands` | `true` | List commands while typing | On the Chat page, / in an empty message box lists every command that's on, with what each does. ([guide](wiki/user/settings-guide.md#dashboardchatcommands)) |
 | `dashboard.chat_compare` | `true` | Compare AIs side by side | On the Chat page, compare under your message asks two or three AIs and shows their answers side by side. ([guide](wiki/user/settings-guide.md#dashboardchatcompare)) |
 | `dashboard.chat_export` | `true` | Export chats | On the Chat page, export downloads the open chat as Markdown, PDF opens a print view, keep saves it in your files. ([guide](wiki/user/settings-guide.md#dashboardchatexport)) |
 | `dashboard.chat_handoff` | `true` | Continue chats in terminal | On the Chat page, terminal carries the chat on in agy or Claude Code, in a terminal tab here. ([guide](wiki/user/settings-guide.md#dashboardchathandoff)) |
@@ -749,12 +751,16 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | Name | What it does |
 |---|---|---|---|
+| `jobs.agents` | `true` | Split tasks with /agents | /agents <task>: the task is split among several AIs that work at the same time, then put together. ([guide](wiki/user/settings-guide.md#jobsagents)) |
+| `jobs.agents_ask` | `true` | Show the parts first | Show the parts of an /agents task with Go and Cancel before any of them starts. ([guide](wiki/user/settings-guide.md#jobsagentsask)) |
+| `jobs.agents_max` | `4` | Most sub-agents per task | The most parts /agents splits a task into, so the most AIs at work on it. ([guide](wiki/user/settings-guide.md#jobsagentsmax)) |
+| `jobs.agents_who` | `""` | Sub-agent AI | Who the sub-agents of /agents are: an AI, with an optional model and effort. ([guide](wiki/user/settings-guide.md#jobsagentswho)) |
 | `jobs.checkpoints` | `true` | Keep copies for rewind | Files an AI request changes through Kurooto's tools are kept as they were, step by step: /rewind winds them back. ([guide](wiki/user/settings-guide.md#jobscheckpoints)) |
 | `jobs.compact_tools` | `120000` | Trim long tool runs at | An API AI's long run of tool calls keeps itself within this many characters (0: never trimmed). ([guide](wiki/user/settings-guide.md#jobscompacttools)) |
 | `jobs.header` | `true` | Show AI name on answers | A first line on each answer naming the AI and repeating what you asked. ([guide](wiki/user/settings-guide.md#jobsheader)) |
 | `jobs.inspect` | `true` | Keep what each request got | Keep what each recent AI request was sent, so context under an answer on the dashboard can show it. ([guide](wiki/user/settings-guide.md#jobsinspect)) |
 | `jobs.live_steps` | `true` | Show live tool steps | Show a running request's last tool uses on the AI jobs page as they happen. ([guide](wiki/user/settings-guide.md#jobslivesteps)) |
-| `jobs.loop` | `false` | Work in loops with /loop | /loop <goal>: a plan you approve, then rounds of work, each checked, until it's done or the budget is used. ([guide](wiki/user/settings-guide.md#jobsloop)) |
+| `jobs.loop` | `true` | Work in loops with /loop | /loop <goal>: a plan you approve, then rounds of work, each checked, until it's done or the budget is used. ([guide](wiki/user/settings-guide.md#jobsloop)) |
 | `jobs.loop_checker` | `"claude:opus@medium"` | Loop checker AI | Who checks, after each round, whether a loop's goal is reached. ([guide](wiki/user/settings-guide.md#jobsloopchecker)) |
 | `jobs.loop_driver` | `"claude:sonnet@high"` | Loop worker AI | Who does a loop's work in each round: an AI, with an optional model and effort. ([guide](wiki/user/settings-guide.md#jobsloopdriver)) |
 | `jobs.loop_minutes` | `30` | Longest loop | The most minutes one /loop may run before it stops and offers Continue (counted from Go). ([guide](wiki/user/settings-guide.md#jobsloopminutes)) |
@@ -762,6 +768,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `jobs.loop_rounds` | `4` | Most rounds per loop | The most rounds of work one /loop may run before it stops and offers Continue. ([guide](wiki/user/settings-guide.md#jobslooprounds)) |
 | `jobs.loop_subagents` | `false` | Subagents inside loops | Let Claude Code use its own subagents inside a loop's rounds. ([guide](wiki/user/settings-guide.md#jobsloopsubagents)) |
 | `jobs.nudge` | `true` | Add to a running request | Add an instruction to a running request from the AI jobs page; it gets it with its next step. ([guide](wiki/user/settings-guide.md#jobsnudge)) |
+| `jobs.parallel.arena` | `3` | Competition and Ring mode | How many requests of Competition and Ring mode run at once. Your own never wait for them. ([guide](wiki/user/settings-guide.md#jobsparallelarena)) |
 | `jobs.parallel.bg` | `1` | Background requests | How many automatic background requests (digests, the concept graph) run at once. ([guide](wiki/user/settings-guide.md#jobsparallelbg)) |
 | `jobs.parallel.chk` | `1` | Background checks | How many of the second kind of automatic work (checks) run at once. ([guide](wiki/user/settings-guide.md#jobsparallelchk)) |
 | `jobs.parallel.you` | `1` | Your own requests | How many of your own requests run at once. ([guide](wiki/user/settings-guide.md#jobsparallelyou)) |

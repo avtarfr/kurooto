@@ -469,11 +469,10 @@ its data stays unless you delete it. Each section says what leaves your computer
 full list.
 
 Plain English works for many things ("remind me at 9 to call mum", "move tonight's check-in to 21:30", "skip Friday's
-check-in", "what's due?", "wake me at 6:45", "quiz me by call", "sync everything"). `/help` is an index, one line per
-group (Talking, Reminders and deadlines, Calls and phone, Notes, Privacy and memory, Settings and upkeep, ...) with its
-commands (the features you have on and Kurooto's own: `/q`, `/health`, `/fixme`, `/calm`, `/why`, `/keep`, `/jobs`)
-and its page in the user wiki, then the features that are off; `/help <group>` (`/help calls`) shows one group in full,
-what each command does and what you can just say, and `/help all` every group, one message each. `/help <word>` finds a command or feature, on or off
+check-in", "what's due?", "wake me at 6:45", "quiz me by call", "sync everything"). `/help` lists every command there
+is (0.12.1), a line each with what it does, by group, "(off)" after those whose feature is off, in as many messages as it
+needs; `/help <group>` (`/help calls`) shows one group in full,
+what each command does and what you can just say, and `/help all` every group that way. `/help <word>` finds a command or feature, on or off
 (`/help quiz`, `/help alarm`). What you can just say includes the requests Kurooto understands by itself ("did I
 finish that thing?", "when did I last talk to Prof Ortiz?", "sync everything", "I got a project under Prof Ortiz",
 "about the meeting with Prof Ortiz: ..."). The phone app's chat answers `/help` the same way; its links open with a
@@ -564,7 +563,16 @@ steps).
 **Plan first, then do** (0.10.3, `jobs.plan`, on). `/plan <task>`: a plan (≤ 8 steps) with Go / Cancel; Go runs it
 with `plan_step`; Continue after a stop. *Undo:* Cancel; `jobs.plan` = `false` hides it.
 
-**Loops: keep going until it's done** (0.10.4, `jobs.loop`, off). `/loop <goal>`: a planner (Opus at medium) makes a plan with Go / Edit / Cancel; a driver (Sonnet at high) works in rounds, each an ordinary request you can stop and `/rewind`; a checker (Opus at medium) says after each whether the goal is reached and what's missing; done gives a report, otherwise another round until `jobs.loop_rounds` (4) or `jobs.loop_minutes` (30); a failure, a plan limit or your Stop gives a report with Continue. `/loop edit <id> <steps>`, `/loop status`. Roles: `jobs.loop_planner`, `_driver`, `_checker` (`<AI>[:<model>][@<effort>]`). *Leaves:* several requests to your AI per loop (the planner and checker may be Opus). *Undo:* Cancel; `jobs.loop` = `false`.
+**Loops: keep going until it's done** (0.10.4, `jobs.loop`, on since 0.12.1). `/loop <goal>` or `/agent <goal>`: a planner (Opus at medium) makes a plan with Go / Edit / Cancel; a driver (Sonnet at high) works in rounds, each an ordinary request you can stop and `/rewind`; a checker (Opus at medium) says after each whether the goal is reached and what's missing; done gives a report, otherwise another round until `jobs.loop_rounds` (4) or `jobs.loop_minutes` (30); a failure, a plan limit or your Stop gives a report with Continue. `/loop edit <id> <steps>`, `/loop status`. Roles: `jobs.loop_planner`, `_driver`, `_checker` (`<AI>[:<model>][@<effort>]`). *Leaves:* several requests to your AI per loop (the planner and checker may be Opus). *Undo:* Cancel; `jobs.loop` = `false`.
+
+**Sub-agents** (0.12.1, `jobs.agents`, on). `/agents <task>`: split into up to `jobs.agents_max` parts (Go / Cancel first,
+`jobs.agents_ask`), done at the same time by `jobs.agents_who` (empty: your main AI), put together in one answer. *Leaves:*
+the task and the chat's last messages, to that AI, once a part. *Undo:* `/agents stop`; `/rewind` for files; `jobs.agents`
+= `false` removes it.
+
+**Commands in running chats** (0.12.1). `/plan`, `/loop`, `/agents`, `/compete` and `/ring` start with what was said in the
+chat you type them in, and their cards, progress and result stay there. *Leaves:* those messages (at most 8,000
+characters), to the AIs that take part. *Undo:* `chat.commands_see` = `false`.
 
 **Claude Code's subagents** (0.10.4, `brain.claude.subagents`, off). Claude Code may hand parts of a request to its own subagents under the same permissions as the run; a read-only researcher and reviewer come with it (`brain.claude.subagent_roles`); their steps show on the request. Not inside a loop's rounds unless `jobs.loop_subagents`. *Leaves:* more requests to Anthropic through Claude Code, as it decides. *Undo:* `brain.claude.subagents` = `false`.
 
@@ -1835,7 +1843,7 @@ words are kept on that request and forgotten with it.
 its **Undo** button, or remove the kind from `notify.calm.habituate`, `notify.calm.evening` or `notify.calm.windows`;
 `dreaming.tune_messages` = false stops the tuning. Effort, AI order and sizes: the morning line's **Undo**, or remove
 the entry from `brain.effort_map`, `brain.fallback_first` or `startby.sizes`; `dreaming.tune_effort`,
-`dreaming.tune_fallbacks` or `dreaming.tune_sizing` = false stops that area. An applied skill fix: Undo in `/learned`; `/senses`; `/model`; `/plan`; `/precedents`; `/play`.
+`dreaming.tune_fallbacks` or `dreaming.tune_sizing` = false stops that area. An applied skill fix: Undo in `/learned`; `/senses`; `/model`; `/weekplan`; `/precedents`; `/play`.
 `dreaming.curious` or `dreaming.resurface` = false drops one line;
 a stub it made is a plain note you can delete; `/unignore <topic>` takes back Not interested. A Keep A / Keep B: its
 **Undo** button (the line, the gist or the deadline's date comes back, and the pair is asked about again);
@@ -1926,7 +1934,7 @@ waits and starts 15 minutes after you leave; once asleep, sitting back down does
 
 **How it forgets (Brain, `/forget`, `/memory`).** Old memories fade from use (a half-life by kind; `/memory` shows a bar and "fading") but stay on record until you forget them; a miss older than six weeks isn't brought up again (its own mistakes stay in its journal); and `/forget` now also removes what Brain kept of that stretch from every store (the read, the model of your mind, senses, skills' origins, the journal as a tombstone, the fine-tune's examples). Its log keeps only that a forget happened. *Undo:* `mind.forget.on` off (fading and old-miss retirement stop; `/forget` still removes the usual things).
 
-**Plans over weeks (Brain, `/plan`).** Your deadlines, milestones and dated goals become a goal tree; 1,000 simulated futures of the next six weeks (from your real pace, the calendar's free time and your estimates) give each milestone a likely finish and a chance of missing its due date. `/plan` shows this week's suggested hours a day and the risks (a suggestion, never a to-do); `/plan effort <id> <hours>` sets an estimate. A milestone at risk raises its standing bid in the workspace; at most one plan line a week on Sunday. Never nags. *Undo:* `mind.plans.on` off.
+**Plans over weeks (Brain, `/weekplan`).** Your deadlines, milestones and dated goals become a goal tree; 1,000 simulated futures of the next six weeks (from your real pace, the calendar's free time and your estimates) give each milestone a likely finish and a chance of missing its due date. `/weekplan` shows this week's suggested hours a day and the risks (a suggestion, never a to-do); `/weekplan effort <id> <hours>` sets an estimate. A milestone at risk raises its standing bid in the workspace; at most one plan line a week on Sunday. Never nags. *Undo:* `mind.plans.on` off.
 
 **What it thinks you know, believe and want (Brain, `/model`).** An inspectable model of your mind: mastery per concept (to pitch explanations), what you believe about your work and its own state (it corrects a false belief once, with the evidence), your goals, how you like help, and what you're on now (opt-in). Every row shows its source and confidence; `/model wrong <id>` and `/model forget <id>` correct it. It's only used for the level of an explanation, the timing of a message and a fact correction, never to persuade, and never models your health, relationships, politics, religion or money. *Undo:* `mind.tom.on` off.
 

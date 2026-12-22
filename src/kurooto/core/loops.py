@@ -23,6 +23,7 @@ import time
 import uuid
 from typing import TYPE_CHECKING
 
+from kurooto.core import inchat
 from kurooto.core.state import jload, jsave
 from kurooto.providers.base import DEEP, EFFORTS
 
@@ -91,10 +92,13 @@ def seat(app: App, text: str) -> dict:
     return {"brain": brain, "model": model, "effort": effort if effort in legal else "auto"}
 
 
-def _submit(app: App, prompt: str, title: str, name: str, **kw) -> str:
+def _submit(app: App, prompt: str, title: str, name: str, chat: dict | None = None, **kw) -> str:
     r = role(app, name)
-    return app.jobs.submit(
+    return inchat.submit(
+        app,
+        chat,
         prompt,
+        turn=False,
         title=title,
         effort=r["effort"],
         lane="you",
@@ -117,7 +121,7 @@ def in_round(app: App, jid: str) -> bool:
     return False
 
 
-def start(app: App, goal: str) -> str:
+def start(app: App, goal: str, chat: dict | None = None) -> str:
     """/loop <goal>: the planning request."""
     goal = goal.strip()
     if not on(app):
@@ -127,17 +131,21 @@ def start(app: App, goal: str) -> str:
             "What's the goal? /loop <what to get done>, e.g. /loop get the L96 notes to compile with no LaTeX errors. "
             "/loop edit <id> <numbered steps> changes a plan; /loop status shows the last ones."
         )
+    if inchat.fresh(app, chat):
+        return inchat.FRESH
     lid = uuid.uuid4().hex[:8]
+    seen = inchat.context(app, chat)  # (0.12.1) it's asked in a chat: what was said there goes with it
     save(
         app,
         {
-            "id": lid, "goal": goal[:4000], "steps": [], "rounds": [], "rounds_jobs": [], "round": 0, "cap": 0,
-            "deadline": 0, "made": time.time(), "state": "planning", "missing": [],
+            "chat": chat, "seen": seen, "id": lid, "goal": goal[:4000], "steps": [], "rounds": [],
+            "rounds_jobs": [], "round": 0, "cap": 0, "deadline": 0, "made": time.time(),
+            "state": "planning", "missing": [],
         },
     )  # fmt: skip
     prompt = (
-        f"Make a short plan to reach this goal, to be done by an AI with tools on their computer (their notes and "
-        f"files), in rounds that are each checked afterwards. At most {STEPS_MAX} numbered steps, one line each, "
+        f"{seen}Make a short plan to reach this goal, to be done by an AI with tools on their computer (their notes "
+        f"and files), in rounds that are each checked afterwards. At most {STEPS_MAX} numbered steps, one line each, "
         f"concrete and checkable, in the order to do them; no preamble.\n\nThe goal: {goal}"
     )
     _submit(
@@ -154,15 +162,13 @@ def start(app: App, goal: str) -> str:
 
 def _show(app: App, loop: dict) -> None:
     lines = "\n".join(f"{i}. {s}" for i, s in enumerate(loop["steps"], 1))
-    app.notify(
+    inchat.say(
+        app,
+        loop.get("chat"),
         f"The plan for “{loop['goal'][:80]}” ({role(app, 'driver')['brain'] or 'your main AI'} works, up to "
         f"{app.settings.get('jobs.loop_rounds')} rounds, each checked):\n{lines}\n\nGo starts it. "
         f"Change it with /loop edit {loop['id']} 1. ... 2. ...",
-        kind="result",
-        why="asked",
-        buttons=[
-            [("Go", f"lop:{loop['id']}:go"), ("Edit", f"lop:{loop['id']}:edit"), ("Cancel", f"lop:{loop['id']}:no")]
-        ],
+        [[("Go", f"lop:{loop['id']}:go"), ("Edit", f"lop:{loop['id']}:edit"), ("Cancel", f"lop:{loop['id']}:no")]],
     )
 
 
@@ -175,7 +181,7 @@ def planned(app: App, job, result, payload: dict) -> None:
     if not steps:
         loop["state"] = "failed"
         save(app, loop)
-        app.notify("I couldn't make a plan for that; try /loop again in other words.", kind="result", why="asked")
+        inchat.say(app, loop.get("chat"), "I couldn't make a plan for that; try /loop again in other words.")
         return
     loop["steps"], loop["state"] = steps, "waiting"
     save(app, loop)
@@ -200,7 +206,7 @@ def edit(app: App, lid: str, text: str) -> str:
 
 def _driver_prompt(loop: dict) -> str:
     plan = "\n".join(f"{i}. {s}" for i, s in enumerate(loop["steps"], 1))
-    head = f"The goal: {loop['goal']}\n\nThe plan:\n{plan}\n\n"
+    head = f"{loop.get('seen') or ''}The goal: {loop['goal']}\n\nThe plan:\n{plan}\n\n"
     if loop.get("missing"):
         head += (
             "A check of the work so far says this is still missing or wrong:\n"
@@ -220,6 +226,7 @@ def _round(app: App, loop: dict) -> None:
         _driver_prompt(loop),
         f"Loop round {loop['round']}: {loop['goal'][:40]}",
         "driver",
+        loop.get("chat"),
         then=THEN + "_do",
         then_payload={"loop": loop["id"]},
     )
@@ -259,14 +266,13 @@ def _stop(app: App, loop: dict, why: str, more: bool = True) -> None:
     save(app, loop)
     last = next((r for r in reversed(loop["rounds"]) if r.get("answer")), None)
     missing = (loop["rounds"][-1].get("check") or {}).get("missing") if loop["rounds"] else None
-    app.notify(
+    text = (
         f"The loop for “{loop['goal'][:60]}” stopped after {loop.get('round', 0)} round(s): {why}"
         + (f"\n\nLast answer:\n{last['answer'][-900:]}" if last else "")
-        + ("\n\nStill missing:\n" + "\n".join(f"- {m}" for m in missing) if missing else ""),
-        kind="result",
-        why="asked",
-        **({"buttons": [[("Continue", f"lop:{loop['id']}:more")]]} if more else {}),
+        + ("\n\nStill missing:\n" + "\n".join(f"- {m}" for m in missing) if missing else "")
     )
+    inchat.say(app, loop.get("chat"), text, [[("Continue", f"lop:{loop['id']}:more")]] if more else None)
+    inchat.keep(app, loop.get("chat"), loop["goal"], text)
 
 
 def did(app: App, job, result, payload: dict) -> None:
@@ -350,13 +356,14 @@ def checked(app: App, job, result, payload: dict) -> None:
         loop["state"] = "done"
         save(app, loop)
         last = loop["rounds"][-1]["answer"]
-        app.notify(
+        inchat.say(
+            app,
+            loop.get("chat"),
             f"The loop for “{loop['goal'][:60]}” is done after {loop['round']} round(s) and a check.\n\n"
             f"{last[-1800:]}\n\n"
             f"/rewind {loop['rounds_jobs'][-1]} winds back the last round's file changes.",
-            kind="result",
-            why="asked",
         )
+        inchat.keep(app, loop.get("chat"), loop["goal"], last)
         return
     loop["missing"], loop["next"] = got["missing"], got["next"]
     save(app, loop)
@@ -380,7 +387,7 @@ def status(app: App) -> str:
     return "Your last loops:\n" + "\n".join(out)
 
 
-def command(app: App, arg: str) -> str:
+def command(app: App, arg: str, chat: dict | None = None) -> str:
     """/loop <goal> | /loop edit <id> <steps> | /loop status"""
     arg = arg.strip()
     word, _, rest = arg.partition(" ")
@@ -389,7 +396,7 @@ def command(app: App, arg: str) -> str:
     if word.lower() == "edit":
         lid, _, steps = rest.strip().partition(" ")
         return edit(app, lid, re.sub(r"\s+(?=\d{1,2}[.)]\s)", "\n", steps.strip()))  # one line of numbered steps too
-    return start(app, arg)
+    return start(app, arg, chat)
 
 
 def register(app: App) -> None:

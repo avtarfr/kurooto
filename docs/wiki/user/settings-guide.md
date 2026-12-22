@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 81 settings
+- [Your AI](#your-ai): 87 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 42 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 54 settings
@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 50 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 51 settings
 - [Add-ons](#add-ons): 7 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
@@ -527,6 +527,15 @@ A second lane, so two AI programs can each have automatic work running.
 - **Values:** A whole number. **Default:** `1`.
 - **When to change it:** Leave it at 1 unless checks queue up.
 
+### `jobs.parallel.arena`
+
+How many requests of Competition and Ring mode run at once. Your own never wait for them.
+
+- **Values:** A whole number. **Default:** `3`.
+- **When to change it:** Set it to 1 if two seats share an AI that can't run two at once. A panel then takes about three
+  times as long.
+- **Depends on:** Competition or Ring mode.
+
 ### `jobs.per_brain`
 
 At most this many requests at once on one AI, across lanes, e.g. {"agy": 1}.
@@ -686,6 +695,44 @@ last step, Continue starts again from the next one with the done steps noted.
 - **When to change it:** Turn it off to hide /plan.
 - **Costs and what leaves this computer:** One short request for the plan, then the run itself.
 
+### `jobs.agents`
+
+/agents <task>: the task is split among several AIs that work at the same time, then put together.
+
+One short request splits the task into parts that don't touch the same files, and says which wait for which. You see
+them with Go and Cancel. Each part is an ordinary request with your AI's usual tools and approvals; one last request
+writes the single answer, in the chat you asked in. It works with any AI.
+
+- **Values:** `true` (default) or `false`. **Default:** on.
+- **When to change it:** Turn it off to remove the command.
+- **Costs and what leaves this computer:** One request for each part, and two more for splitting and putting together.
+
+### `jobs.agents_max`
+
+The most parts /agents splits a task into, so the most AIs at work on it.
+
+- **Values:** 2 to 8 (default 4). **Default:** `4`.
+- **When to change it:** Lower it to save your AI's limit; raise it for work that falls into many separate pieces.
+- **Costs and what leaves this computer:** Each part is a request.
+- **Depends on:** `jobs.agents`.
+
+### `jobs.agents_ask`
+
+Show the parts of an /agents task with Go and Cancel before any of them starts.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to have them start at once.
+- **Depends on:** `jobs.agents`.
+
+### `jobs.agents_who`
+
+Who the sub-agents of /agents are: an AI, with an optional model and effort.
+
+- **Values:** `<AI>[:<model>][@<effort>]`, e.g. `claude:sonnet@medium`, `agy`. Empty (default): your main AI.
+  **Default:** empty.
+- **When to change it:** Pick a lighter model for the parts to save limit.
+- **Depends on:** `jobs.agents`.
+
 ### `jobs.loop`
 
 /loop <goal>: a plan you approve, then rounds of work, each checked, until it's done or the budget is used.
@@ -696,9 +743,9 @@ by default a different model, says in one text-only request whether the goal is 
 and budget left: another round with what's missing. Done, out of rounds or minutes, a failure, a plan limit or your
 Stop: a report of what was done and what's left, with Continue.
 
-- **Values:** `false` (default) or `true`. **Default:** off.
-- **When to change it:** Turn it on for jobs that take several tries: getting notes to compile, a clean-up across many
-  files.
+- **Values:** `true` (default since 0.12.1) or `false`. **Default:** on.
+- **When to change it:** Turn it off to remove /loop and /agent. Use them for jobs that take several tries: getting
+  notes to compile, a clean-up across many files.
 - **Costs and what leaves this computer:** Each round and each check is a request to your AI, so a loop uses several
   times what one request does. Opus as planner and checker uses Claude's Opus limit.
 
@@ -998,6 +1045,17 @@ Kurooto's tools are left out, and nothing is learned from what's said.
 - **When to change it:** Use one for a general question, or for an answer that isn't shaped by what it knows of you.
   Turn it off to remove the button and the command.
 - **Costs and what leaves this computer:** Your words there go to your AI, as in any chat.
+
+### `chat.commands_see`
+
+Let /plan, /loop, /agents, /compete and /ring start with what was said in the chat you type them in.
+
+The last messages of that chat (at most 8,000 characters) go with the request, so "/ring which of those two?" works. A
+fresh chat gives only its own.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to send only what you typed after the command.
+- **Costs and what leaves this computer:** The chat's last messages are read by each AI that takes part.
 
 ### `chat.deep`
 
@@ -9984,6 +10042,16 @@ titled with the AI's name. Words only, not files.
 - **When to change it:** Turn it off to hide the compare button.
 - **Costs and what leaves this computer:** One request per AI you tick.
 
+### `dashboard.chat_commands`
+
+On the Chat page, / in an empty message box lists every command that's on, with what each does.
+
+The same list the phone app shows. Type a few letters to narrow it, Tab or Enter puts the command in the box, and Enter
+on a command typed whole sends it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to type / without the list.
+
 ### `dashboard.chat_prompts`
 
 On the Chat page, / and a few letters in an empty message box offers your prompt library.
@@ -11212,7 +11280,8 @@ At least this many minutes between two steps of its own thinking.
 ## Competition and ring mode
 
 Two AIs answering the same question for you to judge, and a panel of AIs that argues one out. A seat is written as the
-AI, with its model and effort if you want: `claude:sonnet@high`, `agy@high`. More in [Arena](arena.md).
+AI, with its model and effort if you want: `claude:sonnet@high`, `agy@high`. More in [Agents, competition and ring
+mode](arena.md).
 
 For every setting in this group, unless its entry says otherwise:
 

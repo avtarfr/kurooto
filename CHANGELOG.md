@@ -9,6 +9,15 @@
 - **Ring mode** (off; Features → Ring mode). `/ring <question>`: three AIs write ideas, answer each other and pick. You
   see who sits and what it costs before it starts, and get one result.
 - **The Arena page** (Alt+X) shows both, live.
+- **Sub-agents:** `/agents <task>` splits a task among AIs that work at the same time and puts their results together.
+  You see the parts with Go first. Works with any AI (`jobs.agents`).
+- **In the chat you're in:** `/agents`, `/loop`, `/plan`, `/compete` and `/ring` read what was said in that chat, keep their
+  buttons and progress there, and their result is part of it, so you can go on from it (`chat.commands_see`). Before,
+  `/plan` and `/loop` answered in the main chat.
+- **`/loop`** is on by default, and `/agent` does the same. Nothing runs until you press Go.
+- **`/help` lists every command**, a line each, with the ones that are off marked. The app's "/" list was missing about 15
+  of Kurooto's own commands; it has all of them now, and the dashboard's Chat page lists them too.
+- Brain's week plan is **`/weekplan`**. `/plan` has meant "plan first" since 0.10.3, so Brain's could not be reached.
 
 ## 0.12.0 (unreleased)
 

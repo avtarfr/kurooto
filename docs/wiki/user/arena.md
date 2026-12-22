@@ -1,16 +1,52 @@
-# Competition and ring mode
+# Agents, competition and ring mode
 
-*0.12.1. Two features, both off until you turn them on (Features → Competition, Features → Ring mode).*
+*0.12.1. Ways to put more than one AI request on something, from the chat you're in.*
 
-One asks two AIs the same thing and lets you judge blind. The other seats three AIs that argue a question out and gives
-you one result. Both only write text: neither can send, change or schedule anything. Both may search the web.
+| Type | What happens | Can it change things? | From |
+|---|---|---|---|
+| `/agents <task>` | the task is split, several AIs work at the same time, one answer | yes, with the usual approvals | on |
+| `/loop <goal>` or `/agent <goal>` | one AI works in rounds, another checks, until it's done | yes, with the usual approvals | on |
+| `/plan <task>` | steps first, then one AI does them in turn | yes, with the usual approvals | on |
+| `/ring <question>` | a panel argues it out and gives one result | no, words only | Features → Ring mode |
+| `/compete <question>` | two AIs answer, you judge blind | no, words only | Features → Competition |
 
+- [In the chat you're in](#in-the-chat-youre-in)
+- [Sub-agents](#sub-agents)
 - [Competition](#competition)
 - [Ring mode](#ring-mode)
 - [The Arena page](#the-arena-page)
 - [Settings](#settings)
 - [What leaves your computer](#what-leaves-your-computer)
 - [When something looks wrong](#when-something-looks-wrong)
+
+## In the chat you're in
+
+Type any of these in a chat that's already going, on the phone, the dashboard or Telegram.
+
+- The AIs start with what was last said there (at most 8,000 characters), so `/ring which of those two?` works.
+- The card with **Go**, the progress and the result come into that chat, not the main one. Sub-agents and the panel keep
+  one line there that changes as they go, with **Stop**.
+- The result is part of the chat, so "do the second one" works after it.
+- In a project's chat, sub-agents, loops and plans work in that project.
+- In a [fresh chat](talking-to-kurooto.md#fresh-chats) only `/compete` and `/ring` work, and they get that chat's words
+  and nothing of yours. The others need your files, so they say no.
+
+`chat.commands_see` off sends only what you typed after the command.
+
+## Sub-agents
+
+> /agents Read the three papers in my inbox, compare their methods, and draft a one-page summary
+
+1. A short request splits it into at most four parts that don't touch the same files, and says which wait for which.
+2. You see the parts, who does them and how many requests it takes. Nothing runs before **Go**.
+3. The parts run at the same time, up to three at once. Each is an ordinary request with your AI's tools and approvals.
+4. A last request puts the results together. If a part failed, it says so.
+
+`/agents status` shows who is at work; `/agents stop` ends it and gives you what was done by then. `/rewind` winds back
+what a part changed. For what works in rounds until it's done, see [`/loop`](ai-brains.md).
+
+This works with any AI. Claude Code can also split one request by itself; that's
+[a setting of its own](ai-brains.md) (`brain.claude.subagents`).
 
 ## Competition
 
@@ -55,11 +91,15 @@ Below it, Competition's rounds with the two answers side by side. Both can be st
 
 ## Settings
 
-Settings → Competition and ring mode. A seat is written as the AI, then its model and effort if you want them:
+Settings → Competition and ring mode; `jobs.*` and `chat.*` are under AI. A seat is written as the AI, then its model and effort if you want them:
 `claude:sonnet@high`, `agy@high`.
 
 | Setting | What it does |
 |---|---|
+| `jobs.agents` | `/agents` at all |
+| `jobs.agents_max`, `jobs.agents_who` | how many parts (2 to 8), and which AI does them |
+| `jobs.agents_ask` | show the parts with **Go** first |
+| `chat.commands_see` | start with what was said in the chat |
 | `compete.a`, `compete.b` | the two that answer |
 | `compete.judge`, `compete.judged` | who judges, and whether an AI judges at all |
 | `compete.twice` | judge both ways round |
@@ -71,10 +111,11 @@ Settings → Competition and ring mode. A seat is written as the AI, then its mo
 
 ## What leaves your computer
 
-The question goes to every AI you named, along with your profile and memory unless you turn **knows you** off. In Ring
-mode what each AI writes goes to the others and the chair. The judge gets the question and the two answers, and nothing
-of yours. The questions and answers are kept in `compete.json` and `ring.json` in Kurooto's state folder, the last 60
-of each.
+The question goes to every AI you named, along with the last messages of the chat you asked in (`chat.commands_see`) and
+your profile and memory unless you turn **knows you** off. In Ring mode what each AI writes goes to the others and the
+chair. The judge gets the question, those messages and the two answers, not your profile or memory. Sub-agents get the
+task, those messages, the list of parts and what the parts before theirs wrote. The questions and answers are kept in `compete.json` and `ring.json` in Kurooto's state folder, the last 60
+of each; sub-agents' in `agents.json`.
 
 ## When something looks wrong
 

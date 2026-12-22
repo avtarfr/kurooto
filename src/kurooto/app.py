@@ -372,6 +372,9 @@ class App:
             from kurooto.core import loops
 
             loops.register(self)  # (0.10.4, jobs.loop) /loop's then-actions
+            from kurooto.arena import team
+
+            team.register(self)  # (0.12.1, jobs.agents) /agents' then-actions
         except Exception as e:
             self.events.emit("module_failed", module="mcp", error=f"{type(e).__name__}: {e}"[:300])
         try:
@@ -538,14 +541,20 @@ class App:
                 msg.reply(text, buttons=buttons)
                 return
             if name == "plan":  # (0.10.3) a plan first, then Go (core/plans.py)
-                from kurooto.core import plans
+                from kurooto.core import inchat, plans
 
-                msg.reply(plans.start(self, arg))
+                msg.reply(plans.start(self, arg, inchat.note(self, msg)))
                 return
-            if name == "loop":  # (0.10.4) a plan, then rounds of work and a check until done (core/loops.py)
-                from kurooto.core import loops
+            if name in ("loop", "agent"):  # (0.10.4) a plan, then rounds of work and a check until done (core/loops.py)
+                from kurooto.core import inchat, loops
 
-                msg.reply(loops.command(self, arg))
+                msg.reply(loops.command(self, arg, inchat.note(self, msg)))
+                return
+            if name == "agents":  # (0.12.1) a task split among AIs that work at the same time (arena/team.py)
+                from kurooto.arena import team
+                from kurooto.core import inchat
+
+                msg.reply(team.command(self, arg, inchat.note(self, msg)))
                 return
             if name == "rewind":  # (0.10.3) wind an AI request's file changes back (core/checkpoints.py)
                 from kurooto.core import checkpoints
@@ -873,6 +882,10 @@ class App:
             from kurooto.core import plans
 
             return plans.button(self, ref, act)
+        if prefix == "sub":  # (0.12.1) Go / Cancel / Stop under sub-agents (arena/team.py)
+            from kurooto.arena import team
+
+            return team.button(self, ref, act)
         if prefix == "lop":  # (0.10.4) Go / Edit / Cancel / Continue under a loop (core/loops.py)
             from kurooto.core import loops
 

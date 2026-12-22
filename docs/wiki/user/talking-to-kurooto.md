@@ -34,12 +34,10 @@ anyone else, and from groups, are ignored.
 with `_`: `/term_setup` runs term-setup. Telegram shows at most 100. Kurooto updates the menu within a minute of a
 feature going on or off, and looks for new skills every 15 minutes.
 
-**`/help`** (and `/start`) is an index of everything that works right now, one line per group (Talking, Reminders
-and deadlines, Classes and calendar, Study, Quiz and exams, Calls and phone, Check-ins and journal, Notes, Skills and
-routines, Research, Google, Teaching Kurooto, Privacy and memory, Settings and upkeep): its commands (of the features
-you have on and Kurooto's own), how many things you can just say, and its page in this wiki; then the features that
-are off. **`/help <group>`** shows one group in full (`/help calls`, `/help reminders`): what each command does, what
-you can just say in plain words, and its features that are off; **`/help all`** sends every group, one message each. **`/help <word>`** searches
+**`/help`** (and `/start`) lists every command there is (0.12.1), a line each with what it does, by group, with each
+group's page in this wiki. "(off)" follows a command whose feature is off. It comes in as many messages as it needs;
+nothing is cut. Typing `/` in the app or on the Chat page lists the same commands as you type. **`/help <group>`** shows one group in full (`/help calls`, `/help reminders`): what each command does, what
+you can just say in plain words, and its features that are off; **`/help all`** sends every group that way. **`/help <word>`** searches
 everything, on or off: `/help call` shows Phone calls, its commands and how to turn it on. If Chat is off it says free
 text isn't sent to an AI. "What you can just say" covers each feature's requests and the ones Kurooto understands by
 itself: "did I finish that thing?" (Talking), "when did I last talk to Prof Ortiz?" (Privacy and memory), "sync

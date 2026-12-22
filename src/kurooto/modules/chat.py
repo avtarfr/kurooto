@@ -36,6 +36,7 @@ register_defaults(
         "context_places": False,
         # (0.10.0) pick the AI per chat (the dashboard's chat header, op session.brain) and per message with @claude ...
         "pick_brain": True,
+        "commands_see": True,  # (0.12.1) /plan, /loop, /agents, /compete, /ring start with what was said in the chat
         "deep": True,  # (0.10.0) /deep <question>: a cited research report from an AI program that searches the web
         "deep_note": True,  # (0.10.0) ...also kept as a note in your inbox
         "deep_cards": True,

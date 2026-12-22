@@ -44,7 +44,16 @@ from kurooto.providers.openai_compat import PICTURE_TYPES
 if TYPE_CHECKING:
     from kurooto.app import App
 
-GETS = ("chat", "chat/thread", "chat/search", "chat/export", "chat/prompts", "chat/prompt", "chat/inspect")
+GETS = (
+    "chat",
+    "chat/thread",
+    "chat/search",
+    "chat/export",
+    "chat/prompts",
+    "chat/prompt",
+    "chat/commands",
+    "chat/inspect",
+)
 POSTS = (
     "chat/send",
     "chat/button",
@@ -103,6 +112,11 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
     if no:
         return no
     pc, ss = calls.chat, calls.sessions
+    if path == "chat/commands":  # (0.12.1, dashboard.chat_commands) the "/" list, as the phone app has it
+        return 200, {
+            "ok": True,
+            "commands": ss.commands() if app.settings.get("dashboard.chat_commands") is not False else [],
+        }
     if path in ("chat/prompts", "chat/prompt"):  # (0.10.0, dashboard.chat_prompts) your prompts (core/promptlib.py)
         from kurooto.core import promptlib
 
@@ -143,6 +157,7 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "markdown": app.settings.get("dashboard.chat_markdown") is not False,  # (0.10.0) formatted answers
         "projects": _projects(app),
         "brains": _brains(app),  # (0.10.0, chat.pick_brain) the AIs a chat may pick; [] with it off
+        "fresh": app.settings.get("chat.fresh") is not False,  # (0.12.1) the Fresh chat button
         "tools": {
             k: app.settings.get(f"dashboard.chat_{k}") is not False
             for k in ("search", "export", "archive", "again", "branch", "compare", "artifacts", "handoff", "speak")
