@@ -71,6 +71,7 @@ MODULE_ORDER = [
     "retro",
     "dreaming",
     "mind",
+    "alive",
     "sorter",
     "finder",
     "learning",
