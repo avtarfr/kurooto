@@ -2,7 +2,7 @@
 
 The dashboard is a page on your own computer at **http://127.0.0.1:8770**. It shows what Kurooto is doing, lets you
 turn features on and off, change settings, pair a phone, and do everyday things (reminders, deadlines, the alarm, your
-journal) without Telegram. `kurooto open` opens it in your browser.
+journal) on this computer. `kurooto open` opens it in your browser.
 
 This page covers the dashboard, the morning page, the colours, `kurooto top` (the same board in a terminal) and the
 two terminal features. For talking to Kurooto in general see [talking-to-kurooto.md](talking-to-kurooto.md).
@@ -144,9 +144,9 @@ page (0.9.1, Alt+W, `look.being_held_link`): every held message in full, why it 
 how many questions and proposals wait. Its own mood tints the fluid round the brain and sets
 the heart's beat: a low mood is only dimmer and softer, never sad (`look.being_mood`). More: [mind.md](mind.md#one-being-its-status-temperament-and-knobs).
 
-**The talk box** (bottom right, on every board; **Alt+K**): type to Kurooto as on Telegram; the answer prints in it.
+**The talk box** (bottom right, on every board; **Alt+K**): type to Kurooto as in chat; the answer prints in it.
 Turn it off with `look.talk_box`. (0.9.1) What you type there and its answers also go to the **Desk** chat (Chat page,
-phone app; `calls.chat_desk`), so an answer that comes after you closed the page isn't lost; it never goes to Telegram.
+phone app; `calls.chat_desk`), so an answer that comes after you closed the page isn't lost; it never goes to your chat.
 `calls.chat_desk_history` (off) lets the talk box follow on from the Desk chat's recent turns.
 
 ### STATUS: this computer
@@ -167,7 +167,7 @@ A monitor like the program btop, the same as [`kurooto top`](#kurooto-top-the-bo
 - **PROJECTS:** your git folders with each one's last commit, what isn't pushed yet and what's changed. List the
   folders in `look.projects` (default empty: the repositories you gave [Research](research.md)).
 
-**pause 1h** pauses Kurooto for an hour (Telegram still answers and keeps what you send; see
+**pause 1h** pauses Kurooto for an hour (Telegram, if on, still answers and keeps what you send; see
 [your-computer.md](your-computer.md)). **off** asks first, then turns Kurooto off completely: it stops, won't start at
 sign-in, and your call line stops placing scheduled calls until you open Kurooto from your app menu or run
 `kurooto on`. The page then only says that Kurooto is off.
@@ -295,9 +295,9 @@ The bottom pane's border holds its tabs. With the [Terminals](#terminals-in-the-
 terminals for your AI's own program (agy or Claude Code, one tab for each that's installed), a shell and Kurooto's
 log. Without it, there's a **+ terminals** tab that explains the feature.
 
-The tab named after your assistant (**kurooto**) is always there: type to Kurooto as on Telegram. Quick requests
+The tab named after your assistant (**kurooto**) is always there: type to Kurooto as in chat. Quick requests
 ("push the evening check-in by 30 min", "what's due this week?", "no calls till 6") answer at once; anything bigger goes
-to your AI, and its answer prints here, not on Telegram. Its own words:
+to your AI, and its answer prints here, not in chat. Its own words:
 
 | Type | Does |
 |---|---|
@@ -318,7 +318,7 @@ A calm board for studying: only your notes and the things that help you study. E
 the terminal, the panes menu) waits, untouched, and comes back exactly as it was when you leave.
 
 **Switch it on or off:** **study** in the top bar (classic design: the board's top-right corner; it reads **leave
-study** while it's on), **Alt+M**, Ctrl+K → `study on` / `study off`, or from Telegram or the kurooto tab
+study** while it's on), **Alt+M**, Ctrl+K → `study on` / `study off`, or from chat or the kurooto tab
 `/study mode on` / `/study mode off` (plain words work too: "study mode", "leave study mode"). The page follows at
 once wherever you switch it. It stays on across reloads and in every browser (the setting `look.study_mode`).
 
@@ -331,7 +331,7 @@ What it shows:
     messages that can wait are held until it ends, and its minutes are logged to that subject in the
     [Study tracker](books-and-study.md#study-tracker). Then a break (5 minutes, `study.break_min`); after it the next
     focus waits for you. **pause** keeps what's left (the minutes so far are logged), **resume** goes on, **reset**
-    ends it. The digits show in the tab's title while it runs. It keeps time with the page closed, and Telegram says
+    ends it. The digits show in the tab's title while it runs. It keeps time with the page closed, and your chat says
     when a focus or a break ends.
   - **then leave Study mode:** tick it and Study mode ends when the focus ends, instead of a break
     (`study.timer_ends_mode`).
@@ -366,7 +366,7 @@ where Ctrl+K belongs to the shell). Press it again, **Esc**, or click outside to
 
 | Type | Does | Example |
 |---|---|---|
-| `ask …` (or anything that isn't a verb) | sends it to Kurooto as if typed on Telegram | `what's due this week?` |
+| `ask …` (or anything that isn't a verb) | sends it to Kurooto as if typed in chat | `what's due this week?` |
 | `journal …` (or `j …`) | adds a line to today's journal | `j finished the lab report` |
 | `note …` (or `. …`) | adds a line to today's inbox note | `. look up Sylow theorems` |
 | `remind <when> <what>` (or `! …`) | sets a reminder; the time comes first | `remind 18:30 call mum`, `! in 20m tea` |
@@ -391,7 +391,7 @@ How it behaves:
 - Times for `remind`: `18:30`, `6pm`, `in 20m`, `in 2 hours`, `tomorrow`, `tomorrow 9am`, `friday 9:00`. Times for
   `due`: a weekday with a time (`fri 17:00`), `tomorrow` (with or without a time), a date (`2026-11-02`, or
   `2026-11-02 17:00`) or `in 3 days`.
-- Every action is exactly the one the Telegram command and the AI's tool do, so they never disagree. A feature that's
+- Every action is exactly the one the chat command and the AI's tool do, so they never disagree. A feature that's
   off says "… is off: turn it on in Features". The alarm needs [Phone calls](calls.md).
 
 ## The pages
@@ -408,23 +408,24 @@ back to the board. In the roomy layout they're tabs under the panes.
 | AI jobs | Alt+J | AI requests: when, what, effort, how long, result, and **Cancel** on running or waiting ones; a running one's steps live and **Add to it** |
 | Schedule | Alt+C | everything scheduled: reminders, check-ins, calls, syncs, digests |
 | Features | Alt+F | turn features on and off, set them up |
+| Plugins | Alt+L | (0.10.9) what you added to Kurooto and the official list: add, check, update, remove |
 | Phone | Alt+P | your call line, pairing a phone, a test ring |
 | Research | Alt+R | paper sources, the digest, project repositories |
 | About you | Alt+Y | your persona card and your profile, to read and edit |
-| Settings | Alt+S | every setting you can change here |
+| Settings | Alt+S | every setting, by plain name, grouped |
 | Brain console | Alt+O | everything Brain keeps, read-only: decisions and why, the timeline, each part's settings, beliefs, plans... ([Brain](mind.md#the-brain-console-dashboard-and-phone)) |
 | Face | Alt+E | Face presence: set up, enrol your face, the report, the live test, manage and forget ([Face presence](face.md)) |
 | Projects | Alt+G | (0.10.0, `projects.chat.on`) each project's own context: its instructions (saved to `instructions.md` in your notes), files (drop them on the page), linked folders, memory (edit, forget, add), chats with **New chat here**, and its two switches ([Projects](projects.md)) |
 | Memory | Alt+U | (0.9.0, `look.memory_page`) everything Kurooto keeps about you side by side: the memory ledger, open threads, what was set up from what you said, what it learned from its own work, topics you aren't interested in, Brain's model of you (with Wrong and Forget) and what add-ons keep, as counts. Each list's own command changes it, with Undo |
 
-A link to `/#about` (what `/aboutme` on Telegram sends) opens the About you page directly; any page name works the
+A link to `/#about` (what `/aboutme` in chat sends) opens the About you page directly; any page name works the
 same way (`/#settings`).
 
 ### Today (Alt+T)
 
 The day, and the everyday things done right there.
 
-- **One box for anything** at the top. Plain words go to Kurooto as if typed on Telegram (an AI answer shows which AI
+- **One box for anything** at the top. Plain words go to Kurooto as if typed in chat (an AI answer shows which AI
   gave it and how long it took). `j …` adds a journal line, `. …` a line to today's inbox note, `! 18:30 call mum` a
   reminder (`! in 20m tea`, `! tomorrow 9am gym`; the time comes first). Press Enter or **↵**.
 - **Alarm** (needs the Morning alarm): what's set, a box to set one ("7:30", "tomorrow 6:45"), **skip tomorrow**,
@@ -445,12 +446,12 @@ tool does.
 
 **Where things go:** journal lines go into today's daily note (`journal/<date>.md`, or `dailies/<date>.md` in the
 zettelkasten layout). `.` lines go into one inbox note per day, `inbox/<date>-captured.md`, one timed line each. This
-differs from `/note` on Telegram, which makes a new note per thought.
+differs from `/note` in chat, which makes a new note per thought.
 
 ### Chat (Alt+H)
 
 The phone app's chat on the dashboard (0.8.14): the same chats and messages as the app, live, so Kurooto's messages
-aren't only on your phone and Telegram. Needs [Phone calls](calls.md) on (the chat comes with the phone app); without
+aren't only in your chat apps. Needs [Phone calls](calls.md) on (the chat comes with the phone app); without
 it the page says so.
 
 - **The chats** down the left, as in the app: **Kurooto** (its own chat: reminders, check-ins, results, what add-ons
@@ -507,7 +508,7 @@ it the page says so.
   **preview**, drawn here (no scripts or links in diagrams) in the same sealed frame.
 - **Call me about this** (0.10.1, `chat.handoff`, on): **call** at the top of a chat of your own rings you now (held by
   your no-call rules like any call you ask for); the call starts from that chat's last turns, and when it ends what was
-  said goes into the chat ("On the call: ...") and its AI context, so typing on afterwards follows on. On Telegram,
+  said goes into the chat ("On the call: ...") and its AI context, so typing on afterwards follows on. In Telegram,
   `/chat use <number>` carries a chat on there the same way.
 - **Continue in a terminal** (0.10.0, `dashboard.chat_handoff`, on; needs Terminals on): **terminal** at the top of a
   chat writes the chat so far to a file on this computer and opens a terminal tab running agy or Claude Code (the
@@ -546,11 +547,11 @@ it the page says so.
 - **Write** in the box at the bottom: **Enter** sends, **Shift+Enter** is a new line. It goes to Kurooto in the open
   chat exactly as a message typed in the app (the same commands and plain-English requests, the chat's own AI context
   carries), and your phones show it as yours. **reply** under a message quotes it, and a reply to a reminder or a
-  check-in goes to the feature that sent it, as on Telegram.
+  check-in goes to the feature that sent it, as in chat.
 - **Attach pictures and files** (0.9.0): paste a picture (**Ctrl+V**, a screenshot or a copied image), drop files
   anywhere on the page, or pick them with the paperclip beside the box. They wait above the box with a small preview,
   their name and size; **×** takes one off. They go with your next message (or alone, with no words), up to 10 at a
-  time and 20 MB each, as Telegram allows. Your AI gets them the way it gets a photo or a file you send on Telegram:
+  time and 20 MB each. Your AI gets them the way it gets a photo or a file you send in chat:
   told where each one is, and a picture as a picture (Claude Code and agy open it; a Gemini key or an Ollama model that
   reads pictures gets it with the request). A picture is told by what's in it, not its name: a file called `.png`
   that isn't a picture isn't attached. They're kept on this computer in Kurooto's state folder (`chat-files/`), never
@@ -569,7 +570,7 @@ in the chat, so it isn't here (an answer to it is, when it goes to the app's cha
 
 Nothing new leaves your computer: the page is behind the dashboard's key like every other page, and what you write or
 tap reaches your phones through your call line, as when you use the app. A file you attach goes to the AI you picked,
-as one sent on Telegram does. `look.chat_page` turns the page off.
+as one sent in chat does. `look.chat_page` turns the page off.
 
 ### Activity, AI jobs, Schedule
 
@@ -587,12 +588,28 @@ as one sent on Telegram does. `look.chat_page` turns the page off.
   requests run at once: `jobs.parallel` (per lane: `you` your own, `bg` and `chk` automatic work; 1 each by default,
   at most 4), and `jobs.per_brain` caps one AI (`{"agy": 1}`), in Settings.
 - **AI jobs** lists requests with **Cancel** on running and waiting ones (a running agent program is stopped with what
-  it started). The same as `/jobs` on Telegram. Its **from** column (0.9.0, `look.jobs_source`, on) says where each
+  it started). The same as `/jobs` in chat. Its **from** column (0.9.0, `look.jobs_source`, on) says where each
   came from: Telegram, the phone chat (a link that opens that chat on the Chat page), the talk box or terminal, voice
   at the desk, a routine, or "by itself" for work Kurooto started.
 - **Schedule** lists what's coming with its time.
 
 ### Features (Alt+F)
+
+Redrawn in 0.10.9, with Plugins and Settings, on one plan: sections down the left, short rows, and a search box.
+
+- **On** lists what's running. The other sections list what's off, by what it's for (Talk to it, Your day, Study and
+  classes, Notes and books, Research and projects, Google, How it thinks and learns, Keeping it running). Each row has
+  a switch, or **Set up** when something is missing, and says where its data goes ("Stays here", "Your AI", "Google").
+- **Everything about it is in its tooltip.** Rest the pointer on a name, move to its **i** with Tab, or tap the **i**:
+  what it does, what leaves your computer, what it needs, what turning it off does, and its name in commands. A
+  tooltip is never cut short; it scrolls when the window is small. Esc closes it.
+- **Click a row** for its panel on the right: turn on or off, set up, its form, its parts, a link to its settings, and
+  **Hide from the list** (see [hiding features](#hiding-features)).
+- Setup steps you skipped and anything that isn't working are listed at the top, with **Fix** where Kurooto can.
+
+Prefer the old page? Turn off `look.new_pages` (Settings → Dashboard and terminal). It covers Features, Plugins and
+Settings together, and stays for one release. The rest of this section describes the old Features page; its buttons do
+the same things.
 
 A card for every feature: what it does, what leaves your computer (in a different colour) and a button. The features
 that are on come first; the count beside the search box says how many are on. Telegram, which connects on the setup
@@ -615,13 +632,25 @@ Gemini key. The Mail digest card links the **Confidential mail** page (mail summ
 [google.md](google.md)). Features from [your add-ons](add-ons.md) are listed separately at the bottom, under "Your
 add-ons".
 
+### Plugins (Alt+L)
+
+(0.10.9; before, "Your add-ons" at the bottom of Features.) Plugins are what you add to Kurooto yourself.
+
+- **Installed:** each with its switch, where it came from (the official list, a link, your own folder) and, in its
+  panel, the exact version it's pinned to, **Check for an update** and **Remove**. One that didn't load says why.
+- **Official:** plugins listed by Kurooto that you don't have. **Add** shows its card first: what it does and which
+  sites and programs it may reach. Nothing is added until you say yes to the card.
+- **Add from a link:** paste a repository's address; the same card comes first.
+
+A plugin's code runs inside Kurooto, so add ones whose author you trust. More in [add-ons.md](add-ons.md).
+
 ### Phone (Alt+P)
 
 Needs [Phone calls](calls.md) on. It shows your call line's address and whether this computer is connected to it.
 
 - **Pair a phone:** a QR code to scan with the phone. The page that opens offers the Android app or Add to Home Screen
   (iPhone), then pairing. The code works for 15 minutes; the page also shows the code and a link. `/phone` on
-  Telegram does the same.
+  chat does the same.
 - **Ring my phone (test):** rings every paired phone (only while connected).
 - **Paired phones:** name, kind, whether notifications are on, for an Android phone whether it's **connected**
   straight to your call line (0.7.0; when it isn't, ntfy.sh carries its messages), when it was paired, and **Remove**.
@@ -651,6 +680,18 @@ along with every AI request (the section under `## In brief`; a warning shows wh
 yet, the page links to the setup page's About you step. See [teaching-kurooto.md](teaching-kurooto.md).
 
 ### Settings (Alt+S)
+
+Since 0.10.9 every setting has a plain name ("Quiet hours", not `availability.night`) and a control that fits it: a
+switch, a list, a number with its unit, a time, a folder. The sections on the left are grouped under You, Reaching you,
+Study, What it knows and Kurooto.
+
+- **What a setting does:** rest the pointer on its name, or tap its **i**. The tooltip holds the whole entry: what it
+  does, the choices, the default, when you'd change it, what it costs or sends out, what it needs, and its raw name.
+- **Search** looks through names, raw names and the whole entries, in every section at once.
+- **Changed by you** lists everything that differs from how Kurooto comes, each with its default and **Reset**.
+- A feature's settings show once it's on.
+
+With `look.new_pages` off you get the old page, described below. What's saved is the same.
 
 Settings are grouped by section. The page shows the core sections (you, notifications, availability, updates, AI,
 questions, look, power, notes, files, AI limits (`quota`), health checks, AI jobs, sources for answers, skills in other
@@ -829,6 +870,7 @@ a page.
 | **Alt+J** | AI jobs | |
 | **Alt+C** | Schedule | |
 | **Alt+F** | Features | |
+| **Alt+L** | Plugins (0.10.9) | |
 | **Alt+P** | Phone | |
 | **Alt+R** | Research | |
 | **Alt+Y** | About you | |
@@ -880,7 +922,7 @@ today's event count and a trace that beats with each event.
 
 **What it does.** Real terminals inside the dashboard: your AI's own program (agy or Claude Code, started in your notes
 folder as you'd run it yourself; one tab for each that's installed, the one you use first), your usual shell
-(PowerShell on Windows), `kurooto ask` (plain English, like Telegram) and Kurooto's log.
+(PowerShell on Windows), `kurooto ask` (plain English, as in chat) and Kurooto's log.
 
 **Turn it on:** Dashboard → Features → Terminals → Turn on. **Only turn this on if you're the only person who uses
 this computer:** anyone who can open your dashboard can type into these terminals.
@@ -902,7 +944,7 @@ to that program's service, as when you run it yourself.
 
 **What it does.** Kurooto in a real terminal window of its own, laid out like the dashboard's terminals: a tab each for
 your AI's own program (agy or Claude Code, started in your notes folder; whichever is installed if your AI is an API
-key), your shell, Kurooto chat (`kurooto ask`, with a `kurooto ❯` prompt; type plain English as on Telegram) and
+key), your shell, Kurooto chat (`kurooto ask`, with a `kurooto ❯` prompt; type plain English as in chat) and
 Kurooto's log, with `kurooto top` as a column on the left of the first tab. Everything is in Kurooto's colours.
 
 **Turn it on:** Dashboard → Features → Kurooto Terminal. It then appears in your app menu (Start menu, Launchpad,

@@ -44,7 +44,7 @@ WHY = {
     "no_speech": "this phone can't turn speech into text",
     "no_mic": "the microphone isn't available",
 }
-LAYER = {"live": "live voice", "turns": "turn by turn", "telegram": "text on Telegram", "text": "text on Telegram"}
+LAYER = {"live": "live voice", "turns": "turn by turn", "telegram": "text in chat", "text": "text in chat"}
 # the prebuilt voices Gemini's Live and speech models share (what a model other than live_model gets, if asked for)
 VOICES = (
     "Zephyr Puck Charon Kore Fenrir Leda Orus Aoede Callirrhoe Autonoe Enceladus Iapetus Umbriel Algieba Despina "

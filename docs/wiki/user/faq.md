@@ -5,12 +5,12 @@ Short answers, with a link to the full story. Something not working? See [Troubl
 ## Before you install
 
 **What is Kurooto, in one line?**
-A personal assistant that runs on your own computer, talks to you through your own Telegram bot, and can ring your
+A personal assistant that runs on your own computer, talks to you in its phone app (or your own Telegram bot), and can ring your
 phone. See the [front page](index.md).
 
 **Does it cost anything?**
 No, unless you choose a paid plan: a paid Gemini key, or an AI plan you already pay for (Claude Code needs a paid
-Claude plan). Telegram, Cloudflare (for calls), GitHub (for Notes sync), Google Cloud (for Google features) and the
+Claude plan). Telegram (optional), Cloudflare (for calls), GitHub (for Notes sync), Google Cloud (for Google features) and the
 Gemini free tier are used within their free plans.
 
 **Do I need a powerful computer or a graphics card?**
@@ -26,7 +26,7 @@ No. The study features (subjects, timetable, quizzes, books) are off until you t
 the journal, notes, calls, the alarm, research digests and Google features are for anyone.
 
 **Do I need to know how to code?**
-No. Everything is done through Telegram, the dashboard and the setup page. The terminal commands and
+No. Everything is done through chat, the dashboard and the setup page. The terminal commands and
 [add-ons](add-ons.md) are optional.
 
 **Which AI should I pick?**
@@ -46,7 +46,7 @@ Short everyday requests are understood instantly; anything else goes to your AI,
 Kurooto got it wrong, tap **Wrong** and teach it your words. See [Teaching Kurooto](teaching-kurooto.md).
 
 **Can someone else talk to my bot?**
-No. It answers only the Telegram account that tapped the pairing link; everyone else is ignored.
+No. The phone app is paired to your own call line, and a Telegram bot answers only the account that tapped the pairing link; everyone else is ignored.
 
 **Will it send email or messages for me?**
 Never by itself. It sends nothing to anyone but you. A reply to an email waits in Gmail until you tap Send; approvals
@@ -65,26 +65,26 @@ your alarm), focus or another call. For a while: "no calls for 2 hours" or `/hol
 [Phone calls](calls.md).
 
 **Can I pause it?**
-`/pause`, `/pause 2h` or `/pause until 18:00`. Telegram still answers, keeps what you send and does it when you
+`/pause`, `/pause 2h` or `/pause until 18:00`. With Telegram, it still answers, keeps what you send and does it when you
 `/resume`. Your call line still rings scheduled calls, so the alarm works. See
 [Talking to Kurooto](talking-to-kurooto.md).
 
 ## Your computer
 
 **Does it work when my computer is off or asleep?**
-Partly. Telegram messages wait until it's back (Telegram keeps them for about a day). With Phone calls set up, calls
+Partly. Messages you send wait until it's back (Telegram keeps them for about a day). With Phone calls set up, calls
 and the wake-up alarm still ring from your call line, and you can answer questions in the phone app. With
 **Reminders with the lid shut**, your Android phone gets reminders at their time. Anything else is done when the
 computer is back, and Kurooto tells you it's back online. See [Phone calls](calls.md) and
 [Messages Kurooto sends by itself](messages-it-sends.md).
 
 **What happens on battery?**
-By default (`power.on_battery` = `saver`) Telegram, reminders, check-ins, deadlines, calls and answers keep working;
+By default (`power.on_battery` = `saver`) chat, reminders, check-ins, deadlines, calls and answers keep working;
 heavy work (local models, the notes index, backups, book reading, the nightly look back) waits for the charger and runs
 the moment you plug in. See [Your computer](your-computer.md).
 
 **Can I use it on two computers?**
-One at a time per Telegram bot and call line. Notes sync keeps your notes in step; Profile sync moves your setup to a
+One at a time per call line (and Telegram bot). Notes sync keeps your notes in step; Profile sync moves your setup to a
 new computer. Turn Kurooto off on the old one (`kurooto off`). See [Updates and backups](updates-and-backups.md).
 
 **How do I move to a new computer?**

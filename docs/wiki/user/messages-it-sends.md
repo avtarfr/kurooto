@@ -17,7 +17,7 @@ tap its **Why?** button, or send `/why`.
 **What it does.** On by default. Every message that comes by itself records why it came: which feature sent it, what
 for, the setting that controls it, and what it was about (the deadline, the class, the project). Then:
 
-- **Why?** (a button on Telegram) answers from that record, for example: "Why: Deadlines, a reminder before something
+- **Why?** (a button under the message) answers from that record, for example: "Why: Deadlines, a reminder before something
   on your deadline list is due. About: Report on groups. Setting: deadlines.ping_h = 24 (Settings → Deadlines)." It
   also says when it was sent, how many have come today, and whether it waited for the evening bundle and why. A message
   with no reason recorded came from an add-on or a script: "No reason recorded"; Kurooto never guesses. With Brain on
@@ -52,7 +52,7 @@ The phone app, the desktop and calls get the plain message, without these button
 **The daily limit.** At most **6 messages a day** come by themselves (`notify.calm.messages`). Calls have no number
 limit unless you set one (see [Calls it places by itself](#calls-it-places-by-itself)). Past the message limit:
 
-- **the first time a day the limit holds a message, you're told at once**, in one line on Telegram and in the phone
+- **the first time a day the limit holds a message, you're told at once**, in one line in chat, and in the phone
   app's chat: "That's today's 6 messages that came by themselves. The rest wait for the evening bundle at 20:00, which
   lists each one." It has three buttons:
   - **Send them as they come today**: the limit is off for the rest of today, and what it held so far comes now, in
@@ -64,7 +64,7 @@ limit unless you set one (see [Calls it places by itself](#calls-it-places-by-it
   It comes at most once a day, and only for the daily limit: messages held for exam season, a quiet week, Another
   time, Fewer or the per-kind rules below don't bring it. With `notify.calm.messages` = 0 it doesn't come (you chose
   that). It isn't counted.
-- messages wait for **one evening bundle** at 20:00 (`notify.calm.evening_at`): one Telegram message, "This evening's
+- messages wait for **one evening bundle** at 20:00 (`notify.calm.evening_at`): one message, "This evening's
   bundle: 4 messages that waited, held by the daily limit of 6" (or, when there were several reasons, "(3 held by the
   daily limit of 6; 1 because you asked for these in the evening)"), each item numbered, with each item's buttons
   numbered to match ("2: Nothing new"). Long bundles come in parts. Files that waited follow it.
@@ -92,7 +92,7 @@ have no Less of this. Answers to what you asked or did (AI answers, `/sync`, a s
 aren't counted at all.
 
 **Update notices aren't counted either** ("Kurooto updated to 0.5.19."), and several in one day fold into one: on
-Telegram the first one is changed in place to the newest, "Kurooto updated to 0.5.19 (and 2 earlier today).", so three
+In Telegram the first one is changed in place to the newest, "Kurooto updated to 0.5.19 (and 2 earlier today).", so three
 overnight updates leave one message. Where the first can't be changed (no Telegram, or it was deleted), the newest
 comes as a new message with the same "(and 2 earlier today)". They still have Why? and Less of this.
 
@@ -151,7 +151,7 @@ Check-ins, deadline and quiz calls, the Sunday review: calls you didn't ask for 
 - **Nothing is dropped silently:** today's calls that didn't ring are listed by `/calls`, on the dashboard's Waiting
   page (with **Call now**) and with the dashboard's call details, each with the reason.
 
-**From Telegram:**
+**In chat:**
 
 | Command | Does |
 |---|---|
@@ -409,7 +409,7 @@ Also by itself, but not counted as above:
 
 ## Going offline and back online
 
-**What it does.** Kurooto tells you on Telegram when it goes away and when it's back. On by default; nothing ever rings
+**What it does.** Kurooto tells you in chat when it goes away and when it's back. On by default; nothing ever rings
 for this.
 
 - **A clean stop** (`kurooto stop` or `off`, the dashboard, signing out, shutting down): just before it goes, "Kurooto
@@ -418,7 +418,7 @@ for this.
   few seconds. An update's restart says nothing.
 - **Sleep, a crash, a lost network or a power cut:** the computer can't speak then. With Phone calls set up, your call
   line notices the link gone for 10 minutes and says it: "Kurooto has been offline since 22:10 (asleep, off or without
-  internet): ..." on the phone app, and on Telegram if you allowed it (below). **Without Phone calls there's no message
+  internet): ..." on the phone app, and on Telegram if you use it and allowed it (below). **Without Phone calls there's no message
   for these**, only the "back" one afterwards.
 - **Back:** when Kurooto starts, when the computer wakes, and when the network works again: "Kurooto is back online
   (offline since 22:10, 7 h)" or "Back online: the network was down from 14:02 to 14:31 (29 min)", with what it caught
@@ -432,7 +432,7 @@ together give one message, once the computer has been up for a minute. At night 
 alarm) and in focus time it waits for the morning; if nothing told you Kurooto had gone and it's back before then,
 nothing is said.
 
-**Telegram from your call line.** For the line to tell you on Telegram while your computer can't, it needs your bot's
+**Telegram from your call line** (only if you use Telegram). For the line to tell you on Telegram while your computer can't, it needs your bot's
 token. Kurooto asks once (**Approve** / **Deny**). Approve: the token and your chat id go to your call line on your own
 Cloudflare account. Deny: only the phone app hears from the line (add `"app"` to `notify.presence.channels`).
 
@@ -483,7 +483,7 @@ There are five, all limited to Kurooto's own state, never your notes:
 |---|---|
 | **Sync now** | runs that feature's sync once (only when you tap it) |
 | **Put its timers back** | a feature whose timers went missing gets them back; work held for a pause that's over runs |
-| **Reconnect** | restarts the link to your call line, or Telegram's reading of your messages |
+| **Reconnect** | restarts the link to your call line, or Telegram's reading of your messages (if on) |
 | **Set the alarm again** | plans your daily alarm now and sends it to your call line |
 | **Send them now** | sends messages stuck in Kurooto's queues |
 
@@ -500,7 +500,7 @@ all is well); `/health now` also asks online services; the dashboard's "needs a 
 | `health.when` | `daily 21:00` | when the daily pass runs |
 | `health.auto_fix` | `true` | try the safe fixes before telling you; `false` leaves every fix to your tap |
 
-**What leaves your computer:** nothing new. The checks ask services Kurooto already uses: Telegram whether your bot
+**What leaves your computer:** nothing new. The checks ask services Kurooto already uses: Telegram (if on) whether your bot
 answers, GitHub whether your notes token works, your call line whether it's up.
 
 ## Lighter days and when you've gone quiet
@@ -536,11 +536,11 @@ See [calls.md](calls.md) for the night, bedtime and no-call rules, and
 
 ## Where messages show up
 
-Every message goes to Telegram. Some also go elsewhere:
+Every message goes to your chat (the phone app, or Telegram). With both, some also go elsewhere:
 
 | Setting | Default | Effect |
 |---|---|---|
-| `notify.app_kinds` | `["call", "question", "approval"]` | what also reaches your paired phone app. Add `"reminder"`, `"deadline"`, `"result"` or `"info"`; remove `"question"` and `"approval"` to keep them on Telegram only |
+| `notify.app_kinds` | `["call", "question", "approval"]` | what also reaches your paired phone app. Add `"reminder"`, `"deadline"`, `"result"` or `"info"`; remove `"question"` and `"approval"` to keep them off the app when Telegram is on |
 | `notify.desktop` | `true` | pop-up notifications on this computer |
 | `notify.desktop_kinds` | `["call", "question", "approval", "deadline", "update"]` | which kinds pop up on this computer (anything pops up there when no other channel took it) |
 | `telegram.silent_kinds` | `["call"]` | kinds sent to Telegram without a sound (while the phone app is paired, since it rings itself) |
@@ -561,5 +561,5 @@ doesn't show when you're back. Windows and macOS keep their pop-ups.
 With Face presence off Kurooto can't tell where you are, and none of these change anything.
 
 **Someone else at the desk** (0.9.0, `notify.guests_hold`, off): with two faces looking at the screen or a voice that
-isn't yours lately, the desktop pop-up says only "A message from Kurooto"; the full text comes on your phone, Telegram
+isn't yours lately, the desktop pop-up says only "A message from Kurooto"; the full text comes on your phone
 and the dashboard as usual. Nothing is held or dropped. Only counts are used, never who.

@@ -1225,7 +1225,7 @@ def call(reason: str, at: str, alarm: bool, force: bool) -> int:
 
 # ------------------------------------------------------------------- files and quick notes (`send`, `note`)
 def skills_parsers(sub) -> None:
-    se = sub.add_parser("send", help="send yourself a file on Telegram (up to 50 MB)")
+    se = sub.add_parser("send", help="send yourself a file in chat (up to 50 MB)")
     se.add_argument("file")
     se.add_argument("--caption", default="")
     se.add_argument("--to", choices=["telegram", "drive"], default="telegram", help="drive: your Google Drive, a link")
@@ -1404,6 +1404,11 @@ def term_run(a) -> int | None:
 
 
 # ------------------------------------------------------------------- (ws5) flags for scripts, usage, skills in agents
+def _message_id(s: str) -> int | str:
+    """A message's id as --print-id gave it: Telegram's number, or without Telegram "app:<id>"."""
+    return int(s) if s.isdigit() else s
+
+
 def notify_flags(no) -> None:
     no.add_argument(
         "--button",
@@ -1413,8 +1418,8 @@ def notify_flags(no) -> None:
         help="a button (one row each): WHAT is a feature's prefix:ref:action, or a web address",
     )
     no.add_argument("--click", default="", metavar="URL", help="a link to open, as an Open button")
-    no.add_argument("--reply-to", type=int, default=None, metavar="ID", help="answer an earlier Telegram message")
-    no.add_argument("--print-id", action="store_true", help="print the Telegram message's id (for --reply-to)")
+    no.add_argument("--reply-to", type=_message_id, default=None, metavar="ID", help="answer an earlier message")
+    no.add_argument("--print-id", action="store_true", help="print the message's id (for --reply-to)")
 
 
 def notify_extra(a) -> dict:
@@ -1438,7 +1443,7 @@ def booked_calls(cancel: str = "") -> int:
         return 0 if r.get("ok") else 1
     calls = r.get("calls") or []
     if not calls:
-        print("No calls booked. (Check-ins and the alarm: /checkins and /alarm on Telegram.)")
+        print("No calls booked. (Check-ins and the alarm: /checkins and /alarm in chat.)")
         return 0
     for c in calls:
         print(f"{c['when']}  {c['key']:<18} {'(alarm) ' if c.get('alarm') else ''}{c['reason'][:80]}")
@@ -1977,7 +1982,7 @@ def classpack_parsers(sub) -> None:
     ex.add_argument("--title", default="", help='what the section calls itself, e.g. "Year 2 section B"')
     ex.add_argument("--elective", default="", help="courses not everyone takes, by id: machine-learning,topology")
     ex.add_argument("--out", default="", help="where to write it (a file or a folder); Kurooto's data folder if not")
-    im = cps.add_parser("import", help="review a class pack on Telegram (tick electives and batch there)")
+    im = cps.add_parser("import", help="review a class pack in chat (tick electives and batch there)")
     im.add_argument("file")
 
 
@@ -2003,7 +2008,7 @@ def classpack_run(a) -> int | None:
             return 1
         r = ask_running("classpack/import", {"path": str(f.resolve())})
         if r is None:
-            print("Kurooto isn't running (`kurooto on` starts it); the review happens on Telegram.", file=sys.stderr)
+            print("Kurooto isn't running (`kurooto on` starts it); the review happens in chat.", file=sys.stderr)
             return 2
         print(r.get("message", ""))
         return 0 if r.get("ok") else 1
@@ -2663,7 +2668,7 @@ def main(argv: list[str] | None = None) -> int:
     off = sub.add_parser("off", help="turn it off completely: it doesn't start at sign-in until `kurooto on`")
     off.add_argument("--keep-calls", action="store_true", help="let your call line keep placing scheduled calls")
     sub.add_parser("on", help="turn it back on (and open the dashboard)")
-    pa = sub.add_parser("pause", help="pause it: /pause on Telegram does the same")
+    pa = sub.add_parser("pause", help="pause it: /pause in chat does the same")
     pa.add_argument("when", nargs="*", help="how long or until when: 2h, 18:00 (empty: until you resume)")
     sub.add_parser("resume", help="wake it after a pause")
     no = sub.add_parser("notify", help="send yourself a message through Kurooto (for scripts and other programs)")

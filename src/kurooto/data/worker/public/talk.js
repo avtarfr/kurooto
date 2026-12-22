@@ -43,7 +43,7 @@
     log.textContent = '';
     store.msgs.forEach(function (m) { log.appendChild(bubble(m)); });
     $('status').textContent = computer === 'offline' ? 'Your computer is off: what you send waits on your call line and goes to it when it\'s back.'
-      : store.msgs.length ? '' : 'Type to your assistant as you would on Telegram: commands, reminders, questions for your AI. /help lists what works.';
+      : store.msgs.length ? '' : 'Type to your assistant: commands, reminders, questions for your AI. /help lists what works.';
     $('replying').textContent = replyTo ? 'Replying to: ' + replyText() + ' (tap to cancel)' : '';
     if (near) log.scrollTop = log.scrollHeight;
   }

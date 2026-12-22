@@ -86,7 +86,7 @@ needs = "agy as your main or fallback AI."
 
 [s."brain.claude.ask_permission"]
 tip = "When Claude Code wants to do something its run isn't allowed to, it asks you (Allow / Allow for this run / Deny)."
-what = "For your own requests only: the question reaches your phone, Telegram, the dashboard and your next call, and the run waits for it. What its rules forbid outright (key and password files, kurooto itself, the real folders while it works on a proposal) is refused without asking; automatic work never asks. Off: anything not allowed is refused, as before."
+what = "For your own requests only: the question reaches your chat, your phone, the dashboard and your next call, and the run waits for it. What its rules forbid outright (key and password files, kurooto itself, the real folders while it works on a proposal) is refused without asking; automatic work never asks. Off: anything not allowed is refused, as before."
 when = "Turn it off if you'd rather runs never stop to ask."
 cost = "A question when it happens; the run waits up to brain.claude.ask_wait_min minutes."
 needs = "Claude Code as one of your AIs."
@@ -98,7 +98,7 @@ when = "Raise it if you often answer late; lower it if a waiting run holds up yo
 
 [s."brain.claude.session"]
 tip = "Keep Claude Code running between turns of a conversation, so each message doesn't start it again."
-what = """Your chat with Kurooto (Telegram, the phone app's chats, voice) keeps one Claude Code program running and sends
+what = """Your chat with Kurooto (in chat or by voice) keeps one Claude Code program running and sends
 it each message, instead of starting it for every request, so its answers start sooner. It gets exactly the permissions,
 tools, folders and model a fresh run would, and a request that needs other ones gets its own; it remembers the
 conversation itself. It closes after `brain.claude.session_idle_min`, when your AI or this switch changes, when the chat
@@ -238,7 +238,7 @@ needs = "`mcp.on`."
 
 [s."jobs.scripts"]
 tip = "`kurooto ask --json` (or --brain, --model, --effort, --no-tools, --project, --file): one AI request from a script."
-what = "The prompt goes as given (no chat history, no instant requests) to the AI you name, quietly (never on Telegram), and the answer prints, or with --json one object: ok, job, answer, brain, model, effort, seconds, verdict. Exit code 0 answered, 1 failed, 2 still going."
+what = "The prompt goes as given (no chat history, no instant requests) to the AI you name, quietly (never in chat), and the answer prints, or with --json one object: ok, job, answer, brain, model, effort, seconds, verdict. Exit code 0 answered, 1 failed, 2 still going."
 when = "Turn it off to keep scripts from asking your AI."
 cost = "Each one is a request to the AI it names."
 
@@ -261,7 +261,7 @@ needs = "`code.on`."
 
 [s."images.on"]
 tip = "/image and a make_image tool for every AI: pictures made or changed with your Gemini key."
-what = "/image <what to draw> makes one now; the AI can make one, or change a picture of yours (from your notes, files or what you sent). Each is saved in your files folder's inbox as made-<time>.png and sent to you on Telegram and the phone app."
+what = "/image <what to draw> makes one now; the AI can make one, or change a picture of yours (from your notes, files or what you sent). Each is saved in your files folder's inbox as made-<time>.png and sent to you in chat."
 when = "Turn it on if your Gemini key has image generation in its limits."
 cost = "The description (and a picture to change) goes to Google with your Gemini key. Image models have small free limits, and some keys have none."
 needs = "The Gemini key."
@@ -452,13 +452,13 @@ cost = "Nothing: one message with Install / Not now, two weeks after setup, and 
 
 [s."chat.context_line"]
 tip = "Each message carries one line for your AI on how it came: typed where, a call, stepped away from the desk."
-what = "Plain words only: typed on Telegram, in the phone app or on this computer; whether you're on a call; and, with Face presence noticing when you leave, that you stepped away from the desk and when. Spoken turns have their own line (who Kurooto recognised). Never a place unless chat.context_places is on."
+what = "Plain words only: typed in chat or on this computer; whether you're on a call; and, with Face presence noticing when you leave, that you stepped away from the desk and when. Spoken turns have their own line (who Kurooto recognised). Never a place unless chat.context_places is on."
 when = "Turn it off to send only what you typed."
 cost = "One line more in each request to the AI you picked."
 
 [s."chat.pick_brain"]
 tip = "Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local."
-what = "On the dashboard's Chat page, a chat of your own gets two lists at the top: which AI answers in it (the ones set up on this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (Telegram, the phone app, the dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only. (0.10.1) With an AI picked, a third list picks its model (the ones that AI is set up with, or another typed in). (0.10.4) @opus, @sonnet and @haiku send the message to Claude Code with that model; Claude Code's effort list adds xhigh and max."
+what = "On the dashboard's Chat page, a chat of your own gets two lists at the top: which AI answers in it (the ones set up on this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (in chat or on the dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays in your message. Kurooto's own chat is shared with Telegram if you use it, so it takes the @name per message only. (0.10.1) With an AI picked, a third list picks its model (the ones that AI is set up with, or another typed in). (0.10.4) @opus, @sonnet and @haiku send the message to Claude Code with that model; Claude Code's effort list adds xhigh and max."
 when = "Turn it off to have every message go to your main AI."
 cost = "Nothing new: the message goes to the AI you named instead of your main one."
 

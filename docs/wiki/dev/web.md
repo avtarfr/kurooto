@@ -229,7 +229,14 @@ Long work runs through `Api._background(fn, then_enable=None)`: one slot (`_inst
 - Plain scripts with `"use strict"`, no bundler, no framework, no modules. Each page has its own `TOKEN`, `$` and
   `api(path, body)` helper (GET without a body, JSON POST with one). `tests/unit/test_static_js.py` runs
   `node --check` on every file.
-- Dashboard tabs (`TABS` in `home.js`): today, chat, activity, jobs, schedule, features, phone, research, about,
+- `pages.js` + `pages.css` (0.10.9, `look.new_pages`; off: `home.js`'s own pages): Features, Plugins and Settings as
+  `KPages.<page>(host)` on one frame (`paint`: rail, search, list, details panel). It draws the frame once and then
+  only what changed, so typing and scrolling stay put. Features are grouped by `PURPOSE` (a new one goes there, else it
+  lands under "More") and say where their data goes from `GOES`. One tooltip element in the top layer serves every
+  `data-tip`/`data-tipb`; its content comes from `TIPS[id]`, and `tests/unit/test_new_pages.py` checks every feature
+  and setting has one. Settings take names and controls from `names.toml` through `settings-guide.js`. Use `div`,
+  not `section`, for a page's own top level: `section{display:none}` is global on the dashboard.
+- Dashboard tabs (`TABS` in `home.js`): today, chat, activity, jobs, schedule, features, plugins, phone, research, about,
   settings, and terminals. Alt+letter shortcuts in `PKEY` (Alt+T Today, Alt+H Chat, Alt+S Settings). Layouts `dense`
   and `roomy` (`look.layout`). Dense sets the grid's areas inline (`paneGrid` in `home.js`); roomy (0.8.16) places every
   pane by a named area in CSS ("roomy's board" at the end of `home.css`, a one-column stack under 900 px), so a new pane

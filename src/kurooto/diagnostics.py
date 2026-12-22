@@ -183,7 +183,7 @@ def more_checks(app, net: bool = True) -> list[tuple[str, bool | None, str]]:
         out.append(
             ("talks to you", True, "in the phone app's chat (Telegram is optional)")
             if app.is_on("calls")
-            else ("talks to you", None, "on this computer only: set up Telegram, or Phone calls and the phone app")
+            else ("talks to you", None, "on this computer only: set up Phone calls and the phone app (or Telegram)")
         )
     if net and tg is not None and app.is_on("telegram") and tg.ready()[0]:
         try:

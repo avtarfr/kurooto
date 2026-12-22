@@ -331,12 +331,13 @@ def start(
 
 
 def _telegram(app: App, msg: Incoming, first) -> Callable[[Run, bool], None]:
-    """Progress for the message's own chat: Telegram edits the first reply (at most every EDIT_EVERY seconds, and at
-    each step's end); where it can't (the phone app's chat, an edit refused), one message per step. The summary comes
-    as its own message, with the Undo buttons of what merged by itself."""
+    """Progress for the message's own chat: Telegram and the app's chat edit the first reply (at most every
+    EDIT_EVERY seconds, and at each step's end); where that can't be done (an edit refused, the message gone), one
+    message per step. The summary comes as its own message, with the Undo buttons of what merged by itself."""
     from kurooto.core.notify import Message
 
-    state = {"at": 0.0, "edit": msg.via == "telegram" and first is not None, "told": 0}
+    there = msg.via == "telegram" or str(first).startswith("app:")  # (0.10.8) the app's chat changes its own too
+    state = {"at": 0.0, "edit": there and first is not None, "told": 0}
 
     def watch(run: Run, step_end: bool) -> None:
         if run.finished:

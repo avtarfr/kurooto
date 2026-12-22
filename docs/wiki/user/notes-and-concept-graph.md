@@ -143,7 +143,7 @@ never changed.
 - If a note's new place is already taken, the plan says so and nothing moves until you rename that note or change
   the line.
 - Looking at another folder switches Kurooto to it: its notes in the old folder stay there.
-- `notes.links` changes how new links are written, not the ones already there. Messages on Telegram still show
+- `notes.links` changes how new links are written, not the ones already there. Chat messages still show
   note paths as `[[path]]`.
 - A very big folder (over 20,000 notes) is read in part, and the step says so.
 
@@ -163,7 +163,7 @@ With it set, these go there instead:
 
 | What | Folder inside `files.folder` |
 |---|---|
-| Photos, PDFs and documents you send (Telegram, the phone app) | `inbox/` |
+| Photos, PDFs and documents you send (in chat) | `inbox/` |
 | After-class photos and files | `<subject>/` |
 | Revision packs (LaTeX and PDF) | `<subject>/` |
 | Other LaTeX documents skills make | `inbox/` |
@@ -225,10 +225,15 @@ What the AI may read and write on your computer is on [AI models](ai-brains.md).
 
 ## Files into notes
 
-**What it does.** Send a photo, PDF, document, video or audio file to your bot and it's saved in your notes. With
+**What it does.** Send a photo, PDF, document, video or audio file in your chat (the phone app, the dashboard's Chat
+page or your bot) and it's saved in your notes. With
 Chat on, the AI then files it properly: a note in the right place that says what the file is and links to it.
 
-**Turn it on.** Dashboard → Features → **Files into notes**. Needs Telegram. Filing by the AI needs **Chat**.
+**Turn it on.** Dashboard → Features → **Files into notes**. Needs the phone app (Phone calls) or Telegram. Filing by
+the AI needs **Chat**.
+
+**From the app or the dashboard** (without Telegram too, 0.10.8): attach the file; with Chat on the AI reads it and
+answers, and `/file` just after files it. A file attached on the dashboard is copied into your inbox when it's filed.
 
 **From Telegram.**
 - Send the file. It's saved as `<date>-<time>-<name>` in your inbox (`inbox/` in your notes, or in your files folder
@@ -317,9 +322,9 @@ this computer except that one short AI request.
 **What it does.** `/note` saves a thought straight into your inbox, word for word. The prompt library keeps prompts
 you reuse, ready to copy. No AI is involved.
 
-**Turn it on.** Features → **Quick notes and prompts**. Needs Telegram.
+**Turn it on.** Features → **Quick notes and prompts**. Needs the phone app or Telegram.
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -366,7 +371,7 @@ why it isn't in the Starter set), creates the brain and reads your notes into it
 | `gemini` | Computers without one, when you have a Gemini key | Note text goes to Google to make the index |
 | `off` | No graphics card and no Gemini key | Keyword search only; nothing leaves |
 
-**From Telegram.**
+**In chat.**
 - `/notes <what you're looking for>`: the best matches from your notes.
 - `/timeline <note>`: a note's dated log, oldest first, e.g. `/timeline research/reading-group`.
 - Ask your AI in plain words ("what did I write about eigenvalues?", "when did I last work on the reading group?"):
@@ -538,7 +543,7 @@ half-downloaded files).
 A merge or rebase left half done in the notes folder is left alone; sync waits until it's finished. A notes folder
 that's not on a branch ("detached HEAD") also stops sync until you check your branch out again.
 
-**From Telegram.** `/sync` syncs your notes now ("Notes synced." or "Couldn't sync: <why>"). `/sync all` syncs
+**In chat.** `/sync` syncs your notes now ("Notes synced." or "Couldn't sync: <why>"). `/sync all` syncs
 everything ([below](#sync-everything)).
 
 **Settings that matter** (Dashboard → Settings → notes_sync):
@@ -585,7 +590,7 @@ for example "Calendar: ok, 23 events". The order:
 
 A feature that's off is left out. Only one runs at a time: "A sync is already running; you'll get its summary."
 
-**From Telegram.** `/sync all`, `/sync everything`, or in plain words "sync everything", "sync it all", "sync all the
+**In chat.** `/sync all`, `/sync everything`, or in plain words "sync everything", "sync it all", "sync all the
 things". With Notes sync off, plain `/sync` does the same.
 
 **From a terminal** (Kurooto running):
@@ -617,7 +622,7 @@ Each step waits for the one before. While a step runs you see one line like this
 
 At the end, one summary: what each step did and how long it took, with an Undo button for each note it merged.
 
-**From Telegram.** `/run all`. The progress is one message that changes as it goes (the phone app's chat gets a line
+**In chat.** `/run all`. In Telegram the progress is one message that changes as it goes (the phone app's chat gets a line
 per step instead). `/run all status` shows the line; `/run all stop` stops the step running at its next safe point (a
 book after its page, the graph after the batch already asked for, the garden before its next note) and the rest don't
 start. A second `/run all` while one runs says what's running instead.
@@ -838,7 +843,7 @@ them (the subject's folder, or `zettel/`), linked from the course page under "Co
 to fill in. A note you changed 10 to 30 days ago may come back there too ("You last worked on Itô's lemma 12 days
 ago"). See [Dreaming](teaching-kurooto.md#dreaming).
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -973,6 +978,6 @@ under that subject, else under "reference".
 ## Find a file and have it sent (Find files, off)
 
 Turn on **Find files** in Features and give it folders (`/find add ~/Documents`). Kurooto indexes their names and the text in them (PDFs, Word and slide files, notebooks, text and code) into a
-file on this computer, with no AI. `/find lecture notes entropy` lists the best matches, each with a **Send** button that sends the file to your own Telegram (up to 50 MB; bigger to Drive if that's on).
+file on this computer, with no AI. `/find lecture notes entropy` lists the best matches, each with a **Send** button that sends the file to you in chat (up to 50 MB; bigger to Drive if that's on).
 Only files in the folders you gave can be sent. It re-reads a file only when it changed, at 04:50 or with `/find reindex`. Keys, passwords and hidden folders are never read; `finder.read_mb` (20) is the
 biggest file whose text is read (bigger ones are still found by name).

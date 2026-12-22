@@ -5,10 +5,12 @@ that describes and links the file, in the right place); with chat_first off ever
 
 from __future__ import annotations
 
+import os
+import shutil
 import time
 from pathlib import Path
 
-from kurooto.core import layout
+from kurooto.core import layout, places
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave
 from kurooto.modules.base import Command, Incoming, Module
@@ -26,8 +28,7 @@ class Files(Module):
     id = "files"
     title = "Files into notes"
     description = "Send a photo or PDF: the AI reads it and answers; /file files it into your notes."
-    requires = ("telegram",)
-    telegram_only = True  # what comes to your bot (the phone app shares files its own way)
+    requires = ("telegram",)  # or the phone app's chat standing in for it (app.met)
     privacy = "Files are saved on this computer. With Chat on, the AI you picked reads them to answer or to file them."
 
     def take_files(self, msg: Incoming) -> str | None:
@@ -35,14 +36,31 @@ class Files(Module):
         if self.app.is_on("chat") and self.setting("chat_first") is not False:
             self._remember(msg.files)  # (/file files them later) the AI reads them with what you wrote, in Chat
             return None
-        rel = [layout.shown(self.app, f) for f in msg.files]
+        files = self._kept(msg.files)
+        rel = [layout.shown(self.app, f) for f in files]
         self.app.events.emit("files_in", n=len(rel))
         if not self.app.is_on("chat"):
             return f"Saved to {', '.join(rel)}."
-        return self.file_them(msg.files, caption, msg.message_id)
+        return self.file_them(files, caption, msg.message_id)
+
+    def _kept(self, files) -> list[Path]:
+        """(0.10.8) A file attached on the dashboard waits in Kurooto's own state: what's filed or saved is a copy of
+        it in the inbox, where the other files you send are."""
+        held, out = places.chat_files(self.app), []
+        for f in map(Path, files or []):
+            if Path(os.path.abspath(f)).parent == held:
+                inbox = layout.file_dir(self.app, "inbox")
+                inbox.mkdir(parents=True, exist_ok=True)
+                dest = inbox / f.name  # the time, a random id and its name: never another file's
+                if not dest.exists():
+                    shutil.copyfile(f, dest)
+                f = dest
+            out.append(f)
+        return out
 
     def file_them(self, files: list, what: str = "", reply_to=None) -> str:
         """Ask the AI to file these files: a note in the right place that says what each is and links to it."""
+        files = self._kept(files)
         rel = [layout.shown(self.app, f) for f in files]
         outside = layout.files_root(self.app) is not None  # files.folder: files stay out of the notes
         where = "outside the notes folder" if outside else "in the notes folder"

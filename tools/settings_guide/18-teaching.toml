@@ -186,9 +186,9 @@ when = "Turn it off to learn only from test cases you make."
 needs = "Wrong button and test cases."
 
 [s."cases.surfaces"]
-tip = "Where else Wrong works besides Telegram and the terminal: the app's chat, the dashboard's chat, \"that's wrong\" said aloud."
+tip = "Where else Wrong works besides the terminal (and Telegram, if on): the app's chat, the dashboard's chat, \"that's wrong\" said aloud."
 values = "A list of `app`, `dashboard`, `voice`; `[]`: Telegram and the terminal only, as before 0.9.0."
-what = "Requests from there are kept as cases like Telegram's. Said aloud, only your voice counts (Voice ID), and the words still go to your AI as before."
+what = "Requests from there are kept as cases like any other. Said aloud, only your voice counts (Voice ID), and the words still go to your AI as before."
 when = "Remove one to leave it out."
 needs = "Wrong button and test cases."
 

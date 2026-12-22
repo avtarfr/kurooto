@@ -62,6 +62,9 @@ if TYPE_CHECKING:
 
 KEEP = 100  # messages kept here, for buttons and replies
 KEEP_S = 7 * 86400
+HELD_S = 3 * 86400  # (0.10.8) what didn't reach the call line is sent again for this long: the line keeps it as long
+WAITING_FILES = 10  # (0.10.8) files that wait for the line, at most
+PAUSED_OK = re.compile(r"/(resume|pause|status|help|start)\b")  # answered even while paused (as on Telegram)
 TEXT_MAX = 4000  # what you type
 SAY_MAX = 6000  # what Kurooto says (the call line keeps this much too)
 BUTTONS_MAX = 6  # buttons the app shows under one message; (0.8.17) more go on in a follow-up message
@@ -137,6 +140,7 @@ class PhoneChat:
         # that came (for the Desk chat and the "while you were away" summary), in memory only
         self.board_jobs: dict[str, tuple[str, float]] = {}
         self.board_answers: list[dict] = []
+        self._flushing = threading.Lock()  # one flush_files at a time
 
     @property
     def sessions(self):
@@ -227,18 +231,7 @@ class PhoneChat:
         """Put a message from Kurooto in the chat and send it to your phones: in `session`, else the chat of the
         message it answers (re_id), else Kurooto's own ("main"). file: {name, size, mime, url} shown inline. quiet
         (0.10.2): kept and shown, no notification on the phone (as the Desk chat's)."""
-        shown, data = [], []
-        for row in buttons or []:
-            for label, target in row:
-                if isinstance(target, dict) and str(target.get("url", "")).startswith("https://"):
-                    shown.append({"label": _clip(label, 40), "url": target["url"]})
-                    data.append("")
-                elif isinstance(target, str):
-                    b = {"label": _clip(label, 40)}
-                    if QUIET_BUTTON.match(target):  # (0.9.1) Wrong, Why?, Less of this: the app shows them quietly
-                        b["quiet"] = True
-                    shown.append(b)
-                    data.append(target)
+        shown, data = self._buttons(buttons)
         more = (shown[BUTTONS_MAX:], data[BUTTONS_MAX:])  # (0.8.17) more than the app shows: in a follow-up
         m = {
             "id": uuid.uuid4().hex[:16],
@@ -270,6 +263,56 @@ class PhoneChat:
             rows = [[(b["label"], {"url": b["url"]} if "url" in b else d)] for b, d in zip(*more, strict=True)]
             self.say(MORE, rows, re_id=re_id, mapped=mapped, session=sid)
         return m
+
+    @staticmethod
+    def _buttons(buttons: list | None) -> tuple[list[dict], list[str]]:
+        """(what the phone shows, each one's data, which stays here) for a message's button rows."""
+        shown, data = [], []
+        for row in buttons or []:
+            for label, target in row:
+                if isinstance(target, dict) and str(target.get("url", "")).startswith("https://"):
+                    shown.append({"label": _clip(label, 40), "url": target["url"]})
+                    data.append("")
+                elif isinstance(target, str):
+                    b = {"label": _clip(label, 40)}
+                    if QUIET_BUTTON.match(target):  # (0.9.1) Wrong, Why?, Less of this: the app shows them quietly
+                        b["quiet"] = True
+                    shown.append(b)
+                    data.append(target)
+        return shown, data
+
+    def edit(self, ref, msg: Message) -> bool:
+        """(0.10.8) The `chat` channel's editor (core/notify.py edit()): change a message of Kurooto's in place, here
+        and on your phones, without a notification (the app takes a change since 0.8.10; an older one sees it when it
+        next fetches the chat). False, and the caller sends a new one, when it isn't here or was deleted, or when its
+        buttons would change to other ones: a call line not yet updated keeps the old buttons on the phone, and a tap
+        there means a position. Taking buttons away is fine (a tap on a leftover one says it's out of date)."""
+        m = self._find(str(ref).removeprefix(PREFIX))
+        if m is None or m.get("from") != "kurooto" or m.get("deleted") or m.get("file") or msg.file:
+            return False
+        shown, data = self._buttons(msg.buttons)
+        if not (msg.text or "").strip() or (shown and shown != m.get("buttons")):
+            return False
+
+        def change(x):
+            x.update(text=_clip(msg.text, SAY_MAX), buttons=shown, _data=data, _changed=True)
+            if msg.title:
+                x["title"] = _clip(msg.title, 120)
+
+        got = self._update(m["id"], change)
+        if got is not None:
+            self._push(got)
+        return got is not None
+
+    def map(self, ref, kind: str, ref_id) -> None:
+        """(0.10.8) A reply to this message of Kurooto's goes to the feature that sent it (ref: "app:<id>")."""
+
+        def change(x):
+            x.update(reply=True, _map=[kind, str(ref_id or "")], _changed=True)
+
+        got = self._update(str(ref).removeprefix(PREFIX), change)
+        if got is not None:
+            self._push(got)
 
     def send(self, msg: Message) -> str | None:
         """The `chat` channel: an answer to what you wrote in the app, or (notify.app_chat, or no Telegram) any
@@ -315,24 +358,33 @@ class PhoneChat:
                 self.app.events.emit("drive_upload_failed", error=f"for the chat: {type(e).__name__}"[:200])
         link, why = self.to_line(path)
         if link:
-            self.app.events.emit("file_sent", via="line", bytes=path.stat().st_size)
-            inline = None
-            if self.calls.setting("chat_files_inline"):  # the app shows it in place; the button stays for older apps
-                mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-                inline = {"name": path.name[:120], "size": path.stat().st_size, "mime": mime, "url": link}
-            self.say(
-                f"{head}{path.name}: tap Open to read or save it on this phone (the link works {FILE_HOURS} hours).",
-                [[("Open " + _clip(path.name, 30), {"url": link})]],
-                re_id=re_id,
-                file=inline,
-            )
+            self._say_link(path, link, caption, re_id)
             return
+        later = ""
+        if self.calls.worker_url() and path.stat().st_size <= FILE_MAX:  # (0.10.8) it goes when the line can take it
+            self._wait_file(path, caption, re_id)
+            later = " It comes here as a link when your call line is back."
         page = (jload(self.app.paths.state / "web.json", {}) or {}).get("url") or ""
         self.say(
             f"{head}{path.name} stays on your computer ({why}): {path}"
             + (f". On the computer, the dashboard is at {page}" if page else "")
-            + ". Turn on Drive upload (Features) to get files here as a Google Drive link.",
+            + f". Turn on Drive upload (Features) to get files here as a Google Drive link.{later}",
             re_id=re_id,
+        )
+
+    def _say_link(self, path: Path, link: str, caption: str, re_id: str) -> None:
+        head = caption.strip()
+        head = f"{head}\n\n" if head and head != path.name else ""
+        self.app.events.emit("file_sent", via="line", bytes=path.stat().st_size)
+        inline = None
+        if self.calls.setting("chat_files_inline"):  # the app shows it in place; the button stays for older apps
+            mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+            inline = {"name": path.name[:120], "size": path.stat().st_size, "mime": mime, "url": link}
+        self.say(
+            f"{head}{path.name}: tap Open to read or save it on this phone (the link works {FILE_HOURS} hours).",
+            [[("Open " + _clip(path.name, 30), {"url": link})]],
+            re_id=re_id,
+            file=inline,
         )
 
     def to_line(self, path: Path) -> tuple[str, str]:
@@ -382,7 +434,7 @@ class PhoneChat:
             if res and not res.get("error"):
                 self._mark_pushed(m["id"])
 
-        changed = bool(m.get("edited") or m.get("deleted") or "pinned" in m)  # the line changes its copy
+        changed = bool(m.get("edited") or m.get("deleted") or "pinned" in m or m.get("_changed"))  # the line's copy
         return self.calls.connector.admin_later(
             "chat-say", then=done, msg=self.public(m), assistant=self.app.name, update=changed
         )
@@ -502,12 +554,52 @@ class PhoneChat:
                     return
 
     def flush(self) -> int:
-        """Send again, in order, what didn't reach the call line (it was down), if from the last hour."""
+        """Send again, in order, what didn't reach the call line (it was down), if the line would still keep it
+        (HELD_S). Files that couldn't go up meanwhile follow (flush_files)."""
         t = time.time()
-        late = [m for m in self._load() if not m.get("pushed") and t - m.get("at", 0) < 3600]
+        late = [m for m in self._load() if not m.get("pushed") and t - m.get("at", 0) < HELD_S]
         if self.sessions.dirty:  # the chats' list too
             self.sessions.push()
-        return sum(bool(self._push(m)) for m in late)
+        n = sum(bool(self._push(m)) for m in late)
+        if self._waiting_file.exists() and self.calls.connector.ws is not None:
+            threading.Thread(target=self.flush_files, daemon=True, name="chat-files").start()
+        return n
+
+    # ------------------------------------------------------------------------- files that wait for the line
+    @property
+    def _waiting_file(self):
+        return self.calls.dir / "files-waiting.json"
+
+    def _wait_file(self, path: Path, caption: str, re_id: str) -> None:
+        with Lock(self.app.paths.state, "calls-files-waiting"):
+            rows = [r for r in jload(self._waiting_file, []) or [] if r.get("path") != str(path)]
+            rows.append({"path": str(path), "caption": caption, "re": re_id, "at": time.time()})
+            jsave(self._waiting_file, rows[-WAITING_FILES:])
+
+    def flush_files(self) -> int:
+        """(0.10.8) The line is back: the files that couldn't go up while it was down come as links now, oldest first.
+        One that's gone, or that waited longer than HELD_S, is dropped. How many went."""
+        if not self._flushing.acquire(blocking=False):
+            return 0
+        sent = 0
+        try:
+            for row in jload(self._waiting_file, []) or []:
+                path = Path(str(row.get("path") or ""))
+                if path.is_file() and time.time() - float(row.get("at") or 0) < HELD_S:
+                    link, _why = self.to_line(path)
+                    if not link:
+                        break  # still not there: the rest wait too
+                    self._say_link(path, link, str(row.get("caption") or ""), str(row.get("re") or ""))
+                    sent += 1
+                with Lock(self.app.paths.state, "calls-files-waiting"):
+                    rows = [r for r in jload(self._waiting_file, []) or [] if r.get("path") != row.get("path")]
+                    if rows:
+                        jsave(self._waiting_file, rows)
+                    else:
+                        self._waiting_file.unlink(missing_ok=True)
+        finally:
+            self._flushing.release()
+        return sent
 
     # ------------------------------------------------------------------------------------ from you
     def _busy(self, v) -> tuple[int, dict]:
@@ -688,6 +780,8 @@ class PhoneChat:
         stream (providers/base.py Task.on_text). Only this computer's pages: the phones get the finished answer.
         opts: more turn options for the request (core/jobs.py turn_options), e.g. brain (compare); stream=False
         leaves the stream out."""
+        if self._held_paused(inc, sid):
+            return
         options = getattr(self.app.jobs, "turn_options", None)
         stream = opts.pop("stream", True) and self.app.settings.get("dashboard.chat_stream") is not False
         if options is None or not (stream or opts):
@@ -708,6 +802,65 @@ class PhoneChat:
 
         with options(on_text=on_text, **opts):
             self.app.handle(inc)
+
+    # ------------------------------------------------------------------------- while paused, without Telegram
+    @property
+    def _paused_file(self):
+        return self.calls.dir / "chat-paused.json"
+
+    def _held_paused(self, inc, sid: str) -> bool:
+        """(0.10.8) Paused, with the app as your chat: as on Telegram, what you send is kept and done when Kurooto
+        resumes; /resume, /pause, /status and /help answer now."""
+        if self.app.power.current != "paused" or not self.app.app_main() or PAUSED_OK.match(inc.text or ""):
+            return False
+        row = {
+            "mid": inc.message_id,
+            "sid": sid,
+            "text": inc.text,
+            "files": [str(f) for f in inc.files],
+            "reply_to": inc.reply_to,
+            "quote": inc.quote,
+            "voice": inc.voice,
+        }
+        with Lock(self.app.paths.state, "calls-chat-paused"):
+            jsave(self._paused_file, [*(jload(self._paused_file, []) or []), row][-KEEP:])
+        inc.reply(f"I'm paused {self.app.power.why()}; I'll do this when I'm back. /resume wakes me now.")
+        return True
+
+    def replay_paused(self) -> int:
+        """Kurooto resumed: handle what you sent in the app while it was paused, in order."""
+        with Lock(self.app.paths.state, "calls-chat-paused"):
+            rows = jload(self._paused_file, []) or []
+            self._paused_file.unlink(missing_ok=True)
+        n = 0
+        for r in rows:
+            sid, mid = str(r.get("sid") or MAIN), str(r.get("mid") or "")
+
+            def respond(t, buttons=None, sid=sid, mid=mid):
+                return PREFIX + self.say(str(t), buttons, re_id=mid.removeprefix(PREFIX), session=sid)["id"]
+
+            inc = Incoming(
+                str(r.get("text") or ""),
+                via="app",
+                message_id=mid,
+                files=[Path(f) for f in r.get("files") or [] if Path(f).is_file()],
+                reply_to=r.get("reply_to"),
+                voice=bool(r.get("voice")),
+                respond=respond,
+                session=sid,
+                quote=r.get("quote"),
+            )
+            try:
+                self._handle(inc, sid)
+                n += 1
+            except Exception as e:  # one that fails doesn't lose the rest
+                self.app.events.emit("phone_chat_failed", error=type(e).__name__)
+                continue
+            jid = str(getattr(inc, "job", "") or "")
+            if jid:
+                self.working[jid] = (sid, time.time())
+                self.status(sid, "working", jid)
+        return n
 
     def scheduled(self, sid: str, text: str, label: str) -> str:
         """(0.10.3) A routine set up in this chat (modules/skills.py /every), asked here as if typed: a quiet line
@@ -846,8 +999,8 @@ class PhoneChat:
             if x.get("deleted"):
                 continue
             ids[x["id"]] = uuid.uuid4().hex[:16]
-            y = {k: v for k, v in x.items() if k not in ("buttons", "pinned", "_data", "pushed")}
-            y.update(id=ids[x["id"]], session=new_sid, buttons=[])
+            y = {k: v for k, v in x.items() if k not in ("buttons", "pinned", "_data", "_changed")}
+            y.update(id=ids[x["id"]], session=new_sid, buttons=[], pushed=True)  # a copy here, never sent again
             if y.get("re"):
                 y["re"] = ids.get(str(y["re"]), "")
             copied.append(y)

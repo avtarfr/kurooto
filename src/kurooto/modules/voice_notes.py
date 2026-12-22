@@ -1,7 +1,7 @@
-"""Voice notes: send Kurooto a voice message on Telegram and it's written out, then handled like anything you
-type (a reminder, a question for the AI, a note). Uses your free Gemini key: the audio goes to Google to be written
-out, and on the free tier Google may use what you send to improve its products, so don't say anything you wouldn't
-type. The recording itself is saved in your notes inbox."""
+"""Voice notes: send Kurooto a voice message (Telegram, the phone app's chat or the dashboard's) and it's written out,
+then handled like anything you type (a reminder, a question for the AI, a note). Uses your free Gemini key: the audio
+goes to Google to be written out, and on the free tier Google may use what you send to improve its products, so don't
+say anything you wouldn't type. The recording itself is saved in your notes inbox."""
 
 from __future__ import annotations
 
@@ -34,9 +34,8 @@ PROMPT = (
 class VoiceNotes(Module):
     id = "voice_notes"
     title = "Voice notes"
-    description = "Send a voice message on Telegram: it's written out and handled like a typed message."
-    requires = ("telegram",)
-    telegram_only = True  # voice messages come to your bot; the phone app has none
+    description = "Send a voice message in your chat: it's written out and handled like a typed message."
+    requires = ("telegram",)  # or the phone app's chat standing in for it (app.met)
     privacy = (
         "The recording goes to Google (Gemini, your free key) to be written out; free-tier data may be used by Google."
     )

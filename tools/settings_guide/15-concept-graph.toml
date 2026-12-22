@@ -107,7 +107,7 @@ cost = "Nothing leaves: a local commit (Notes sync sends it up later, if that's 
 [s."integrate.summary"]
 tip = "One line each morning about what the reading changed."
 when = "Turn it off if you don't want the line."
-cost = "One Telegram message."
+cost = "One message."
 
 [s."integrate.duplicates"]
 tip = "Each morning, look for concept notes that look like one concept (asks about them with tidy.by_itself off)."

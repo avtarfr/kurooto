@@ -186,7 +186,7 @@ function chatMessage(m, update = false) {
   const out = {
     title: String(m.title || 'Kurooto').slice(0, 120), message: m.text, priority: 3, tags: ['stop', update ? 'chat-update' : 'chat'],
     time: Math.floor(Date.now() / 1000), id: m.id, seq: m.seq, re: m.re || '', reply: !!m.reply, buttons: m.buttons,
-    session: m.session || 'main', from: m.from,
+    session: m.session || 'main', from: m.from, at: m.at,
   };
   for (const k of ['file', 'quote', 'edited', 'deleted', 'pinned']) if (m[k] !== undefined) out[k] = m[k];
   const size = () => new TextEncoder().encode(JSON.stringify(out)).length;
@@ -240,7 +240,7 @@ const ITEM_ID = /^[0-9a-f]{16}$/;
 // under its own key); at most this many things and bytes of shared files, a file going in parts of PART bytes
 const PHONE_KINDS = ['answer', 'chat', 'upload'];
 const OUTBOX_MAX = 100, OUTBOX_BYTES = 20 * 1024 * 1024, PART = 512 * 1024, QUEUE_MAX = 200;
-const OUTBOX_FULL = 'Your call line is holding as much as it can for your computer. Wait till it is back on, or use Telegram.';
+const OUTBOX_FULL = 'Your call line is holding as much as it can for your computer. Wait till it is back on (or use Telegram, if you have it).';
 // the chat: messages kept, for how long, longest text kept
 const CHAT_MAX = 50, CHAT_KEEP_S = 3 * 86400, CHAT_TEXT = 6000, DONE_KEEP_MS = 86400e3;
 // the chats (0.8.10): an id, the most kept, how long a "working" status counts without an "idle"
@@ -910,7 +910,7 @@ export class Line {
   // A part of a shared file: to your computer now; from a paired phone while it's off, kept in the outbox (a whole
   // file must fit when its first part comes).
   async upload(req, url, who) {
-    const offline = () => json({ error: 'your computer is offline: share it again later, or send it to your Telegram bot' }, 503);
+    const offline = () => json({ error: 'your computer is offline: share it again later' }, 503);
     if (!this.online() && who.kind !== 'device') { try { await req.arrayBuffer(); } catch { /* none */ } return offline(); }
     const buf = new Uint8Array(await req.arrayBuffer());
     if (buf.length > 600 * 1024) return json({ error: 'send files in parts of at most 512 KB' }, 413);
@@ -1179,6 +1179,8 @@ export class Line {
       buttons: (Array.isArray(msg.buttons) ? msg.buttons : []).slice(0, 6).map((x) => (String(x?.url || '').startsWith('https://') ? { label: String(x.label).slice(0, 40), url: String(x.url) } : { label: String(x?.label || '').slice(0, 40) })),
       reply: !!msg.reply,
     };
+    // a change may take buttons away (a question that's settled): the computer never swaps them for others
+    if (had && Array.isArray(msg.buttons) && !msg.buttons.length) m.buttons = [];
     m.seq = log.seq + 1;
     m.text = String(msg.text || '').slice(0, CHAT_TEXT);
     m.session = sid;

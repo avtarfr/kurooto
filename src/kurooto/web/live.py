@@ -551,6 +551,12 @@ class Vitals:
             "beat": time.time() - pong if pong else None,
         }
 
+    def _line_down(self) -> str | None:
+        """(0.10.8) The banner while the call line has been down a while (modules/calls/outage.py), else None."""
+        calls = self.app.modules.get("calls")
+        outage = getattr(calls, "outage", None)
+        return outage.notice() if outage is not None and self.app.is_on("calls") else None
+
     def _calls_held(self) -> list[dict]:
         calm = getattr(self.app, "calm", None)
         rows = calm.held_calls()[-6:] if calm is not None else []
@@ -620,6 +626,7 @@ class Vitals:
             "features": features,
             "core": self._sum({os.getpid()}),
             "link": self._link(),
+            "line_down": self._line_down(),
             "today": self._cached("today", 15, lambda: self._today(sched), {"items": []}),
             "deadlines": deadlines,
             "deadlines_open": open_n,

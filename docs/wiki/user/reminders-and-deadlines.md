@@ -17,14 +17,14 @@ a not-interested list, exam mode and start-by dates.
 
 ## Reminders
 
-**What it does.** A message on Telegram at the time you ask for, with two buttons: **+10 min** and **+1 h** (each
+**What it does.** A chat message at the time you ask for, with two buttons: **+10 min** and **+1 h** (each
 sets the same reminder again that much later). An add-on may put a row of its own under them (0.9.0,
 `reminders.addon_buttons`, on): for example a grocery add-on's **Order on Zepto** under "buy milk". Its button does
 nothing until you tap it, and what it starts asks you again before anything that pays or sends.
 
-**Turn it on.** Features → Reminders. It needs Telegram. It's in the ★ Starter set.
+**Turn it on.** Features → Reminders. It needs the phone app or Telegram. It's in the ★ Starter set.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -118,7 +118,7 @@ How it works:
 **Limits and edge cases.**
 - **The computer was asleep or off at the time:** the reminder comes as soon as Kurooto runs again, marked
   "Reminder (late: the computer was asleep): ...". Nothing is dropped. With Reminders with the lid shut on, the
-  Android app shows it on time instead, and Telegram doesn't repeat it.
+  Android app shows it on time instead, and the computer doesn't repeat it.
 - **Paused:** reminders due while Kurooto is paused arrive when it resumes.
 - **Focus time** (`/focus`): reminders are your own, so [Calm](messages-it-sends.md) never holds them, but focus
   does hold messages that aren't urgent until it ends.
@@ -135,7 +135,7 @@ How it works:
 - **Cancel** with the button under `/reminders` or on the Today page. "Already gone" means it fired or was cancelled.
 - The snooze buttons work for the last 200 reminders that fired; older ones say "That reminder is gone".
 
-**What leaves your computer.** The reminder goes through Telegram to your own bot. A location reminder goes to your
+**What leaves your computer.** The reminder goes to your chat like any message. A location reminder goes to your
 phone app through your call line (the place's name and the text); where your places are never leaves the phone. With Reminders with the lid shut
 on, the next day's reminders go to your call line sealed for your phone (it can read only their times).
 
@@ -150,7 +150,7 @@ Reminders was off): ...". To get rid of one, cancel it (`/reminders`) before tur
 **What it does.** One list of everything that's due, gathered from every place Kurooto can see, and a chase that
 doesn't let things slip: a message a day before, a call six hours before, and an "Overdue?" check after.
 
-**Turn it on.** Features → Deadlines. It needs Telegram. It's in the ★ Starter set.
+**Turn it on.** Features → Deadlines. It needs the phone app or Telegram. It's in the ★ Starter set.
 
 ### Where deadlines come from
 
@@ -176,7 +176,7 @@ one.
 midsem, endsem, viva, oral, test or assessment counts as an exam: it can't be "done", it gets no six-hour call and no
 "Overdue?" question, and exam mode starts before it ([below](#exam-mode)).
 
-### From Telegram
+### In chat
 
 | You send | What happens |
 |---|---|
@@ -226,7 +226,7 @@ course you don't have yet becomes a subject ([classes-and-timetable.md](classes-
 | You send | What happens |
 |---|---|
 | a photo with `dates` as its caption (or `/dates`, `deadlines`, `timetable`, "find the dates", "any exams?") | the photo goes to your AI; "Reading the photo for dates…", then the buttons |
-| `/dates` alone, or "find the dates in that photo", "deadlines from this notice" | the newest photo of the last two hours: one you sent on Telegram, or shared from your phone ([phone-app.md](phone-app.md#sharing-files-to-your-notes)), also after the AI filed it under the same name |
+| `/dates` alone, or "find the dates in that photo", "deadlines from this notice" | the newest photo of the last two hours: one you sent in chat, or shared from your phone ([phone-app.md](phone-app.md#sharing-files-to-your-notes)), also after the AI filed it under the same name |
 
 **Which AI can read a photo.** agy, Claude Code and a Gemini key read pictures. Ollama does when its model does
 (gemma3, gemma4, llava; Kurooto asks Ollama). With Ollama and a model that doesn't, it says so and does nothing: pick
@@ -279,7 +279,7 @@ or answer one of its messages:
 | Reply anything else | handled as an ordinary message |
 | **Undo** | puts back what that reply changed: the count before it, or the deadline open again (and its box unticked). Only the latest change; an older **Undo** says it was changed again since |
 
-Replies work on Telegram, in the phone app's chat (**Reply** under the message) and with **Reply** on the phone's
+Replies work in chat (**Reply** under the message) and with **Reply** on the phone's
 notification. **+1** works on all of them too; on the phone it waits on your call line while your computer is off,
 and each tap counts, in order ([phone-app.md](phone-app.md#when-your-computer-is-off)).
 
@@ -344,7 +344,7 @@ Just the call: `deadlines.call` off. Just the overdue question: `deadlines.overd
 other Friday") become dated items on the deadline list, so reminders, exam mode and practice offers follow them.
 It's part of Deadlines.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -388,7 +388,7 @@ zettelkasten layout). Edit it like any note:
 deadlines leave the list and the chase, and the mail and Classroom digests only count matching items instead of
 making tasks from them.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -556,7 +556,7 @@ learn the window from, it can learn it from your usual quiet hours instead, with
 9 Nov: about 14 h of work, about 9 h free. Start some of it the week before." It also says what to start in the
 coming week.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -604,7 +604,7 @@ on again; reset `startby.exam_by_subject` to forget exam sizes.
 
 ## Messages these features send by themselves
 
-Each of these has **Why?** and **Less of this** buttons on Telegram ([messages-it-sends.md](messages-it-sends.md)).
+Each of these has **Why?** and **Less of this** buttons in chat ([messages-it-sends.md](messages-it-sends.md)).
 "Stop" changes the setting shown.
 
 | Message | Why it came | Less of this → Stop does |

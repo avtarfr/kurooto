@@ -189,7 +189,7 @@ def close_said(app: App, what: str, how: str = "done") -> str:
         return "More than one open thread matches: " + "; ".join(r["text"] for _, r in scored[:3]) + ". Which one?"
     r = scored[0][1]
     close(app, r, "dropped" if how == "dropped" else "done")
-    return f'Closed: "{r["text"]}". /threads on Telegram has Undo.'
+    return f'Closed: "{r["text"]}". /threads has Undo.'
 
 
 def _sentences(text: str) -> list[str]:

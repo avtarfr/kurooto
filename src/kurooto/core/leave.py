@@ -246,14 +246,16 @@ def _pair_steps(app, r: dict | None, say: Say) -> None:
     if r and r.get("ok"):
         say(f"  Pairing link (one phone, 15 minutes): {r['link']}")
         _qr(r["link"], say)
-        say("  For another phone: /phone on Telegram, or the dashboard's Phone tab → Pair a phone.")
+        also = "/phone on Telegram, or " if app.is_on("telegram") else ""
+        say(f"  For another phone: {also}the dashboard's Phone tab → Pair a phone.")
     elif r is None and not app.is_on("calls"):
         say("  Phone calls is off: turn it on (dashboard → Features), then Phone tab → Pair a phone.")
     elif r is None:
         say("  Kurooto isn't running: `kurooto start`, then the dashboard's Phone tab → Pair a phone (or /phone).")
     else:
         why = r.get("error") or "it isn't linked to your call line yet"
-        say(f"  Kurooto couldn't make a link ({why}); in a few minutes: /phone on Telegram, or the Phone tab.")
+        also = "/phone on Telegram, or " if app.is_on("telegram") else ""
+        say(f"  Kurooto couldn't make a link ({why}); in a few minutes: {also}the Phone tab.")
 
 
 def _qr(link: str, say: Say) -> None:
