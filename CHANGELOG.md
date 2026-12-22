@@ -35,10 +35,12 @@
 - **Every setting has a plain name** and a control that fits it (switch, list, number with its unit, time, folder).
   **Changed by you** lists what differs from the defaults, each with Reset.
 - **Every tooltip lists the values a setting takes,** with its real limits, and says the **format** wherever there is one:
-  times, dates, schedules, folders, lists, JSON, numbers with their unit.
+  times, dates, schedules, folders, lists, JSON, numbers with their unit. The phone app's setting help shows it too.
 - **The lists run A to Z,** or by topic: the box at the top of each page, or `look.sort`.
 - **Plugins have their own page** (Alt+L): what's installed, the official list, add by link, updates and removal.
 - **Features are sorted by what they're for,** and each says where its data goes.
+- **Fix: long-press a setting in the phone app** opens its help. It never did.
+- **Fix: switches in the phone app's settings** move when you tap them, instead of the next time you open the page.
 - The old pages are one switch away for this release (`look.new_pages`).
 
 ## 0.10.8 (2026-12-22)
