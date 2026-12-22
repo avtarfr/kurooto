@@ -1,16 +1,13 @@
 package io.github.avtarfr.kurooto;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** The plain rules behind the phone's senses (0.8.0), kept free of Android so the JVM tests can run them: what a
- *  reading becomes (a bin: sensor, time, fields), the motion state from steps and shaking, the light band, and the
- *  salted hash of a Wi-Fi name. Nothing here reads a sensor; Senses does, and hands numbers to these. */
+ *  reading becomes (a bin: sensor, time, fields), the motion state from steps and shaking, the light band, and what a
+ *  sense lacks. Nothing here reads a sensor; Senses does, and hands numbers to these. */
 final class SensesRules {
-    static final String[] SENSORS = {"screen", "charging", "motion", "steps", "light", "places", "headphones", "dnd", "alarm", "wifi", "usage"};
+    static final String[] SENSORS = {"screen", "charging", "motion", "light", "places", "headphones", "dnd", "alarm"};
     static final long BIN_MS = 5 * 60_000L;
     static final double SHAKE_WALK = 1.2;   // accelerometer standard deviation (m/s2) that, with steps, means walking
     static final double SHAKE_VEHICLE = 0.25; // a steady low shake with no steps: in a vehicle
@@ -48,18 +45,21 @@ final class SensesRules {
         return Math.sqrt(s / mags.length);
     }
 
-    /** A hash of the Wi-Fi name made with this phone's own random salt: it recognises a network, never names it. */
-    static String wifiId(String salt, String ssid) {
-        if (ssid == null || ssid.isEmpty() || ssid.equals("<unknown ssid>")) return "";
-        try {
-            MessageDigest d = MessageDigest.getInstance("SHA-256");
-            byte[] h = d.digest((salt + "\u001f" + ssid).getBytes(StandardCharsets.UTF_8));
-            StringBuilder b = new StringBuilder();
-            for (int i = 0; i < 6; i++) b.append(String.format(Locale.ROOT, "%02x", h[i]));
-            return b.toString();
-        } catch (Exception e) {
-            return "";
-        }
+    /** Why the places sense can't hear of a crossing, or "" when it can: location not allowed all the time, location
+     *  reminders off on this phone, location off, no place saved, or a saved place whose alert isn't set. */
+    static String placesNeed(boolean remindersOn, boolean permitted, boolean locationOn, int places, int alerts) {
+        return !permitted ? "location" : !remindersOn ? "places_off" : !locationOn ? "location_off"
+                : places == 0 ? "no_place" : alerts < places ? "no_alert" : "";
+    }
+
+    /** The bin beside the readings, {"s": "status", "t": ms, sense: word}: which senses can't read and why, and "ok" for
+     *  places when it can (no crossing isn't silence). "" when there's nothing to say. A computer older than 0.10.7
+     *  ignores it. */
+    static String status(long ms, List<String[]> words) {
+        if (words.isEmpty()) return "";
+        StringBuilder b = new StringBuilder("{\"s\":\"status\",\"t\":").append(bin(ms));
+        for (String[] w : words) b.append(",\"").append(w[0]).append("\":\"").append(w[1]).append('"');
+        return b.append('}').toString();
     }
 
     /** One reading as the bin the computer takes: {"s": sensor, "t": ms, ...fields}, as JSON text. Fields are numbers or
@@ -77,11 +77,14 @@ final class SensesRules {
     }
 
     /** Readings kept until they're sent: the oldest are dropped past `max`, and a bin already there for the same sensor and
-     *  time is replaced (a later reading of the same five minutes wins). */
+     *  time is replaced (a later reading of the same five minutes wins). A place's arrivals and leavings are events, not
+     *  readings: all of them are kept (leaving one and reaching the next can fall in the same five minutes). */
     static List<String> keep(List<String> held, String bin, int max) {
+        if (bin.isEmpty()) return held;
         List<String> out = new ArrayList<>();
         String key = bin.replaceAll("^(\\{\"s\":\"[a-z]+\",\"t\":\\d+).*$", "$1");
-        for (String x : held) if (!(x.startsWith(key + ",") || x.equals(key + "}"))) out.add(x);
+        boolean event = bin.startsWith("{\"s\":\"places\"");
+        for (String x : held) if (event || !(x.startsWith(key + ",") || x.equals(key + "}"))) out.add(x);
         out.add(bin);
         while (out.size() > max) out.remove(0);
         return out;

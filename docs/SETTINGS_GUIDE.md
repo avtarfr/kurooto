@@ -291,7 +291,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 |---|---|---|
 | `chat.compact` | `true` | A long chat keeps its beginning: turns that no longer fit its requests are kept as a summary of it. ([guide](wiki/user/settings-guide.md#chatcompact)) |
 | `chat.context_line` | `true` | Each message carries one line for your AI on how it came: typed where, a call, stepped away from the desk. ([guide](wiki/user/settings-guide.md#chatcontextline)) |
-| `chat.context_places` | `false` | Add your phone's last saved place and the Wi-Fi's name you gave it to that line. ([guide](wiki/user/settings-guide.md#chatcontextplaces)) |
+| `chat.context_places` | `false` | Add your phone's last saved place to that line. ([guide](wiki/user/settings-guide.md#chatcontextplaces)) |
 | `chat.deep` | `true` | /deep <question>: a research report from agy or Claude Code that searches the web and cites its sources. ([guide](wiki/user/settings-guide.md#chatdeep)) |
 | `chat.deep_cards` | `true` | Offer Make flashcards under a /deep report's note; they become cards /quiz asks. ([guide](wiki/user/settings-guide.md#chatdeepcards)) |
 | `chat.deep_note` | `true` | Keep each /deep report as a note in your inbox too. ([guide](wiki/user/settings-guide.md#chatdeepnote)) |
@@ -970,6 +970,8 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `mind.senses.intero` | `true` | Its own machine's state every minute: temperatures, memory, battery, disk, AI limits. ([guide](wiki/user/settings-guide.md#mindsensesintero)) |
 | `mind.senses.phone` | `"(computed)"` | Each of your phone's sensors, off until you switch it on (here and in the phone app). ([guide](wiki/user/settings-guide.md#mindsensesphone)) |
 | `mind.senses.places_to_addons` | `true` | A fresh arrival at or leaving of a place you saved on the phone also reaches add-ons that ask for it. ([guide](wiki/user/settings-guide.md#mindsensesplacestoaddons)) |
+| `mind.senses.quiet_line` | `true` | One health line when a sense that was working has given nothing for a day. ([guide](wiki/user/settings-guide.md#mindsensesquietline)) |
+| `mind.senses.state` | `true` | Show beside each sense whether it's working, and its latest reading on this computer. ([guide](wiki/user/settings-guide.md#mindsensesstate)) |
 | `mind.skills.from_demos` | `false` | Also offer skills from what you do over and over (asked once). ([guide](wiki/user/settings-guide.md#mindskillsfromdemos)) |
 | `mind.skills.on` | `true` | Solved tasks become tested, reusable skills; each new one starts out asking first. ([guide](wiki/user/settings-guide.md#mindskillson)) |
 | `mind.sleep.desk_after_min` | `15` | With desk_holds: how many minutes after you leave the desk its sleep starts. ([guide](wiki/user/settings-guide.md#mindsleepdeskaftermin)) |

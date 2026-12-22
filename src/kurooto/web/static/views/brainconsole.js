@@ -162,7 +162,8 @@
         : empty("No part has written anything in the last day.");
       const mem = d.memory || {};
       const limits = (mem.limits || []).length ? kv(mem.limits.map((r) => [r[0], esc(r[1])])) : empty("The gate is off: no limits counted.");
-      const senses = `<ul class="bc-senses">${((d.senses || {}).rows || []).map((r) => `<li class="${r.on ? "" : "bc-offline"}"><span>${esc(r.name)}</span><b>${r.on ? num(r.today) : "off"}</b></li>`).join("")}</ul><p class="bc-note">Readings kept today, counted. What they were stays on your computer.</p>`;
+      const sense = (r) => `<li class="${r.on ? "" : "bc-offline"}"><span>${esc(r.name)}${r.says ? `<small class="${r.state === "working" ? "" : "bc-quiet"}">${esc(r.says)}${r.value ? " · " + esc(r.value) : ""}</small>` : ""}</span><b>${r.on ? num(r.today) : "off"}</b></li>`;
+      const senses = `<ul class="bc-senses">${((d.senses || {}).rows || []).map(sense).join("")}</ul><p class="bc-note">Each sense, and how many readings it kept today. The latest reading is shown only on this computer.</p>`;
       // 0.8.14: what each part changed outwardly in 30 days, and the reply time; information only (/mind measures)
       const ms = d.measurements || null, au = ms && ms.audit, lat = ms && ms.latency;
       const changed = au ? au.parts.filter((p) => p.on || p.changed).sort((a, b) => b.changed - a.changed) : [];

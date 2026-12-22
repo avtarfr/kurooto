@@ -28,13 +28,13 @@ def test_the_page_lists_eight_islands_in_the_order_the_model_expects(app):
 
 def test_switches_and_numbers_follow_the_settings(app):
     app.settings.set("modules.enabled", ["mind"])
-    app.settings.set("mind.senses.phone.steps", True)
+    app.settings.set("mind.senses.phone.motion", True)
     app.settings.set("mind.finetune.on", False)
     d = brainview.view(app)
     comps = {c[0]: c for i in d["islands"] for c in i["comps"]}
     assert d["on"] and comps["workspace"][2] == 1 and comps["workspace"][3] == "on"
     assert comps["forecast"][3] == "shadow" and comps["finetune"][2] == 0
-    assert comps["phone"][2] == 1 and comps["phone"][4] == [["Sensors enabled", "1 of 11"]]
+    assert comps["phone"][2] == 1 and comps["phone"][4] == [["Sensors enabled", "1 of 8"]]
     assert comps["log"][2] == 1 and comps["stops"][2] == 1  # always there with Brain
     assert d["parts_on"] == sum(c[2] for c in comps.values())
 

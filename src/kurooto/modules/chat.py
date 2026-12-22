@@ -9,8 +9,8 @@ brings the quoted message along (Incoming.quote), and a file sent in a session i
 
 How it came (0.9.0, chat.context_line): every turn ends with one "[How it came]" line in coarse words, as spoken ones
 did since 0.8.17: typed on Telegram, in the phone app or on this computer; on a phone call now; and, from Face
-presence, that they stepped away from the desk and since when. Never a place: Brain's phone places and Wi-Fi labels go
-in only with chat.context_places (off). Spoken turns keep their line, plus (face.greet.tell_ai) the greeting Kurooto
+presence, that they stepped away from the desk and since when. Never a place: Brain's phone places go in only with
+chat.context_places (off). Spoken turns keep their line, plus (face.greet.tell_ai) the greeting Kurooto
 had just said when they answer it. With Brain's "Why this?" on (mind.why.to_ai), a turn that asks why also gets the
 plain reasons for its last few messages that came by themselves (mind/records.py), never a sense, a mood or a tone."""
 
@@ -32,7 +32,7 @@ register_defaults(
     "chat",
     {
         "context_line": True,  # (0.9.0) each turn tells your AI how it came, in plain words (typed where, a call, away)
-        # (0.9.0) and your phone's last saved place and Wi-Fi name (Brain's phone senses), off until you say so
+        # (0.9.0) and your phone's last saved place (Brain's phone senses), off until you say so
         "context_places": False,
         # (0.10.0) pick the AI per chat (the dashboard's chat header, op session.brain) and per message with @claude ...
         "pick_brain": True,
@@ -533,7 +533,7 @@ class Chat(Module):
     def _how_line(self, msg: Incoming) -> str:
         """(0.9.0, chat.context_line) How a typed turn came, in coarse words: where it was typed, a call going on,
         Face presence's "stepped away from the desk" with its time, and (chat.context_places) the phone's last saved
-        place and Wi-Fi name. "" when there's nothing to say (a check-up run, the setup page)."""
+        place. "" when there's nothing to say (a check-up run, the setup page)."""
         where = {
             "telegram": "They typed this on Telegram.",
             "app": "They typed this in the phone app.",
@@ -563,8 +563,8 @@ class Chat(Module):
 
     def _places(self) -> list[str]:
         """(chat.context_places, off) Brain's phone senses (mind/senses/phone.py): the last saved place the phone
-        reported in the last day, whether it left one, and the Wi-Fi's name you gave it. Labels only, never a
-        position; nothing when Brain or those senses are off."""
+        reported in the last day, and whether it left it. Labels only, never a position; nothing when Brain or that
+        sense is off."""
         import time as _t
 
         from kurooto.core import nearby
@@ -578,12 +578,8 @@ class Chat(Module):
             p = store.events(self.app, "phone:places", since) if phone.enabled(self.app, "places") else []
             if p and p[-1].get("target"):
                 at = dt.datetime.fromtimestamp(float(p[-1]["t"]))
-                did = "left" if out_at is not None else "was last at or near"
+                did = "left" if p[-1]["kind"] == "leave" or out_at is not None else "was last at or near"
                 out.append(f'Their phone {did} the place they saved as "{p[-1]["target"]}" ({at:%H:%M}).')
-            w = store.events(self.app, "phone:wifi", since) if phone.enabled(self.app, "wifi") else []
-            name = phone.wifi_label(self.app, str(w[-1].get("target") or "")) if w else ""
-            if name:
-                out.append(f'Their phone is on the Wi-Fi they call "{name}".')
         except Exception:
             return []
         return out

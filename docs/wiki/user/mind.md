@@ -440,19 +440,33 @@ never a URL. Raw events last 7 days; then only totals ("2 h on glacier-flow"). I
 but my data shows otherwise" is removed before it can be sent, always.
 
 **Your phone's sensors** (each off until you switch it on, in the app's Settings → Senses *and* here with `mind.senses.phone.<sensor>`): screen on and unlocks,
-charging, whether you're still, walking or in a vehicle (worked out on the phone), steps, room light (dark, dim, bright), arriving at and leaving your saved
-places, headphones, Do Not Disturb, your next alarm, which Wi-Fi (a code the phone makes itself; you say once what it is: `/senses wifi label <code> home`)
-and total screen time a day (never per app). The microphone is not a sense. The phone takes a reading every 15 minutes (Android batches it, so it's
+charging, whether you're still, walking or in a vehicle (worked out on the phone), room light (dark, dim, bright), arriving at and leaving your saved
+places, headphones, Do Not Disturb and your next alarm. The microphone is not a sense. (Steps, total screen time and the Wi-Fi code were senses until
+0.10.7: an older phone app may still send them, and they're ignored; what was already kept leaves with the usual 7 days.) The phone takes a reading every 15 minutes (Android batches it, so it's
 cheap), seals it with the phone's key and sends it through your call line, which can't read it; if your computer is off, one sealed batch waits there and
 the rest wait on the phone till your computer has taken it (0.8.13; before, nothing more came for 12 hours).
-They feed timing (quieter) and forecasts, never nagging. Your AI is told your phone's last saved place and Wi-Fi name
+They feed timing (quieter) and forecasts, never nagging. Your AI is told your phone's last saved place
 only with `chat.context_places` on (0.9.0, off). Since 0.9.0 the places sensor can also tell your desk you've
 gone out, each part behind its own switch, all off: Face presence marks you away at once (`face.away.use_places`) and
 may keep the camera closed while you're out (`face.away.places_close_camera`), and Voice may stop listening
 (`voice.listen.phone_away`). Only "the phone left a saved place" and its time are used for that, in memory; the
 place's name stays in the senses' store.
 
-`/senses` shows what each sense saw today. `/senses off <name>` switches one off and deletes what it kept; `/senses forget [name]` clears today's.
+`/senses` and the Senses card (Brain, Now) show each sense that's on and whether it's alive (`mind.senses.state`, on):
+
+- **working**, with the time of its last reading;
+- **quiet since** a day and time: nothing for 24 hours;
+- **never**: on, and nothing yet;
+- **needs** a permission or a setting: the phone says why it can't read (physical activity, location allowed all the time, location turned on, location
+  reminders, a saved place);
+- places only speaks when you cross a place's edge, so it says **working: no crossing since** a date and is never called quiet for that.
+
+Beside it is the plain latest reading ("used 15 min in the last 15", "dark", "still"), only on the dashboard's Senses card: never in `/senses`
+(a reply can reach your phone or a chat your AI reads), the phone's copy or an AI's prompt. A sense that was working and then gave nothing for 24 hours while its device was in use (the phone: its other
+readings still arrive; this computer: Kurooto was awake on your desktop) adds one line to `/health` and the weekly summary, not a message of its own
+(`mind.senses.quiet_line`, on).
+
+`/senses off <name>` switches one off and deletes what it kept; `/senses forget [name]` clears today's.
 
 **Something sudden** (`mind.stimulation.jolt`, on, 0.8.14): the phone picked up, something close to a device an add-on
 reports for, or a loud room is felt at once, as a jolt of arousal that fades in a couple of minutes, and Brain takes a

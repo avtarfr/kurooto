@@ -31,7 +31,7 @@ from urllib.parse import urlsplit
 
 DAEMON_PORT = 8770  # the dashboard's default port (web.port)
 PROGRAMS = ("loginctl", "systemctl", "launchctl", "kurooto")  # never the real ones
-QUIET = ("notify-send", "osascript")  # desktop popups: do nothing, successfully
+QUIET = ("notify-send", "osascript", "xdg-open")  # popups and opening things: do nothing, successfully
 # this computer's power mode (the Night performance add-on): never the real ones; a test's own stand-ins are fine
 POWER = (
     "powerprofilesctl",

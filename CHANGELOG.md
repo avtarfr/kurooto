@@ -17,6 +17,12 @@
 - **One late call, not two.** Evening and night check-ins within 90 minutes come as one call (`checkins.join_late`), and
   a check-in you set inside your night hours calls instead of turning into a message.
 - **Calls that didn't ring** are listed with why in `/calls` and on the Waiting page, with Call now.
+- **Fix: the laptop's senses work again when Kurooto starts with the computer.** It started before the desktop did and
+  never found it, so your activity, the study tracker's window time and opening pages from Kurooto failed until a restart.
+- **Fix: phone unlocks and leaving a place** reach your computer; both were lost before.
+- **Each sense says if it's working** (`/senses`; the latest reading on the dashboard only), with one health line when one
+  stops. Places is never called quiet: it says when you last crossed one.
+- **Removed:** the steps, total screen time and Wi-Fi senses, and the two Android permissions they needed.
 
 ## 0.10.6 (2026-12-15)
 

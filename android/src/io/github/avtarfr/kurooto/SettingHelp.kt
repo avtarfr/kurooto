@@ -45,7 +45,7 @@ import org.json.JSONObject
  *
  * For the Settings pane's long-press: `val help = rememberSettingHelp()`, then `help?.helpFor(key)` and, for the entry it
  * gives, [SettingHelpSheet]. A key is a computer setting ("brain.main", "calls.views") or the app's own, as Prefs keeps it
- * ("vivid", "bedsideAuto", "senses.steps", "places.on"; "app.vivid" works too). A setting with no entry gives null: show
+ * ("vivid", "bedsideAuto", "senses.motion", "places.on"; "app.vivid" works too). A setting with no entry gives null: show
  * nothing rather than a guess. The file is read once, off the main thread ([load]).
  */
 object SettingHelp {

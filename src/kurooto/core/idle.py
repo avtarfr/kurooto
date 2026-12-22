@@ -23,10 +23,10 @@ import re
 import shutil
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
-from kurooto.core import proc
+from kurooto.core import proc, session_env
 from kurooto.core.state import jload, jsave
 
 LOCKERS = {
@@ -49,10 +49,13 @@ RETRY_S = 600  # a desktop API that didn't answer is asked again after this long
 
 
 def _run(args: list[str], timeout: float = 3) -> str:
+    session = args[0] in ("hyprctl", "xprintidle")
     try:
-        r = proc.run(args, timeout=timeout)
+        r = proc.run(args, timeout=timeout, env=session_env.env() if session else None)
     except OSError:
         return ""
+    if session and not r.ok:
+        session_env.forget()
     return r.out.strip() if r.ok else ""
 
 
@@ -102,7 +105,7 @@ class IdleProbe:
     ):
         self.state_dir = Path(state_dir) if state_dir else None
         self.platform = platform or sys.platform
-        self.env = os.environ if env is None else env
+        self._env = env  # None: this process's, with the graphical session's when it started without it
         self.run, self.which, self.procs, self.read, self.clock = run, which, procs, read, clock
         self.how = ""  # which way answered last (for health lines and tests)
         self._last: tuple | None = None  # the Wayland fallback: what it saw, and since when
@@ -111,6 +114,12 @@ class IdleProbe:
         self._ss_unit = 0.001  # KDE answers in milliseconds; learned from readings if it's seconds
         self._session: str | None = None
         self._quiet: dict[str, float] = {}  # bus calls that got no answer, and when
+
+    @property
+    def env(self) -> Mapping:
+        if self._env is not None:
+            return self._env
+        return session_env.effective() if self.platform.startswith("linux") else os.environ
 
     # ------------------------------------------------------------------------------------------ idle
     def idle_seconds(self, title: str | None = None) -> float | None:

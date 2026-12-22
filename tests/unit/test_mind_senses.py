@@ -157,16 +157,16 @@ def test_retention(app):
 
 
 def test_senses_off_per_sensor(app):
-    app.settings.set("mind.senses.phone.steps", True)
+    app.settings.set("mind.senses.phone.charging", True)
     now_ms = int(time.time() * 1000)
-    bins = [{"s": "steps", "t": now_ms, "total": 4000}, {"s": "light", "t": now_ms, "band": "dim"}]
+    bins = [{"s": "charging", "t": now_ms, "on": 1}, {"s": "light", "t": now_ms, "band": "dim"}]
     code, out = phone.ingest(app, {"bins": bins})
     assert code == 200 and out["kept"] == 1  # light is off: not kept
-    assert [e["n"] for e in store.events(app, "phone:steps")] == [4000.0] and store.events(app, "phone:light") == []
-    app.settings.set("mind.senses.phone.steps", False)
+    assert [e["n"] for e in store.events(app, "phone:charging")] == [1.0] and store.events(app, "phone:light") == []
+    app.settings.set("mind.senses.phone.charging", False)
     assert phone.ingest(app, {"bins": bins})[1]["kept"] == 0
     store.add(app, "activity", "window", "kitty")
-    assert store.forget(app, "phone:steps") == 1 and store.events(app, "phone:steps") == []
+    assert store.forget(app, "phone:charging") == 1 and store.events(app, "phone:charging") == []
     assert len(store.events(app, "activity")) == 1  # one sensor's forgetting leaves the others
 
 
@@ -178,32 +178,28 @@ def test_phone_accepts_only_what_a_sensor_may_say(app):
         {"s": "microphone", "t": now_ms, "level": 30},  # not a sense
         {"s": "motion", "t": now_ms, "state": "flying", "min": 5},
         {"s": "light", "t": now_ms, "band": "<script>"},
-        {"s": "steps", "t": now_ms, "total": "lots"},
-        {"s": "steps", "t": now_ms, "total": True},
-        {"s": "wifi", "t": now_ms, "id": "My Home Network"},  # a name, not a code
+        {"s": "charging", "t": now_ms, "on": "lots"},
+        {"s": "charging", "t": now_ms, "on": True},
         {"s": "places", "t": now_ms, "event": "arrive", "label": "x" * 80},
-        {"s": "steps", "t": 1, "total": 5},  # years old
-        {"s": "steps", "t": now_ms + 10 * 86400 * 1000, "total": 5},  # from the future
+        {"s": "charging", "t": 1, "on": 1},  # years old
+        {"s": "charging", "t": now_ms + 10 * 86400 * 1000, "on": 1},  # from the future
         "not a dict",
     ]
     assert phone.ingest(app, {"bins": bad})[1]["kept"] == 0
     good = [
         {"s": "motion", "t": now_ms, "state": "walking", "min": 15},
-        {"s": "wifi", "t": now_ms, "id": "a1b2c3d4e5f6"},
         {"s": "places", "t": now_ms, "event": "arrive", "label": "the lab"},
-        {"s": "usage", "t": now_ms, "min": 190, "package": "com.example.app"},  # an extra field is ignored
+        {"s": "screen", "t": now_ms, "on_min": 15, "package": "com.example.app"},  # an extra field is ignored
     ]
-    assert phone.ingest(app, {"bins": good})[1]["kept"] == 4
+    assert phone.ingest(app, {"bins": good})[1]["kept"] == 3
     assert b"com.example" not in store.path(app).read_bytes()  # never per app
     assert phone.ingest(app, {"nope": 1})[0] == 400
-    assert phone.label_wifi(app, "a1b2c3d4e5f6", "home") and phone.wifi_label(app, "a1b2c3d4e5f6") == "home"
-    assert not phone.label_wifi(app, "My Home", "x")
 
 
 def test_phone_senses_all_off_by_default(app):
     assert not any(app.settings.get(f"mind.senses.phone.{s}") for s in phone.SENSORS)
     assert not app.settings.get("mind.senses.activity") and app.settings.get("mind.senses.intero")
-    assert phone.ingest(app, {"bins": [{"s": "steps", "t": int(time.time() * 1000), "total": 1}]})[1]["kept"] == 0
+    assert phone.ingest(app, {"bins": [{"s": "charging", "t": int(time.time() * 1000), "on": 1}]})[1]["kept"] == 0
 
 
 def test_phone_aggregates_arrive_through_the_sealed_chat(app):

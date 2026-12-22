@@ -45,6 +45,11 @@ final class PlaceRules {
         return entering && !wasInside && (lastFired <= 0 || now - lastFired >= QUIET_MS);
     }
 
+    /** You left: it had you inside. (Android also says "exiting" for a place it never had you in.) */
+    static boolean left(boolean entering, boolean wasInside) {
+        return !entering && wasInside;
+    }
+
     /** A fix good enough to save a place with: accurate to 50 m, or the best one after waiting. */
     static boolean goodFix(float accuracyM, boolean waitedLongEnough) {
         return accuracyM > 0 && (accuracyM <= 50 || (waitedLongEnough && accuracyM <= 500));

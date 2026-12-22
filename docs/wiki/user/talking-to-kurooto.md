@@ -145,8 +145,8 @@ noticing when you leave, that you stepped away from the desk and when. So "what 
 knowing you're out. Said aloud at the desk, the line says so and what Voice ID and Face presence recognised (0.8.17);
 answering the desk greeting, it also says what Kurooto had just said (`face.greet.tell_ai`, on), so "yes" carries on
 from it. With Brain on, a message that asks why gets the plain reasons for Kurooto's own last few messages
-(`mind.why.to_ai`, on): "why did you greet me?" gets the real reason, not a guess. Your phone's last saved place and
-Wi-Fi name (Brain's phone senses) go along only if you turn on `chat.context_places` (off). The dashboard's open page
+(`mind.why.to_ai`, on): "why did you greet me?" gets the real reason, not a guess. Your phone's last saved place
+(Brain's phone senses) goes along only if you turn on `chat.context_places` (off). The dashboard's open page
 or pinned note aren't sent yet.
 
 **Memory of the conversation.** Chat remembers your last few exchanges (up to 6, each cut to 1,200 characters) as long

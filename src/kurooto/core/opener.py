@@ -19,6 +19,7 @@ import threading
 import urllib.parse
 from pathlib import Path
 
+from kurooto.core import session_env
 from kurooto.core.config import register_defaults
 from kurooto.core.proc import which
 
@@ -48,8 +49,10 @@ def argv_for(template: str, path, folder="") -> list[str]:
 
 
 def spawn(argv: list[str]) -> None:
-    """Start a program on its own (it outlives Kurooto; no console window on Windows)."""
+    """Start a program on its own (it outlives Kurooto; no console window on Windows), on your desktop's session."""
     kw: dict = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if env := session_env.env():  # Kurooto started at boot, before you logged in
+        kw["env"] = env
     if sys.platform == "win32":
         kw["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
         kw["close_fds"] = True
@@ -120,6 +123,12 @@ def open_url(url, wait: float = 2.0) -> tuple[bool, str]:
     if sys.platform == "win32":
         try:
             os.startfile(u)  # noqa: S606 (an http(s) address: the default browser)
+            return True, ""
+        except OSError as e:
+            return False, str(e)
+    if session_env.env() is not None and which("xdg-open"):  # webbrowser can't be handed the session
+        try:
+            spawn(["xdg-open", u])
             return True, ""
         except OSError as e:
             return False, str(e)

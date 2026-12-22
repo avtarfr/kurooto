@@ -191,7 +191,8 @@ def test_nothing_named_for_money_or_health_and_senses_are_counts(app, brain):
     assert PRIVATE_LINE not in text  # a private spotlight item, the story's sentences
     assert out["thinking"]["rows"][0]["text"] == "Essay draft" and out["thinking"]["rows"][1]["text"] == ""
     for r in out["senses"]["rows"]:
-        assert set(r) == {"id", "name", "on", "today"} and isinstance(r["today"], int)
+        assert {"id", "name", "on", "today"} <= set(r) <= {"id", "name", "on", "today", "state", "says", "value"}
+        assert isinstance(r["today"], int)
     assert out["memory"]["story"] == [{"week": "2026-W43", "lines": 1, "struck": 0, "quoted": 0}]
     assert out["memory"]["journal"][0] == {"day": dt.date.today().isoformat(), "lines": 3, "rejected": 1, "facts": 4}
     assert out["memory"]["forgot"]["times"] == 2 and out["memory"]["forgot"]["events"][0]["n"] == 4

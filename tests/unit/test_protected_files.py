@@ -25,7 +25,7 @@ FREE = {
         "lock loops meetings memorypage nearby nightread notedupes notesfit notify notinterested opener "
         "palette pathfix paths pdfread persona plans policy power prereqs presence profile projectspace "
         "promptlib quota readbudget repair repoproject rerank reserve retention rhythm rightnow runall "
-        "scheduler segment selfdoc setupsteps shortcuts sorting sources space state studyedit studyflow "
+        "scheduler segment session_env selfdoc setupsteps shortcuts sorting sources space state studyedit studyflow "
         "studypack syncall syscolors themes threads tuning turnon upgrade vitals waiting walkthrough "
         "websearch zones"
     ).split(),

@@ -75,6 +75,15 @@ def nowhere_real(tmp_path_factory):
 
 
 @pytest.fixture(autouse=True)
+def no_real_session(monkeypatch):
+    """(0.10.7) core/session_env.py never hands a test the developer's desktop session. Its own tests call find(), or
+    put session() back."""
+    from kurooto.core import session_env
+
+    monkeypatch.setattr(session_env, "session", lambda: {})
+
+
+@pytest.fixture(autouse=True)
 def no_real_zotero(monkeypatch):
     """Research's Zotero (modules/zotero.py) never reaches a developer's running Zotero app or zotero.org: a port
     nothing listens on, and a host that doesn't exist. Tests that need one point these at a fake."""

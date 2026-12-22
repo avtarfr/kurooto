@@ -20,6 +20,11 @@ from kurooto.core import events, proc
 from kurooto.core.config import register_defaults
 from kurooto.modules.base import Command, Incoming, Module
 
+try:  # (Kurooto 0.10.7) the desktop's variables when Kurooto started at boot, before you logged in
+    from kurooto.core import session_env
+except ImportError:  # an older Kurooto: this process's own, as before
+    session_env = None
+
 register_defaults(
     "desktop_helpers",
     {
@@ -50,7 +55,7 @@ class DesktopHelpers(Module):
         """How to wake the screen in this session, or None."""
         if sys.platform != "linux":
             return None
-        env = os.environ
+        env = session_env.effective() if session_env else os.environ
         if env.get("HYPRLAND_INSTANCE_SIGNATURE") and proc.which("hyprctl"):
             return ["hyprctl", "dispatch", "dpms", "on"]
         if env.get("SWAYSOCK") and proc.which("swaymsg"):
@@ -116,7 +121,12 @@ class DesktopHelpers(Module):
 
     def wake(self) -> bool:
         cmd = self.screen_cmd()
-        return bool(cmd) and proc.run(cmd, timeout=10).ok
+        if not cmd:
+            return False
+        ok = proc.run(cmd, timeout=10, env=session_env.env() if session_env else None).ok
+        if not ok and session_env:
+            session_env.forget()
+        return ok
 
     def alarm(self) -> None:
         if self.setting("wake_screen_on_alarm"):

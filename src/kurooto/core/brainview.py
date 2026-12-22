@@ -24,7 +24,7 @@ COLORS = {
     "mirror": "#d98ac9",
 }
 SHADOW = {"forecast", "autonomy", "read"}  # start in shadow mode: they watch and score themselves first
-PHONE = ("screen", "charging", "motion", "steps", "light", "places", "headphones", "dnd", "alarm", "wifi", "usage")
+PHONE = ("screen", "charging", "motion", "light", "places", "headphones", "dnd", "alarm")
 
 # island id, name, what it is, then its parts: (id, name, setting, what it does)
 ISLANDS = [

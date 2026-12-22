@@ -513,11 +513,22 @@ cost = "Nothing leaves. Raw events last 7 days, then only totals."
 
 [s."mind.senses.phone"]
 tip = "Each of your phone's sensors, off until you switch it on (here and in the phone app)."
-values = "A JSON object, sensor → on/off: `screen`, `charging`, `motion`, `steps`, `light`, `places`, `headphones`, `dnd`, `alarm`, `wifi`, `usage`."
+values = "A JSON object, sensor → on/off: `screen`, `charging`, `motion`, `light`, `places`, `headphones`, `dnd`, `alarm`."
 default = "every sensor off"
 when = "Switch on the ones you're happy to share; both here and on the phone must be on."
 cost = "Readings are sealed on the phone and travel through your call line, which can't read them."
 needs = "A paired Android phone with the sensor on in the app."
+
+[s."mind.senses.state"]
+tip = "Show beside each sense whether it's working, and its latest reading on this computer."
+what = "The Senses card, /senses and the phone app's console say for each sense that's on: working, quiet since when, never, or what it needs (a permission, location turned on). The latest reading (screen used, light, motion, the place you reached) is shown only on the dashboard's Senses card: not in /senses or on the phone, and never in an AI's prompt."
+when = "Turn it off to see only what's on and the day's counts."
+
+[s."mind.senses.quiet_line"]
+tip = "One health line when a sense that was working has given nothing for a day."
+what = "In /health, the dashboard's health badge and the weekly summary, never a message of its own. A phone sense counts only while the phone's other readings still arrive; yours at the computer only while Kurooto was awake on your desktop. Places is never counted quiet for not crossing a place's edge: only a missing permission, location off or a place with no alert."
+when = "Turn it off to leave a silent sense to the Senses card."
+needs = "Brain and at least one sense."
 
 [s."mind.senses.places_to_addons"]
 tip = "A fresh arrival at or leaving of a place you saved on the phone also reaches add-ons that ask for it."

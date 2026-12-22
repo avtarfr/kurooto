@@ -963,7 +963,7 @@ moves to or from Memory) with the notes at the dashboard's size in CSS pixels; t
 `assets/settings-help.json` is written by `tools/gen_settings_guide.py` (committed, checked by `--check`, the same entries
 as the dashboard's `static/settings-guide.js`): `{page, groups: [{id, title, intro}], settings: {key: {g, tip, what,
 values, default, when, cost, needs, anchor}}, parents: {key: {g, tip, children, anchor}}}`, about 340 KB. Keys are the
-computer's settings (`brain.main`) and the app's own as `app.<Prefs key>` (`app.vivid`, `app.senses.steps`,
+computer's settings (`brain.main`) and the app's own as `app.<Prefs key>` (`app.vivid`, `app.senses.motion`,
 `app.places.on`); a test checks each of those names a key `Prefs`, `SensesRules` or `Places` keeps. `SettingHelp.kt`:
 `SettingHelp.load(context)` reads and parses it once on `Dispatchers.IO` (`parse(json)` is plain), `rememberSettingHelp()`
 gives the `Guide` to a composable once it's loaded (null before, or with no asset), `guide.helpFor(key)` finds an entry

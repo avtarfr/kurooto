@@ -234,19 +234,32 @@ final class Places {
         } catch (Exception ignored) { }
     }
 
+    /** For the places sense (a day without a crossing is normal; these aren't): why no crossing could be heard, or ""
+     *  when permission, location and every saved place's alert are fine. */
+    static String lack(Context c) {
+        JSONArray ps = places(c);
+        int set = 0;
+        for (int i = 0; i < ps.length(); i++) if (intent(c, ps.optJSONObject(i), false) != null) set++;
+        LocationManager lm = lm(c);
+        boolean location = lm != null && (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                || lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER));
+        return SensesRules.placesNeed(on(c), permitted(c) && background(c), location, ps.length(), set);
+    }
+
     // ---------- arriving ----------
     /** Android says you came near a place (or left it). Says its reminders when you arrived from outside. */
     static synchronized void entered(Context c, String id, boolean entering) {
         if (!on(c)) return;
         JSONArray ps = places(c), out = new JSONArray();
         JSONObject hit = null;
-        boolean fire = false;
+        boolean fire = false, left = false;
         long now = System.currentTimeMillis();
         try {
             for (int i = 0; i < ps.length(); i++) {
                 JSONObject p = ps.optJSONObject(i);
                 if (id.equals(p.optString("id"))) {
                     fire = PlaceRules.fire(entering, p.optBoolean("inside"), now, p.optLong("last"));
+                    left = PlaceRules.left(entering, p.optBoolean("inside"));
                     p.put("inside", entering);
                     if (fire) p.put("last", now);
                     hit = p;
@@ -255,7 +268,7 @@ final class Places {
             }
         } catch (Exception ignored) { }
         put(c, "places", out);
-        if (hit != null && fire) Senses.place(c, hit.optString("name"), entering);
+        if (hit != null && (fire || left)) Senses.place(c, hit.optString("name"), entering); // the sense hears leavings too
         if (!fire || hit == null) return;
         JSONArray rs = remindersFor(c, hit.optString("name"));
         if (rs.length() == 0) return;

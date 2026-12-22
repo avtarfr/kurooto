@@ -67,6 +67,7 @@ from kurooto.mind.lab import runner as lab_runner
 from kurooto.mind.plans import tree as plans_tree
 from kurooto.mind.senses import activity as senses_activity
 from kurooto.mind.senses import intero as senses_intero
+from kurooto.mind.senses import liveness as senses_liveness
 from kurooto.mind.senses import phone as senses_phone
 from kurooto.mind.senses import store as senses_store
 from kurooto.mind.skills import demos as skill_demos
@@ -401,6 +402,25 @@ class Mind(Module):
             return False, "its scorekeeper isn't running (it's started again by itself; /mind says more)"
         return True, ""
 
+    def health_check(self):
+        """(0.10.7, mind.senses.quiet_line) One line for the senses that stopped; never a message of its own."""
+        from kurooto.core.health import Check
+
+        if not self.app.settings.get("mind.senses.quiet_line"):
+            return None
+
+        def probe(net: bool):
+            line = senses_liveness.quiet_line(self.app)
+            return (False, line) if line else (True, "")
+
+        return Check(
+            "mind",
+            "Senses",
+            probe=probe,
+            kind="quiet",
+            help="/senses shows each one; for the phone's, open the app's Settings, Senses, and check its permissions",
+        )
+
     def dreaming_lines(self) -> list[str]:
         """The morning message's line: where the log is, so a rewritten log can be caught against what you saw."""
         c = mind.connect(self.app)
@@ -525,7 +545,7 @@ class Mind(Module):
                 "senses",
                 "what Kurooto senses: its machine, your activity (if on), your phone's sensors (each opt-in)",
                 self.senses_cmd,
-                usage="/senses [on|off <sensor>|forget [sensor]|wifi label <id> <name>|body]",
+                usage="/senses [on|off <sensor>|forget [sensor]|body]",
             ),
             Command(
                 "learned",
@@ -707,31 +727,25 @@ class Mind(Module):
                 return "Senses: " + ", ".join(n.removeprefix("phone.") for n in names)
             self.app.settings.set(f"mind.senses.{key}", w[0] == "on")
             if w[0] == "off":
-                senses_store.forget(
-                    self.app,
-                    None if key in ("intero",) else ("activity" if key == "activity" else "phone:" + key[6:]),
-                    today_only=False,
-                )
+                sensor = key if key in ("intero", "activity") else "phone:" + key[6:]
+                senses_store.forget(self.app, sensor, today_only=False)
             return f"{key.removeprefix('phone.')}: {w[0]}" + (" (what it kept of it is gone)" if w[0] == "off" else "")
         if w and w[0] == "forget":
             sensor = None if len(w) < 2 else ("activity" if w[1] == "activity" else f"phone:{w[1]}")
             return f"Forgot {senses_store.forget(self.app, sensor)} reading(s) from today."
-        if len(w) >= 4 and w[:2] == ["wifi", "label"]:
-            return (
-                "Labelled."
-                if senses_phone.label_wifi(self.app, w[2], " ".join(w[3:]))
-                else "That network code or name isn't valid."
-            )
+        alive = senses_liveness.states(self.app) if self.app.settings.get("mind.senses.state") else {}
+
+        def line(sid: str, on: bool, off: str = "off", more: str = "") -> str:
+            row = alive.get(sid)  # (never its latest reading: a reply can reach the phone or a chat the AI reads)
+            return ("on" + (": " + senses_liveness.words(row) if row else "") + more) if on else off
+
+        today = senses_activity.on(self.app) and senses_activity.today(self.app)
         lines = [
-            f"- its own machine: {'on' if senses_intero.on(self.app) else 'off'} (/senses body)",
-            "- your activity: "
-            + (f"on: {senses_activity.today(self.app)}" if senses_activity.on(self.app) else "off (opt-in)"),
+            "- its own machine: " + line("intero", senses_intero.on(self.app), more=" (/senses body)"),
+            "- your activity: " + line("activity", senses_activity.on(self.app), "off (opt-in)", f" (today: {today})"),
         ]
         for s in senses_phone.SENSORS:
-            lines.append(
-                f"- phone {s}: "
-                + ("on: " + senses_phone.today(self.app, s) if senses_phone.enabled(self.app, s) else "off")
-            )
+            lines.append(f"- phone {s}: " + line(f"phone:{s}", senses_phone.enabled(self.app, s)))
         return (
             "What it senses (each opt-in, nothing leaves this computer):\n"
             + "\n".join(lines)

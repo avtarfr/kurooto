@@ -10,7 +10,7 @@ stream if it's on, the phone's bins if they're on), each reading becomes a chann
     load         max(CPU %, memory %) + 5 per AI request waiting         head     tonic
     pain         how many pain thresholds are broken (below)             head     tonic
     nourishment  battery %, +10 while charging (100 on mains)            gut      tonic
-    motion       still 0, walking 1, vehicle 2, + new steps / 200        hands    phasic
+    motion       still 0, walking 1, vehicle 2                           hands    phasic
     hearing      headphones on (1) or off (0)                            hands    tonic
     quiet        Do Not Disturb on (1) or off (0)                        hands    tonic
     place        home 1 (a saved place or Wi-Fi labelled home), else 0   hands    tonic
@@ -256,7 +256,7 @@ def readings(app: App, t: float, prev: dict | None = None) -> tuple[dict[str, fl
             pass
         x["pain"] = float(pains)
         broken["pain"] = pains > 0
-    _phone(app, t, x, prev)
+    _phone(app, t, x)
     _devices(app, t, x, broken)
     _webcam(app, x)
     return x, broken
@@ -271,7 +271,7 @@ def _ts(iso) -> float:
         return 0.0
 
 
-def _phone(app: App, t: float, x: dict, prev: dict) -> None:
+def _phone(app: App, t: float, x: dict) -> None:
     """The phone's channels, from the bins the phone sends (each sensor opt-in) and the activity stream."""
     try:
         from kurooto.mind.senses import activity, phone, store
@@ -296,13 +296,8 @@ def _phone(app: App, t: float, x: dict, prev: dict) -> None:
     if seen_touch:
         x["touch"] = touch
     m = last("motion", day)
-    if m is not None or phone.enabled(app, "steps"):
-        val = {"still": 0.0, "walking": 1.0, "vehicle": 2.0}.get((m or {}).get("target") or "", 0.0)
-        st = last("steps", day)
-        steps = float((st or {}).get("n") or 0.0)
-        before = float(((prev.get("channels") or {}).get("motion") or {}).get("steps") or steps)
-        x["motion"] = val + min(1.0, max(0.0, steps - before) / 200.0)
-        x["_steps"] = steps
+    if m is not None:
+        x["motion"] = {"still": 0.0, "walking": 1.0, "vehicle": 2.0}.get(m.get("target") or "", 0.0)
     li = last("light", day)
     if li is not None:
         x["warmth"] = {"dark": 0.0, "dim": 0.5, "bright": 1.0}.get(li.get("target") or "", 0.5)
@@ -313,12 +308,8 @@ def _phone(app: App, t: float, x: dict, prev: dict) -> None:
     if q is not None:
         x["quiet"] = 1.0 if q["n"] else 0.0
     p = last("places", day)
-    w = last("wifi", day)
-    if p is not None or w is not None:
-        if w is not None:  # the Wi-Fi it's on says it best, once you've labelled it
-            home = "home" in phone.wifi_label(app, str(w.get("target") or "")).lower()
-        else:  # else the last saved place it reported
-            home = "home" in str((p or {}).get("target") or "").lower()
+    if p is not None:  # the last saved place it reported; leaving home isn't being home
+        home = "home" in str(p.get("target") or "").lower() and p.get("kind") != "leave"
         x["place"] = 1.0 if home else 0.0
 
 
@@ -485,13 +476,10 @@ def tick(app: App, payload: dict | None = None, t: float | None = None) -> dict 
     t = float(t if t is not None else time.time())
     prev = state(app)
     x, broken = readings(app, t, prev)
-    steps = x.pop("_steps", None)
     chans: dict[str, dict] = {}
     for name, val in x.items():
         if name in CHANNELS:
             chans[name] = feel(name, (prev.get("channels") or {}).get(name), float(val), t, bool(broken.get(name)))
-    if steps is not None and "motion" in chans:
-        chans["motion"]["steps"] = steps
     out = {"channels": chans, **summarise(chans), "at": round(t, 1)}
     jsave(app.paths.state / FILE, out)
     return out

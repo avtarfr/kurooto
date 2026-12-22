@@ -40,6 +40,7 @@ import os
 import re
 import sys
 
+from kurooto.core import opener, session_env
 from kurooto.core.clock import now, parse_when
 from kurooto.core.config import register_defaults
 from kurooto.core.inhibit import Inhibitor
@@ -483,14 +484,17 @@ class Alarm(Module):
         port = getattr(self.app, "web_port", None)
         if not port or not self.setting("open_page"):
             return False
-        if sys.platform not in ("win32", "darwin") and not (
-            os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
-        ):
-            return False
+        url = f"http://127.0.0.1:{port}/morning"
+        if sys.platform not in ("win32", "darwin"):
+            env = session_env.effective()
+            if not (env.get("DISPLAY") or env.get("WAYLAND_DISPLAY")):
+                return False
+            if env is not os.environ:  # started at boot, before you logged in: webbrowser can't be handed the session
+                return opener.open_url(url)[0]
         import webbrowser
 
         try:
-            return bool(webbrowser.open(f"http://127.0.0.1:{port}/morning"))
+            return bool(webbrowser.open(url))
         except Exception:
             return False
 

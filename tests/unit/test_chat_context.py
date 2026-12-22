@@ -58,20 +58,20 @@ def test_the_context_line_never_reaches_the_chat_history(env):
 def test_places_go_only_with_their_own_switch(env, monkeypatch):
     from kurooto import mind
     from kurooto.core import nearby
-    from kurooto.mind.senses import phone, store
+    from kurooto.mind.senses import store
 
     app = env.app
     monkeypatch.setattr(mind, "on", lambda a: True)
     app.settings.set("mind.senses.phone.places", True)
-    app.settings.set("mind.senses.phone.wifi", True)
-    store.add(app, "phone:places", "event", "the library", 0.0)
-    store.add(app, "phone:wifi", "id", "a1b2c3d4e5f6", 0.0)
-    phone.label_wifi(app, "a1b2c3d4e5f6", "campus")
-    assert "library" not in ask(app, "where am I?") and "campus" not in ask(app, "where am I?")
+    store.add(app, "phone:places", "arrive", "the library", 0.0)
+    assert "library" not in ask(app, "where am I?")
     app.settings.set("chat.context_places", True)
     p = ask(app, "where am I?")
-    assert 'was last at or near the place they saved as "the library"' in p and 'Wi-Fi they call "campus"' in p
+    assert 'was last at or near the place they saved as "the library"' in p and "Wi-Fi" not in p
     nearby.set_phone_out(app, True)
+    assert 'Their phone left the place they saved as "the library"' in ask(app, "where am I?")
+    nearby.set_phone_out(app, False)  # the row says it too, after a restart
+    store.add(app, "phone:places", "leave", "the library", 0.0)
     assert 'Their phone left the place they saved as "the library"' in ask(app, "where am I?")
 
 

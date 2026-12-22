@@ -11,7 +11,11 @@ public class PlaceReceiver extends BroadcastReceiver {
         if (!Places.ACTION.equals(i.getAction()) || !i.hasExtra(LocationManager.KEY_PROXIMITY_ENTERING)) return;
         String id = i.getStringExtra("place");
         if (id == null || id.isEmpty()) return;
-        try { Places.entered(c.getApplicationContext(), id, i.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false)); }
-        catch (Exception ignored) { }
+        final Context app = c.getApplicationContext();
+        final boolean entering = i.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false);
+        final PendingResult pr = goAsync(); // off the main thread: the sense's reading goes to your computer at once
+        new Thread(() -> {
+            try { Places.entered(app, id, entering); } catch (Exception ignored) { } finally { pr.finish(); }
+        }).start();
     }
 }

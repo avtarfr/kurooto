@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kurooto import mind
+from kurooto.core import session_env
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave
 from kurooto.mind.senses import store
@@ -79,11 +80,18 @@ def browser_category(title: str) -> str:
     return next((c for c, ws in CATEGORIES.items() if any(w in t for w in ws)), "web")
 
 
+SESSION = ("hyprctl", "xdotool")  # these need the graphical session, which Kurooto may have started before
+
+
 def _run(args: list[str]) -> str:
+    env = session_env.env() if args[0] in SESSION else None
     try:
-        return subprocess.run(args, capture_output=True, text=True, timeout=3, check=False).stdout.strip()  # noqa: S603
+        r = subprocess.run(args, capture_output=True, text=True, timeout=3, check=False, env=env)  # noqa: S603
     except (OSError, subprocess.SubprocessError):
         return ""
+    if args[0] in SESSION and r.returncode:
+        session_env.forget()
+    return r.stdout.strip()
 
 
 def active_window() -> tuple[str, str, int | None] | None:
@@ -118,6 +126,7 @@ def active_window() -> tuple[str, str, int | None] | None:
             if w.get("class"):
                 return str(w["class"]).lower(), str(w.get("title") or ""), w.get("pid")
         except ValueError:
+            session_env.forget()  # hyprctl said why it couldn't, in words
             return None
     if shutil.which("xdotool"):
         cls = _run(["xdotool", "getactivewindow", "getwindowclassname"])
@@ -195,6 +204,7 @@ def tick(app: App) -> dict | None:
         store.add(app, "activity", "window", target, t=now)
         st["last"] = target
     store.bump(app, day, "activity", f"min:{target}", 1)
+    store.mark(app, "activity", now, target)
     cwd = (
         terminal_cwd(pid)
         if any(t in cls for t in ("kitty", "alacritty", "terminal", "wezterm", "foot", "konsole", "iterm"))

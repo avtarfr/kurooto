@@ -4,18 +4,19 @@ The phone aggregates in 5-minute bins, seals them with the per-phone key and sen
 outbox; the line can't read them. `ingest` takes what the chat's `take` opened ({"senses": {"bins": [...]}}) and keeps
 only known sensors that are switched on here, only the fields named below, only numbers and short labels.
 
-    screen      unlocks, on_min        sleep onset, presence
+    screen      unlocks, on_min        sleep onset, presence (a row each)
     charging    on (0/1)               "asleep" with the light and stillness
     motion      still / walking / vehicle, minutes     computed on the phone ("walking to class: don't ring")
-    steps       total (the day's)      the energy signal for the read
     light       dark / dim / bright    sleep detection
     places      arrive / leave of a place you saved (its label)
     headphones  on (0/1)               in a call or focused: hold the ring
     dnd         on (0/1)               respect it; learn your quiet hours
     alarm       the next alarm's time  the wake forecast
-    wifi        a hash of the network the phone made itself (you label it once: /senses wifi label <id> <name>)
-    usage       total screen minutes a day (never per app)
 Microphone level is never collected. They feed timing (quieter) and forecasts through the gate; never a nag.
+Steps, total screen time and Wi-Fi were dropped in 0.10.7: an older app's readings of them are ignored.
+
+The app also says when a sense that's on can't read, as {"s": "status", sense: why} (NEEDS), and "ok" for places
+when a crossing would be heard: a day without one is normal (senses/liveness.py).
 """
 
 from __future__ import annotations
@@ -35,17 +36,22 @@ SENSORS = {
     "screen": {"unlocks": "n", "on_min": "n"},
     "charging": {"on": "n"},
     "motion": {"state": ("still", "walking", "vehicle"), "min": "n"},
-    "steps": {"total": "n"},
     "light": {"band": ("dark", "dim", "bright")},
     "places": {"event": ("arrive", "leave"), "label": "s"},
     "headphones": {"on": "n"},
     "dnd": {"on": "n"},
     "alarm": {"at": "n"},
-    "wifi": {"id": "h"},
-    "usage": {"min": "n"},
+}
+# why the phone says a sense it has on can't read (Senses.java status): what it "needs", shown beside it
+NEEDS = {
+    "activity": "a permission: physical activity",
+    "location": "a permission: location allowed all the time",
+    "places_off": "location reminders turned on",
+    "location_off": "location turned on",
+    "no_place": "a saved place",
+    "no_alert": "its place alerts set again: open the app",
 }
 LABEL = re.compile(r"^[\w .'-]{1,30}$")
-HASH = re.compile(r"^[0-9a-f]{8,16}$")
 BINS_MAX = 300
 PLACE_FRESH_S = 1800  # (0.9.0) a place's arrive or leave older than this is history, not news for the desk
 
@@ -55,18 +61,23 @@ register_defaults(
 # (0.9.1) a fresh arrival at or leaving of a place you saved also reaches add-ons that ask for it (place_event): the
 # label stays on this computer; nothing happens until an add-on's own switch uses it
 register_defaults("mind", {"senses": {"places_to_addons": True}})
+# (0.10.7) beside each sense: whether it's working, when it last read and what, on this computer only
+register_defaults("mind", {"senses": {"state": True}})
+# (0.10.7) one line in /health when a sense that worked has given nothing for a day while its device was in use
+register_defaults("mind", {"senses": {"quiet_line": True}})
 
 
 def enabled(app: App, sensor: str) -> bool:
-    return mind.on(app) and bool(app.settings.get(f"mind.senses.phone.{sensor}"))
+    return sensor in SENSORS and mind.on(app) and bool(app.settings.get(f"mind.senses.phone.{sensor}"))
 
 
-def clean(sensor: str, b: dict) -> tuple[str, str, float] | None:
-    """One bin -> (kind, target, number), or None when it isn't something this sensor may say."""
+def clean(sensor: str, b: dict) -> list[tuple[str, str, float]] | None:
+    """One bin -> its rows [(kind, target, number)], or None when it isn't something this sensor may say. A screen bin
+    is two rows (on_min and unlocks); a place's row keeps the direction as its kind and the label as its target."""
     spec = SENSORS.get(sensor)
     if not spec:
         return None
-    kind, target, num = sensor, "", 0.0
+    kind, target, nums, event = sensor, "", [], ""
     for f, rule in spec.items():
         v = b.get(f)
         if v is None:
@@ -74,20 +85,52 @@ def clean(sensor: str, b: dict) -> tuple[str, str, float] | None:
         if rule == "n":
             if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
                 return None
-            num, kind = float(v), f
+            kind = f
+            nums.append((f, float(v)))
         elif rule == "s":
             if not isinstance(v, str) or not LABEL.match(v):
                 return None
             target = v
-        elif rule == "h":
-            if not isinstance(v, str) or not HASH.match(v):
-                return None
-            target = v
         elif v in rule:
             target, kind = str(v), f
+            event = str(v) if f == "event" else ""
         else:
             return None
-    return kind, target, num
+    if sensor == "screen" and nums:
+        return [(f, "", n) for f, n in nums]
+    return [(event or kind, target, nums[-1][1] if nums else 0.0)]
+
+
+def said(sensor: str, b: dict) -> str:
+    """The plain words for one reading, shown beside its sense on this computer only."""
+    if sensor == "screen":
+        unlocks = int(b.get("unlocks") or 0)
+        more = f", {unlocks} unlock{'s' if unlocks != 1 else ''}" if unlocks else ""
+        return f"used {int(b.get('on_min') or 0)} min in the last 15{more}"
+    if sensor == "places":
+        event = {"arrive": "arrived at ", "leave": "left "}.get(str(b.get("event") or ""), "at ")
+        return event + str(b.get("label") or "a saved place")
+    if sensor == "alarm":
+        at = float(b.get("at") or 0)
+        at = at / 1000 if at > 1e11 else at
+        return f"next {time.strftime('%a %H:%M', time.localtime(at))}" if at > 0 else "none set"
+    if sensor == "charging":
+        return "plugged in" if b.get("on") else "on battery"
+    if sensor == "headphones":
+        return "connected" if b.get("on") else "not connected"
+    if sensor == "dnd":
+        return "on" if b.get("on") else "off"
+    return str(b.get("state") or b.get("band") or "")
+
+
+def _status(app: App, b: dict, t: float) -> None:
+    for sensor, why in b.items():
+        if not isinstance(why, str) or not enabled(app, sensor):
+            continue
+        if why == "ok":
+            store.mark(app, f"phone:{sensor}:ok", t)
+        elif why in NEEDS:
+            store.need(app, f"phone:{sensor}", why, t)
 
 
 def ingest(app: App, payload: dict) -> tuple[int, dict]:
@@ -95,27 +138,31 @@ def ingest(app: App, payload: dict) -> tuple[int, dict]:
     if not isinstance(bins, list):
         return 400, {"ok": False, "note": "No readings in that."}
     kept = dropped = 0
+    alive = 0.0  # the newest reading in this batch, of any sense: the phone is in use
     for b in bins[:BINS_MAX]:
-        sensor = str((b or {}).get("s") or "") if isinstance(b, dict) else ""
-        if not enabled(app, sensor):
+        sensor = str(b.get("s") or "") if isinstance(b, dict) else ""
+        t = b.get("t") if isinstance(b, dict) else None
+        if isinstance(t, bool) or not isinstance(t, (int, float)) or abs(t / 1000 - time.time()) > 3 * 86400:
             dropped += 1
             continue
-        c = clean(sensor, b)
-        t = b.get("t")
-        if (
-            c is None
-            or isinstance(t, bool)
-            or not isinstance(t, (int, float))
-            or abs(t / 1000 - time.time()) > 3 * 86400
-        ):
+        alive = max(alive, t / 1000)
+        if sensor == "status":
+            _status(app, b, t / 1000)
+            continue
+        rows = clean(sensor, b) if enabled(app, sensor) else None  # (a dropped sense is ignored, not refused)
+        if rows is None:
             dropped += 1
             continue
-        store.add(app, f"phone:{sensor}", c[0], c[1], c[2], t=t / 1000)
+        for kind, target, num in rows:
+            store.add(app, f"phone:{sensor}", kind, target, num, t=t / 1000)
+        store.mark(app, f"phone:{sensor}", t / 1000, said(sensor, b))
         kept += 1
         if sensor == "places" and b.get("event") in ("arrive", "leave") and time.time() - t / 1000 <= PLACE_FRESH_S:
             _place(app, str(b["event"]), t / 1000)
         if sensor == "places":
-            place_hooks(app, str(b.get("event") or ""), c[1], t / 1000)
+            place_hooks(app, str(b.get("event") or ""), rows[0][1], t / 1000)
+    if alive and any(enabled(app, s) for s in SENSORS):
+        store.mark(app, "phone", alive)
     app.events.emit("senses_phone", kept=kept, dropped=dropped)
     try:  # (0.9.0, notify.respect_phone_dnd) Do Not Disturb ended: what waited for it goes now
         if kept and enabled(app, "dnd") and not dnd_on(app):
@@ -224,37 +271,3 @@ def moving(app: App, now: float | None = None) -> str:
     last = max(rows, key=lambda r: r.get("t", 0))
     kind = str(last.get("target") or last.get("kind") or "")
     return kind if kind in ("walking", "vehicle") else ""
-
-
-def today(app: App, sensor: str) -> str:
-    rows = store.events(app, f"phone:{sensor}", store.day_start())
-    if not rows:
-        return "nothing today"
-    if sensor == "steps":
-        return f"{int(max(r['n'] for r in rows))} steps"
-    if sensor in ("screen", "usage", "motion"):
-        tot: dict[str, float] = {}
-        for r in rows:
-            tot[r["target"] or r["kind"]] = tot.get(r["target"] or r["kind"], 0) + r["n"]
-        return ", ".join(f"{k} {int(v)}" for k, v in tot.items())
-    return f"{len(rows)} reading(s), last {time.strftime('%H:%M', time.localtime(rows[-1]['t']))}"
-
-
-def label_wifi(app: App, wid: str, name: str) -> bool:
-    """You say what a network code is ("home", "campus", "lab") once; it is only a label for the code."""
-    from kurooto.core.state import jload, jsave
-
-    if not HASH.match(wid) or not LABEL.match(name):
-        return False
-    f = app.paths.state / "mind-senses" / "wifi.json"
-    d = jload(f, {}) or {}
-    d[wid] = name
-    f.parent.mkdir(parents=True, exist_ok=True)
-    jsave(f, d)
-    return True
-
-
-def wifi_label(app: App, wid: str) -> str:
-    from kurooto.core.state import jload
-
-    return (jload(app.paths.state / "mind-senses" / "wifi.json", {}) or {}).get(wid, "")

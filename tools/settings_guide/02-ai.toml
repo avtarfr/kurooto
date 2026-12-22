@@ -503,8 +503,8 @@ when = "Change it when Google renames its models or you want a bigger one."
 needs = "`chat.web_search` and the Gemini key."
 
 [s."chat.context_places"]
-tip = "Add your phone's last saved place and the Wi-Fi's name you gave it to that line."
-what = "From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."
+tip = "Add your phone's last saved place to that line."
+what = "From Brain's phone senses (the places you saved in the phone app): \"Their phone left the place they saved as home (14:10)\". Labels only, never a position. Off by default: the place names go to the AI you picked."
 when = "Turn it on if you want answers that know where you are, and are happy for your AI to see those labels."
-cost = "Your place and Wi-Fi labels go to the AI you picked with each message."
-needs = "Brain, and its phone places or Wi-Fi sensor."
+cost = "Your place labels go to the AI you picked with each message."
+needs = "Brain, and its phone places sensor."

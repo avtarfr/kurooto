@@ -957,9 +957,10 @@ def thinking(app: App) -> dict:
     }
 
 
-def senses(app: App) -> dict:
-    """Counts only: for each sense, on or off and how many readings it kept today."""
-    from kurooto.mind.senses import phone
+def senses(app: App, values: bool = True) -> dict:
+    """For each sense, on or off and how many readings it kept today; and (mind.senses.state) whether it's working,
+    when it last read and, on this computer only (`values`), what."""
+    from kurooto.mind.senses import liveness, phone
 
     p = app.paths.state / "mind-senses" / "senses.db"
     start = dt.datetime.combine(dt.date.today(), dt.time()).timestamp()
@@ -969,7 +970,11 @@ def senses(app: App) -> dict:
         try:
             counts = {
                 str(s): int(n)
-                for s, n in db.execute("SELECT sensor, COUNT(*) FROM events WHERE t >= ? GROUP BY sensor", (start,))
+                for s, n in db.execute(
+                    "SELECT sensor, COUNT(CASE WHEN sensor = 'phone:screen' AND kind = 'unlocks' THEN NULL ELSE 1 END) "
+                    "FROM events WHERE t >= ? GROUP BY sensor",  # a screen reading is two rows
+                    (start,),
+                )
             }
         except sqlite3.Error:
             counts = {}
@@ -982,8 +987,13 @@ def senses(app: App) -> dict:
         {"id": f"phone:{s}", "name": f"phone {s}", "on": bool(app.settings.get(f"mind.senses.phone.{s}"))}
         for s in phone.SENSORS
     ]
+    alive = liveness.states(app) if app.settings.get("mind.senses.state") else {}
     for r in rows:
         r["today"] = counts.get(r["id"], 0)
+        if got := alive.get(r["id"]):
+            r["state"], r["says"] = got["state"], liveness.words(got)
+            if values and got["value"]:
+                r["value"] = got["value"]
     return {"rows": rows}
 
 
@@ -1258,7 +1268,7 @@ def snapshot(app: App, phone: bool = False) -> dict:
         "skills": skills(app),
         "plans": plans(app),
         "model": model(app, 50 if phone else 80),
-        "senses": senses(app),
+        "senses": senses(app, values=not phone),  # the latest readings never leave this computer
         "memory": memory(app, act),
         "measurements": _safe_measurements(app),
         "made": int(time.time()),

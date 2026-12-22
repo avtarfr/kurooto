@@ -37,7 +37,7 @@ import shutil
 import subprocess
 import sys
 
-from kurooto.core import studyedit
+from kurooto.core import session_env, studyedit
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.idle import IdleProbe
@@ -92,11 +92,14 @@ HOW = {  # how the tracker tells you're away (core/idle.py), for the health line
 
 
 def _run(args: list[str], timeout: float = 5) -> str:
+    env = session_env.env() if args[0] in ("hyprctl", "swaymsg", "xdotool") else None
     try:
-        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
-        return r.stdout.strip() if r.returncode == 0 else ""
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=env)
     except (OSError, subprocess.TimeoutExpired):
         return ""
+    if r.returncode != 0 and args[0] != "osascript":
+        session_env.forget()
+    return r.stdout.strip() if r.returncode == 0 else ""
 
 
 def active_title() -> str | None:

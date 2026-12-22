@@ -42,14 +42,14 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Google: Classroom, Gmail, Calendar and Drive](#google-classroom-gmail-calendar-and-drive): 54 settings
 - [Research, projects and proposals](#research-projects-and-proposals): 59 settings
 - [Teaching Kurooto and what it remembers](#teaching-kurooto-and-what-it-remembers): 68 settings
-- [Brain](#brain): 160 settings
+- [Brain](#brain): 162 settings
 - [Voice and voice notes](#voice-and-voice-notes): 117 settings
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
 - [Dashboard and terminal](#dashboard-and-terminal): 49 settings
 - [Add-ons](#add-ons): 4 settings
-- [The phone app's own settings](#the-phone-apps-own-settings): 28 settings
+- [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
 
 ## You and how it talks to you
@@ -1066,17 +1066,16 @@ The Gemini model that does web_search's searching.
 
 ### `chat.context_places`
 
-Add your phone's last saved place and the Wi-Fi's name you gave it to that line.
+Add your phone's last saved place to that line.
 
-From Brain's phone senses (the places you saved in the phone app, and Wi-Fi codes you labelled with /senses wifi label):
-"Their phone left the place they saved as home (14:10)". Labels only, never a position. Off by default: the place names
-go to the AI you picked.
+From Brain's phone senses (the places you saved in the phone app): "Their phone left the place they saved as home
+(14:10)". Labels only, never a position. Off by default: the place names go to the AI you picked.
 
 - **Values:** On or off. **Default:** off.
 - **When to change it:** Turn it on if you want answers that know where you are, and are happy for your AI to see those
   labels.
-- **Costs and what leaves this computer:** Your place and Wi-Fi labels go to the AI you picked with each message.
-- **Depends on:** Brain, and its phone places or Wi-Fi sensor.
+- **Costs and what leaves this computer:** Your place labels go to the AI you picked with each message.
+- **Depends on:** Brain, and its phone places sensor.
 
 ## Messages and where they reach you
 
@@ -7128,12 +7127,36 @@ The activity stream: the app in front, hashed window titles, saves and commits (
 
 Each of your phone's sensors, off until you switch it on (here and in the phone app).
 
-- **Values:** A JSON object, sensor → on/off: `screen`, `charging`, `motion`, `steps`, `light`, `places`, `headphones`,
-  `dnd`, `alarm`, `wifi`, `usage`. **Default:** every sensor off.
+- **Values:** A JSON object, sensor → on/off: `screen`, `charging`, `motion`, `light`, `places`, `headphones`, `dnd`,
+  `alarm`. **Default:** every sensor off.
 - **When to change it:** Switch on the ones you're happy to share; both here and on the phone must be on.
 - **Costs and what leaves this computer:** Readings are sealed on the phone and travel through your call line, which
   can't read them.
 - **Depends on:** A paired Android phone with the sensor on in the app.
+
+### `mind.senses.state`
+
+Show beside each sense whether it's working, and its latest reading on this computer.
+
+The Senses card, /senses and the phone app's console say for each sense that's on: working, quiet since when, never, or
+what it needs (a permission, location turned on). The latest reading (screen used, light, motion, the place you reached)
+is shown only on the dashboard's Senses card: not in /senses or on the phone, and never in an AI's prompt.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to see only what's on and the day's counts.
+
+### `mind.senses.quiet_line`
+
+One health line when a sense that was working has given nothing for a day.
+
+In /health, the dashboard's health badge and the weekly summary, never a message of its own. A phone sense counts only
+while the phone's other readings still arrive; yours at the computer only while Kurooto was awake on your desktop.
+Places is never counted quiet for not crossing a place's edge: only a missing permission, location off or a place with
+no alert.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to leave a silent sense to the Senses card.
+- **Depends on:** Brain and at least one sense.
 
 ### `mind.senses.places_to_addons`
 
@@ -10399,15 +10422,6 @@ Share whether you're still, walking or in a vehicle (worked out on the phone).
   phone.
 - **Depends on:** Brain, with `mind.senses.phone`; the physical activity permission.
 
-### `app.senses.steps`
-
-Share your steps a day.
-
-- **Values:** On or off. **Default:** off.
-- **When to change it:** Switch it on if you'd like steps in Brain's picture of your day.
-- **Costs and what leaves this computer:** Sealed with this phone's key, through your call line.
-- **Depends on:** Brain, with `mind.senses.phone`; the physical activity permission.
-
 ### `app.senses.light`
 
 Share the room's light: dark, dim or bright.
@@ -10452,25 +10466,6 @@ Share when your next phone alarm is.
 - **When to change it:** Switch it on if you set alarms on the phone itself rather than with Kurooto.
 - **Costs and what leaves this computer:** Sealed with this phone's key, through your call line.
 - **Depends on:** Brain, with `mind.senses.phone`.
-
-### `app.senses.wifi`
-
-Share which Wi-Fi you're on, as a code made on the phone, never its name.
-
-- **Values:** On or off. **Default:** off.
-- **When to change it:** Switch it on, then tell Kurooto once what a code is (`/senses wifi label <code> home`).
-- **Costs and what leaves this computer:** Only the code, sealed; Android asks for location to read the Wi-Fi name,
-  which stays on the phone.
-- **Depends on:** Brain, with `mind.senses.phone`; location permission.
-
-### `app.senses.usage`
-
-Share your total screen time a day, never per app.
-
-- **Values:** On or off. **Default:** off.
-- **When to change it:** Switch it on if you'd like it in Brain's picture of your day.
-- **Costs and what leaves this computer:** Only the day's total, sealed, through your call line.
-- **Depends on:** Brain, with `mind.senses.phone`; Usage access in Android's settings.
 
 ## Face presence
 

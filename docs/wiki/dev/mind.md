@@ -892,15 +892,28 @@ is the price of the probe; `probe_words` is at least 3. (6) The demonstration so
 ## Stage 13: a body: interoception, the activity stream, phone sensors (I-11, I-14)
 
 Code: `mind/senses/` (`store.py`, `intero.py`, `activity.py`, `phone.py`); `modules/mind.py` jobs `intero` (1m), `activity` (1m), `activity_poll` (5m),
-`senses_roll` (04:30) and `/senses`; `modules/calls/chat.py` `take` passes `{"senses": ...}` to `phone.ingest`; the gate's `AUDIT` lint; `measure.health` reads
+`senses_roll` (04:30), `/senses` and the health check `mind`; `modules/calls/chat.py` `take` passes `{"senses": ...}` to `phone.ingest`; the gate's `AUDIT` lint; `measure.health` reads
 `intero.last_fine`; stage 12's demos read the store. Android: `Senses.java` (alarm, readings, held bins, sealed send via `Chat.sendSenses`),
 `SensesRules.java` (the pure rules), `SensesTest.java`, a Senses group in Settings (`SettingsPane.kt`, 0.8.10; the Phone tab before), `Places.entered` -> `Senses.place`. Tests: `test_mind_senses.py` (16),
-`SensesTest`. Switches: `mind.senses.intero` (on), `mind.senses.activity` (off), `mind.senses.phone.<sensor>` (11, each off).
+`SensesTest`. Switches: `mind.senses.intero` (on), `mind.senses.activity` (off), `mind.senses.phone.<sensor>` (8, each off),
+`mind.senses.state` (on), `mind.senses.quiet_line` (on).
+
+(0.10.7) `liveness.py`: `states(app)` gives working, quiet (`QUIET_S`, 24 h), never or needs for each sense that's on, from the store's `seen` table
+(last time, plain latest value, what it lacks; `forget` clears it too). Places is event-based: never quiet; the phone's `{"s": "status", ...}` bin says
+`ok` (stored as `phone:places:ok`) or why a crossing couldn't be heard (`Places.lack`). `quiet_line(app)` is the one health line: a phone sense needs
+newer phone readings, a computer sense needs `health.awake_s` of 24 h (and, for activity, a session). The latest value is shown only on this computer
+(`console.senses` on the dashboard; `values=False` for the phone's copy; never in `/senses`, whose replies can reach the phone or the Desk chat's AI context). Readers of `phone:screen` pick a kind: `on_min` or
+`unlocks` (one row each). `phone:places` rows are kind `arrive` or `leave`, target the label (before 0.10.7: kind `event`, direction lost). Dropped in
+0.10.7: `steps`, `usage`, `wifi` (ingest ignores them; `store.DROPPED` keeps them out of the totals).
+
+**The desktop session** (`core/session_env.py`): a service started at boot has no `WAYLAND_DISPLAY` or compositor signature. `env()` returns a copy of
+`os.environ` with them filled in (own sockets, else `systemctl --user show-environment`, else the newest live `$XDG_RUNTIME_DIR/hypr` folder), or None;
+`os.environ` is never changed. Pass it as `env=` to any program that needs the desktop and call `forget()` when one fails.
 
 `store`: `<state>/mind-senses/senses.db`, `events` (7 days) and `days` (totals); `rollup` folds old events into totals; `forget` per sensor. `intero.sample` reads psutil and
 nvidia-smi, the job queue (`jobs.active`), the quota report and the call connector; the model is a running mean change per (action, body variable) and `learn`
 refuses any other target (`BODY_VARS`). `activity` salts with `<state>/mind-senses/salt` (0600). `phone.clean` allows, per sensor, only the named fields; numbers
-must be numbers, words from a list, a label of at most 30 plain characters, a Wi-Fi id a 8 to 16 hex code. On the phone, a reading is a 5-minute bin kept in
+must be numbers, words from a list, a label of at most 30 plain characters. On the phone, a reading is a 5-minute bin kept in
 `SharedPreferences` (at most 300), sent 40 at a time; when the line says the computer is off (`queued`), the batch's id is kept (`onLine`) and nothing more is
 sent while the line's `GET /outbox` still lists it for this phone (`Chat.lineWaiting`, `SensesRules.maySend`; unreachable line: hold), so the senses can't fill
 the line's outbox (100 things shared with chat and answers). Before 0.8.13 this was a 12-hour hold by the clock (`queuedAt`, dropped on first send): a

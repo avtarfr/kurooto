@@ -208,7 +208,7 @@ class Rhythm:
             if not phone.enabled(self.app, "screen"):
                 return None
             since = now().timestamp() - PHONE_DAYS * 86400
-            rows = [(r["t"], r["n"] > 0) for r in store.events(self.app, "phone:screen", since)]
+            rows = [(r["t"], r["n"] > 0) for r in store.events(self.app, "phone:screen", since, kind="on_min")]
             if rows and phone.enabled(self.app, "motion"):
                 moving = store.events(self.app, "phone:motion", since)
                 rows += [(r["t"], True) for r in moving if r["target"] in ("walking", "vehicle") and r["n"] > 0]

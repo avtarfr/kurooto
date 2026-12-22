@@ -132,13 +132,6 @@ when = "Switch it on so messages wait while you're on the move."
 cost = "Sealed with this phone's key; the accelerometer's readings never leave the phone."
 needs = "Brain, with `mind.senses.phone`; the physical activity permission."
 
-[s."app.senses.steps"]
-tip = "Share your steps a day."
-default = "off"
-when = "Switch it on if you'd like steps in Brain's picture of your day."
-cost = "Sealed with this phone's key, through your call line."
-needs = "Brain, with `mind.senses.phone`; the physical activity permission."
-
 [s."app.senses.light"]
 tip = "Share the room's light: dark, dim or bright."
 default = "off"
@@ -173,17 +166,3 @@ default = "off"
 when = "Switch it on if you set alarms on the phone itself rather than with Kurooto."
 cost = "Sealed with this phone's key, through your call line."
 needs = "Brain, with `mind.senses.phone`."
-
-[s."app.senses.wifi"]
-tip = "Share which Wi-Fi you're on, as a code made on the phone, never its name."
-default = "off"
-when = "Switch it on, then tell Kurooto once what a code is (`/senses wifi label <code> home`)."
-cost = "Only the code, sealed; Android asks for location to read the Wi-Fi name, which stays on the phone."
-needs = "Brain, with `mind.senses.phone`; location permission."
-
-[s."app.senses.usage"]
-tip = "Share your total screen time a day, never per app."
-default = "off"
-when = "Switch it on if you'd like it in Brain's picture of your day."
-cost = "Only the day's total, sealed, through your call line."
-needs = "Brain, with `mind.senses.phone`; Usage access in Android's settings."

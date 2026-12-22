@@ -800,6 +800,9 @@ sent them, each once.
 - **Senses** (Settings → Senses): one batch of readings waits on the call line; the rest stay on the phone (about
   eight hours' worth at most) and go as soon as your computer has taken that batch. Before 0.8.13 the phone sent
   nothing more for 12 hours after any batch waited, so even a ten-minute sleep stopped them till the next day.
+- (0.10.7) Steps, total screen time and the Wi-Fi code are gone from Settings → Senses, and with them the Usage
+  access and Wi-Fi permissions. A sense that's on and can't read (physical activity, location all the time, location
+  off) tells your computer, which shows "needs ..." beside it. Leaving a saved place now reaches the Senses too.
 
 ## Managing paired phones
 

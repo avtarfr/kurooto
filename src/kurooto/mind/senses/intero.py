@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING
 from kurooto import mind
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave
+from kurooto.mind.senses import store
 
 if TYPE_CHECKING:
     from kurooto.app import App
@@ -166,6 +167,8 @@ def tick(app: App) -> dict | None:
         for action in current_actions(app):
             observe(st, action, hist[-2], hist[-1])
     jsave(app.paths.state / FILE, st)
+    cpu = f"CPU {s['cpu_temp_c']:.0f} C, " if s.get("cpu_temp_c") is not None else ""
+    store.mark(app, "intero", s["at"], f"{cpu}memory {s.get('ram_pct', 0):.0f}% used")
     return s
 
 

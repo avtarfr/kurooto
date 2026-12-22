@@ -1926,8 +1926,12 @@ waits and starts 15 minutes after you leave; once asleep, sitting back down does
 
 **What it senses (Brain, `/senses`).** Its own machine every minute (temperature, memory, battery, disk, AI limits: on with Brain); what you are working on
 (window class, hashed titles, saves and commits in your projects: `mind.senses.activity`, off, never keystrokes, screen or URLs); and, each off by default and
-switched on both in the app (Settings → Senses) and here, the phone's screen, charging, motion, steps, light, places, headphones, Do Not Disturb, next alarm, Wi-Fi code and
-total screen time (sealed on the phone, 7 days raw then totals, never used to nag or to check up on you). `/senses off <name>` switches one off and deletes it.
+switched on both in the app (Settings → Senses) and here, the phone's screen, charging, motion, light, places, headphones, Do Not Disturb and next alarm
+(sealed on the phone, 7 days raw then totals, never used to nag or to check up on you). `/senses off <name>` switches one off and deletes it.
+(0.10.7) Each sense says whether it's alive (working, quiet since, never, needs a permission; `mind.senses.state`), with its latest reading shown only on
+this computer; one that stops while its device is in use gets one line in `/health` (`mind.senses.quiet_line`). Places is "working: no crossing since" and
+never quiet for that. Steps, total screen time and the Wi-Fi code are no longer senses. Kurooto started at boot finds your desktop session when it needs it,
+so the activity sense, the study tracker and the cursor check work after you log in.
 *Undo:* the switches; Delete Brain's data removes it all.
 
 **Skills it learns (Brain, `/learned`).** A task that worked out (applied, tests passing, not undone for two days) can become a tested skill; it starts by asking

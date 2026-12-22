@@ -153,6 +153,9 @@ allow the lid hold in polkit (`org.freedesktop.login1.inhibit-handle-lid-switch`
 
 ## Starting at boot
 
+A Kurooto that started at boot was running before you logged in to your desktop. Whatever needs the desktop (the activity sense, the study tracker, the
+cursor check, opening a page) finds your session when it asks, also after you log out and in again (0.10.7).
+
 By default Kurooto starts when you sign in (Windows: a Run entry, no window; macOS: a LaunchAgent; Linux: a systemd
 user service, or an autostart entry without systemd). It restarts by itself if it crashes.
 

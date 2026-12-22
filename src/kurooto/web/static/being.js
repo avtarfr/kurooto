@@ -89,7 +89,7 @@ const SENSES = {
   sight: { name: "Sight", sub: "the screen, light, what you're working on", parts: ["activity"], feats: ["study", "research", "research_addon", "face"], sections: ["study"] },
   hearing: { name: "Hearing", sub: "calls, voice, messages in", parts: [], feats: ["calls", "voice", "google", "google_mail", "google_confidential", "mailin", "mail_digest", "voice_notes"], sections: ["voice", "calls"], panel: "ear" },
   touch: { name: "Touch", sub: "your phone in your hand", parts: ["phone"], feats: ["lidsafe"], sections: [] },
-  balance: { name: "Balance", sub: "your phone's motion and steps", parts: ["phone"], feats: ["campus", "awake"], sections: [] },
+  balance: { name: "Balance", sub: "your phone's motion", parts: ["phone"], feats: ["campus", "awake"], sections: [] },
   heat: { name: "Its own body", sub: "this computer: processor, memory, graphics, heat", parts: ["intero"], feats: ["night_performance", "space"], sections: ["power"], panel: "pc" },
 };
 const MEMORY_FEATS = ["books", "classroom_notes", "drive_upload", "integrate", "sorter", "handwritten", "handwritten_links", "hw_pull", "quiz", "quiz_links", "notes_sync", "google_drive", "google_classroom", "coursepack", "coursepages", "revision", "latex_tracker", "photodates", "zotero"];
@@ -953,7 +953,7 @@ window.beingMount = async function (host, opts) {
     subFocus({ kind: "sense", key: k, org: "senses", d: { sight: 2.7, heat: 2.3, touch: 1.9, hearing: 1.8, balance: 1.5 }[k], pos: () => wpos(senses.organs[k]), from: () => wpos(senses.organs[k]).sub(V(0, .25, 1)) }); let live = "";
     if (r.panel === "pc") live = pcHTML();
     if (r.panel === "ear") live = callRows() + await voiceRows();
-    if (k === "balance" || k === "touch") live = `<div class="grow"><span>moving</span><span>${SENSE.motion != null ? `${Math.round(SENSE.motion)} min of the last 15` : "no reading"}</span></div><div class="grow"><span>steps</span><span>${SENSE.steps != null ? SENSE.steps : "no reading"}</span></div><div class="grow"><span>screen on</span><span>${SENSE.screen != null ? `${Math.round(SENSE.screen)} min` : "no reading"}</span></div>`;
+    if (k === "balance" || k === "touch") live = `<div class="grow"><span>moving</span><span>${SENSE.motion != null ? `${Math.round(SENSE.motion)} min of the last 15` : "no reading"}</span></div><div class="grow"><span>screen on</span><span>${SENSE.screen != null ? `${Math.round(SENSE.screen)} min` : "no reading"}</span></div>`;
     live += farRows(k).map(([a, b]) => `<div class="grow"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("");
     openPanel(`<h2>${esc(r.name)}</h2><div class="s">${esc(r.sub)}</div>${live ? `<h3>Now</h3>${live}` : ""}${r.parts.length ? `<h3>Brain parts</h3>${await partRows(r.parts)}` : ""}${r.feats.some((f) => ORG[f]) ? `<h3>Features</h3>${featureRows(r.feats)}` : ""}${await settingsHTML(r.sections)}`, r.panel || "sense");
     PANEL_SENSE = k;
@@ -1282,7 +1282,7 @@ window.beingMount = async function (host, opts) {
       if (!v || v.error) return rows.concat([["voice", "Voice isn't on this install yet"]]);
       return rows.concat([["voice", v.on ? String(v.state || (v.listening ? "listening" : "on")) : "off"], ["listening", `${v.listening ? "yes" : "no"}${v.why ? ` (${v.why})` : ""}`], ["portal", v.portal ? "open: it's talking with you" : "closed"], ["muted", v.muted ? "yes" : "no"]], v.speak ? [["speaks with", `${v.speak.engine || ""} ${v.speak.voice || ""}`.trim()]] : [], voiceSpeedRows(v));
     }
-    if (k === "touch" || k === "balance") return [["moving", SENSE.motion != null ? `${Math.round(SENSE.motion)} min of the last 15` : "no reading"], ["steps", SENSE.steps != null ? String(SENSE.steps) : "no reading"], ["screen on", SENSE.screen != null ? `${Math.round(SENSE.screen)} min` : "no reading"]];
+    if (k === "touch" || k === "balance") return [["moving", SENSE.motion != null ? `${Math.round(SENSE.motion)} min of the last 15` : "no reading"], ["screen on", SENSE.screen != null ? `${Math.round(SENSE.screen)} min` : "no reading"]];
     if (k === "heat") { const s = SYS; if (!s) return [["now", "waiting for the first reading"]]; const t = hottest(); return [["processor", String(s.cpu_name || "")], ["load", s.load ? s.load.map((x) => Number(x).toFixed(2)).join(" ") : ""]].concat(t != null ? [["hottest", `${t}°C`]] : []).filter((r) => r[1]); }
     return SENSE.face != null ? [["your face", SENSE.face ? "the camera is watching for it" : "not watching"]] : [];
   }

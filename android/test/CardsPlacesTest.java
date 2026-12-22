@@ -41,6 +41,7 @@ public class CardsPlacesTest {
         check(PlaceRules.goodFix(30, false) && !PlaceRules.goodFix(120, false) && PlaceRules.goodFix(120, true), "fixes");
         check(!PlaceRules.goodFix(0, true) && !PlaceRules.goodFix(900, true), "no accuracy or too rough: not saved");
         check(PlaceRules.BATTERY.startsWith("Battery:"), "battery said");
+        check(PlaceRules.left(false, true) && !PlaceRules.left(false, false) && !PlaceRules.left(true, true), "a real leaving only");
 
         if (failed > 0) { System.out.println(failed + " failed"); System.exit(1); }
         System.out.println("CardsPlacesTest: ok");

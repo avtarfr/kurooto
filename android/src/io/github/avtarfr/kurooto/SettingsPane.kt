@@ -319,7 +319,7 @@ private fun search(a: MainActivity, q: String): List<Hit> {
     }
 }
 
-internal val SensesList = listOf("screen", "charging", "motion", "steps", "light", "places", "headphones", "dnd", "alarm", "wifi", "usage")
+internal val SensesList = listOf("screen", "charging", "motion", "light", "places", "headphones", "dnd", "alarm")
 
 /** A group's page: its badge and name under a back arrow, then its settings; it grows out of its tile. */
 @Composable
