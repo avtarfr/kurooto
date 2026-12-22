@@ -14,6 +14,7 @@
 - **It can think on its own time** (`alive.think`, off): up to five questions, one step at a time, each conclusion checked
   by another AI. `/thoughts`, or ask what it's been thinking about.
 - A request that failed before doing anything is started again once by itself (`alive.restart`).
+- **Fix: `/help <word>`** puts the feature with that name first; a long answer used to be cut before reaching it.
 
 ## 0.10.7 (2026-12-22)
 

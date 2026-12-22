@@ -412,6 +412,7 @@ def find(app: App, word: str) -> str:
     for _key, what, examples, _needs in CORE_SAY:
         if word in what or any(word in x.lower() for x in examples):
             hits.append(f"{what[:1].upper() + what[1:]}: just say " + ", ".join(f'"{x}"' for x in examples))
+    named: list[str] = []  # (0.11.0) features called that come first: a long answer is cut at its end
     for m in app.modules.values():
         state = "" if m in on else ' (off: turn it on in Features, or say "turn on ' + m.title.lower() + '")'
         about = f"{m.title} {m.description}".lower()
@@ -420,9 +421,11 @@ def find(app: App, word: str) -> str:
             i for i in _intents(app, m) if word in i.description.lower() or any(word in x.lower() for x in i.examples)
         ]
         if word in about or cmds or said:
-            hits.append(f"{m.title}{state}: {m.description}")
-            hits += [f"  /{c.name}  {c.help}" for c in cmds]
-            hits += [f"  - {_say(i)}" for i in said]
+            into = named if word in m.title.lower() else hits
+            into.append(f"{m.title}{state}: {m.description}")
+            into += [f"  /{c.name}  {c.help}" for c in cmds]
+            into += [f"  - {_say(i)}" for i in said]
+    hits = named + hits
     if not hits:
         return f'Nothing here matches "{word}". The user wiki has everything: {wiki()}'
     return "\n".join([f'About "{word}":', *hits, "", f"More in the user wiki: {wiki()}"])
