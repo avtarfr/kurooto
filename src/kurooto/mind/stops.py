@@ -282,6 +282,7 @@ PROTECTED = (
     "kurooto/modules/calls/line.py",
     "kurooto/core/biometric.py",  # face and voice data: sealed, never sent
     "kurooto/core/latexcheck.py",  # LaTeX runs with no shell
+    "kurooto/core/tidy.py",  # which notes' words may go to an AI for tidying
     "kurooto/core/uninstall.py",  # what may be removed from this computer
     "tools/release.py",
     "tools/privacy_scan.py",

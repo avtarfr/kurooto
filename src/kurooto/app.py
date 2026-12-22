@@ -514,6 +514,12 @@ class App:
                 text, buttons = proposals.command(self, arg)
                 msg.reply(text, buttons=buttons)
                 return
+            if name == "tidied":  # duplicates it sorted out by itself, each with Undo (core/tidy.py)
+                from kurooto.core import tidy as tidied  # not the tidy() of modules/text.py
+
+                text, buttons = tidied.command(self, arg)
+                msg.reply(text, buttons=buttons)
+                return
             if name == "jobs":  # what the AI is working on and what waits, with Cancel buttons (core/jobs.py)
                 text, buttons = self.jobs.command(arg)
                 msg.reply(text, buttons=buttons)
@@ -837,6 +843,10 @@ class App:
             from kurooto.core import retention
 
             return retention.button(self, ref, act)
+        if prefix == "tdy":  # Undo under /tidied (core/tidy.py)
+            from kurooto.core import tidy as tidied
+
+            return tidied.button(self, ref, act)
         if prefix == "thr":  # Done / Drop / Undo / which one, under /threads and "that thing" (core/threads.py)
             from kurooto.core import threads
 

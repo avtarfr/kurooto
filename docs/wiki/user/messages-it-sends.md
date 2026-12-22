@@ -346,7 +346,7 @@ No Stop; only Another time. When sent as urgent they always come.
 | "Waiting for your OK": changes the AI proposed during the night, with Apply / Change / Discard (only with Dreaming off; with it on they're in its morning message) | Kurooto itself ([proposals](proposals.md)) | `proposals.morning` | | | yes | |
 | a suggestion from the nightly look back | Nightly look back | `retro.when` | feature off | weekly | yes | yes |
 | a routine the look back saw in your records (Add / No) | Nightly look back | `retro.routines` | no more | | yes | yes |
-| a data fix the look back was sure of (two copies of one deadline), with Undo | Nightly look back | `retro.fixes` | no more | | yes | |
+| a data fix the look back was sure of (two copies of one deadline), with Undo (only with `tidy.by_itself` off) | Nightly look back | `retro.fixes` | no more | | yes | |
 | a skill learned or improved from a request that took many steps | Learns from its own work | `learning.skills` | no more learned skills | one a day | yes | |
 | a skill it learned went wrong more often than right: Retire? (0.9.1, once) | Learns from its own work | `learning.skills_tested` | yes | | yes | |
 | a lesson a skill took from your correction | Learns from its own work | `learning.corrections` | no more lessons | | yes | |
@@ -360,7 +360,7 @@ No Stop; only Another time. When sent as urgent they always come.
 | the sections of new handwritten notes that are already in your notes | Handwritten notes | `handwritten.overlap` | no more marking | one a day | yes | |
 | a book that was read | Books and PDFs | `books.at` | list | | yes | |
 | what the concept graph did overnight | Concept graph | `integrate.at` | list | | yes | |
-| concept notes that look like one concept, up to three pairs (Merge / Keep both / Add alias, each with Undo) | Concept graph | `integrate.duplicates` | no more | | yes | |
+| concept notes that look like one concept, up to three pairs (Merge / Keep both / Add alias, each with Undo); only with `tidy.by_itself` off, as are the questions about copied notes | Concept graph | `integrate.duplicates` | no more | | yes | |
 | what Kurooto did while you slept, the loose ends, a topic you keep asking about with no note, a line from the past, and what's worth a look in what it remembers (Make a stub / Not interested, Open it / Less of this, Keep A / Keep B / Both true) | Dreaming | `dreaming.when` | list | | yes | |
 | the notes brain's nightly upkeep didn't finish | Notes brain | `gbrain.upkeep` | list | | yes | |
 | the notes brain's weekly checkup | Notes brain | `gbrain.checkup` | no checkup | | yes | |

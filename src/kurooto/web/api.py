@@ -465,6 +465,14 @@ class Api:
             if p is None:
                 return 404, {"error": "no such proposal"}
             return 200, {"proposal": proposals.public(self.app, p, diff=True)}
+        if path == "tidied":  # duplicates sorted out by itself (core/tidy.py), for the Proposals page
+            from kurooto.core import tidy
+
+            keys = ("id", "at", "what", "why", "files", "undone")
+            return 200, {
+                "on": tidy.by_itself(self.app),
+                "rows": [{**{k: r.get(k) for k in keys}, "undo": bool(r.get("undo"))} for r in tidy.rows(self.app)],
+            }
         if path == "morning":  # the morning page (rhythm)
             from kurooto.modules.daily import morning_view
 
@@ -964,6 +972,10 @@ class Api:
             if act == "pr":  # (0.10.1) a git proposal as a pull request (core/tap.py "proposal.pr")
                 return 200, {"ok": True, "message": proposals.pull_request(self.app, pid, via="dashboard")}
             return 400, {"ok": False, "error": "act: apply, discard, undo, change or pr"}
+        if path == "tidied/undo":  # {id}: your tap on "What I tidied"
+            from kurooto.core import tidy
+
+            return 200, {"ok": True, "message": tidy.reverse(self.app, str(b.get("id") or ""))}
         if path == "mail/confidential/settle":  # a date found in confidential mail: add it to Deadlines, or not
             from kurooto.modules.google_confidential import settle
 
@@ -1361,6 +1373,7 @@ class Api:
         "turnon",
         "reserve",
         "infer",
+        "tidy",  # (0.10.7) sort out duplicates without asking
     )
     # the core sections' titles where the section's name alone says little
     TITLES = {
@@ -1381,6 +1394,7 @@ class Api:
         "mcp": "MCP hub",
         "hooks": "Hooks",
         "images": "Pictures",
+        "tidy": "Tidying up",
     }
     # Settings the page neither shows nor changes: who may talk to the bot and where it connects (set by pairing), brain
     # addresses and models (POST /api/brain sets those, with its checks), the subject list and timetable (their own

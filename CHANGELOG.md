@@ -23,6 +23,13 @@
 - **Each sense says if it's working** (`/senses`; the latest reading on the dashboard only), with one health line when one
   stops. Places is never called quiet: it says when you last crossed one.
 - **Removed:** the steps, total screen time and Wi-Fi senses, and the two Android permissions they needed.
+- **Duplicates are sorted out without asking.** Look-alike and copied notes, repeated remembered lines and duplicate
+  deadlines are settled quietly. A note you wrote is never edited, nothing is deleted and no deadline moves. `/tidied`
+  and the Proposals page list what was done for 30 days, with Undo (`tidy.by_itself`; off asks as before).
+- Only for two notes Kurooto wrote that it isn't sure about, your AI is asked once a night: at most 8 pairs, never a
+  note marked private.
+- **Fix: the look-alike check no longer crashes** when two things use it at once or a saved row is damaged, and a merged
+  copy keeps its header at the top.
 
 ## 0.10.6 (2026-12-15)
 

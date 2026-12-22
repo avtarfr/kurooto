@@ -63,7 +63,15 @@ else `reference`). Test: `tests/unit/test_inbox_reader.py` (it builds a tiny PDF
 sorter); buttons use the `ndup` prefix (registered in `Integrate.callbacks`); the job `note_dupes` runs daily at 06:40 on a
 thread; settings `integrate.duplicates_all` and `integrate.duplicates_per_day`. The sorter asks before filing a copy
 (`_dupe`, `_dupe_button`: Keep both / Merge / Leave it, `srt:<id>:...`; setting `sorter.duplicates`), and
-`core/sorting.ready()` skips notes already redirected. Nothing merges or deletes without a tap, and every merge can be undone.
+`core/sorting.ready()` skips notes already redirected. Nothing is deleted, and every merge can be undone.
+
+**Sorted out by itself** (0.10.7, `tidy.by_itself`, on; `core/tidy.py`). Nothing above is asked. `notedupes.settle` follows
+the rules of [concept-graph](concept-graph.md#near-duplicates-and-merging-060-coregraphmergepy) for copied notes;
+`Sorter._leave` records a scratch copy and leaves it (state `skip`), pending questions included. `tidy.record` keeps the
+list in `<state>/tidied.json` (`KEEP_DAYS` 30; keys of undone and listed-once things), mirrored to
+`<state>/reserve/tidied.md` for the AI. Undo (`tidy.reverse`; `/tidied`, prefix `tdy`, `POST tidied/undo`) calls the
+feature's own undo, which leaves a file changed since. Deadline copies (`retro._tidy_deadlines`: same subject, title
+words and due minute) and remembered lines (`consolidate.settle`) go the same way. Events carry counts only.
 Test: `tests/unit/test_note_dupes.py`. Books: `fingerprint` and `duplicate_of` in `core/books.py` hash a file's pages;
 `meta["duplicate_of"]` and `copies` link them; `books.duplicates` switches it.
 

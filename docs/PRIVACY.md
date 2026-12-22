@@ -417,4 +417,5 @@ prints where.
 
 | Reading files from the scratch folder (0.8.0, `sorter.read_files`, off) | nothing: the text is read on this computer into a note; the note is read by the graph like any note | stays on your computer |
 | Copies among notes (0.8.0, `sorter.duplicates`, `integrate.duplicates_all`) | nothing: compared on this computer, no AI | stays on your computer |
+| Duplicates sorted out by themselves (0.10.7, `tidy.by_itself`, on) | only for two notes Kurooto wrote that the rules aren't sure about: up to 1,800 characters of each, at most 8 pairs in one request a night. Never a note you wrote, or one marked private or confidential | the AI you picked |
 | Find files (0.8.0, off) | nothing: a local index of the folders you choose; only a file you tap Send on goes anywhere (your own Telegram, or Drive) | stays on your computer |

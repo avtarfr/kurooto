@@ -737,7 +737,9 @@ project card) lists every change the AI proposed and is waiting for your OK: its
 its checks passed, and the whole diff, coloured (added lines green, removed red). A proposal that deletes files says so
 in red at the top. **Apply**, **Discard**, and **Change** with a box for what you want different; applied ones keep an
 **Undo**. With Help with your project on, a box at the top asks the AI to work on one of your projects (those you let
-it help with). [Projects and proposals](proposals.md) has the details.
+it help with). Under the list, **What I tidied** (folded) lists the [duplicates Kurooto sorted out by
+itself](notes-and-concept-graph.md#duplicates-sorted-out-by-themselves) in the last 30 days, each with **Undo**; it's
+hidden while there are none. [Projects and proposals](proposals.md) has the details.
 
 ## Colours
 

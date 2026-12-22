@@ -28,7 +28,7 @@ import datetime as dt
 import time
 from pathlib import Path
 
-from kurooto.core import inboxreader, notedupes, notesfit, sorting
+from kurooto.core import inboxreader, notedupes, notesfit, sorting, tidy
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.modules.base import Command, Incoming, Module
@@ -46,7 +46,7 @@ register_defaults(
         "learn": True,  # a note you move again after it filed it teaches it
         "read_files": False,  # files dropped in the scratch folder (PDF, Word, slides, text) are read into notes
         "read_mb": 25,  # the biggest file read, in MB
-        "duplicates": True,  # a note in the scratch folder that copies one you already have is asked about, not filed
+        "duplicates": True,  # a scratch note that copies one you have isn't filed (tidy.by_itself off: it asks)
         "by_class": False,  # a note written in or just after a class: that class's folder is a hint (AI, first button)
     },
 )
@@ -83,6 +83,10 @@ class Sorter(Module):
         min_conf = float(self.setting("min_conf") or sorting.MIN_CONF)
         moves, taken = [], set()
         st = sorting.load(app)
+        if self.setting("duplicates") is not False and tidy.by_itself(app):
+            for rel, rec in (st.get("dupes") or {}).items():  # (0.10.7) asked before and not answered: settled now
+                if rec.get("state") == "asked":
+                    self._leave(rel, rec)
         for rel in sorting.ready(app):
             text = notesfit._read(root / rel) or ""
             if self.setting("duplicates") is not False and self._dupe(rel, text, st):
@@ -124,7 +128,8 @@ class Sorter(Module):
         return out
 
     def _dupe(self, rel: str, text: str, st: dict) -> bool:
-        """A note that copies one you have is asked about once (Keep both / Merge / Leave it), not filed. True: waits"""
+        """A note that copies one you have isn't filed. tidy.by_itself: it stays where it is, listed in /tidied; off:
+        asked about once (Keep both / Merge / Leave it). True: it waits"""
         d = st.setdefault("dupes", {})
         sha = sorting.sha(text)
         rec = d.get(rel)
@@ -137,6 +142,9 @@ class Sorter(Module):
         rid = "d" + sha[:8]
         d[rel] = {"id": rid, "of": of, "kind": kind, "score": score, "sha": sha, "state": "asked", "at": time.time()}
         how = "the same words" if kind == "exact" else f"{round(score * 100)}% the same words"
+        if tidy.by_itself(self.app):
+            self._leave(rel, d[rel])
+            return True
         self.app.notify(
             f"{rel} looks like a copy of {of} ({how}). Keep both and file it as usual, merge it into {of}, "
             "or leave it where it is?",
@@ -147,6 +155,24 @@ class Sorter(Module):
             ],
         )
         return True
+
+    def _leave(self, rel: str, rec: dict) -> None:
+        """(tidy.by_itself) A scratch note that copies one you have: left there, unfiled, never deleted."""
+        rec["state"] = "skip"
+        path = Path(self.app.workspace) / rel
+        text = notesfit._read(path)  # noqa: SLF001
+        if text is None:
+            return
+        how = "the same words" if rec["kind"] == "exact" else f"{round(rec['score'] * 100)}% the same words"
+        tidy.record(
+            self.app,
+            f"Left {rel} where it is, unfiled",
+            [rel, rec["of"]],
+            f"it's a copy of {rec['of']} ({how})",
+            {"kind": "sorter", "rel": rel, "id": rec["id"]},
+            private=not tidy.may_ask_ai(self.app, path, text),
+        )
+        self.app.events.emit("tidy_pass", recorded=1)
 
     def _dupe_button(self, st: dict, rel: str, act: str) -> str:
         rec = st["dupes"][rel]

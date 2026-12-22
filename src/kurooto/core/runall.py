@@ -5,7 +5,8 @@ the phone app's chat), `kurooto run all` in a terminal (it prints the progress l
     2 Inbox           file the inbox: the Notes sorter's pass, with the inbox reader when sorter.read_files is on
     3 Concept graph   the queue: batch after batch until nothing is ready, tonight's budget stops it, or /graph stop
                       holds it (respected: the batch already asked for finishes)
-    4 Look-alikes     the duplicates pass: clear pairs merged (integrate.auto_merge, with Undo), the unsure ones asked
+    4 Look-alikes     the duplicates pass: clear pairs merged (integrate.auto_merge, with Undo), the unsure ones settled
+                      by itself (tidy.by_itself; off: asked)
     5 Garden          the daily linking pass, then waits for its linking requests to come back
 
 A step runs only when its feature (and the switch for that part) is on; one that's off is listed as skipped. Each step
@@ -235,9 +236,15 @@ def same_step(run: Run) -> str:
     ig = _module(run.app, "integrate", "Concept graph")
     if not ig.setting("duplicates"):
         raise Skip("integrate.duplicates is off")
-    from kurooto.core import graphmerge
+    from kurooto.core import graphmerge, tidy
 
     run.progress(0, 2)
+    if tidy.by_itself(run.app):  # (0.10.7) everything is settled now, nothing asked
+        out = graphmerge.settle(ig)
+        run.progress(1, 2)
+        sent = tidy.flush(ig)
+        run.progress(2, 2)
+        return tidy.summary(out, sent)
     merged = graphmerge.auto(ig)
     run.progress(1, 2)
     said, undo = graphmerge.merged_section(ig)

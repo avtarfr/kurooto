@@ -11,6 +11,7 @@ Files, in <state>/reserve/ (one more folder an AI may read: core/places.py):
                     what's due today and tomorrow, today's events; never health, money, mood or the senses
     settings.md     every setting that differs from its default, and which features are on (never a secret)
     addons.md       your add-ons and whether each loaded
+    tidied.md       (0.10.7) the duplicates sorted out by itself lately (core/tidy.py), also rewritten as it happens
     agent-guide.md  what an AI program may read, write and run here, the tools it has, and the chat commands
     ai-manual.md    how Kurooto works, for its AI (a copy of the shipped data/ai-manual.md)
     self.md         what Kurooto is running here: version, AIs and models, features and their health, the last day's
@@ -232,6 +233,7 @@ def guide_md(app: App) -> str:
             ),  # fmt: skip
             f"- {folder(app) / 'settings.md'}: settings and which features are on",
             f"- {folder(app) / 'addons.md'}: your add-ons",
+            f'- {folder(app) / "tidied.md"}: duplicates Kurooto sorted out by itself (for "what did you tidy?")',
             f"- {folder(app) / 'self.md'}: what Kurooto is running (version, AIs and models, features and their "
             "health, the last day's failures): read it for any question about Kurooto itself",
             f"- {folder(app) / 'ai-manual.md'}: how Kurooto works and what you may and may not do",
@@ -251,7 +253,14 @@ BUILDERS = {
     "addons.md": addons_md,
     "agent-guide.md": guide_md,
     "ai-manual.md": lambda app: _manual(),
+    "tidied.md": lambda app: _tidied(app),
 }
+
+
+def _tidied(app: App) -> str:
+    from kurooto.core import tidy
+
+    return tidy.markdown(app)
 
 
 def _manual() -> str:

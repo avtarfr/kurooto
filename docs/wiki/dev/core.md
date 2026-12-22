@@ -228,6 +228,7 @@ is the encrypted profile (`core/profile.py:KEEP`).
 | `calls/{rings,live,link,inbox,answer-nonces,live-health,textcalls}.json`, `calls/lessons.md`, `calls/transcripts/*.txt` (and `*.did.json`: what each call's tools did, for its gist; goes with the transcript) | `modules/calls`, `core/gists.py:note_call` |
 | `calls/searches.json` (what calls searched your notes for, 8 days at most), `dreaming-curious.json` (lines shown, settled, their buttons' offers, repositories' first commits) | `modules/curious.py` |
 | `dreaming-consolidate.json` (duplicates and disagreements waiting, by reference only; pairs settled by keyed hash; Undo records, a gist's words sealed with the ledger's key) | `modules/consolidate.py` |
+| `tidied.json` | duplicates sorted out by themselves (what, files, why, when, how to undo), 30 days | `core/tidy.py` |
 | `dreaming-fold.json` (owner-only: lines waiting for Keep, in your words with source and day; decided by hash; Undo records; each source's read mark) | `modules/fold.py` |
 | `alarm.json`, `alarm-last.json`, `alarm-skip.json`, `alarm-ringing.json` | `modules/alarm.py` |
 | `deadlines.json`, `deadlines-recurring.json` | `modules/deadlines.py` |

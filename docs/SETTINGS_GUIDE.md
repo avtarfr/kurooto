@@ -690,9 +690,9 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `integrate.auto_merge_min` | `0.97` | How alike two notes must be (0.92 to 1) to merge without asking. ([guide](wiki/user/settings-guide.md#integrateautomergemin)) |
 | `integrate.batch_pages` | `12` | About how many pages go into one request. ([guide](wiki/user/settings-guide.md#integratebatchpages)) |
 | `integrate.commit` | `true` | One git commit per batch, when your notes folder is a repository. ([guide](wiki/user/settings-guide.md#integratecommit)) |
-| `integrate.duplicates` | `true` | Each morning, up to three pairs of look-alike concept notes: Merge / Keep both / Add alias. ([guide](wiki/user/settings-guide.md#integrateduplicates)) |
-| `integrate.duplicates_all` | `true` | Each morning, also ask about notes of any kind that are copies of each other, old ones included. ([guide](wiki/user/settings-guide.md#integrateduplicatesall)) |
-| `integrate.duplicates_per_day` | `3` | How many pairs of copied notes it asks about in a day, at most. ([guide](wiki/user/settings-guide.md#integrateduplicatesperday)) |
+| `integrate.duplicates` | `true` | Each morning, look for concept notes that look like one concept (asks about them with tidy.by_itself off). ([guide](wiki/user/settings-guide.md#integrateduplicates)) |
+| `integrate.duplicates_all` | `true` | Each morning, also look for notes of any kind that are copies of each other, old ones included. ([guide](wiki/user/settings-guide.md#integrateduplicatesall)) |
+| `integrate.duplicates_per_day` | `3` | How many pairs of copied notes it takes up in a day, at most. ([guide](wiki/user/settings-guide.md#integrateduplicatesperday)) |
 | `integrate.embeddings` | `"auto"` | How related notes are found by meaning: a model here, Google's, or not at all. ([guide](wiki/user/settings-guide.md#integrateembeddings)) |
 | `integrate.first` | `[]` | Subjects to read first. ([guide](wiki/user/settings-guide.md#integratefirst)) |
 | `integrate.garden` | `true` | A daily second pass that links the notes the reading touched and notes nothing links to yet. ([guide](wiki/user/settings-guide.md#integrategarden)) |
@@ -1474,6 +1474,12 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `terminal.shell` | `"auto"` | Which shell the terminal runs: fish if you have it, else yours, or one you name. ([guide](wiki/user/settings-guide.md#terminalshell)) |
 | `terminal.tabs` | `["agent", "shell", "chat", "logs"]` | The Kurooto Terminal's tabs, in order: your AI's program, your shell, Kurooto chat, the log. ([guide](wiki/user/settings-guide.md#terminaltabs)) |
 | `terminal.top` | `"left"` | Where `kurooto top` goes: a column beside the first tab, a tab of its own, or nowhere. ([guide](wiki/user/settings-guide.md#terminaltop)) |
+
+### `tidy`
+
+| Setting | Default | What it does |
+|---|---|---|
+| `tidy.by_itself` | `true` | Sort out duplicates without asking: look-alike and copied notes, repeated lines and deadlines. /tidied lists each, with Undo. ([guide](wiki/user/settings-guide.md#tidybyitself)) |
 
 ### `tools`
 

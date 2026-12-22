@@ -435,9 +435,10 @@ and Less of this; *Undo:* `gbrain.checkup_line` = false.
 
 **Contradictions** (`gbrain.contradictions`, on). If you run GBrain's contradictions probe yourself (`gbrain eval
 suspected-contradictions`; it uses the AI model GBrain is set up with, so Kurooto never runs it), the real
-disagreements it found (not renamings, not things that changed over time) join Dreaming's "Worth a look in what I
-remember" section in the morning ([Dreaming](teaching-kurooto.md#dreaming)), with Keep A / Keep B / Both true. Both
-sides are your notes, so Kurooto only says where each one is; nothing is changed. Kurooto only reads the last report.
+disagreements it found (not renamings, not things that changed over time) are only listed in `/tidied`
+([What I tidied](#duplicates-sorted-out-by-themselves)); with `tidy.by_itself` off they join Dreaming's "Worth a look in
+what I remember" section ([Dreaming](teaching-kurooto.md#dreaming)), with Keep A / Keep B / Both true. Both sides are
+your notes, so nothing in them is changed. Kurooto only reads the last report.
 
 **On calls.** With the notes brain on, a call's search_notes searches it by meaning (a whole question works: "when is
 the stats quiz?"), and note_timeline reads a note's or a course page's dated entries.
@@ -761,11 +762,13 @@ nothing links to, are checked once more against everything that's there now (up 
 `integrate.garden_per_day`). It also takes out links Kurooto wrote to notes that don't exist any more (a concept
 dropped after a second look, or a note you deleted). Your own links are never touched.
 
-**Look-alike concept notes** (`integrate.duplicates`, on). Each morning at 06:25, up to three pairs of concept notes
-that look like one concept come as one message: the same name ("Back-propagation" and "Backpropagation"), a name they
-share ("Brownian motion" is an alias of the "Wiener process" note), or text that means nearly the same (embeddings at
-least 0.92 alike, where this computer has them). Lecture notes, course pages and the books' notes are never paired.
-Each pair has three buttons (two pairs at most when the phone app's chat is your only channel, as it shows six
+**Look-alike concept notes** (`integrate.duplicates`, on). Each morning at 06:25 Kurooto looks for concept notes that
+look like one concept: the same name ("Back-propagation" and "Backpropagation"), a name they share ("Brownian motion"
+is an alias of the "Wiener process" note), or text that means nearly the same (embeddings at least 0.92 alike, where
+this computer has them). Lecture notes, course pages and the books' notes are never paired. What happens to a pair is
+under [Duplicates, sorted out by themselves](#duplicates-sorted-out-by-themselves): nothing is asked.
+
+With `tidy.by_itself` off, up to three pairs come as one message instead. Each pair has three buttons (two pairs at most when the phone app's chat is your only channel, as it shows six
 buttons):
 - **Merge**: the first note (the one more notes link to) keeps everything: the other's links, its "Seen in" lines, its
   names as aliases, and its notation, plus a "Merged here" part saying what came from it. The other note becomes a
@@ -884,7 +887,8 @@ skipped.
 | `integrate.rerank_model` | empty | Another Ollama model for it (empty: this computer's helper model) |
 | `integrate.commit` | on | One Git commit per batch, when your notes are a repository |
 | `integrate.summary` | on | The morning line |
-| `integrate.duplicates` | on | Each morning, up to three look-alike concept notes: Merge / Keep both / Add alias |
+| `integrate.duplicates` | on | Each morning, look for concept notes that look like one concept |
+| `tidy.by_itself` | on | Sort out duplicates without asking (`/tidied` lists each, with Undo); off: ask |
 | `integrate.auto_merge` | on | Pairs that are clearly one concept, both notes Kurooto's, merge by themselves (Undo in the morning line); only unsure pairs are asked |
 | `integrate.auto_merge_min` | `0.97` | How alike two notes' texts must be (embeddings) to merge without asking; never below 0.92 |
 | `integrate.notation` | on | A Notation table when a second source writes a concept differently (a switch on the Concept graph card) |
@@ -929,9 +933,37 @@ biggest file read.
 
 ## Copies
 
-A note you put in the scratch folder that copies one you already have is asked about (Keep both, Merge, Leave it) instead of being filed (`sorter.duplicates`). Every morning the garden also
-looks for notes of any kind that say the same thing, old ones too, and asks about a few pairs (`integrate.duplicates_all`, `integrate.duplicates_per_day`). Merge keeps the first note, adds
-the lines only the second had, and points the second at it; nothing is deleted and Undo puts both back.
+A note you put in the scratch folder that copies one you already have isn't filed (`sorter.duplicates`): it stays where
+it is. Every morning Kurooto also looks for notes of any kind that say the same thing, old ones too
+(`integrate.duplicates_all`, `integrate.duplicates_per_day` new pairs a day). Merging keeps the first note, adds the
+lines only the second had, and points the second at it; nothing is deleted and Undo puts both back.
+
+## Duplicates, sorted out by themselves
+
+`tidy.by_itself` (on). Kurooto doesn't ask about things that may be duplicates, and sends no message about them: it
+decides, and writes each down.
+
+| What | What it does |
+|---|---|
+| Two concept notes Kurooto wrote, clearly one concept | merges them (`integrate.auto_merge`; at most 6 a day) |
+| Two notes Kurooto wrote, not clear | asks your AI, in one request a night with at most 8 pairs: same (merge), different (keep both), not sure or no answer (keep both and link them; looked at again after 60 days) |
+| Two copies Kurooto wrote, the same words | merges them |
+| A note you wrote is in the pair | never merged, reworded or redirected. Kurooto's note, if there is one, gets a link to yours; two of yours are only listed |
+| A note marked private or confidential | never sent to your AI: both stay |
+| A copy in the sorter's scratch folder | left there, unfiled |
+| Two of Kurooto's lines saying the same | keeps the fuller one, else the newer |
+| Two lines that disagree | the one your latest daily note or an open deadline backs wins; else both stay. A line of your notes is never changed |
+| A line and a deadline that disagree | only listed: a deadline's date is never moved |
+| A deadline on your list twice | merged when the course, title and due time all match; otherwise only listed |
+
+A note's header says who wrote it (`made_by` or `trust_tier: agent_written`: Kurooto's). Private means `private: true`,
+`confidential: true` or `ai: false` in the header, a `private` or `confidential` tag, folder or `#` tag, or the word
+"confidential" or "do not share" in the note.
+
+**What I tidied.** `/tidied` in the chat, the dashboard's **Proposals** page, or ask "what did you tidy?": what was
+done, to which files, why and when, kept 30 days. Each change has **Undo**, which leaves a file you changed since as it
+is, and what you undo isn't done again. Questions asked before and not answered are settled by the first night's run.
+*Off:* `tidy.by_itself` = false, and each is asked about as before.
 
 Once a file from the scratch folder is read into a note, its text is also read into the concept graph like class material (`integrate.sources` has `reference` by default; take it out to keep the graph
 to books and class files): the concepts in it become notes, linked to the ones you already have, and the document's note gets a "Seen in" line. If its text names exactly one of your subjects it goes

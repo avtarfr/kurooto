@@ -66,7 +66,7 @@ from pathlib import Path
 
 from kurooto import providers
 from kurooto.core import conceptgraph as cg
-from kurooto.core import graphmerge, layout, notedupes, power, proc, readbudget, segment
+from kurooto.core import graphmerge, layout, notedupes, power, proc, readbudget, segment, tidy
 from kurooto.core import graphwrite as gw
 from kurooto.core import integrate_ai as ai
 from kurooto.core.clock import now
@@ -107,9 +107,9 @@ register_defaults(
         "order": "smallest",  # which books first: smallest (fewest pages: most books done soonest) | name
         "commit": True,  # one git commit per batch, when your notes are a repository
         "summary": True,  # one line each morning about what changed
-        "duplicates": True,  # each morning, up to 3 pairs of look-alike concept notes: Merge / Keep both / Add alias
+        "duplicates": True,  # each morning, look-alike concept notes are sorted out (tidy.by_itself off: asked)
         "duplicates_all": True,  # also each morning: notes of any kind that are copies of each other, old ones too
-        "duplicates_per_day": 3,  # the most copy pairs asked about in a day
+        "duplicates_per_day": 3,  # the most new copy pairs sorted out (or asked about) in a day
         "auto_merge": True,  # look-alike concept notes that are clearly one concept merge by themselves (Undo each)
         "auto_merge_min": 0.97,  # how alike two notes' text must be (embeddings, 0.92 to 1) to merge without asking
         "notation": True,  # a Notation table when a second source writes a concept differently (a switch on the card)
@@ -256,11 +256,17 @@ class Integrate(Module):
         if self.setting("summary"):
             self.every("summary", "daily 07:10", self.summary)
         self.every("duplicates", "daily 06:25", lambda p=None: graphmerge.night(self, p), thread=True)
-        self.every("note_dupes", "daily 06:40", lambda p=None: notedupes.night(self.app), thread=True)
+        self.every("note_dupes", "daily 06:40", self._note_dupes, thread=True)
         jobs = self.app.jobs
+        jobs.then_actions["integrate.dupes"] = lambda job, result, p: tidy.answered(self, job, result, p)
         jobs.then_actions["integrate.done"] = self._done
         jobs.then_actions["integrate.checked"] = self._checked
         jobs.then_actions["integrate.linked"] = self._linked
+
+    def _note_dupes(self, payload: dict | None = None) -> None:
+        """Copies among all your notes, then (tidy.by_itself) the night's one question to your AI."""
+        notedupes.night(self.app)
+        tidy.flush(self)
 
     # --------------------------------------------------------------------------------------------------- roles
     def roles(self) -> tuple[str, str]:
@@ -986,7 +992,9 @@ class Integrate(Module):
     def index(self, refresh: bool = True) -> cg.Index:
         """The notes' index (rebuilt from the files: they change as batches are written)."""
         if self._store is None:
-            self._store = cg.VectorStore(self.dir / "vectors.db")
+            with self.lock:  # one store for every thread
+                if self._store is None:
+                    self._store = cg.VectorStore(self.dir / "vectors.db")
         emb = cg.make_embedder(self.app) if str(self.setting("embeddings") or "auto") != "off" else None
         from kurooto.core.rerank import make_reranker
 

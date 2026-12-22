@@ -22,6 +22,11 @@ words are kept sealed for the Undo); a deadline moves to the date the note says.
 changed: Kurooto says where it is, for you to change. Both true remembers the pair so it doesn't come back. An item
 shown twice without a tap is let go.
 
+Nothing asked (0.10.7, tidy.by_itself, on by default): the items above are not asked but settled (settle(), judge())
+and listed in /tidied with their Undo. Of two of Kurooto's own lines saying the same, the more complete or newer stays;
+of two that disagree, the one your latest note or an open deadline backs, else both. A line of your own notes is never
+changed, and a mismatch with a deadline is only listed: its date isn't moved.
+
 State: <state>/dreaming-consolidate.json holds references only (a line's hash, a gist's row number, a note's path and
 a keyed hash of its line), the pairs settled (keyed hashes) and the Undo records (a gist's words sealed with the
 ledger's key).
@@ -38,6 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from kurooto.core import tidy
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -49,7 +55,7 @@ if TYPE_CHECKING:
 register_defaults(
     "dreaming",
     {
-        "consolidate": True,  # duplicates and lines that disagree in what it remembers: Keep A / Keep B / Both true
+        "consolidate": True,  # sorts out duplicates and lines that disagree in what it remembers (tidy.by_itself)
         "consolidate_ai": "local",  # a second opinion on near misses: local (this computer), main (your AI), off
         "consolidate_max": 3,  # at most this many in one morning message; the rest wait for the next ones
     },
@@ -540,6 +546,8 @@ def scan(app: App, ai: bool = True) -> int:
         new=new,
         compared=len(sides),
     )
+    if tidy.by_itself(app):  # (0.10.7) nothing is asked: what's waiting is settled now
+        settle(app)
     return new
 
 
@@ -594,6 +602,163 @@ def resolve(app: App, ref: dict) -> Side | None:
     return None
 
 
+# ------------------------------------------------------------------------------- sorting out by itself (0.10.7)
+def _said_on(side: Side) -> dt.date:
+    """The day a side was said: a how-to-help-me line's own date, a daily note's."""
+    if side.t == "fact":
+        m = re.search(r"\((?:from [^()]*?, )?(\d{4}-\d{2}-\d{2})\)", str(side.ref.get("line") or ""))
+        if m:
+            try:
+                return dt.date.fromisoformat(m[1])
+            except ValueError:
+                pass
+    return _day_of(side)
+
+
+def witnesses(app: App) -> list[Side]:
+    """What can back one of two lines that disagree: your own recent notes and meetings, and your open deadlines."""
+    from kurooto.core import ledger
+
+    lo = time.time() - NOTE_DAYS * 86400
+    try:
+        rows = [r for r in ledger.of(app).rows(("day", "meeting")) if r["at"] >= lo]
+    except ledger.Locked:
+        rows = []
+    out = note_lines(app, rows)
+    for s in out:
+        s.r = read(s.text, s.day)
+    return out + deadline_sides(app)
+
+
+def _backs(w: Side, mine: Read, other: Read, kind: str) -> bool:
+    """Does this witness speak of the same thing and give the one side's value, not the other's?"""
+    if overlap(w.r, mine)[0] < 2 or ids_clash(w.r, mine):
+        return False
+    have = w.r.values.get(kind) or set()
+    return bool(have & mine.values.get(kind, set())) and not have & other.values.get(kind, set())
+
+
+def judge(app: App, kind: str, a: Side, b: Side, seen: list[Side]) -> tuple[Side | None, str]:
+    """(the line to let go, why); None: both stay. Only a line Kurooto keeps (a how-to-help-me line, a gist) is ever
+    let go: a line of your own notes is never changed, and a deadline's date is never moved."""
+    ra, rb = read(a.text, _said_on(a)), read(b.text, _said_on(b))
+    if "deadline" in (a.t, b.t):
+        return None, "one of them is a real deadline, so its date stays as it is"
+    if kind == "dup":
+        if a.t == b.t and a.t in ("fact", "gist"):
+            if ra.terms > rb.terms:  # A (the older) says all B does and more
+                return b, "the one kept says more"
+            return a, "the newer one is kept"
+        return None, "a line of your own notes is never changed"
+    if "fact" not in (a.t, b.t):
+        return None, "both are your own words, so they're yours to change"
+    value = differs(ra, rb, ("date", "time", "num"))
+    if not value:
+        return None, "nothing says which is right"
+    deadline: set[str] = set()
+    latest: dt.date | None = None
+    noted: set[str] = set()  # the sides your newest note on it backs
+    for w in seen:
+        got = {x.sid for x, mine, other in ((a, ra, rb), (b, rb, ra)) if _backs(w, mine, other, value)}
+        if not got:
+            continue
+        if w.t == "deadline":
+            deadline |= got
+        elif latest is None or w.day > latest:
+            latest, noted = w.day, got
+        elif w.day == latest:
+            noted |= got
+    if deadline and noted and deadline != noted:
+        return None, "your notes and your deadlines back different ones"
+    backed = deadline or noted
+    if len(backed) != 1:
+        return None, "nothing of yours backs one more than the other"
+    winner, loser = (a, b) if a.sid in backed else (b, a)
+    if loser.t != "fact":
+        return None, "the other is in your own note, which is yours to change"
+    if winner.t != "fact" and not deadline and latest is not None and latest < _said_on(loser):
+        return None, "you said the other one more recently"
+    return loser, "your open deadline says the other" if deadline else "your latest note says the other"
+
+
+def _held(app: App, side: Side) -> str:
+    """A line you put back with Undo, by its words: it's never let go by itself again, against this line or any."""
+    return _mac(app, "held", side.t, side.text)
+
+
+def _settle_one(app: App, st: dict, it: dict, a: Side, b: Side, seen: list[Side]) -> dict:
+    """Decide one waiting item (call with the lock held): what tidy.record() lists."""
+    loser, why = judge(app, it["kind"], a, b, seen)
+    said, rec = "", None
+    if loser is not None and _held(app, loser) in st.get("held", []):
+        loser, why = None, "you undid this before"
+    if loser is not None:
+        said, rec = _let_go(app, loser, b if loser is a else a)
+    st["decided"][it["pair"]] = {"how": "tidied", "at": now().isoformat(timespec="seconds")}
+    files = list(dict.fromkeys(_where(app, x) for x in (a, b)))
+    private = any(x.t == "note" and not _may_read(app, x) for x in (a, b))
+    if rec:
+        uid = _undo_point(st, {**rec, "pair": it["pair"], "item": it, "by_itself": True, "held": _held(app, loser)})
+        what = said if loser.t == "fact" else "Dropped a remembered line that said the same as another"
+        return {"what": what, "files": files, "why": why, "private": private,
+                "undo": {"kind": "consolidate", "uid": uid}}  # fmt: skip
+    head = "The same thing twice" if it["kind"] == "dup" else "Two lines disagree"
+    quoted = "" if "gist" in (a.t, b.t) else f": {_q(a.text)} ({a.where}) and {_q(b.text)} ({b.where})"
+    return {"what": f"{head}{quoted}; both stay", "files": files, "why": said or why, "private": private}
+
+
+def _where(app: App, side: Side) -> str:
+    from kurooto.modules.remember import help_rel
+
+    if side.t == "fact":
+        return help_rel(app)
+    if side.t == "note":
+        return str(side.ref.get("src") or "")
+    return {"gist": "your memory", "deadline": "your deadlines"}.get(side.t, str(side.ref.get("slug") or ""))
+
+
+def _may_read(app: App, side: Side) -> bool:
+    f = Path(app.workspace) / str(side.ref.get("src") or "")
+    try:
+        return tidy.may_ask_ai(app, f, f.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return False
+
+
+def settle(app: App) -> int:
+    """tidy.by_itself: every waiting item, shown before or not, is decided and listed (/tidied). How many."""
+    from kurooto.core import ledger
+
+    if not on(app) or not tidy.by_itself(app) or ledger.locked(app):
+        return 0
+    if not (jload(state_file(app), {}) or {}).get("items"):
+        return 0
+    rows: list[dict] = []
+    seen = witnesses(app)
+    with Lock(app.paths.state, "dreaming-consolidate"):
+        st = _load(app)
+        left = []
+        for it in st["items"]:
+            if it["pair"] in st["decided"]:
+                continue
+            try:
+                a, b = resolve(app, it["a"]), resolve(app, it["b"])
+                if a is None or b is None:
+                    continue  # one side is gone or changed: nothing to settle
+                rows.append(_settle_one(app, st, it, a, b, seen))
+            except Exception as e:  # it waits for the next look
+                app.events.emit("dreaming_check_failed", error=f"tidy: {type(e).__name__}"[:200])
+                left.append(it)
+        st["items"] = left
+        jsave(state_file(app), st)
+    for row in rows:
+        tidy.record(app, **row)
+    if rows:
+        app.events.emit("tidy_pass", recorded=sum(1 for r in rows if not r.get("undo")),
+                        merged=sum(1 for r in rows if r.get("undo")))  # fmt: skip
+    return len(rows)
+
+
 # -------------------------------------------------------------------------------------------- the morning section
 def _q(s: str) -> str:
     s = re.sub(r"\s+", " ", s).strip()
@@ -611,6 +776,9 @@ def section(app: App, send: bool) -> tuple[str, list]:
             scan(app, ai=False)
         except Exception as e:  # never at the cost of the morning message
             app.events.emit("dreaming_check_failed", error=f"consolidate: {type(e).__name__}: {e}"[:200])
+    if tidy.by_itself(app):  # (0.10.7) nothing to ask: what was still waiting is settled
+        settle(app)
+        return "", []
     try:
         most = max(1, int(app.settings.get("dreaming.consolidate_max") or 3))
     except (TypeError, ValueError):
@@ -657,7 +825,10 @@ def section(app: App, send: bool) -> tuple[str, list]:
 # ------------------------------------------------------------------------------------------------------ the taps
 def _undo_point(st: dict, rec: dict) -> str:
     uid = uuid.uuid4().hex[:8]
-    st["undo"] = {**dict(list(st["undo"].items())[-19:]), uid: rec}
+    cutoff = (now() - dt.timedelta(days=tidy.KEEP_DAYS)).isoformat()
+    last = list(st["undo"])[-19:]  # the taps' Undos; and every one younger than /tidied keeps its rows
+    keep = {k: v for k, v in st["undo"].items() if k in last or str(v.get("at") or "") >= cutoff}
+    st["undo"] = {**keep, uid: {**rec, "at": now().isoformat(timespec="seconds")}}
     return uid
 
 
@@ -751,9 +922,13 @@ def undo(app: App, uid: str) -> str:
         rec = st["undo"].pop(uid, None)
         if rec is None:
             return "That's undone already, or too old to undo."
-        st["decided"].pop(rec.get("pair"), None)
-        if rec.get("item") and rec["do"] != "gist":  # asked again (a gist put back is a new row: not the same pair)
-            st["items"].append(rec["item"])
+        if rec.get("by_itself"):  # (tidy.by_itself) undone: what was put back is never let go by itself again
+            st["held"] = [*st.get("held", []), rec.get("held")][-500:]
+            st["decided"][rec.get("pair")] = {"how": "undone", "at": now().isoformat(timespec="seconds")}
+        else:
+            st["decided"].pop(rec.get("pair"), None)
+            if rec.get("item") and rec["do"] != "gist":  # asked again (a gist put back is a new row: not the same pair)
+                st["items"].append(rec["item"])
         jsave(state_file(app), st)
     if rec["do"] == "fact":
         from kurooto.modules.remember import add_line
@@ -785,8 +960,14 @@ def show(app: App) -> str:
     """/dream check: look now (rules, and the second opinion when allowed) and show what waits."""
     if not on(app):
         return "Consolidating is off (dreaming.consolidate)."
+    before = len(tidy.rows(app))
     new = scan(app, ai=True)
     text, _ = section(app, send=False)
+    done = len(tidy.rows(app)) - before
+    if tidy.by_itself(app):
+        if done:
+            return f"Sorted out {done} by myself. /tidied lists them, with Undo."
+        return "Nothing to consolidate: no duplicates or lines that disagree."
     if not text:
         return "Nothing to consolidate: no duplicates or lines that disagree."
     return (f"{new} new. " if new else "") + text

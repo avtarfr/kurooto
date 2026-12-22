@@ -33,6 +33,7 @@ CORE |= {"oad"}  # an official add-on's Add / Update and the answer to its card 
 CORE |= {"rpo"}  # Set it up / Not now under "set up my project from <repository>" (core/repoproject.py)
 CORE |= {"uni"}  # Remove… under /installed: asks Remove / Keep (core/uninstall.py)
 CORE |= {"prop"}  # Apply / Change / Discard / Undo under a proposal (core/proposals.py)
+CORE |= {"tdy"}  # Undo under /tidied (core/tidy.py)
 CORE |= {"lop"}  # (0.10.4) Go / Edit / Cancel / Continue under a loop (core/loops.py)
 CORE |= {"pln"}  # (0.10.3) Go / Cancel / Continue under a plan (core/plans.py)
 CORE |= {"prj"}  # Undo / Forget under a project's memory line, Remove it / Keep it (core/projectspace.py)

@@ -283,7 +283,7 @@ The user's side: [../user/notes-and-concept-graph.md](../user/notes-and-concept-
 | `budget.json` | `{"brains": {"<bulk AI>": {learned, why, capacity, capacity_at, capacity_kind, hold_until, last_hit: {at, kind, reset, fit}, done: [batch times, 8 days], night, nights: {"<morning date>": {kind, batches, cost, how, used, spent, hit}}}}}` (30 nights kept) |
 | `pending/<jobid>.json` | a batch waiting for its second look |
 | `undo/*.json` | before-copies |
-| `vectors.db` | embedding cache |
+| `vectors.db` | embedding cache (one connection shared by the garden and check threads and the buttons, so `VectorStore` locks; a NULL or wrong-sized row is embedded again) |
 
 Batch states: `pending`, `queued`, `checking`, `done`, `failed`. Failure handling:
 - `STALE_S` (3 h): a queued/checking record older than that goes back to pending (`inflight()`).
@@ -349,6 +349,15 @@ Batch states: `pending`, `queued`, `checking`, `done`, `failed`. Failure handlin
   `cursor`) → at most `MOST` = 3 pairs (2 when `app.app_main()`: the phone chat shows six buttons) → `message()` (one text, a row of three buttons per pair:
   `dup:<pid>:merge|keep|alias`, `pid` = sha1 of the pair key, 8 hex) with Calm reason `integrate.duplicates`; `sent`
   keeps it to one a day. `/graph same` (`ask_now`, `again=True`) replies with the same, unanswered pairs included.
+  This is the path with `tidy.by_itself` off; with it on see the next point.
+- **Nothing asked** (0.10.7, `tidy.by_itself`, on): `night()`, `ask_now()` and `auto()` go to `settle(ig)`, which takes
+  new pairs and every unanswered one (so old questions are settled by the first run). `_decide`: a clear pair of
+  Kurooto's (`_same`: `merge()`, `AUTO_MOST` a day, else `queued`; `auto_merge` off: `_both`); an unsure pair of
+  Kurooto's is `queued`, or `_both` if a note is private (`tidy.may_ask_ai`); a note of yours: `_leave` (state `noted`,
+  a link only inside Kurooto's note). `_both` is state `linked` with `until` = today + `tidy.RETRY_DAYS` (60).
+  `tidy.flush(ig)` (in the 06:40 `note_dupes` job) puts at most `AI_MAX` = 8 queued pairs, concept and copy, into one
+  `jobs.submit(text_only, background, lane="chk", then="integrate.dupes")` a day; `tidy.answered` reads it strictly
+  (`verdicts`: JSON `{"1": "same"|"different"|"unsure"}`, anything else is unsure) and calls `answer()`.
 - **Buttons** (`Integrate.callbacks()["dup"]` → `graphmerge.button`, under `Integrate.lock`): each answer is also a
   message (`why="asked"`) with `dup:<pid>:undo`.
   - `merge(ig, pid, rec, index)`: into `a`: `add_links` of `b`'s typed lines (`graphwrite.link_lines`, not to a or b),
@@ -491,15 +500,15 @@ a two-note zettelkasten.
   turning the feature off) writes `stopped.json` with the next `integrate.at` time and cancels `integrate:soon`;
   `tick()` starts nothing before then, whoever calls it (the night, retry, plan and early jobs, `poke`, `_done`), and a
   restart keeps it. `/graph backfill classroom` runs `backfill_classroom()` and says what it queued
-  (`backfill_said`). `/graph same` (also `duplicates`, `dupes`) runs `graphmerge.ask_now` (the clear pairs merged
-  first) and replies with its buttons.
+  (`backfill_said`). `/graph same` (also `duplicates`, `dupes`) runs `graphmerge.ask_now` (with `tidy.by_itself` on it
+  settles the pairs and says how many; off: the clear pairs merged first, then its buttons).
 - No intents.
 - The links are read back as review cards by the Quiz (`modules/quiz_links.py`, see [modules.md](modules.md)), with
   `seen.json`'s pages for "Where to read"; nothing there writes to the notes.
 - Tests: `tests/unit/test_integrate.py`, `test_integrate_sources.py` (Classroom, handwritten, backfill, the split),
   `test_graph_restart.py` (lost requests, `resume`, the reading window), `test_graph_textbooks.py` (`kind_for`,
   textbook source notes, the move with its before-copies),
-  `test_graph_dupes.py` (near-duplicates, merge and its Undo, notation),
+  `test_graph_dupes.py` (near-duplicates, merge and its Undo, notation), `test_tidy.py` (`tidy.by_itself`),
   `test_readbudget.py`, `test_books.py`, `test_segment.py`, `test_hubs.py`,
   `test_rerank_hardware.py`.
 

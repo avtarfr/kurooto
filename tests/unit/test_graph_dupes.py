@@ -83,6 +83,12 @@ def buttons(msg):
     return [b["callback_data"] for row in msg["reply_markup"]["inline_keyboard"] for b in row]
 
 
+@pytest.fixture(autouse=True)
+def asked(env):
+    """These are about the questions: sorting out by itself (tidy.by_itself) is off. test_tidy.py has it on."""
+    env.app.settings.set("tidy.by_itself", False)
+
+
 # ---------------------------------------------------------------------------------------------------- finding
 def test_pairs_by_name_shared_name_and_meaning_but_not_ones_linked_as_different(world):
     env = world

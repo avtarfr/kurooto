@@ -180,3 +180,8 @@ needs = "Find files."
 tip = "Files bigger than this (MB) have their name indexed but not their text."
 when = "Raise it to search inside bigger PDFs (slower indexing)."
 needs = "Find files."
+
+[s."tidy.by_itself"]
+tip = "Sort out duplicates without asking: look-alike and copied notes, repeated lines and deadlines. /tidied lists each, with Undo."
+when = "Turn it off to be asked about each one instead. Either way, a note you wrote is never edited without your say."
+cost = "Unsure pairs of notes Kurooto wrote go to your AI, at most 8 pairs in one request a night."

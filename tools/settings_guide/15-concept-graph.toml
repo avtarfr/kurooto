@@ -110,16 +110,16 @@ when = "Turn it off if you don't want the line."
 cost = "One Telegram message."
 
 [s."integrate.duplicates"]
-tip = "Each morning, up to three pairs of look-alike concept notes: Merge / Keep both / Add alias."
+tip = "Each morning, look for concept notes that look like one concept (asks about them with tidy.by_itself off)."
 when = "Turn it off to leave look-alikes as they are."
 
 [s."integrate.duplicates_all"]
-tip = "Each morning, also ask about notes of any kind that are copies of each other, old ones included."
-when = "Turn it off to be asked only about concept notes."
+tip = "Each morning, also look for notes of any kind that are copies of each other, old ones included."
+when = "Turn it off to look only at concept notes."
 
 [s."integrate.duplicates_per_day"]
-tip = "How many pairs of copied notes it asks about in a day, at most."
-when = "Lower it if the morning list is long."
+tip = "How many pairs of copied notes it takes up in a day, at most."
+when = "Lower it to have fewer taken up each day."
 
 [s."integrate.auto_merge"]
 tip = "Look-alike concept notes that are clearly one concept merge by themselves (Undo in the morning line)."

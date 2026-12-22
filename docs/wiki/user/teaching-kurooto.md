@@ -203,9 +203,10 @@ it makes and tells you with **Undo**.
   weeks. Add it as a routine (study linear algebra, Tue 18:00–19:30), so calls wait then?" with **Add** / **No**.
   **Add** makes it one of your [commitments](classes-and-timetable.md#commitments-gym-shifts-standups) (how long it
   usually took, else an hour; Commitments is turned on if it was off). **No** keeps it away for 30 days.
-- **Data fixes it is sure of**, made at once with one line and **Undo**: two copies of one deadline (Classroom's and
-  the one you said, or yours moved onto Classroom's day) become one, when they're due the same day, from different
-  places, for the same course, with the same words and numbers. The one kept is the one Classroom (or your notes)
+- **Data fixes it is sure of**: with `tidy.by_itself` on (the default) they're made without a message and listed in
+  `/tidied`, and two copies of a deadline merge only when the course, title and due time all match. With it off, made at
+  once with one line and **Undo**: two copies of one deadline (Classroom's and the one you said, or yours moved onto
+  Classroom's day) become one, when they're due the same day, from different places, for the same course, with the same words and numbers. The one kept is the one Classroom (or your notes)
   brings back; it takes the other's time if it only had "end of the day", and the copy's buttons still work.
   "Problem set 3" and "Problem set 3 prep" are left alone. Anything that sends, an alarm or a call still waits for
   your tap.
@@ -594,7 +595,9 @@ of several. The day after an exam or a heavy day it starts with one line saying 
 
   Each comes at most once a day, and the same topic or note not again for 30 days.
 - **Worth a look in what I remember** (`dreaming.consolidate`, on): each night (04:45) it looks for the same thing
-  remembered twice and for lines that disagree, and lists a few (`dreaming.consolidate_max`, 3) as one short section:
+  remembered twice and for lines that disagree, and sorts them out by itself, listed in `/tidied` with Undo
+  ([Duplicates, sorted out by themselves](notes-and-concept-graph.md#duplicates-sorted-out-by-themselves)). With
+  `tidy.by_itself` off it asks instead: a few (`dreaming.consolidate_max`, 3) as one short section:
 
   ```
   Worth a look in what I remember (nothing changes until you tap):

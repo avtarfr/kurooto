@@ -58,6 +58,12 @@ def test_the_rules():
     assert cons.check(one, side("note", "Quiz 3 is due Mon", group="day:j"))[0] == ""  # one note's own lines
 
 
+@pytest.fixture(autouse=True)
+def asked(env):
+    """These are about the questions: sorting out by itself (tidy.by_itself) is off. test_tidy.py has it on."""
+    env.app.settings.set("tidy.by_itself", False)
+
+
 def keyboard(env) -> dict:
     """The last message's buttons: label -> callback data."""
     sent = [p for m, p in env.fake.sent if m == "sendMessage"][-1]

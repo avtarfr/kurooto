@@ -36,7 +36,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Calendar](#calendar): 11 settings
 - [Quiz and exams](#quiz-and-exams): 45 settings
 - [Books, study time and handwritten notes](#books-study-time-and-handwritten-notes): 52 settings
-- [Notes, files and sync](#notes-files-and-sync): 32 settings
+- [Notes, files and sync](#notes-files-and-sync): 33 settings
 - [Notes brain (GBrain)](#notes-brain-gbrain): 19 settings
 - [Concept graph](#concept-graph): 27 settings
 - [Google: Classroom, Gmail, Calendar and Drive](#google-classroom-gmail-calendar-and-drive): 54 settings
@@ -4350,6 +4350,17 @@ Files bigger than this (MB) have their name indexed but not their text.
 - **When to change it:** Raise it to search inside bigger PDFs (slower indexing).
 - **Depends on:** Find files.
 
+### `tidy.by_itself`
+
+Sort out duplicates without asking: look-alike and copied notes, repeated lines and deadlines. /tidied lists each, with
+Undo.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to be asked about each one instead. Either way, a note you wrote is never edited
+  without your say.
+- **Costs and what leaves this computer:** Unsure pairs of notes Kurooto wrote go to your AI, at most 8 pairs in one
+  request a night.
+
 ## Notes brain (GBrain)
 
 An index of your notes folder you can search by meaning (`/notes <question>`), which your AI also uses as memory. It
@@ -4693,24 +4704,24 @@ One line each morning about what the reading changed.
 
 ### `integrate.duplicates`
 
-Each morning, up to three pairs of look-alike concept notes: Merge / Keep both / Add alias.
+Each morning, look for concept notes that look like one concept (asks about them with tidy.by_itself off).
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to leave look-alikes as they are.
 
 ### `integrate.duplicates_all`
 
-Each morning, also ask about notes of any kind that are copies of each other, old ones included.
+Each morning, also look for notes of any kind that are copies of each other, old ones included.
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off to be asked only about concept notes.
+- **When to change it:** Turn it off to look only at concept notes.
 
 ### `integrate.duplicates_per_day`
 
-How many pairs of copied notes it asks about in a day, at most.
+How many pairs of copied notes it takes up in a day, at most.
 
 - **Values:** A whole number. **Default:** `3`.
-- **When to change it:** Lower it if the morning list is long.
+- **When to change it:** Lower it to have fewer taken up each day.
 
 ### `integrate.auto_merge`
 

@@ -1231,6 +1231,9 @@ arrives. 0.9.0: `busy(t0, until)` is the planned-block ledger for Start-by and R
   side unchanged (says where). The Undo (`dcn:<uid>:undo`) puts it back and forgets the decision (re-queuing the item
   unless it was a gist). Events `dreaming_consolidate`, `dreaming_second_opinion`, `dreaming_settled`,
   `dreaming_settle_undone`. `/dream check` is `consolidate.show`. Tests: `tests/unit/test_consolidate.py`.
+  With `tidy.by_itself` on (0.10.7), `scan` and `section` call `settle(app)` and `section` is empty: `judge()` lets go only
+  a fact or a gist, never a note's line or a deadline; the Undo record is kept 30 days and what it put back is held
+  (`held`, a keyed hash of the line) so it isn't let go again.
   Folding into your profile (`modules/fold.py`, `dreaming.fold`): `scan(app, ai)` runs at `dreaming:fold` (`daily
   04:50`, in a thread) and inline (rules only) before the morning message when the last scan is over 20 h old.
   `said(app, st)` reads, from the per-source marks in `<state>/dreaming-fold.json` (`marks`: chat, request, call,

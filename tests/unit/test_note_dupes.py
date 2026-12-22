@@ -22,6 +22,7 @@ def app(tmp_path, monkeypatch):
     a = App()
     a.settings.set("modules.enabled", ["subjects", "sorter"])
     a.settings.set("sorter.ai", False)
+    a.settings.set("tidy.by_itself", False)  # these are about the questions; test_tidy.py has it on
     ws = Path(a.workspace)
     for d in ("physics", "zettel", "inbox"):
         (ws / d).mkdir(parents=True, exist_ok=True)
@@ -196,3 +197,14 @@ def test_sorter_switch_and_non_copies(app):
     app.modules["sorter"].run(force=True)
     assert not [1 for t, _ in app.told if "copy of" in t]  # off: as before
     _ = sorting
+
+
+def test_a_merged_copy_keeps_its_header_first(app):
+    """(0.10.7) The marker went above the header, so the note lost it (and its tags moved into the kept note as text)."""
+    head = "---\ntitle: Entropy copy\ntrust_tier: agent_written\ntags: [physics]\n---\n"
+    extra = "\n\nA line only the copy has: entropy never decreases in an isolated system overall."
+    keep, gone = notedupes.merge_texts(
+        "physics/entropy.md", BASE, "zettel/entropy-copy.md", head + BASE + extra, "near"
+    )
+    assert gone == head + "<!-- kurooto:merged-into [[physics/entropy]] -->\n\n" + BASE + extra
+    assert "only the copy has" in keep and "trust_tier" not in keep and "tags:" not in keep

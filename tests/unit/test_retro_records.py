@@ -78,6 +78,7 @@ def test_no_keeps_a_routine_away_and_a_class_at_that_time_covers_it(look):
 
 def test_two_copies_of_one_deadline_become_one_at_once_with_undo(look):
     env, app = look, look.app
+    app.settings.set("tidy.by_itself", False)  # the message with its Undo; test_tidy.py has the silent way
     dl = app.modules["deadlines"]
     due = (now() + dt.timedelta(days=3)).replace(hour=23, minute=59, second=0, microsecond=0)
     dl.add("Linear Algebra: Problem set 3", due, source="classroom", link="https://example.org/ps3")

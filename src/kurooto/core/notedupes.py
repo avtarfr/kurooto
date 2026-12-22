@@ -18,7 +18,9 @@ the same thing (exact) or nearly the same (near, core/dupes.py). No AI.
     incoming(app, rel, text)   for the sorter: the notes already in your folders that a note in the scratch folder
     copies
 
-Nothing here moves, merges or deletes without your tap. State: `<state>/notedupes.json`.
+Nothing here moves or deletes anything. With tidy.by_itself on (the default since 0.10.7) nothing is asked either:
+settle() decides each pair and lists it (/tidied, with Undo), and a note you wrote is never merged or edited. With it
+off, merging takes your tap. State: `<state>/notedupes.json`.
 """
 
 from __future__ import annotations
@@ -28,8 +30,9 @@ import hashlib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kurooto.core import dupes, notesfit
+from kurooto.core import dupes, notesfit, tidy
 from kurooto.core.clock import now
+from kurooto.core.sources import split_front
 from kurooto.core.state import jload, jsave
 from kurooto.core.tools import write_note_file
 
@@ -41,6 +44,7 @@ READ_MAX = 300_000  # characters read of one note
 NOTES_MAX = 20_000
 REASK_DAYS = 14
 DONE = ("keep", "merge")
+SETTLED = ("noted",)  # (0.10.7, tidy.by_itself) left as they are for good; "linked" comes back after tidy.RETRY_DAYS
 REDIRECT = "<!-- kurooto:merged-into [[{to}]] -->"
 WHY = {"exact": "the same words", "near": "almost the same words ({pct}% alike)"}
 
@@ -96,9 +100,15 @@ def scan(app: App, per_day: int | None = None, again: bool = False) -> list[dupe
     st = _load(app)
     today = now().date()
     skip = set()
+    itself = tidy.by_itself(app)
     for rec in st["pairs"].values():
         key = "|".join(sorted((rec["a"], rec["b"])))
-        if rec.get("state") in DONE or rec.get("state") == "skip":
+        state = rec.get("state")
+        if state in (*DONE, *SETTLED, "skip"):
+            skip.add(key)
+        elif state == "linked" and str(rec.get("until") or "9") > today.isoformat():
+            skip.add(key)
+        elif itself and state in ("open", "queued", "asking"):  # settle() takes these from the state itself
             skip.add(key)
         elif not again and rec.get("asked"):
             try:
@@ -159,12 +169,14 @@ def merge_texts(keep_rel: str, keep_text: str, other_rel: str, other_text: str, 
     """(the kept note's new text, the other note's new text)."""
     stem = Path(other_rel).with_suffix("").as_posix()
     new_keep = keep_text
+    front, body = split_front(other_text)
+    head = other_text[: len(other_text) - len(body)] if front else ""  # its header stays first, or it isn't one
     if kind == "near":
-        extra = _unique_lines(keep_text, other_text)
+        extra = _unique_lines(keep_text, body if front else other_text)
         if extra:
             new_keep = keep_text.rstrip("\n") + f"\n\n## Merged from [[{stem}]]\n\n" + "\n".join(extra) + "\n"
     redirect = REDIRECT.format(to=Path(keep_rel).with_suffix("").as_posix()) + "\n\n"
-    return new_keep, redirect + other_text
+    return new_keep, head + redirect + (body if front else other_text)
 
 
 def merge_pair(app: App, keep_rel: str, other_rel: str, kind: str) -> tuple[bool, dict | str]:
@@ -191,6 +203,196 @@ def restore(app: App, before: dict) -> list[str]:
         else:
             changed.append(rel)
     return changed
+
+
+# ------------------------------------------------------------------------------- sorting out by itself (0.10.7)
+def settle(app: App) -> dict:
+    """tidy.by_itself: copies among your notes, those asked about before too, decided without asking and listed
+    (core/tidy.py). Two notes Kurooto wrote: the same words merge through merge_pair (at most
+    integrate.duplicates_per_day a day), almost the same go to your AI. A note you wrote is never merged or edited:
+    Kurooto's note, if there is one, links to it; two of yours are only listed. Nothing is deleted."""
+    out = {"merged": 0, "linked": 0, "recorded": 0}
+    for pid, rec in list(_load(app)["pairs"].items()):
+        if rec.get("state") == "asking" and tidy.lost(app, rec):
+            answer(app, pid, "error", out=out)
+    st = _load(app)
+    waiting = [
+        dupes.Pair(r["a"], r["b"], r.get("kind") or "near", r.get("score") or 0)
+        for r in st["pairs"].values()
+        if r.get("state") in ("open", "queued")
+    ]
+    graph = _graph_pairs(app)  # concept notes the graph has settled, or waits for, are its own
+    new = [p for p in scan(app) if p.key not in graph]
+    for p in [*waiting, *new]:
+        a, b = (p.a, p.b) if p in waiting else _first(p.a, p.b)
+        _decide(app, a, b, p.kind, p.score, out)
+    if any(out.values()):
+        app.events.emit("tidy_pass", **out)
+    return out
+
+
+def _graph_pairs(app: App) -> set[str]:
+    ig = app.modules.get("integrate")
+    if ig is None:
+        return set()
+    pairs = (ig.load("dupes.json", {}) or {}).get("pairs") or {}
+    return {"|".join(sorted((f"{r['a']}.md", f"{r['b']}.md"))) for r in pairs.values()}
+
+
+def _texts(app: App, a: str, b: str) -> tuple[str, str] | None:
+    root = Path(app.workspace)
+    ta, tb = notesfit._read(root / a), notesfit._read(root / b)  # noqa: SLF001
+    if ta is None or tb is None or redirected(ta) or redirected(tb):
+        return None
+    return ta, tb
+
+
+def _private(app: App, a: str, b: str) -> bool:
+    root = Path(app.workspace)
+    got = _texts(app, a, b)
+    return got is None or not all(tidy.may_ask_ai(app, root / r, t) for r, t in zip((a, b), got, strict=True))
+
+
+def _put(app: App, pid: str, rec: dict) -> None:
+    st = _load(app)
+    st["pairs"][pid] = rec
+    _save(app, st)
+
+
+def _decide(app: App, a: str, b: str, kind: str, score: float, out: dict) -> None:
+    pid = pid_of(a, b)
+    old = _load(app)["pairs"].get(pid) or {}
+    rec = {"a": a, "b": b, "kind": kind, "score": score}
+    if old.get("state") == "asking":
+        return
+    if _texts(app, a, b) is None:  # one is gone, or merged since
+        _put(app, pid, {**rec, "state": "skip"})
+        return
+    mine = [r for r in (a, b) if _kurootos(app, r)]
+    if len(mine) < 2:
+        _leave(app, pid, rec, mine, out)
+    elif kind == "exact" or old.get("answer") == "same":
+        _same(app, pid, rec, out)
+    elif _private(app, a, b):
+        _both(app, pid, rec, "one is marked private, so your AI wasn't asked", out)
+    else:
+        _put(app, pid, {**rec, "state": "queued"})
+
+
+def _kurootos(app: App, rel: str) -> bool:
+    from kurooto.core.graphmerge import kurootos
+
+    return kurootos(Path(app.workspace) / rel)
+
+
+def _why(rec: dict) -> str:
+    return WHY[rec["kind"]].format(pct=round(rec["score"] * 100))
+
+
+def _row(app: App, pid: str, rec: dict, what: str, why: str, undo: bool, private: bool | None = None) -> None:
+    private = _private(app, rec["a"], rec["b"]) if private is None else private
+    tidy.record(app, what, [rec["a"], rec["b"]], why, {"kind": "copy", "pid": pid} if undo else None, private=private)
+
+
+def _same(app: App, pid: str, rec: dict, out: dict) -> None:
+    """Both Kurooto's and saying one thing: merged, within the day's cap."""
+    today = now().date().isoformat()
+    done = sum(
+        1
+        for r in _load(app)["pairs"].values()
+        if r.get("auto") and r.get("state") == "merge" and str(r.get("at") or "").startswith(today)
+    )
+    if done >= max(1, int(app.settings.get("integrate.duplicates_per_day") or 3)):
+        _put(app, pid, {**rec, "state": "queued", "answer": "same"})
+        return
+    private = _private(app, rec["a"], rec["b"])  # read before the merge changes the notes
+    ok, got = merge_pair(app, rec["a"], rec["b"], rec["kind"])
+    if not ok:
+        _put(app, pid, {**rec, "state": "skip"})
+        return
+    _put(app, pid, {**rec, "state": "merge", "auto": True, "at": now().isoformat(timespec="seconds"), "before": got})
+    _row(app, pid, rec, f"Merged {rec['b']} into {rec['a']}", f"two notes of mine with {_why(rec)}", True, private)
+    out["merged"] += 1
+
+
+def _both(app: App, pid: str, rec: dict, why: str, out: dict) -> None:
+    """Both stay and link each other; looked at again after tidy.RETRY_DAYS."""
+    root = Path(app.workspace)
+    before = {}
+    for rel, other in ((rec["a"], rec["b"]), (rec["b"], rec["a"])):
+        target = Path(other).with_suffix("").as_posix()
+        got = tidy.link(app, root / rel, target, "these may say the same thing; not sure")
+        if got:
+            before[rel] = got
+    _put(app, pid, {**rec, "state": "linked", "until": tidy.retry_after(), "before": before})
+    what = f"Kept both {rec['a']} and {rec['b']}" + (" and linked them" if before else "")
+    _row(app, pid, rec, what, why, bool(before))
+    out["linked" if before else "recorded"] += 1
+
+
+def _leave(app: App, pid: str, rec: dict, mine: list, out: dict) -> None:
+    """A note you wrote is in the pair: it isn't touched."""
+    a, b = rec["a"], rec["b"]
+    before = {}
+    if mine:
+        other = b if mine[0] == a else a
+        target = Path(other).with_suffix("").as_posix()
+        got = tidy.link(app, Path(app.workspace) / mine[0], target, "may say the same as your note")
+        if got:
+            before[mine[0]] = got
+    _put(app, pid, {**rec, "state": "noted", "before": before})
+    if before:
+        what, why = f"{a} and {b} look alike: linked them from mine", f"you wrote one of them ({_why(rec)})"
+    else:
+        what = f"{a} and {b} are copies: left both as they are"
+        why = f"{_why(rec)}; you wrote one or both, so they're yours to change"
+    _row(app, pid, rec, what, why, bool(before))
+    out["linked" if before else "recorded"] += 1
+
+
+def queued(app: App) -> list[tuple[str, Path, Path]]:
+    """The pairs waiting for your AI: (pid, note a, note b)."""
+    if not app.settings.get("integrate.duplicates_all"):
+        return []
+    root = Path(app.workspace)
+    return [
+        (pid, root / r["a"], root / r["b"])
+        for pid, r in _load(app)["pairs"].items()
+        if r.get("state") == "queued" and r.get("answer") != "same"
+    ]
+
+
+def asking(app: App, pid: str, job: str) -> None:
+    rec = _load(app)["pairs"].get(pid)
+    if rec and rec.get("state") in ("queued", "asking"):
+        _put(app, pid, {**rec, "state": "asking", "job": job, "asked_ai": tidy.today()})
+
+
+def answer(app: App, pid: str, verdict: str, asked: bool = True, out: dict | None = None) -> None:
+    """What your AI said of a pair (same | different | unsure | error | private)."""
+    out = {"merged": 0, "linked": 0, "recorded": 0} if out is None else out
+    old = _load(app)["pairs"].get(pid)
+    if not old or old.get("state") != ("asking" if asked else "queued"):
+        return  # you answered it, or it was settled, meanwhile
+    rec = {k: old[k] for k in ("a", "b", "kind", "score") if k in old}
+    if _texts(app, rec["a"], rec["b"]) is None:
+        _put(app, pid, {**rec, "state": "skip"})
+        return
+    mine = [r for r in (rec["a"], rec["b"]) if _kurootos(app, r)]
+    if len(mine) < 2:
+        _leave(app, pid, rec, mine, out)
+    elif verdict == "same":
+        _same(app, pid, rec, out)
+    elif verdict == "different":
+        _put(app, pid, {**rec, "state": "keep", "at": now().isoformat(timespec="seconds")})
+        _row(app, pid, rec, f"Kept both {rec['a']} and {rec['b']}", "your AI says they're different things", False)
+        out["recorded"] += 1
+    else:
+        why = {
+            "unsure": "your AI couldn't tell whether they're one thing",
+            "private": "one is marked private, so your AI wasn't asked",
+        }.get(verdict, "your AI didn't answer")
+        _both(app, pid, rec, why, out)
 
 
 def merge(app: App, pid: str) -> str:
@@ -220,7 +422,7 @@ def keep(app: App, pid: str) -> str:
 def undo(app: App, pid: str) -> str:
     st = _load(app)
     rec = st["pairs"].get(pid)
-    if rec is None or rec.get("state") != "merge":
+    if rec is None or rec.get("state") not in ("merge", "linked", "noted") or not rec.get("before"):
         return "There's nothing to undo there."
     changed = restore(app, rec.get("before") or {})
     if not changed:
@@ -235,6 +437,9 @@ def undo(app: App, pid: str) -> str:
 
 
 def button(app: App, pid: str, act: str) -> str:
+    state = (_load(app)["pairs"].get(pid) or {}).get("state")
+    if act in ("merge", "keep") and state in ("linked", "noted"):
+        return "Already sorted out: /tidied has it."
     if act == "merge":
         said = merge(app, pid)
     elif act == "keep":
@@ -249,8 +454,12 @@ def button(app: App, pid: str, act: str) -> str:
 
 
 def night(app: App, payload: dict | None = None) -> str:
-    """The nightly question: up to `integrate.duplicates_per_day` pairs (none if none, or one went today)."""
+    """The nightly question: up to `integrate.duplicates_per_day` pairs (none if none, or one went today). With
+    tidy.by_itself on nothing is asked: settle()."""
     if not app.settings.get("integrate.duplicates_all"):
+        return ""
+    if tidy.by_itself(app):
+        settle(app)
         return ""
     st = _load(app)
     if st.get("sent") == now().date().isoformat():

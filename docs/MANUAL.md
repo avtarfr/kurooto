@@ -1502,8 +1502,8 @@ More things, each with its own switch in Settings (`gbrain.*`):
   at; first: run gbrain embed --stale". With the checkup's findings it opens that message instead. *Undo:* set it to
   false, or Less of this.
 - **Contradictions** (on, `gbrain.contradictions`): the last report of GBrain's contradictions probe, if you ran it
-  (`gbrain eval suspected-contradictions`; it uses an AI model, so Kurooto never runs it), joins Dreaming's "Worth a
-  look" section with Keep A / Keep B / Both true. Both sides are your notes: nothing is changed.
+  (`gbrain eval suspected-contradictions`; it uses an AI model, so Kurooto never runs it), is listed in `/tidied`
+  (with `tidy.by_itself` off: Dreaming's "Worth a look" section, Keep A / Keep B / Both true). Nothing is changed.
 - **On calls:** search_notes searches the brain by meaning, and note_timeline reads a note's or a course page's
   timeline.
 
@@ -1792,7 +1792,9 @@ remembered twice (two gists of one kind from the same day, two of Kurooto's line
 lines that disagree (a how-to-help-me line against another or against your notes, two of your notes, a note against an
 open deadline, and, with the notes brain on, its contradictions report): the same thing, the same "Quiz 3", with a
 different date, weekday, time or number ("Quiz 3 is due Fri" and "Quiz 3 is due Mon"). Your daily notes and project
-meetings from the last 30 days are compared; a line that only says when you did something doesn't count. A few
+meetings from the last 30 days are compared; a line that only says when you did something doesn't count. With
+`tidy.by_itself` on (0.10.7, the default) they're sorted out without asking and listed in `/tidied` (Duplicates, sorted
+out by themselves, under the concept graph). With it off, a few
 (`dreaming.consolidate_max`, 3) come as one section of the morning message, each with **Keep A**, **Keep B** and
 **Both true** (**Keep both** for a duplicate). Nothing changes until you tap: keeping one side takes the other out of
 your how-to-help-me note, drops the other gist, or moves the deadline to the date your note says, each with **Undo**;
@@ -1833,7 +1835,7 @@ the entry from `brain.effort_map`, `brain.fallback_first` or `startby.sizes`; `d
 `dreaming.curious` or `dreaming.resurface` = false drops one line;
 a stub it made is a plain note you can delete; `/unignore <topic>` takes back Not interested. A Keep A / Keep B: its
 **Undo** button (the line, the gist or the deadline's date comes back, and the pair is asked about again);
-`dreaming.consolidate` = false stops looking. A Keep for your profile: its **Undo** button (the line comes out and is
+`dreaming.consolidate` = false stops looking. What it settled by itself: `/tidied`. A Keep for your profile: its **Undo** button (the line comes out and is
 offered again), or delete the line from the note; `dreaming.fold` = false stops offering.
 
 ### Brain
@@ -3327,10 +3329,21 @@ against everything that's there now, and one line says what changed. `/graph` sh
 say how good the graph is: broken links, notes with no links in, vague reasons, and how many links go to the three
 busiest notes.
 
-**Look-alike concept notes** (`integrate.duplicates`, on). Each morning at 06:25, up to three pairs of concept notes
-that look like one concept come as one message: the same name, a name they share (an alias), or text that means nearly
-the same (embeddings at least 0.92 alike, where there are any). Lecture notes, course pages and books' notes are never
-paired. **Merge** keeps the first note (the one more notes link to) and moves into it the other's links, "Seen in"
+**Duplicates, sorted out by themselves** (0.10.7, `tidy.by_itself`, on). Nothing that may be a duplicate is asked about
+or announced. Look-alike concept notes and copied notes: two Kurooto wrote merge when clear, else your AI is asked in
+one request a night (at most 8 pairs: same merges, different keeps both, not sure or no answer keeps both, linked, for
+60 days); a note marked private or confidential is never sent. A note you wrote is never merged or edited (Kurooto's
+note gets a link to it, two of yours are only listed). A copy in the sorter's scratch folder stays there, unfiled. Of
+two of Kurooto's remembered lines the fuller or newer stays; of two that disagree the one your latest note or an open
+deadline backs, else both. A deadline's date is never moved, and two deadlines merge only when course, title and due
+time match. `/tidied`, the dashboard's Proposals page and `<state>/reserve/tidied.md` (for your AI) list each with
+what, files, why and when for 30 days (`<state>/tidied.json`). *Undo:* each row's Undo (a file you changed since stays;
+what you undo isn't done again); `tidy.by_itself` = false asks as before.
+
+**Look-alike concept notes** (`integrate.duplicates`, on). Each morning at 06:25 it looks for concept notes that look
+like one concept: the same name, a name they share (an alias), or text that means nearly the same (embeddings at least
+0.92 alike, where there are any). Lecture notes, course pages and books' notes are never paired. With `tidy.by_itself`
+off, up to three pairs come as one message. **Merge** keeps the first note (the one more notes link to) and moves into it the other's links, "Seen in"
 lines, names (as aliases) and notation, with a "Merged here" part; the other becomes a short redirect under its title.
 What you wrote in it stays; only a note Kurooto wrote all of, unchanged since, shrinks to the redirect, its text moved
 into the kept note. Links Kurooto wrote elsewhere follow, and new reading under the old name lands on the kept note.
@@ -3390,12 +3403,13 @@ holds it.
 | `integrate.garden`, `integrate.garden_per_day` | the daily second pass |
 | `integrate.embeddings` | auto, ollama, gemini or off |
 | `integrate.commit` | one git commit per batch |
-| `integrate.duplicates` | each morning, up to three look-alike concept notes with Merge / Keep both / Add alias |
+| `integrate.duplicates` | each morning, look for concept notes that look like one concept |
+| `tidy.by_itself` | sort out duplicates without asking (`/tidied`); off: ask |
 | `integrate.notation` | a Notation table when a second source writes a concept differently (a switch on the Concept graph card) |
 
 **Undo.** `git revert` a batch's commit (or a textbook's move, `graph: <title> is a textbook: ...`); each batch also
 keeps a before-copy of every file it changed in `<state>/integrate/undo/`. A Merge, Keep both or Add alias: the Undo under its answer (their before-copies are in
-`<state>/integrate/dupes.json`); `integrate.duplicates` off stops the question. To stop it, turn the feature off in Features. To stop reading class materials (or
+`<state>/integrate/dupes.json`); `integrate.duplicates` off stops the look. To stop it, turn the feature off in Features. To stop reading class materials (or
 handwritten notes), take them out of `integrate.sources` (or untick them on the card); what's queued waits.
 
 **Reading cost.** The vision model now reads a maths page again only when its text layer broke the equations into
@@ -4835,8 +4849,9 @@ embedding order.
   limit), and join the concept graph as `reference` notes (`integrate.sources`, on). **Undo:** turn the switch off; delete the
   generated note if you want it gone.
 - **Copies among notes** (`sorter.duplicates`, `integrate.duplicates_all`, `integrate.duplicates_per_day`): exact and near
-  copies, in new files and old notes, each a question with Keep both / Merge / Leave it. Nothing merges without your tap;
-  every merge has Undo. Books: `books.duplicates` notices the same book twice by its file contents.
+  copies, in new files and old notes. Since 0.10.7 they're sorted out without asking (`tidy.by_itself`, `/tidied`); with
+  it off, each is a question with Keep both / Merge / Leave it. A note you wrote is never merged without your tap; every
+  merge has Undo. Books: `books.duplicates` notices the same book twice by its file contents.
 - **Subjects with folders:** dashboard → Study → Subjects: add a subject with an optional notes folder (its own
   neighbourhood on the notes map) or remove one. **Undo:** remove it; the notes stay.
 - **Find files** (`/find`, module `finder`): see Features. **Undo:** turn the module off; delete `<state>/finder`.

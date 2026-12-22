@@ -38,7 +38,7 @@ from importlib import resources
 from pathlib import Path
 
 from kurooto import providers
-from kurooto.core import layout
+from kurooto.core import layout, tidy
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave
@@ -779,6 +779,9 @@ class Retro(Module):
             act,
         )  # (Brain, stage 06) what it may do unasked: counted, listed on Sundays, asked first if enforced
 
+        if tidy.by_itself(self.app):  # (0.10.7) no message: listed in /tidied
+            self._tidy_deadlines(dl)
+            return []
         told = []
         for keep, copy in dl.duplicates()[:10]:
             line = act.run(
@@ -793,8 +796,58 @@ class Retro(Module):
                 told.append(line)
         return told
 
-    def _merge_pair(self, pair) -> str | None:
-        """Merge one pair of duplicate deadlines, say so with Undo. The line, or None when it couldn't."""
+    def _tidy_deadlines(self, dl) -> None:
+        """tidy.by_itself: two copies of one deadline merge only when the course, the title and the due time all match;
+        any other pair is only listed, and no date is moved. A pair you undid stays apart. Nothing is sent."""
+        from kurooto.mind import act
+
+        undone = {
+            frozenset((f["undo"].get("keep"), f["undo"].get("copy")))
+            for f in self._state()["fixes"]
+            if f["kind"] == "deadline.merge" and f.get("undone")
+        }
+        for keep, copy in dl.duplicates()[:10]:
+            items = dl.items()
+            k, c = items.get(keep), items.get(copy)
+            key = f"deadline:{'|'.join(sorted((keep, copy)))}"
+            if not k or not c or frozenset((keep, copy)) in undone or tidy.seen(self.app, key):
+                continue
+            title = k["title"]
+            strict = (k.get("subject") or "") == (c.get("subject") or "") and k["due"][:16] == c["due"][:16]
+            ask = False  # would the Brain's autonomy gate ask first? Then it isn't done, and nothing is asked
+            if strict and act.on(self.app) and self.app.settings.get("mind.autonomy.enforce"):
+                v = act.verdict(self.app, "deadline.merge", None)
+                ask = not v["do"] or (v["shadow"] and v["klass"] != "R0")
+            if not strict or ask:
+                why = "it may only do that when asked" if ask else "the course or the time differs, so both stay"
+                what = f"{title} looks like it's on your list twice; left both"
+                tidy.record(self.app, what, ["your deadlines"], why, once=key)
+                continue
+            act.run(
+                self.app,
+                "deadline.merge",
+                self._merge_quietly,
+                (keep, copy, key),
+                summary="merge two copies of a deadline",
+                undo_from=lambda out: {"fix": self._last_fix},
+            )
+
+    def _merge_quietly(self, what) -> str | None:
+        keep, copy, key = what
+        line = self._merge_pair((keep, copy), tell=False)
+        if line:
+            fix = self._state()["fixes"][-1]
+            tidy.record(
+                self.app,
+                line,
+                ["your deadlines"],
+                "the same course, title and time",
+                {"kind": "deadline", "unmerge": fix["undo"], "key": key},
+            )
+        return line
+
+    def _merge_pair(self, pair, tell: bool = True) -> str | None:
+        """Merge one pair of duplicate deadlines, say so with Undo (tell). The line, or None when it couldn't."""
         keep, copy = pair
         dl = self.app.modules.get("deadlines")
         from kurooto.modules.deadlines import when_text
@@ -815,8 +868,9 @@ class Retro(Module):
         fix = {"id": fid, "kind": "deadline.merge", "line": line, "undo": undo, "undone": False}
         state["fixes"] = [*state["fixes"], {**fix, "at": now().isoformat(timespec="minutes")}][-50:]
         self._save_state(state)
-        buttons = [[("Undo", f"rfx:{fid}:undo")]]
-        self.app.notify(line, kind="info", title="Tidied", why="retro.fixed", buttons=buttons)
+        if tell:
+            buttons = [[("Undo", f"rfx:{fid}:undo")]]
+            self.app.notify(line, kind="info", title="Tidied", why="retro.fixed", buttons=buttons)
         self.app.events.emit("retro_fixed", kind="deadline.merge")
         self._last_fix = fid
         return line

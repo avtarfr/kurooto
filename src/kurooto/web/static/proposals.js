@@ -1,5 +1,5 @@
 // The proposals page: every change the AI proposed (core/proposals.py), with the whole diff, Apply / Change / Discard,
-// and Undo for ones you applied. Nothing on this page leaves the computer.
+// and Undo for ones you applied; under them "What I tidied". Nothing on this page leaves the computer.
 "use strict";
 const TOKEN = document.querySelector('meta[name="kurooto-token"]').content;
 const $ = (s) => document.querySelector(s);
@@ -55,8 +55,24 @@ async function show() {
   $("#done").innerHTML = rest.length ? rest.map((p) => card(p)).join("") : `<p class="empty">None.</p>`;
 }
 
+// Duplicates Kurooto sorted out by itself (core/tidy.py), each with its Undo.
+async function tidied() {
+  const v = await api("tidied");
+  const rows = v.rows || [];
+  $("#tidied").hidden = !rows.length;
+  $("#tidied-list").innerHTML = rows.map((r) => `<div class="meta">${esc(r.at.slice(0, 10))}: ${esc(r.what)}. ${esc(r.why)}.
+    ${r.undone ? "(undone)" : r.undo ? `<button data-tidy="${esc(r.id)}">Undo</button>` : ""}</div>`).join("");
+}
+
 document.addEventListener("click", async (e) => {
   const t = e.target;
+  if (t.dataset.tidy) {
+    t.disabled = true;
+    const r = await api("tidied/undo", { id: t.dataset.tidy });
+    $("#said").textContent = r.message || r.error || "";
+    tidied();
+    return;
+  }
   if (t.id === "ask-go") {
     const r = await api("projects/help", { name: $("#ask-project").value, what: $("#ask-what").value });
     $("#said").textContent = r.message || r.error || "";
@@ -81,3 +97,4 @@ document.addEventListener("click", async (e) => {
   show();
 });
 show();
+tidied();

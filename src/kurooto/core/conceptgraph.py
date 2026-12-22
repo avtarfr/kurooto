@@ -31,6 +31,7 @@ import math
 import re
 import sqlite3
 import struct
+import threading
 import unicodedata
 import urllib.error
 import urllib.request
@@ -184,23 +185,39 @@ Embedder = Callable[[list[str]], list[list[float]] | None]
 
 
 class VectorStore:
-    """Embeddings kept by the hash of the text they came from (state/integrate/vectors.db): a note is embedded once."""
+    """Embeddings kept by the hash of the text they came from (state/integrate/vectors.db): a note is embedded once.
+    One connection serves every thread (the garden, the 06:25 check, a button), so each use holds the lock: sqlite's
+    statement cache is per connection, and two threads in one query read each other's rows (0.10.7, a fix). A row
+    that isn't a whole vector counts as not there, and the note is embedded again."""
 
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
+        self.lock = threading.Lock()
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.execute("create table if not exists v (h text primary key, dim integer, vec blob)")
 
     def get(self, h: str) -> list[float] | None:
-        r = self.db.execute("select dim, vec from v where h=?", (h,)).fetchone()
-        return list(struct.unpack(f"{r[0]}f", r[1])) if r else None
+        with self.lock:
+            r = self.db.execute("select dim, vec from v where h=?", (h,)).fetchone()
+        if not r:
+            return None
+        dim, blob = r
+        if not isinstance(dim, int) or not isinstance(blob, bytes) or dim <= 0 or len(blob) != 4 * dim:
+            return None
+        return list(struct.unpack(f"{dim}f", blob))
 
     def put(self, h: str, vec: list[float]) -> None:
-        self.db.execute("insert or replace into v values(?,?,?)", (h, len(vec), struct.pack(f"{len(vec)}f", *vec)))
-        self.db.commit()
+        try:
+            blob = struct.pack(f"{len(vec)}f", *vec)
+        except (struct.error, TypeError, OverflowError):  # not a list of numbers: not kept
+            return
+        with self.lock:
+            self.db.execute("insert or replace into v values(?,?,?)", (h, len(vec), blob))
+            self.db.commit()
 
     def close(self) -> None:
-        self.db.close()
+        with self.lock:
+            self.db.close()
 
 
 def text_hash(text: str) -> str:
@@ -286,6 +303,8 @@ class Index:
                 self.embedder = None  # unreachable now: keywords only for this run
                 return
             for (s, h), v in zip(chunk, vecs, strict=False):
+                if not isinstance(v, list) or not v or not all(isinstance(x, (int, float)) for x in v):
+                    continue  # an embedding that came back empty or broken: keywords only for that note
                 self.store.put(h, v)
                 self.vec[s] = v
 
