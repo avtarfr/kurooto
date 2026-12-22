@@ -22,7 +22,7 @@ KINDS = (
     ("a password or key", re.compile(
         r"(?i)\b(?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|secret|password|passwd)\b[\"']?\s*[:=]"
         r"\s*[\"'][A-Za-z0-9+/_=.-]{16,}[\"']")),
-    ("a phone number", re.compile(r"(?<![\w.+])\+\d{1,3}[ -]?\d{2,5}[ -]?\d{3,5}[ -]?\d{3,5}(?![\w.])")),
+    ("a phone number", re.compile(r"(?<![\w.+])\+\d{1,3}[ -]?\d{2,5}[ -]?\d{3,5}[ -]?\d{3,5}(?!\w|\.\d)")),
     ("an address on your home network", re.compile(
         r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b")),
     ("a path in someone's home folder", re.compile(

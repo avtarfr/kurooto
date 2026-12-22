@@ -302,6 +302,24 @@ def test_personal_details_and_keys_never_get_in(world, tmp_path):
     assert not scan.find(app, EXAMPLE)
 
 
+@pytest.mark.parametrize(
+    ("line", "what"),
+    [
+        ("Call +91 98765 " + "43210.", "a phone number"),
+        ("Call +91 98765 " + "43210", "a phone number"),
+        ("(+44 20 7946 " + "0958)", "a phone number"),
+        ("Write to someone@" + "mailbox.org.", "an email address"),
+        ("lat = +12.9716", ""),
+        ("version = 1.2.3.4", ""),
+        ("Write to me@example.org.", ""),
+    ],
+)
+def test_details_are_found_in_a_sentence_too(world, tmp_path, line, what):
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "README.md").write_text(line + "\n")
+    assert [f["what"] for f in scan.find(world.app, tmp_path / "p")] == ([what] if what else [])
+
+
 def test_a_key_put_in_after_the_check_stops_add(world):
     make.ask(world.app, "log how much water I drink")
     world.planned()

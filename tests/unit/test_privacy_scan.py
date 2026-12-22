@@ -39,6 +39,10 @@ def test_catches(kind):
     assert any(f.kind == kind for f in found), (kind, [f.kind for f in found])
 
 
+def test_a_phone_number_at_the_end_of_a_sentence():
+    assert [f.kind for f in ps.Rules().scan_line("Call " + FAKES["phone number"] + ".", "f:1")] == ["phone number"]
+
+
 @pytest.mark.parametrize(
     "ok",
     [
