@@ -1,0 +1,14 @@
+{
+  "name": "water-log",
+  "title": "Water log",
+  "description": "Counts the glasses of water you drink and tells you in the evening when you're short.",
+  "version": "1.0.0",
+  "kurooto": ">=0.12.0",
+  "license": "Apache-2.0",
+  "features": ["water_log"],
+  "commands": [{"name": "water", "what": "log a glass, or see today's count"}],
+  "jobs": [{"id": "water_log:evening", "what": "says it at 20:00 when you're under your goal"}],
+  "tools": [{"name": "water_today", "what": "how many glasses you had today"}],
+  "hosts": [],
+  "programs": []
+}
