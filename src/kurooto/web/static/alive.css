@@ -24,6 +24,10 @@
   .al-warn { margin-top: 6px; font-size: 13px; color: var(--warn); }
   .al-s { margin: 6px 0 0; padding-left: 18px; } .al-s li { max-width: 68ch; padding: 2px 0; }
   ol { margin: 6px 0 0; padding-left: 20px; } ol li { max-width: 68ch; padding: 3px 0; overflow-wrap: anywhere; }
+  .al-l > li :is(q, ol span) { display: block; margin-top: 2px; color: var(--quiet); } .al-l > li ol span { color: inherit; }
+  .al-l > li img { display: block; width: min(100%, 420px); height: auto; margin: 8px 0 6px; border-radius: 8px; background: #fff; }
+  pre { max-height: 320px; margin: 8px 0 0; padding: 10px 12px; overflow: auto; border-radius: 8px; background: var(--row); font: 12px/1.5 var(--mono, monospace); }
+  h3 .al-q { margin-left: 6px; font-weight: 400; }
   .al-said:not(:empty) { margin-top: 14px; color: var(--warn); }
   :is(button, summary, a):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
   @media (hover: hover) and (pointer: fine) { .al-seg button:hover:not([aria-checked=true]) { background: var(--row); } :is(.al-x, summary):hover { color: var(--fg); } }

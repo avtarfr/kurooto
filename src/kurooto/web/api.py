@@ -373,7 +373,11 @@ class Api:
             return 200, brainview.view(self.app)
         if path == "board":  # Kurooto's side of the dashboard's board, for `kurooto top` (web/live.py)
             live = getattr(self.app, "live", None)
-            return (200, live.vitals.board()) if live is not None else (503, {"error": "the page isn't up"})
+            if live is None:
+                return 503, {"error": "the page isn't up"}
+            from kurooto.alive import bets
+
+            return 200, {**live.vitals.board(), "won": bets.screen(self.app)}  # it won this screen for a day (0.16.0)
         if path == "state":
             from kurooto.core import zones
 
@@ -1016,10 +1020,12 @@ class Api:
                 return 200, {"ok": True, "message": proposals.pull_request(self.app, pid, via="dashboard")}
             return 400, {"ok": False, "error": "act: apply, discard, undo, change or pr"}
         if path == "alive/forget":  # {id}: a thought of its own deleted (alive/think.py)
-            from kurooto.alive import think, wants
+            from kurooto.alive import argue, bench, bets, obsession, shared, think, walk, wants
 
             tid = str(b.get("id") or "")
-            return 200, {"ok": think.forget(self.app, tid) or wants.forget(self.app, tid)}
+            fns = (think.forget, wants.forget, walk.forget, obsession.drop, argue.forget, shared.forget, bench.forget,
+                   bets.forget)  # fmt: skip
+            return 200, {"ok": any(f(self.app, tid) for f in fns)}
         if path == "tidied/undo":  # {id}: your tap on "What I tidied"
             from kurooto.core import tidy
 

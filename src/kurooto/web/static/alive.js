@@ -1,5 +1,6 @@
 // The Alive page (0.11.0, Alt+V, modules/alive.py): where Kurooto thinks you are and why, how much it speaks up by
-// itself, what it brought up lately and why it did so the way it did, and what it's thinking about on its own.
+// itself, what it brought up lately and why it did so the way it did, what it's thinking about on its own, and what it
+// does with its time: walks, an obsession, the bench, its views and bets.
 // Globals from home.js: api, esc. Everything it shows comes from GET /api/alive.
 window.ALIVE = (() => {
   "use strict";
@@ -46,9 +47,9 @@ window.ALIVE = (() => {
       <div class="al-lim" tabindex="0" role="region" aria-label="The limits"><table><thead><tr><th scope="col">Limit</th><th scope="col">Normal</th><th scope="col">Now</th></tr></thead><tbody>${l.rows.map(row).join("")}</tbody></table></div></details>`;
   }
   function raised(d) {
-    const kept = d.kept.length ? `<h3>Kept for when you next talk</h3><ul class="al-l">${d.kept.map((k) => `<li><p>${esc(k.text)}</p></li>`).join("")}</ul>` : "";
+    const kept = d.kept.length ? `<h3>Kept for when you next talk</h3><ul class="al-l">${d.kept.map((k) => `<li><p>${links(k.text)}</p></li>`).join("")}</ul>` : "";
     const due = d.promised.length ? `<h3>What it said it would do</h3><ul class="al-l">${d.promised.map((p) => `<li><p>${esc(p)}</p></li>`).join("")}</ul>` : "";
-    const rows = d.log.length ? `<ul class="al-l">${d.log.map((r) => `<li><p>${esc(r.text)}</p><p class="al-q"><b>${WAY[r.way] || esc(r.way)}</b>, ${when(r.at)}. ${esc(r.why.replace(/^[^:]*: /, "").replace(/^./, (c) => c.toUpperCase()))}.</p></li>`).join("")}</ul>`
+    const rows = d.log.length ? `<ul class="al-l">${d.log.map((r) => `<li><p>${links(r.text)}</p><p class="al-q"><b>${WAY[r.way] || esc(r.way)}</b>, ${when(r.at)}. ${esc(r.why.replace(/^[^:]*: /, "").replace(/^./, (c) => c.toUpperCase()))}.</p></li>`).join("")}</ul>`
       : '<p class="al-q">Nothing yet. When a deadline moves, work stops fitting or it\'s time to leave, it shows here with the reason it was a message, a call or nothing.</p>';
     return `${kept}${due}<h3>What it brought up</h3>${rows}`;
   }
@@ -76,12 +77,61 @@ window.ALIVE = (() => {
     return `<h3>What it would like for itself</h3><ul class="al-l">${w.slice(0, 12).map(li).join("")}</ul>`;
   }
 
+  // what it does with its own time (0.16.0): where it's been, what has it, what it built, what it thinks and bets on.
+  // Each shows its newest few; the rest is behind a fold. A part with nothing to show isn't there at all.
+  const cap = (s) => String(s || "").replace(/^./, (c) => c.toUpperCase());
+  const page = (x) => `<a href="${esc(x.url)}" target="_blank" rel="noreferrer">${esc(x.title || x.url)}</a>`;
+  const gone = (id, what) => `<button type="button" class="al-x" data-forget="${esc(id)}" aria-label="Delete: ${esc(what)}">Delete</button>`;
+  const fold = (id, name, inner) => `<details data-fold="${esc(id)}"${open.has(id) ? " open" : ""}><summary>${name}</summary>${inner}</details>`;
+  function part(title, id, rows, few = 2) {
+    if (!rows.length) return "";
+    const more = rows.slice(few);
+    return `<h3>${title}</h3><ul class="al-l">${rows.slice(0, few).join("")}</ul>${more.length ? fold(id, `${more.length} more`, `<ul class="al-l">${more.join("")}</ul>`) : ""}`;
+  }
+  const quotes = (rows) => `<ol>${rows.map((x) => `<li>${page(x)}${x.line ? `<q>${esc(x.line)}</q>` : ""}${x.note ? `<span>${esc(x.note)}</span>` : ""}${x.wrong ? `<span>Wrong before: ${esc(x.wrong)}</span>` : ""}</li>`).join("")}</ol>`;
+  function walks(d) {
+    return part("Where it's been", "walks", (d.walks || []).map((w) => {
+      const last = w.trail[w.trail.length - 1];
+      return `<li><p class="al-t">${esc(cap(w.subject || last.title))}</p>${w.take || w.found ? `<p>${links(w.take || w.found)}</p>` : ""}
+        <p class="al-q">${when(w.at)}, ${n(w.trail.length, "page", "pages")}${w.sent ? ", you sent it" : ""}${gone(w.id, w.subject)}</p>${fold("w" + w.id, "The way there", quotes(w.trail))}</li>`;
+    }), 3);
+  }
+  function obsession(d) {
+    const o = d.obsession || {}, row = (x, on) => `<li><p class="al-t">${esc(cap(x.topic))}</p>${x.verdict ? `<p>${links(x.verdict)}</p>` : ""}${x.loose ? `<p>Never found out: ${esc(x.loose)}</p>` : ""}
+      <p class="al-q">${on ? "Since" : "Until"} ${when(on ? x.since : x.ended)}, ${n(x.digs.length, "source", "sources")}${gone(x.id, x.topic)}</p>${x.digs.length ? fold("o" + x.id, "What it dug up", quotes(x.digs)) : ""}</li>`;
+    const now = o.now && o.now.id ? `<h3>What it can't leave alone</h3><ul class="al-l">${row(o.now, true)}</ul>` : "";
+    return now + part("What had it before", "obsessions", (o.past || []).map((x) => row(x, false)), 1);
+  }
+  function bench(d) {
+    const b = d.bench || {}, row = (x, on) => `<li><p class="al-t">${esc(cap(x.name))}</p><p>${esc(x.verdict || x.why || "")}</p>${x.pic ? `<img src="${esc(x.pic)}" alt="What ${esc(x.name)} drew" loading="lazy">` : ""}
+      <p class="al-q">${on ? "On the bench now" : `${x.state === "done" ? "Finished" : "Binned"}, ${when(x.ended)}`}, ${n(x.versions.length, "version", "versions")}${gone(x.id, x.name)}</p>${x.bet ? `<p class="al-q">It expected: ${esc(x.bet)}</p>` : ""}
+      ${x.code ? fold("b" + x.id, "The program", `<pre tabindex="0">${esc(x.code)}</pre>`) : ""}</li>`;
+    return part("What it builds for fun", "bench", [...(b.now && b.now.id ? [row(b.now, true)] : []), ...(b.past || []).map((x) => row(x, false))], 1);
+  }
+  const SIDE = { open: "You disagreed; it's checking", changed: "It changed its mind", held: "It stands by it", shelved: "You left it there" };
+  function views(d) {
+    return part("What it thinks", "views", (d.views || []).map((v) => `<li><p class="al-t">${esc(v.claim)}</p>${v.objection ? `<p>You said: ${esc(v.objection)}</p>` : ""}<p>It would change its mind for: ${esc(v.flips)}</p>
+      <p class="al-q">${v.objection ? `${SIDE[v.state] || SIDE.held}, ` : ""}${when(v.at)}${gone(v.id, v.claim)}</p></li>`));
+  }
+  const BET = { offered: "Waiting for your side", on: "Running", right: "It was right", wrong: "It was wrong", void: "Off" };
+  function bets(d) {
+    const b = d.bets || { bets: [] }, tally = b.right + b.wrong ? ` <span class="al-q">${b.right} right, ${b.wrong} wrong</span>` : "";
+    return part(`Its bets${tally}`, "bets", b.bets.map((x) => `<li><p class="al-t">${esc(x.claim)}</p><p class="al-q">${BET[x.state] || ""}. It says ${x.p}%${x.yours ? `, you say it ${x.yours === "yes" ? "happens" : "doesn't"}` : ""}. By ${esc(x.by)}, <a href="${esc(x.settles)}" target="_blank" rel="noreferrer">settled here</a>${gone(x.id, x.claim)}</p></li>`));
+  }
+  function looked(d) {
+    return part("Runs of yours it looked into", "looked", (d.looked || []).map((x) => `<li><p>${links(x.text)}</p><p class="al-q">${when(x.at)}${x.wrong ? ", wrong, you said" : ""}</p></li>`));
+  }
+  const DID = { told: "It told you", objected: "You argued about", argued: "You two argued it out", "took back": "It took back", sent: "You sent it to look at", bench: "Built together", bet: "You bet on", walked: "You wandered off to", watched: "You showed it" };
+  function past(d) {
+    return part("What you two had", "shared", (d.shared || []).map((m) => `<li><p>${esc(DID[m.kind] || "")}: ${esc(m.what)}</p>${m.theirs ? `<p>You said: ${esc(m.theirs)}</p>` : ""}<p class="al-q">${when(m.at)}${gone(m.id, m.what)}</p></li>`));
+  }
+
   async function draw(body) {
     host = body;
     let d;
     try { d = await api("alive"); } catch { body.innerHTML = '<div class="al"><p class="al-q">The Alive page could not load. Open it again in a moment.</p></div>'; return; }
     if (!d.on) { body.innerHTML = '<div class="al"><p class="al-q">Alive is off. Turn it on on the Features page.</p></div>'; return; }
-    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${limits(d)}${raised(d)}<p class="al-said" role="status"></p></div><div class="al-b">${thoughts(d)}${wants(d)}</div></div>`;
+    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${limits(d)}${raised(d)}${looked(d)}${past(d)}<p class="al-said" role="status"></p></div><div class="al-b">${obsession(d)}${walks(d)}${bench(d)}${thoughts(d)}${views(d)}${bets(d)}${wants(d)}</div></div>`;
     body.querySelectorAll("details").forEach((x) => { x.ontoggle = () => { const id = x.dataset.fold || x.closest("[data-id]").dataset.id; if (x.open) open.add(id); else open.delete(id); }; });
     body.onkeydown = (e) => {
       const at = LEVELS.findIndex((l) => l[0] === (e.target.dataset || {}).level), by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];

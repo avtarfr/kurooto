@@ -84,3 +84,96 @@ tip = "Its latest thoughts go along to your chats and calls, so it can bring one
 when = "Turn it off to keep them on the Alive page and in `/thoughts` only."
 cost = "A few lines more with each request and call. They go to your AI, and on a call to the voice service."
 needs = "Let it think by itself, or thoughts it already had."
+
+[s."alive.walk"]
+tip = "It goes out on the web by itself: a few pages dealt by chance, one that pulls it in, then on from there."
+when = "Kurooto opens the pages itself and keeps a line from each that is really on it. The Alive page and `/walks` show where it's been; `/walk eels` sends it somewhere. The first eight come close together, so it has been places by the next day."
+cost = "Two to six requests a walk, from your AIs' limits. The pages see this computer's address, like any page you open."
+needs = "Let it think."
+
+[s."alive.obsession"]
+tip = "One subject at a time can get hold of it for days: it digs deeper until it runs dry, then sums it up."
+when = "It starts by itself when walks keep leading back to the same thing. `/obsession` shows it, with the notes it made."
+cost = "Two requests a dig, from your AIs' limits."
+needs = "Let it think, and Let it wander."
+
+[s."alive.argue"]
+tip = "It holds views and says what would change them. When you object, it goes and checks before it gives in or stands by it."
+when = "It also goes back to things it told you, and takes back what was wrong. `/views` lists what it thinks."
+cost = "Two requests for each thing it checks, from your AIs' limits."
+needs = "Let it think, for going and checking."
+
+[s."alive.bench"]
+tip = "It builds small programs for the fun of it, to see something or because it doubts it, and runs them in a sandbox."
+when = "They have no internet, no files of yours and two minutes to run. `/bench` shows the latest; `/bench again slower` has it change one. Only while the computer is plugged in."
+cost = "A request for each version, up to eight, from your AIs' limits."
+needs = "Let it think; Linux with bubblewrap."
+
+[s."alive.bets"]
+tip = "It takes a side on something real that will be settled on a public page, and offers you the other side."
+when = "Win, and you may send it on a walk anywhere. Lose, and the desk's screen is its own for a day. Never about money, health, people you know or anything private. `/bets` has the score."
+cost = "One request a bet, two when it's settled."
+needs = "Let it think."
+
+[s."alive.bets_call"]
+tip = "How a bet ended may come as a call, when Alive would call for it."
+when = "Off, it's a message."
+needs = "It makes bets; Phone calls."
+
+[s."alive.looked"]
+tip = "A run of yours died, or its number is far off, and you left it there: it reads the code and comes back with the line."
+when = "Only runs you gave it: started with `kurooto watch`, logged with `kurooto runlog`, or kept in a repository Research follows. It changes nothing and runs nothing. Say `/looked wrong` when it was wrong; after two in a month it only looks when you ask."
+cost = "The run's last lines and the code files it names go to your AI. Two requests, from your AIs' limits."
+needs = "Let it think."
+
+[s."alive.weather"]
+tip = "It has a day of its own: a lost bet or a thing that worked colours its wording a little, and how much it goes out."
+when = "It fades within two days, always has a cause, and never changes how well or how fast it works for you."
+
+[s."alive.told_once"]
+tip = "A really good find is told once, wherever you are: at the desk, on a call, in a chat, or as one message."
+when = "Then it's spent and never repeated. Ask \"where was that?\" and you get the page. Off, finds stay on the Alive page."
+needs = "Let it wander."
+
+[s."alive.huh"]
+tip = "At the desk it only says \"Huh.\" when it has something. Say \"what?\" and you hear it; say nothing and that's it."
+when = "Turn it off to have it come up in talk or as a message only."
+needs = "Tell a find once; Voice."
+
+[s."alive.been_there"]
+tip = "When you bring up a page it has read by itself, it says so, with how far it got."
+when = "Only when it really did: it's looked up in its own list of pages."
+needs = "Let it wander."
+
+[s."alive.shared_past"]
+tip = "It remembers what you two did with a thing (an argument, a bet, something it told you) and may bring it up, with its date."
+when = "Only things that happened, never about other people, health, money or mood. All of them are on the Alive page, each with Delete."
+cost = "One line more with a request it fits."
+
+[s."alive.watch"]
+tip = "It watches videos: a YouTube link or Short you send, a reel saved as a file, and videos on its walks."
+when = "Gemini watches and writes down what happens and what's said. A long one is watched for its first 30 minutes. A link to a reel on another site can't be opened: send the file."
+cost = "The link or the file goes to Google with your Gemini key; on the free tier Google may use it."
+needs = "A Gemini API key."
+
+[s."alive.watch_model"]
+tip = "The Gemini model that watches videos."
+values = "A model's name, like `gemini-flash-latest`. Empty: the newest Flash. When it's busy, the newest Flash-Lite takes over."
+when = "Leave it empty unless a model gives you trouble."
+needs = "Let it watch videos."
+
+[s."alive.hold_on"]
+tip = "On a call, a question that takes thought gets its guess first; then it looks it up while you talk on, and comes back."
+when = "It says whether its own guess was right. Hang up before that and the answer comes as a message."
+cost = "One request to your AI for each such question."
+needs = "Phone calls or Live, and Chat."
+
+[s."alive.walk_with"]
+tip = "On a call, say \"go on\" and you wander the web together, a page at a time, two sentences each. \"Boring\" ends it."
+when = "Turn it off if it wanders when you didn't ask."
+cost = "Kurooto opens the pages; their text goes to the voice service."
+
+[s."alive.cold_open"]
+tip = "Now and then a call you start finds it in the middle of something of its own, and it says what."
+when = "Only things it really was on, each once, and it drops it the moment you speak. One call in three at most, one in two at MAX."
+needs = "Phone calls."

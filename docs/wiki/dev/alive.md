@@ -16,6 +16,15 @@ goes through `app.notify` (Brain's gate and door, Calm), `Calls.place` or `Voice
 | `think.py` | the open questions: ask, step, check, all background jobs with `then=alive_think`; `on_mind()` gives the latest to chats (`mind_text`), the call's instructions (`Calls.config_template`: a brief is gone after its first turn) and the tool `my_thoughts` (`alive.share`, 0.14.1) |
 | `wants.py` | (0.15.0) what it would like for itself: `due`/`prompt` (a "wish" step of `think.tick`), `heard` (also a step's `want`), then `selfbuild.make.wish` or one `app.ask`; `moved` follows the build, `tick` starts the next and lets go of the unused |
 
+| `cards.py` | (0.16.0) what a walk may start from: public feeds, Wikipedia, HN, arXiv, YouTube; `deal` picks by chance (`DICE`), one near an old grab, one at most from their field |
+| `reading.py` | pages opened by Kurooto: `look`, `seek` → `opened` → `kept`, `found_line` (is the copied line on the page?) |
+| `walk.py` | out, a page at a time, chewed over by the other AI; `been` ("I was just there") |
+| `tell.py` | the one thing it wants to tell: held, told once anywhere, spent; "Huh." |
+| `obsession.py`, `argue.py`, `bench.py`, `bets.py`, `looked.py` | its other pastimes, one file each |
+| `watch.py` | a video through Gemini: notes as text |
+| `weather.py`, `shared.py` | its own day; what the two of you did |
+| `oncall.py` | `hold_on`, `wander`, the cold open (`/opening`, asked by the call page) |
+
 **To raise something new**, build a `Thing` and call `loop.bring_up(app, thing)`. The id says it's the same thing
 again, so put what would make it new in it (the new date, not the time now). Stake is what's lost if they never hear of
 it; urgency is how soon; `act_now` is whether they can do something about it this minute. Don't pick the way yourself.
@@ -36,6 +45,28 @@ Questions: `SPARKS` are dealt at random with each request for new ones, `ground(
 `WORK_MAX` open ones at most are around your work. The queue keeps the reserve; a limit Kurooto only learned by counting
 doesn't hold it back (`quota.soft`), so it goes on until that AI says no, then uses the other one. `clean()` drops anything about health, money, mood or people, on what goes in and on
 what comes out.
+
+## Its own time (0.16.0)
+
+`think.tick` is the only clock. Each part in `think.PARTS` has `due(app)` (0: not now; 1 and up: overdue), `step(app,
+brains)` (submits one request with `think.submit`, returns its name or "") and `answered(app, do, got, payload)`; `failed`
+if a lost answer needs anything. The most overdue goes, so none starves the rest, and there's one request under way at a
+time. Answers run on a thread of their own, because they open pages or run programs.
+
+**An AI's word about a page isn't proof.** Its web tool gives it a summary, or only a search result, and it can't tell. So:
+`reading.seek` asks only for addresses, `opened` fetches them here, the next request (`text_only`) gets the text, and
+`kept` drops each copied line that isn't there. Use these for anything that says "I read". `found_line` returns the page's
+own sentence, needs 60% of the words and every figure to match.
+
+**What may go in:** `think.clean` for anything about them (no health, money, mood, people); `think.public` for what came off
+public pages or where they send it, where tax law and hospitals are subjects like any other and only "your" money isn't.
+
+**Rules for a new pastime:** its own `alive.<part>` switch and `on(app)`; state in a `Store`; everything it says from what
+really happened, with its page or file; `forget(app, id)` wired into `alive/forget`; caps only through `limits.of`, with a
+row for MAX; nothing that writes outside its own folder. `looked` reads and never runs; `bench` runs only in
+`selfbuild.box`. `promises.SPOKE` hooks get every word Kurooto said, so `tell.heard` knows when a find was told.
+
+Tests: `tests/unit/test_own_time.py` (pages from a dict, no network).
 
 ## What MAX lifts (`core/limits.py`, 0.15.0)
 

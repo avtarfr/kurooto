@@ -3,10 +3,29 @@ on its own time. The parts are in kurooto/alive/, each with its own switch; docs
 
 from __future__ import annotations
 
+import re
 import threading
 
 from kurooto import alive
-from kurooto.alive import current, follow, hello, loop, state, think, wants
+from kurooto.alive import (
+    argue,
+    bench,
+    bets,
+    current,
+    follow,
+    hello,
+    looked,
+    loop,
+    obsession,
+    oncall,
+    shared,
+    state,
+    tell,
+    think,
+    walk,
+    wants,
+    watch,
+)
 from kurooto.core import limits
 from kurooto.core.config import register_defaults
 from kurooto.core.events import subscribe
@@ -31,6 +50,25 @@ register_defaults(
         "no_limits": True,  # (0.15.0) at MAX the limits that only keep it quiet or small are lifted (core/limits.py)
         "asks": True,  # (0.15.0) while it thinks it may ask you for something it wants or needs
         "share": True,  # (0.14.1) its latest thoughts go along to every chat and call, so it can bring them up
+        # (0.16.0) what it does with its own time (all of it only while alive.think is on)
+        "walk": True,  # it wanders the web, from pages dealt by chance, and brings home what it liked
+        "obsession": True,  # what it keeps going back to has it for weeks, until it's done with it
+        "argue": True,  # it stands by its views, goes and checks when you object, and takes back what was wrong
+        "bench": True,  # it builds small things that run, in a sandbox, because it doubts something or wants to see it
+        "bets": True,  # it takes a side on something real with a date, and you may take the other
+        "bets_call": False,  # how a bet ended may come as a call
+        "looked": True,  # a run of yours that died or came out odd: it reads the code before you're back
+        "weather": True,  # its own day (a lost bet, a thing that ran) colours its wording and how much it goes out
+        # ... and how you get to hear of it
+        "told_once": True,  # a good find is told once, wherever you are, then it's spent
+        "huh": True,  # at the desk it says "Huh." and waits for your "what?"
+        "been_there": True,  # you send a page it has read: it says so, and how far it got
+        "shared_past": True,  # what the two of you did with a thing, with its date, when it comes up again
+        "watch": True,  # it watches videos: YouTube links, Shorts, and the ones you send
+        "watch_model": "",  # the Gemini model that watches ("": the newest Flash)
+        "hold_on": True,  # on a call: its guess first, then it looks it up while you talk on
+        "walk_with": True,  # on a call: "go on", and you wander together
+        "cold_open": True,  # now and then a call you start finds it in the middle of something
     },
 )
 
@@ -45,7 +83,8 @@ class Alive(Module):
     privacy = (
         "Where you are is worked out on this computer and never goes to an AI. Its own thinking (off until you turn it "
         "on) sends questions to your AIs and the web, never your health, money, mood or other people's details. Its "
-        "latest thoughts go along with your chats and calls."
+        "latest thoughts go along with your chats and calls. The code of a run you gave it (kurooto watch, runlog) "
+        "goes to your AI when it died, and a video you ask it to watch goes to Google."
     )
     requires = ("mind",)
     extra = True  # in no preset: on only when you pick it yourself
@@ -58,15 +97,20 @@ class Alive(Module):
         app = self.app
         if not self._off:
             promises.MADE.append(self._promised)
+            promises.SPOKE.append(self._said)
             self._off = [
                 subscribe(self._event),
                 state.add_listener(self._moved),
                 lambda: promises.MADE.remove(self._promised) if self._promised in promises.MADE else None,
+                lambda: promises.SPOKE.remove(self._said) if self._said in promises.SPOKE else None,
             ]
         app.jobs.rescue = lambda job, result, steps: loop.rescue(app, job, result, steps)
         app.jobs.then_actions[follow.THEN] = lambda j, r, p: follow.done(app, j, r, p)
         app.jobs.then_actions[think.THEN] = lambda j, r, p: think.answered(app, j, r, p)
+        app.jobs.then_actions[oncall.THEN] = lambda j, r, p: oncall.came_back(app, j, r, p)
         app.ask.hooks[wants.HOOK] = lambda q, a: wants.answered(app, q, a)
+        app.ask.hooks[bets.HOOK] = lambda q, a: bets.side(app, q, a)
+        app.ask.hooks[bets.SEND] = lambda q, a: bets.send(app, q, a)
         app.scheduler.action(follow.ACTION, lambda p: follow.run(app, p) and None)
         self.every("state", "every 1m", lambda p: self._minute(), thread=True)
         self.every("think", "every 5m", lambda p: self._think(), thread=True)
@@ -88,6 +132,7 @@ class Alive(Module):
         if alive.part_on(self.app, "state"):
             state.tick(self.app)
         loop.tick(self.app)
+        tell.tick(self.app)
 
     def _think(self) -> None:
         if alive.part_on(self.app, "think"):
@@ -108,14 +153,25 @@ class Alive(Module):
         if self._mine(app):
             follow.made(app, row, text)
 
+    def _said(self, app, text: str, where: str) -> None:
+        if self._mine(app):
+            tell.heard(app, text, where)
+
     # ------------------------------------------------------------------------------------------ on a call
+    def agent_tools(self) -> list:
+        """(0.16.0) For your AI in a chat: a view of its own you argue with, a video to watch."""
+        return [*argue.tools(self.app), *watch.tools(self.app)]
+
     def call_tools(self) -> list:
-        """(0.14.1) "What are you thinking about?", on a call and anywhere, from what it really thought."""
+        """(0.14.1) "What are you thinking about?", on a call and anywhere, from what it really thought; (0.16.0)
+        looking something up while you talk on, wandering together, a view it stands by."""
         from kurooto.modules.calls.tools import Tool
 
+        more = [*oncall.tools(self.app), *argue.tools(self.app), *watch.tools(self.app)]
         if not think.shares(self.app):
-            return []
+            return more
         return [
+            *more,
             Tool(
                 "my_thoughts",
                 "What you (the assistant) have been thinking about on your own time lately: your open questions, what "
@@ -126,7 +182,7 @@ class Alive(Module):
                 hint="For 'what are you thinking?', 'what's on your mind?' or 'what have you been up to?', tell one "
                 "thing that's on your mind (above), as yourself, with what you make of it; call my_thoughts for more, "
                 "or when nothing is given above. Never answer that you don't think.",
-            )
+            ),
         ]
 
     # ------------------------------------------------------------------------------------------ asking it
@@ -138,7 +194,39 @@ class Alive(Module):
             Command("thoughts", "what Kurooto has been thinking about on its own", lambda m, a: think.text(self.app)),
             Command("wants", "what Kurooto would like for itself, and what came of it",
                     lambda m, a: wants.text(self.app)),
+            Command("walk", "send Kurooto out for a walk on the web, anywhere or to something", self._walk,
+                    usage="[where]"),
+            Command("walks", "where Kurooto has been on the web by itself, with the pages",
+                    lambda m, a: walk.text(self.app)),
+            Command("obsession", "what Kurooto can't leave alone at the moment", lambda m, a: obsession.text(self.app)),
+            Command("views", "what Kurooto thinks, and what would change its mind", lambda m, a: argue.text(self.app)),
+            Command("bench", "what Kurooto is building for the fun of it", self._bench, usage="[again <how>]"),
+            Command("bets", "the bets Kurooto made, with you or alone, and how they went",
+                    lambda m, a: bets.text(self.app)),
+            Command("looked", "runs of yours that died and what Kurooto found in the code", self._looked,
+                    usage="[now|wrong]"),
         ]  # fmt: skip
+
+    def _walk(self, msg: Incoming, arg: str) -> str:
+        if not walk.on(self.app):
+            return "Walks are off (Settings, Alive, Let it wander)."
+        if arg and not think.public(arg, theirs=True):
+            return "Not there. Pick something else."
+        if think.go(self.app, " ".join(arg.split())[:120] or "anywhere you like"):
+            return "On my way. I'll tell you what I find." if arg else "Out I go."
+        return "I'm in the middle of something. After that."
+
+    def _bench(self, msg: Incoming, arg: str) -> str:
+        how = arg.strip()
+        if how.lower().startswith("again"):
+            return bench.again(self.app, how[5:].strip(" :,"))
+        return bench.text(self.app)
+
+    def _looked(self, msg: Incoming, arg: str) -> str:
+        want = arg.strip().lower()
+        return looked.now(self.app) if want == "now" else looked.wrong(self.app) if want == "wrong" else (
+            looked.text(self.app)
+        )  # fmt: skip
 
     def _where(self, msg: Incoming, arg: str) -> str:
         if not alive.part_on(self.app, "state"):
@@ -167,8 +255,6 @@ class Alive(Module):
         return "\n".join(out)
 
     def intents(self):
-        import re
-
         rx = re.compile(r"(?i)^\s*(?:(?:set|put|turn|go)\s+)?(?:yourself\s+|alive\s+)?(?:to|on)\s+(quiet|normal|max)"
                         r"(?:\s+mode)?[.!]?\s*$")  # fmt: skip
         return [
@@ -178,7 +264,41 @@ class Alive(Module):
                 lambda t: (m := rx.match(t)) and {"to": m[1].lower()},
                 lambda msg, s: self._cmd(msg, s["to"]),
                 examples=("go to MAX", "set yourself to quiet"),
-            )
+            ),
+            Intent(
+                "alive.what",
+                'your "what?" after Kurooto said "Huh."',
+                lambda t: {"ok": 1} if tell.asked(self.app, t) else None,
+                lambda msg, s: tell.what(self.app, voice=msg.via.startswith("voice")),
+                questions=True,
+                examples=("what?",),
+            ),
+            Intent(
+                "alive.again",
+                "the last thing Kurooto built, run again your way",
+                lambda t: (m := AGAIN.match(t)) and bench.on(self.app) and {"how": m[1].strip()} or None,
+                lambda msg, s: bench.again(self.app, s["how"]),
+                examples=("run that again with noise",),
+            ),
+            Intent(
+                "alive.walk",
+                "send Kurooto for a walk on the web",
+                lambda t: (m := GO.match(t)) and walk.on(self.app) and {"to": (m[1] or "").strip(" .!")} or None,
+                lambda msg, s: self._walk(msg, s["to"]),
+                examples=("go for a walk", "go for a walk to Belgian tax law"),
+            ),
+            Intent(
+                "alive.looked",
+                "why your last run died, from the code",
+                lambda t: (
+                    (LOOK.match(t) and looked.on(self.app) and {"do": "now"})
+                    or (NOT_IT.match(t) and looked.just_told(self.app) and {"do": "wrong"})
+                    or None
+                ),
+                lambda msg, s: self._looked(msg, s["do"]),
+                questions=True,
+                examples=("why did my run crash?",),
+            ),
         ]
 
     def call_brief(self) -> dict:
@@ -186,6 +306,8 @@ class Alive(Module):
         said = current.brief(self.app)
         if said:
             out["what you two were last on"] = f'{said} ("that" may mean one of these)'
+        if tell.held(self.app):
+            out["something you've wanted to tell them, once"] = tell.held(self.app)["text"]
         kept = [k["text"] for k in loop.kept(self.app)[:3]] if alive.part_on(self.app, "events") else []
         if kept:
             out["kept for when you next talk"] = kept
@@ -206,6 +328,13 @@ class Alive(Module):
             "thoughts": think.view(app),
             "think": alive.part_on(app, "think"),
             "wants": wants.view(app)[:30],
+            "walks": [w for w in walk.view(app, 30) if w.get("trail")][:12],
+            "obsession": obsession.view(app),
+            "views": argue.view(app)[:20],
+            "bench": bench.view(app),
+            "bets": bets.view(app),
+            "shared": shared.view(app)[:20],
+            "looked": looked.view(app)[:8],
             "limits": {
                 "on": limits.on(app),
                 "switch": app.settings.get(limits.SWITCH) is not False,
@@ -214,6 +343,20 @@ class Alive(Module):
         }
 
 
+HOW = r"with|without|for|at|but|slower|faster|bigger|smaller|twice|using|on"
+AGAIN = re.compile(rf"(?i)^\s*(?:now )?(?:run|do|try) (?:that|it) again(?: but)? ((?:{HOW})\b.{{0,160}}?)[.!]?\s*$")
+GO = re.compile(
+    r"(?i)^\s*(?:kurooto,? )?go (?:out )?(?:for|on) a (?:walk|wander)"
+    r"(?:\s+(?:to|through|around|about|in)\s+(.{2,120}))?[.!]?\s*$"
+)
+LOOK = re.compile(
+    r"(?i)^\s*why did (?:my|the|that|this) (?:last )?(?:run|script|job|training|simulation) "
+    r"(?:crash|die|fail|stop|break|blow up)[?.! ]*$"
+)
+NOT_IT = re.compile(
+    r"(?i)^\s*(?:no,? )?(?:that'?s|it'?s|that is|it was|that was) "
+    r"(?:not (?:it|the (?:line|problem|bug|cause))|wrong)[.! ]*$"
+)
 SAYS = {
     "quiet": "I only speak up for what really can't wait; the rest is kept for when we talk.",
     "normal": "I speak up for what matters, and call when it can't wait.",

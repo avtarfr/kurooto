@@ -11,6 +11,7 @@ computer only. Every watched run is also listed in watch.log in Kurooto's state 
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -128,7 +129,23 @@ def run(cmd: list[str], lines: int = 10, project: str | None = None, out=None) -
         except Exception as e:
             print(f"watch: couldn't finish the run log: {e}", file=sys.stderr)
     _record(code, secs, cmd)
+    if status == "failed":
+        _failed(code, name, last_lines(b"".join(tail), 80, 6000))
     return code, text
+
+
+def _failed(code: int, name: str, tail: list[str]) -> None:
+    """(0.16.0) The end of a run that died, kept on this computer for alive/looked.py (the last 20)."""
+    from kurooto.core.paths import paths
+
+    try:
+        f = paths().ensure().state / "watch-failed.jsonl"
+        row = {"at": time.time(), "code": code, "cwd": str(Path.cwd()), "name": name, "tail": "\n".join(tail)}
+        old = f.read_text(encoding="utf-8").splitlines()[-19:] if f.is_file() else []
+        f.write_text("\n".join([*old, json.dumps(row)]) + "\n", encoding="utf-8")
+        f.chmod(0o600)
+    except OSError:
+        pass
 
 
 def _record(code: int, secs: float, cmd: list[str]) -> None:

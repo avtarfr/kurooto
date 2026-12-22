@@ -1,5 +1,9 @@
 """Thinking on its own time: open questions it follows by itself, day and night (0.11.0, alive.think).
 
+(0.16.0) This is also the clock for everything else it does on its own time: PARTS, each a file beside this one with
+due(app) (1 or more: it's time), step(app, brains) and answered(app, do, got, payload). One step at a time, whichever
+waited longest; a question it follows is what it does when none of them is due.
+
 Up to OPEN_MAX questions are open at once. (0.14.1) They're its own: about the world, from what grabs it, with a few
 nudges dealt at random by code (SPARKS) so it doesn't always land on the same ones. At most WORK_MAX of them is around
 your projects and subjects, and none is about deadlines, installs or its own running. Every alive.think_min minutes,
@@ -38,7 +42,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from kurooto import alive
-from kurooto.alive import loop, wants
+from kurooto.alive import argue, bench, bets, looked, loop, obsession, walk, wants, weather
 from kurooto.core import limits
 from kurooto.core.integrate_ai import parse_json
 from kurooto.core.state import jload, jsave
@@ -130,6 +134,14 @@ yourself if you can. {rules}
 
 Answer with ONE JSON object and nothing else: {{"holds": true or false, "flaw": "when it doesn't hold: the strongest \
 reason, one sentence", "sure": 0.0 to 1.0}}"""
+PARTS = {  # what else takes a turn: the part -> what its steps are called
+    walk: ("walk", "read", "chew"),
+    obsession: ("dig", "verdict"),
+    argue: ("argue", "recheck"),
+    bench: ("bench",),
+    bets: ("bet", "settle"),
+    looked: ("look", "break"),
+}
 _lock = threading.RLock()
 
 
@@ -137,7 +149,7 @@ _lock = threading.RLock()
 def _load(app: App) -> dict:
     d = jload(app.paths.state / FILE, {})
     d = d if isinstance(d, dict) else {}
-    rest = {k: d[k] for k in ("busy", "last", "asked", "fails", "own") if k in d}
+    rest = {k: d[k] for k in ("busy", "last", "asked", "fails", "own", "sent") if k in d}
     return {"open": d.get("open") or [], "done": d.get("done") or [], **rest}
 
 
@@ -159,6 +171,15 @@ def clean(text: str) -> bool:
     return bool(t.strip()) and not sensitive(t) and not private(t) and not FEEL.search(t)
 
 
+def public(text: str, theirs: bool = False) -> bool:
+    """For what came off public pages, or where you send it: money and health are subjects there like any other
+    (Belgian tax law, how a hospital was built). Only about you they stay out. theirs: the words are yours."""
+    t = str(text or "")
+    return bool(t.strip()) and (clean(t) or not (MINE if theirs else YOU).search(t))
+
+
+YOU = re.compile(r"(?i)\b(?:you|your|yours|yourself)\b")
+MINE = re.compile(r"(?i)\b(?:i|i'm|i've|me|my|mine|myself|we|our|us)\b")
 FEEL = re.compile(
     r"(?i)\b(?:mood|depress\w*|anxi\w*|lonel\w*|girlfriend|boyfriend|breakup|therap\w*|whatsapp|diets?|calories?|"
     r"symptoms?|doctors?|medication|injur\w*|pregnan\w*)\b"
@@ -196,7 +217,7 @@ def _work(d: dict) -> int:
 
 
 # ------------------------------------------------------------------------------------------------------ steps
-def _brains(app: App) -> list[str]:
+def brains(app: App) -> list[str]:
     """The AIs it may think with: your main one, and the other agent program set up (Claude Code, Antigravity)."""
     from kurooto import providers
     from kurooto.providers import fallback
@@ -211,10 +232,10 @@ def _brains(app: App) -> list[str]:
     return [b for b in out if not fallback.cooling(app, b)] or out[:1]
 
 
-def _submit(app: App, prompt: str, title: str, payload: dict, brain: str = "") -> str:
+def submit(app: App, prompt: str, title: str, payload: dict, brain: str = "", text_only=False) -> str:
     jid = app.jobs.submit(
         prompt, title=title[:80], quiet=True, background=True, then=THEN, then_payload=payload, why="alive.think",
-        **({"brain": brain} if brain else {}),
+        **({"brain": brain} if brain else {}), **({"text_only": text_only} if text_only else {}),
     )  # fmt: skip
     _change(app, lambda d: d.update(busy={"job": jid, "at": time.time(), "id": payload.get("id")}, last=time.time()))
     return jid
@@ -233,8 +254,7 @@ def busy(app: App) -> str:
     if app.power.current != "normal":
         return "on battery" if app.power.current == "saver" else "Kurooto is paused"
     d = _load(app)
-    b = d.get("busy") or {}
-    if b and time.time() - float(b.get("at") or 0) < STUCK_S:
+    if busy_with(app):
         return "a step is under way"
     if any(j.lane == "you" for j in app.jobs.active()):
         return "a request of yours goes first"
@@ -252,11 +272,18 @@ def tick(app: App) -> str:
         return ""
     _change(app, _tidy)
     d = _load(app)
-    brains = _brains(app)
+    ais = brains(app)
+    if d.get("sent"):  # (0.16.0) you sent it somewhere
+        _change(app, lambda x: x.pop("sent", None))
+        return walk.step(app, ais, str(d["sent"]))
     # a conclusion is checked at once; one whose check got no answer waits its turn like any other question
     t = next((x for x in d["open"] if x.get("conclusion") and not x.get("held")), None)
     room = limits.of(app, "alive.think:OPEN_MAX") - len(d["open"])
-    if t is None and (not d["open"] or (room >= 2 and time.time() - float(d.get("asked") or 0) > 6 * 3600)):
+    if (
+        t is None
+        and not walk.on(app)
+        and (not d["open"] or (room >= 2 and time.time() - float(d.get("asked") or 0) > 6 * 3600))
+    ):  # (0.16.0) with walks on, its questions come from where it's been
         n = min(room, 3)
         past = [x["q"] for x in [*d["open"], *d["done"][-30:]]]
         about = ground(app) if _work(d) < WORK_MAX and n > 1 else ""
@@ -265,23 +292,64 @@ def tick(app: App) -> str:
                             sparks=", ".join(random.sample(SPARKS, 4)), day=f"{day.day} {day:%B}",
                             work=WORK.format(ground=about) if about else NO_WORK if _work(d) else "",
                             past="\n".join(f"- {q}" for q in past) or "- none")  # fmt: skip
-        _submit(app, prompt, "Looking for something to think about", {"do": "ask"})
+        submit(app, prompt, "Looking for something to think about", {"do": "ask"})
         _change(app, lambda x: x.update(asked=time.time()))
         return "ask"
+    if t is None:
+        did = _own(app, ais)
+        if did:
+            return did
     if t is None and wants.due(app):  # (0.15.0) a look at itself: what would it like to have, or be able to do?
-        _submit(app, wants.prompt(app), "Wondering what it would like for itself", {"do": "wish"})
+        submit(app, wants.prompt(app), "Wondering what it would like for itself", {"do": "wish"})
         return "wish"
+    if t is None and not d["open"]:
+        return ""
     t = t or min(d["open"], key=lambda x: float(x.get("at") or 0))
     if t.get("conclusion"):
-        other = next((b for b in brains if b != t.get("brain")), "") if not t.get("held") else ""
+        other = next((b for b in ais if b != t.get("brain")), "") if not t.get("held") else ""
         prompt = CHECK.format(q=t["q"], conclusion=t["conclusion"], found=_found(t), rules=RULES)
-        _submit(app, prompt, f"Checking a thought: {t['q']}", {"do": "check", "id": t["id"]}, other)
+        submit(app, prompt, f"Checking a thought: {t['q']}", {"do": "check", "id": t["id"]}, other)
         return "check"
-    brain = brains[len(t["steps"]) % len(brains)] if brains else ""  # the AIs take turns on a thread
+    brain = ais[len(t["steps"]) % len(ais)] if ais else ""  # the AIs take turns on a thread
     prompt = STEP.format(q=t["q"], why=t.get("why") or "-", found=_found(t), rules=RULES,
                          want=wants.in_step(app), made=wants.made(app))  # fmt: skip
-    _submit(app, prompt, f"Thinking: {t['q']}", {"do": "step", "id": t["id"], "brain": brain}, brain)
+    submit(app, prompt, f"Thinking: {t['q']}", {"do": "step", "id": t["id"], "brain": brain}, brain)
     return "step"
+
+
+def _own(app: App, ais: list[str]) -> str:
+    """(0.16.0) A walk, a dig, an argument, the bench, a bet: the one that's most overdue, if any is."""
+    parts = list(PARTS)
+    for late, i in sorted(((part.due(app), i) for i, part in enumerate(parts)), reverse=True):
+        if late < 1:
+            break
+        try:
+            did = parts[i].step(app, ais)
+        except Exception as e:  # one part in trouble never stops the others
+            app.events.emit("alive_failed", error=f"{parts[i].__name__.split('.')[-1]}: {type(e).__name__}"[:60])
+            continue
+        if did:
+            return did
+    return ""
+
+
+def go(app: App, what: str) -> bool:
+    """(0.16.0) You send it on a walk, now if nothing's under way, else as its next step."""
+    if busy_with(app):
+        _change(app, lambda d: d.update(sent=what))
+        return False
+    return bool(walk.step(app, brains(app), what))
+
+
+def busy_with(app: App) -> bool:
+    b = _load(app).get("busy") or {}
+    return bool(b) and time.time() - float(b.get("at") or 0) < STUCK_S
+
+
+def add(app: App, q: str, why: str, src: str) -> bool:
+    """(0.16.0) A question that came out of a walk or a dig, to follow like its others."""
+    most = limits.of(app, "alive.think:OPEN_MAX")
+    return bool(_change(app, lambda d: _add(d, [{"q": q, "why": why, "from": src}], most)))
 
 
 def _tidy(d: dict) -> None:
@@ -297,11 +365,31 @@ def _tidy(d: dict) -> None:
 
 
 # --------------------------------------------------------------------------------------------------- answers
+def _spawn(fn, *a) -> None:  # tests put a direct call in its place
+    threading.Thread(target=fn, args=a, name="alive-answer", daemon=True).start()
+
+
+def _part_answered(app: App, part, do: str, got: dict, p: dict, job: str) -> None:
+    try:
+        part.answered(app, do, got, p)
+    except Exception as e:
+        app.events.emit("alive_failed", error=f"{do}: {type(e).__name__}"[:60])
+    finally:  # free again, unless its answer started the next request
+        _change(app, lambda d: d.pop("busy", None) if (d.get("busy") or {}).get("job") == job else None)
+
+
 def answered(app: App, job, result, p: dict) -> None:
     """A step's answer came (or failed): write it down and end what's over."""
-    _change(app, lambda d: d.pop("busy", None))
     got = parse_json(result.text) if result.ok else None
     do = p.get("do")
+    part = next((m for m, does in PARTS.items() if do in does), None)
+    if part is not None and isinstance(got, dict):  # opens pages again or runs a program: not on the queue's thread
+        _change(app, lambda d: d.pop("fails", None))
+        _spawn(_part_answered, app, part, str(do), got, p, job.id)
+        return
+    _change(app, lambda d: d.pop("busy", None))
+    if part is not None and hasattr(part, "failed"):
+        part.failed(app, str(do), p)
     if got is None:
         app.events.emit("alive_think_failed", do=str(do), verdict=str(result.verdict))
         _change(app, lambda d: _missed(d, str(p.get("id") or ""), result.verdict not in NOT_ITS_FAULT))
@@ -353,7 +441,7 @@ def _add(d: dict, qs: list, most: int = OPEN_MAX) -> int:
         text, why = str(q.get("q") or "").strip()[:300], str(q.get("why") or "").strip()[:200]
         if _norm(text) in have or not clean(text) or (why and not clean(why)):
             continue
-        src = "project" if q.get("from") == "project" else "curiosity"
+        src = q["from"] if q.get("from") in ("project", "walk") else "curiosity"
         if src == "project" and _work(d) >= WORK_MAX:
             continue
         have.add(_norm(text))
@@ -423,7 +511,8 @@ def line(app: App, text: str) -> str:
     if not alive.part_on(app, "think") or not ASKED.search(text or ""):
         return ""
     d = _load(app)
-    rows = [f"- {t['q']} You concluded: {t['conclusion']}" for t in d["done"][-4:] if t["state"] == "settled"]
+    rows = [f"- {x}" for x in [*obsession.on_mind(app), *walk.on_mind(app)]]
+    rows += [f"- {t['q']} You concluded: {t['conclusion']}" for t in d["done"][-4:] if t["state"] == "settled"]
     rows += [
         f"- still open: {t['q']} So far: {t['steps'][-1]['found'] if t['steps'] else 'only the question'}"
         for t in d["open"]
@@ -438,7 +527,9 @@ def line(app: App, text: str) -> str:
 
 def shares(app: App) -> bool:
     """(0.14.1) Its thoughts go along to chats and calls: alive.share, and it thinks or has thought."""
-    return alive.part_on(app, "share") and (alive.part_on(app, "think") or bool(_recent(app, _load(app))))
+    return alive.part_on(app, "share") and (
+        alive.part_on(app, "think") or bool(_recent(app, _load(app))) or bool(walk.on_mind(app, 1))
+    )
 
 
 def _recent(app: App, d: dict) -> list[dict]:
@@ -462,10 +553,11 @@ def on_mind(app: App, n: int = 3) -> list[str]:
         ended = t.get("state") == "settled"
         say = t["conclusion"] if ended else t.get("take") or t["steps"][-1]["found"]
         out.append(f"{t['q']} {'You settled it' if ended else 'So far'}: {say[:260]}")
-    if not out and d["open"]:
+    been = [*obsession.on_mind(app), *walk.on_mind(app, max(1, n - 1)), *bench.on_mind(app), *bets.on_mind(app)]
+    if not out and not been and d["open"]:
         out = [f"{t['q']} You only just picked this up: nothing found yet." for t in d["open"][-1:]]
     want = wants.line(app)
-    return [*out, want] if want else out
+    return [*been, *out, want] if want else [*been, *out]
 
 
 def mind_text(app: App, lane: str = "you") -> str:
@@ -473,7 +565,10 @@ def mind_text(app: App, lane: str = "you") -> str:
     rows = on_mind(app) if lane == "you" else []
     if not rows:
         return ""
-    return (
+    from kurooto.alive import tell
+
+    once = " ".join(x for x in (tell.on_mind(app), weather.line(app)) if x)
+    return (f"{once} " if once else "") + (
         "On your mind lately, from your own time (this really happened; never add to it): "
         + " | ".join(rows)
         + " It's yours. Asked what you're thinking or what you've been up to, tell one of these like a person would, "

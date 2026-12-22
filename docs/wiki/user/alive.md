@@ -112,6 +112,18 @@ page show each with its normal value and the one that holds now. A value you set
 | Second opinions on duplicates a night | 8 | 20 |  |
 | Second looks at lines about you a night | 8 | 20 |  |
 | Lines your AI looks at in one pass | 10 | 20 |  |
+| Between two walks on the web | 4 hours | 45 minutes |  |
+| How much it must want to tell something, 1 to 5 | 4 | 3 |  |
+| How long a find waits for a good moment before it's a message | 6 hours | 45 minutes |  |
+| Between two “Huh.”s at the desk | 3 hours | 20 minutes |  |
+| Between two digs into its obsession | 20 hours | 2 hours |  |
+| Between two looks back at what it told you | 1 day | 6 hours |  |
+| Before the same shared memory comes up again | 21 days | 7 days |  |
+| Of the calls you start, one in this many opens with something of its own | 3 | 2 |  |
+| Between two new things on its bench | 12 hours | 2 hours |  |
+| Between two versions of one | 20 minutes | 5 minutes |  |
+| Between two bets it offers | 4 days | 1 day |  |
+| Bets running at once | 2 | 6 |  |
 
 **What stays, at every level,** because it protects something: the night, sleep, class, focus time and deep work; a call
 you declined isn't repeated; one change to its own settings a night, so you can tell which one helped; the trial it goes
@@ -186,11 +198,64 @@ step: looks one thing up, or works one thing out. Your requests always go first.
 - An answer it can't use makes it wait longer before the next try, up to six hours, and a question that never gets a
   usable answer ends (0.14.1).
 
-**What it uses.** Up to 72 requests a day at 20 minutes, shared between your AIs. It can't see how close Claude is to its
+**What it uses.** Up to 72 steps a day at 20 minutes, shared between your AIs. A question's step is one request; a walk
+(0.16.0) is three to six, so with everything on count on about 100 requests a day on Normal and 250 at MAX. It can't see how close Claude is to its
 limit until Claude says so; then it uses your other AI until the reset. Raise `alive.think_min` to use less.
 
 **Never in these requests or searches:** your health, money, mood, chat exports, or other people's details. A question
 that looks like one is dropped, and searches may not name you.
+
+## What it does with its own time
+
+*New in 0.16.0. It comes with thinking on its own; each has its switch.* It used to follow questions only. Now it also goes
+out, gets hooked, builds, bets and argues, and picks what's most due, with a bit of chance.
+
+**It goes for walks** (`alive.walk`). Chance deals it a few pages: Wikipedia's oddities, old and new Hacker News, two dozen
+magazines, videos, something near what it liked before, and now and then something from your field. It takes the one that
+pulls, reads, and goes on from there, up to four pages. Kurooto opens each page itself and keeps one line from it; a line
+that isn't really on the page is thrown away, and a walk with none didn't happen. Then your other AI thinks it over.
+`/walks` shows them; `/walk` or "go for a walk" sends it out, `/walk eels` sends it there.
+
+**Something gets hold of it** (`alive.obsession`). When walks keep leading back to one thing, it's hooked: it digs for better
+and better sources until three digs find nothing new, then says what it came away with. One at a time. `/obsession`.
+
+**It has views, and stands by them** (`alive.argue`). Each comes with what would change it. Object, and it doesn't fold to be
+nice: it goes and looks, first for what proves you right, and comes back with "you were right", "partly" or "I stand by
+it", and the page. It also goes back to things it told you and takes back what was wrong. "Drop it" ends it. `/views`.
+
+**It builds for fun** (`alive.bench`). Small programs that settle a doubt or just look strange, in the same sandbox as
+[its plugins](selfbuild.md): no internet, none of your files, two minutes each. It says beforehand what it expects. `/bench`
+shows the last, `/bench again with two walkers` has it try your version. The drawings are on the Alive page.
+
+**It bets** (`alive.bets`). Something real with a date that a public page will settle, its odds, and you may take the other
+side. Win, and you send it on a walk of your choice; lose, and your terminal's side panel is its own for a day. Never
+about money, health, or people you know. `/bets` has the score.
+
+**It looks at runs that died** (`alive.looked`). A run you started with `kurooto watch` or logged with `kurooto runlog` crashed,
+or ended with a number far off all the earlier ones, and you left it for 20 minutes: it reads the code and comes back with
+the line and what it ruled out. A second AI tries to break that first. It changes nothing and doesn't run anything again.
+"Why did it crash?" or `/looked now` has it look at once; `/looked wrong` when it was wrong.
+
+**It tells a good find once** (`alive.told_once`). At the desk just "Huh." (`alive.huh`): say "what?" and you hear it, say
+nothing and that's it. Otherwise it comes up on a call or in a chat, or as one message, and is never repeated. "Where was
+that?" gives you the page. You send it something it has read: it says so, and how far it got (`alive.been_there`).
+
+**It watches videos** (`alive.watch`, needs a Gemini key). Send a YouTube link or Short, or a reel saved as a file, and ask
+about it; some of its walks end at one too. It can't open links to reels on sites that want a sign-in.
+
+**It has a day of its own** (`alive.weather`). A lost bet or a thing that worked colours its wording a little and how much it
+goes out, for a day or two. Never how well it works for you.
+
+**It remembers what you two did** (`alive.shared_past`): an argument, a bet, something it told you, with its date, when it
+fits. All of it is on the Alive page, each with Delete.
+
+### On calls
+
+- **"Hold on"** (`alive.hold_on`): ask something hard and it gives its guess, looks it up while you talk on, and comes back:
+  "Back. Half wrong." Hang up first and the answer comes as a message.
+- **"Go on"** (`alive.walk_with`): you wander together, a page at a time, two sentences each. "Boring" ends it.
+- **You catch it at something** (`alive.cold_open`): now and then a call you start finds it in the middle of something real.
+  It says so in a sentence, and drops it when you speak.
 
 ## What it wants for itself
 

@@ -4260,8 +4260,12 @@ really done, and the result comes back. With **Let it think** (`alive.think`, of
 your AIs, mostly about the world, never about health, money, mood or other people; `/thoughts` lists them, and the latest
 come along to your chats and calls (`alive.share`, on). At MAX (0.15.0, `alive.no_limits`, on) the limits that only kept
 it quiet or small are lifted: `/alive limits` lists them, `/alive limits off` keeps them. Thinking may also end in something
-it would like for itself (0.15.0): it makes it, or asks you once; `/wants` lists them. All of it: the wiki's Alive page.
-**Undo:** `/alive normal` brings every limit back at once; turn Alive off, or one part in Settings → Alive; delete `alive*.json` in the state folder.
+it would like for itself (0.15.0): it makes it, or asks you once; `/wants` lists them. (0.16.0) Its own time is more than
+questions: it goes for walks on the web (`/walk`, `/walks`), gets hooked on things (`/obsession`), holds views and goes to
+check when you object (`/views`), builds small things in a sandbox (`/bench`), makes bets (`/bets`), reads the code of runs
+that died (`/looked`), watches videos with your Gemini key, and tells a good find once. On calls: "hold on", "go on", and now
+and then you catch it at something. All of it: the wiki's Alive page.
+**Undo:** `/alive normal` brings every limit back at once; turn Alive off, or one part in Settings → Alive (`alive.think` off stops all of its own time at once); Delete on the Alive page removes one walk, view, bet or memory; delete `alive*.json` in the state folder.
 
 ## Build plugins: new abilities on request
 

@@ -102,21 +102,38 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | Name | What it does |
 |---|---|---|---|
+| `alive.argue` | `true` | Stand by its views | It holds views and says what would change them. When you object, it goes and checks before it gives in or stands by it. ([guide](wiki/user/settings-guide.md#aliveargue)) |
 | `alive.asks` | `true` | May ask you for things | While it thinks, it may ask you for something it would like and only you can give: an answer, a feature turned on, an account. ([guide](wiki/user/settings-guide.md#aliveasks)) |
+| `alive.been_there` | `true` | Say it's been there | When you bring up a page it has read by itself, it says so, with how far it got. ([guide](wiki/user/settings-guide.md#alivebeenthere)) |
+| `alive.bench` | `true` | Build for fun | It builds small programs for the fun of it, to see something or because it doubts it, and runs them in a sandbox. ([guide](wiki/user/settings-guide.md#alivebench)) |
+| `alive.bets` | `true` | Make bets | It takes a side on something real that will be settled on a public page, and offers you the other side. ([guide](wiki/user/settings-guide.md#alivebets)) |
+| `alive.bets_call` | `false` | Bets may call | How a bet ended may come as a call, when Alive would call for it. ([guide](wiki/user/settings-guide.md#alivebetscall)) |
 | `alive.calls` | `true` | May call about it | Let what happens make it call you, when it can't wait and you can do something about it now. ([guide](wiki/user/settings-guide.md#alivecalls)) |
 | `alive.character` | `true` | Talk like itself | Kurooto talks like itself, on calls too: calm, dry, warm, a bit curious, and it says so when you're wrong. ([guide](wiki/user/settings-guide.md#alivecharacter)) |
+| `alive.cold_open` | `true` | Calls may find it busy | Now and then a call you start finds it in the middle of something of its own, and it says what. ([guide](wiki/user/settings-guide.md#alivecoldopen)) |
 | `alive.current` | `true` | Remember the current thing | Remember the last things you dealt with, so "that file" works at the desk, on the phone or on a call. ([guide](wiki/user/settings-guide.md#alivecurrent)) |
 | `alive.events` | `true` | Bring up what happens | Bring things up as they happen: a deadline that was moved, work that no longer fits, time to leave. ([guide](wiki/user/settings-guide.md#aliveevents)) |
 | `alive.follow` | `true` | Do what it promised | When Kurooto says it will do something ("I'll check that tonight"), it does it then and brings you the result. ([guide](wiki/user/settings-guide.md#alivefollow)) |
 | `alive.hello` | `true` | Hello at the desk | When you sit down: a short spoken hello with the one thing that matters now, instead of a list. ([guide](wiki/user/settings-guide.md#alivehello)) |
+| `alive.hold_on` | `true` | Look things up mid-call | On a call, a question that takes thought gets its guess first; then it looks it up while you talk on, and comes back. ([guide](wiki/user/settings-guide.md#aliveholdon)) |
+| `alive.huh` | `true` | Say huh at the desk | At the desk it only says "Huh." when it has something. Say "what?" and you hear it; say nothing and that's it. ([guide](wiki/user/settings-guide.md#alivehuh)) |
 | `alive.leave_min` | `0` | Your usual way takes | How long you usually need to get to an event with a place. Kurooto tells you 10 minutes before you have to go. ([guide](wiki/user/settings-guide.md#aliveleavemin)) |
 | `alive.level` | `"normal"` | How much it speaks up | How much it takes for Kurooto to speak up by itself when something happens. ([guide](wiki/user/settings-guide.md#alivelevel)) |
+| `alive.looked` | `true` | Look at dead runs | A run of yours died, or its number is far off, and you left it there: it reads the code and comes back with the line. ([guide](wiki/user/settings-guide.md#alivelooked)) |
 | `alive.no_limits` | `true` | No limits at MAX | At MAX, the limits that only kept Kurooto quiet or small are lifted. On Normal or Quiet they're back at once. ([guide](wiki/user/settings-guide.md#alivenolimits)) |
+| `alive.obsession` | `true` | Get hooked on things | One subject at a time can get hold of it for days: it digs deeper until it runs dry, then sums it up. ([guide](wiki/user/settings-guide.md#aliveobsession)) |
 | `alive.restart` | `true` | Restart failed requests | Start a request of yours again, once, when it failed before it had done anything, and tell you so. ([guide](wiki/user/settings-guide.md#aliverestart)) |
 | `alive.share` | `true` | Bring its thoughts along | Its latest thoughts go along to your chats and calls, so it can bring one up and answer what it's thinking about. ([guide](wiki/user/settings-guide.md#aliveshare)) |
+| `alive.shared_past` | `true` | Remember what you two did | It remembers what you two did with a thing (an argument, a bet, something it told you) and may bring it up, with its date. ([guide](wiki/user/settings-guide.md#alivesharedpast)) |
 | `alive.state` | `true` | Know where you are | One answer to where you are now (asleep, in class, out, at the desk...), worked out from the senses that are on. ([guide](wiki/user/settings-guide.md#alivestate)) |
 | `alive.think` | `false` | Let it think | Let it follow up to five questions of its own, one step at a time, day and night. ([guide](wiki/user/settings-guide.md#alivethink)) |
 | `alive.think_min` | `20` | Between thinking steps | At least this many minutes between two steps of its own thinking. ([guide](wiki/user/settings-guide.md#alivethinkmin)) |
+| `alive.told_once` | `true` | Tell a find once | A really good find is told once, wherever you are: at the desk, on a call, in a chat, or as one message. ([guide](wiki/user/settings-guide.md#alivetoldonce)) |
+| `alive.walk` | `true` | Let it wander | It goes out on the web by itself: a few pages dealt by chance, one that pulls it in, then on from there. ([guide](wiki/user/settings-guide.md#alivewalk)) |
+| `alive.walk_with` | `true` | Wander together on calls | On a call, say "go on" and you wander the web together, a page at a time, two sentences each. "Boring" ends it. ([guide](wiki/user/settings-guide.md#alivewalkwith)) |
+| `alive.watch` | `true` | Let it watch videos | It watches videos: a YouTube link or Short you send, a reel saved as a file, and videos on its walks. ([guide](wiki/user/settings-guide.md#alivewatch)) |
+| `alive.watch_model` | `""` | Model that watches videos | The Gemini model that watches videos. ([guide](wiki/user/settings-guide.md#alivewatchmodel)) |
+| `alive.weather` | `true` | A day of its own | It has a day of its own: a lost bet or a thing that worked colours its wording a little, and how much it goes out. ([guide](wiki/user/settings-guide.md#aliveweather)) |
 
 ### `ask`
 

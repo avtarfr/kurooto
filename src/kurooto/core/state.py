@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -38,6 +39,32 @@ def jsave(path, obj, mode: int = 0o600) -> None:
                 tmp.unlink(missing_ok=True)
                 raise
             time.sleep(0.05 * (attempt + 1))
+
+
+class Store:
+    """One small file of a feature, read and changed under a lock: Store("x.json", rows=list, last=float) always has
+    its keys, each of that kind (what the file has of another kind is put right)."""
+
+    def __init__(self, name: str, **kinds: type):
+        self.name, self.kinds, self._lock = name, kinds, threading.RLock()
+
+    def load(self, app) -> dict:
+        d = jload(app.paths.state / self.name, {})
+        d = d if isinstance(d, dict) else {}
+        for k, kind in self.kinds.items():
+            if kind is float and isinstance(d.get(k), int):
+                d[k] = float(d[k])
+            elif not isinstance(d.get(k), kind):
+                d[k] = kind()
+        return d
+
+    def change(self, app, fn):
+        """fn(d) changes it in place; what fn returns comes back."""
+        with self._lock:
+            d = self.load(app)
+            out = fn(d)
+            jsave(app.paths.state / self.name, d)
+            return out
 
 
 def owner_only(db) -> None:

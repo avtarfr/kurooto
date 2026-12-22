@@ -1701,6 +1701,12 @@ class Calls(Module):
         url = urllib.parse.urlsplit(path)
         if url.path in ("/tool", "/tasks"):
             self.on_call()  # a live call uses these every few seconds
+        if url.path == "/opening":  # (0.16.0) a call you start: was it in the middle of something? (alive/oncall.py)
+            from kurooto import alive
+            from kurooto.alive import oncall
+
+            self.on_call()
+            return 200, oncall.opening(self.app) if alive.on(self.app) else {}
         if url.path == "/answer":
             return self.phone.answer(json.loads(body or b"{}"))
         if url.path == "/chat":

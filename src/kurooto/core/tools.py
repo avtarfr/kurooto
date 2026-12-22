@@ -452,6 +452,23 @@ def page_text(raw: bytes, ctype: str) -> str:
     return (f"# {html.unescape(title.group(1)).strip()}\n\n" if title else "") + text
 
 
+def page_links(raw: bytes, ctype: str, base: str) -> list[list[str]]:
+    """Where a page's text leads: the links inside its paragraphs, [words, address], each page once. Menus, footers
+    and links within the same page aren't there."""
+    m = re.search(r"charset=([\w-]+)", ctype or "")
+    text = raw.decode(m.group(1) if m else "utf-8", errors="replace")
+    own, out, seen = urllib.parse.urldefrag(base)[0], [], set()
+    for part in re.findall(r"(?is)<(?:p|blockquote)\b[^>]*>.*?</(?:p|blockquote)>", text):
+        for href, words in re.findall(r"""(?is)<a\b[^>]*?\bhref=["']([^"']+)["'][^>]*>(.*?)</a>""", part):
+            url = urllib.parse.urldefrag(urllib.parse.urljoin(base, html.unescape(href).strip()))[0]
+            words = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", words)).split())
+            if not url.startswith("http") or url == own or url in seen or not re.search(r"\w{3}", words):
+                continue
+            seen.add(url)
+            out.append([words[:90], url])
+    return out
+
+
 def pdf_text(path: Path) -> str | None:
     """A PDF's text with pdftotext (Poppler) or pypdf, whichever this computer has; None if neither."""
     if shutil.which("pdftotext"):
@@ -580,12 +597,18 @@ class FileTools:
         return {"folder": str(d), "entries": out}
 
     def fetch(self, a: dict):
-        url = str(a.get("url") or "").strip()
+        text, why = self.page(str(a.get("url") or ""))
+        return why if text is None else clip(text, CHUNK) + why
+
+    def page(self, url: str, got: dict | None = None) -> tuple[str | None, str]:
+        """A web page's (or PDF's) whole text, and a note when it was cut; or (None, why it couldn't be read). got: a
+        dict that gets where it ended up ("url") and, for its list "links", [words, address] each (page_links)."""
+        url = url.strip()
         u = urllib.parse.urlsplit(url)
         if u.scheme not in ("http", "https") or not u.hostname:
-            return "Only http and https addresses."
+            return None, "Only http and https addresses."
         if not public_host(u.hostname):
-            return "That address is on this computer or a private network; I don't fetch those."
+            return None, "That address is on this computer or a private network; I don't fetch those."
         opener = urllib.request.build_opener(_Checked)
         req = urllib.request.Request(  # noqa: S310 (http(s) only, checked above)
             url, headers={"User-Agent": "Kurooto (personal assistant)", "Accept": "*/*"}
@@ -593,8 +616,9 @@ class FileTools:
         try:
             with egress.urlopen(req, "pages your AI reads", timeout=20, own=True, opener=opener) as r:
                 raw, ctype = r.read(MAX_PAGE + 1), r.headers.get("Content-Type", "")
+                url = r.geturl() or url
         except (urllib.error.URLError, OSError, ValueError) as e:
-            return f"Couldn't fetch it: {getattr(e, 'reason', e)}"[:300]
+            return None, f"Couldn't fetch it: {getattr(e, 'reason', e)}"[:300]
         cut = len(raw) > MAX_PAGE
         if "pdf" in ctype or raw[:5] == b"%PDF-":
             with tempfile.TemporaryDirectory() as tmp:
@@ -602,12 +626,16 @@ class FileTools:
                 f.write_bytes(raw[:MAX_PAGE])
                 text = pdf_text(f)
             if text is None:
-                return "It's a PDF, and I can't read PDFs on this computer (install Poppler for pdftotext)."
+                return None, "It's a PDF, and I can't read PDFs on this computer (install Poppler for pdftotext)."
         elif ctype and not re.search(r"text|json|xml|html", ctype):
-            return f"That's not a page I can read ({ctype.split(';')[0]})."
+            return None, f"That's not a page I can read ({ctype.split(';')[0]})."
         else:
             text = page_text(raw[:MAX_PAGE], ctype)
-        return clip(text, CHUNK) + ("\n[the page was cut short]" if cut else "")
+            if got is not None and isinstance(got.get("links"), list):
+                got["links"] += page_links(raw[:MAX_PAGE], ctype, url)
+        if got is not None:
+            got["url"] = url
+        return text, "\n[the page was cut short]" if cut else ""
 
 
 # --------------------------------------------------------------------------------------------------- syncs

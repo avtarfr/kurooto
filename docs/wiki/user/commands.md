@@ -72,6 +72,13 @@ More: [Talking to Kurooto](talking-to-kurooto.md).
 | `/where` | where Kurooto thinks you are now, and why |
 | `/thoughts` | what it has been thinking about on its own |
 | `/wants` | what it would like for itself, and what came of it |
+| `/walk`, `/walk eels` | send it out on the web, anywhere or to something; "go for a walk" works too |
+| `/walks` | where it's been, with the pages |
+| `/obsession` | what it can't leave alone at the moment |
+| `/views` | what it thinks, and what would change its mind |
+| `/bench`, `/bench again slower` | what it's building for the fun of it; have it change the last one |
+| `/bets` | its bets, with you or alone, and the score |
+| `/looked`, `/looked now`, `/looked wrong` | runs of yours that died and what it found; look at once; it was wrong |
 
 More: [Alive](alive.md).
 

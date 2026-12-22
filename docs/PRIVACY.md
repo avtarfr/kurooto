@@ -17,6 +17,7 @@ computer only.
 |---|---|---|
 | Telegram (optional) | your messages to the bot and its replies; files you send it | Telegram (to your own bot) |
 | Alive (0.11.0, off) | where you are is worked out here and never leaves; what it kept for you and the last things you dealt with (titles) go with a chat message; a promise it made goes back to your AI to be done. Its own thinking (`alive.think`, off): its questions, your projects' and courses' titles, and web searches that may not name you; never health, money, mood, chat exports or other people's details. Its latest thoughts (0.14.1, `alive.share`, on) go with your chats and calls | the AI service you picked, and the web pages and search it uses |
+| Alive's own time (0.16.0, with `alive.think`) | Its walks, digs, arguments and bets: the public pages it opened, its own notes, and what you objected; a run of yours that died (`alive.looked`): its last lines and the code files they name; a video you send or it comes across (`alive.watch`): the link or the file. The pages see this computer's address. Never health, money, mood or other people of yours | the AI service you picked; Google for videos, with your Gemini key; the pages themselves |
 | Build plugins (0.12.0, off) | what you asked for, what Kurooto's features are called, and the plugin's code as it's written; when you add it, its code (never your data), after a check for keys and personal details. (0.15.0) For one Kurooto wants for itself, its own thoughts, the titles of what you asked and it couldn't do, and what you answered when it asked for something. Such a plugin runs in a sandbox with no internet and none of your files, and its code goes to GitHub only when you tap that | your Claude Code or Antigravity; your own GitHub account when `gh` is signed in (private unless you tap public) |
 | Competition and Ring mode (0.12.1, off) | your question, the last messages of the chat you asked in (`chat.commands_see`), what the AIs write to each other, and your profile and memory unless you turn that off; the judge gets the question, those messages and the answers | the AIs you name in Settings → Competition and ring mode |
 | `/agents`, `/loop`, `/plan` (0.12.1) | what you ask, the last messages of that chat (`chat.commands_see`), and what each part or round came to | your main AI, or those named in `jobs.agents_who` and `jobs.loop_*` |
@@ -183,6 +184,31 @@ requests and bytes, per day) and checks it against this list. `/egress` shows th
 | `eutils.ncbi.nlm.nih.gov` | Research (PubMed) |
 | `api.zotero.org` | Research: a paper you tap into Zotero (its public details: title, authors, abstract, link), with your Zotero key; not used when the Zotero app on this computer takes it |
 | `avtarfr.github.io` | Updates and the list of withdrawn versions |
+| `en.wikipedia.org` | Alive, its walks: Wikipedia's "Did you know", unusual articles and search (only while it thinks on its own time) |
+| `hn.algolia.com` | Alive, its walks: Hacker News, old and new (only while it thinks on its own time) |
+| `rss.arxiv.org` | Alive, its walks: new papers in your subjects (only while it thinks on its own time) |
+| `www.youtube.com` | Alive, its walks: what 23 channels put up, from their public feeds (only while it thinks on its own time) |
+| `99percentinvisible.org` | Alive, its walks: this magazine's public feed |
+| `aeon.co` | Alive, its walks: this magazine's public feed |
+| `arstechnica.com` | Alive, its walks: this magazine's public feed |
+| `bldgblog.com` | Alive, its walks: this magazine's public feed |
+| `blog.archive.org` | Alive, its walks: this magazine's public feed |
+| `daily.jstor.org` | Alive, its walks: this magazine's public feed |
+| `eos.org` | Alive, its walks: this magazine's public feed |
+| `hackaday.com` | Alive, its walks: this magazine's public feed |
+| `knowablemagazine.org` | Alive, its walks: this magazine's public feed |
+| `languagelog.ldc.upenn.edu` | Alive, its walks: this magazine's public feed |
+| `lobste.rs` | Alive, its walks: this magazine's public feed |
+| `longreads.com` | Alive, its walks: this magazine's public feed |
+| `nautil.us` | Alive, its walks: this magazine's public feed |
+| `physicsworld.com` | Alive, its walks: this magazine's public feed |
+| `publicdomainreview.org` | Alive, its walks: this magazine's public feed |
+| `solar.lowtechmagazine.com` | Alive, its walks: this magazine's public feed |
+| `www.atlasobscura.com` | Alive, its walks: this magazine's public feed |
+| `www.damninteresting.com` | Alive, its walks: this magazine's public feed |
+| `www.futilitycloset.com` | Alive, its walks: this magazine's public feed |
+| `www.quantamagazine.org` | Alive, its walks: this magazine's public feed |
+| `www.smithsonianmag.com` | Alive, its walks: this magazine's public feed |
 
 **Addresses you gave are yours** and always allowed: your calendar's private link, class calendars you subscribed to,
 the feeds you added to Research,

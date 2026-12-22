@@ -54,6 +54,7 @@ register_defaults(
 )
 
 FILE = "mind-promises.json"
+SPOKE: list = []  # (0.16.0) fn(app, text, where): its own words to you, wherever they were (kurooto/alive/tell.py)
 MADE: list = []  # (0.11.0) fn(app, row, text) after a promise is noted: Alive books the work (kurooto/alive/follow.py)
 DOING_S = 3 * 3600  # one whose work is under way isn't broken yet
 KEEP_DAYS = 30
@@ -189,6 +190,11 @@ def said(app: App, text: str, where: str) -> int:
     """(0.9.0, mind.promises.answers) Kurooto's own words outside the messages it starts: an answer to you ("answer"),
     its side of a call ("call"), what it said at the desk ("desk"). The same local rules; the source is "said.<where>".
     Never raises."""
+    for fn in list(SPOKE):
+        try:
+            fn(app, str(text or "")[:20000], where)
+        except Exception:
+            app.events.emit("alive_failed", error="said")
     try:
         if not app.settings.get("mind.promises.answers") or not text:
             return 0

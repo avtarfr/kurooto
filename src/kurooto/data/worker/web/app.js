@@ -52,6 +52,7 @@ const held = []; // tool responses that came while it was still speaking: sent w
 // check-in call, so its first words are the greeting and the reason, said once (not "Hi, " then, once it had fetched
 // them, "Hi, how did…").
 const CHECKINS = { 'evening debrief': 'evening', 'midday check-in': 'midday', 'night check-in': 'night' };
+const COLD_MS = 1200; // a call you start waits this long for what it was in the middle of (openCold)
 const PRIME_MS = 4000; // at most this long after connecting before it speaks anyway
 let primer = null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -238,6 +239,7 @@ function openSession(t, resume) {
 function liveUp(resumed) {
   status(startedOffline ? 'Connected (your computer is off: some things wait for it)' : 'Connected', 'live');
   if (purpose && !resumed) greet(session);
+  else if (!resumed) openCold(session);
   sendHeld();
   callIsOn();
 }
@@ -262,6 +264,15 @@ async function opening() {
 async function greet(s) {
   const text = await opening();
   if (s && s === session) s.sendClientContent({ turns: [{ role: 'user', parts: [{ text }] }], turnComplete: true });
+}
+
+// A call you start: now and then it was in the middle of something of its own and says so first (alive/oncall.py).
+// Nothing within COLD_MS, or you speak before it does: the call starts as always.
+let cold = null;
+async function openCold(s) {
+  const asked = cold; cold = null;
+  const r = asked && await Promise.race([asked, sleep(COLD_MS)]).catch(() => null);
+  if (r && r.say && s && s === session && !heard) s.sendClientContent({ turns: [{ role: 'user', parts: [{ text: r.say }] }], turnComplete: true });
 }
 
 function retrying() { status('Reconnecting…'); say('reconnecting…', 'sys'); }
@@ -606,6 +617,7 @@ async function start() {
   if (!voiceMode) await Promise.race([statusDone, sleep(3000)]);
   const kind = speechKind(window, App);
   if (voiceMode === 'phone' && kind) return startTurns(kind, true); // no Live at all; without speech here, Live
+  cold = purpose ? null : api('/opening', {}).catch(() => null);
   try {
     await startAudio();
   } catch (e) {

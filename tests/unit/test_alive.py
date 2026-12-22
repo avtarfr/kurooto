@@ -253,8 +253,10 @@ def _answer(app, payload, **got):
 def thinking(env, at, monkeypatch):
     env.app.settings.set("alive.think", True)
     env.app.settings.set("brain.main", "agy")
+    for part in ("walk", "obsession", "argue", "bench", "bets", "looked"):  # its other pastimes: test_own_time.py
+        env.app.settings.set(f"alive.{part}", False)
     out = []
-    monkeypatch.setattr(think, "_brains", lambda app: ["agy", "claude"])
+    monkeypatch.setattr(think, "brains", lambda app: ["agy", "claude"])
 
     def submit(prompt, **kw):
         out.append((prompt, kw))
@@ -432,15 +434,16 @@ def test_its_thoughts_go_along_to_chats_and_calls(thinking):
     assert "You can't put any back." in headless_context(a)
     assert "You can't put any back." not in headless_context(a, lane="bg")
     assert "You can't put any back." in calls.config_template()["systemInstruction"]  # there for the whole call
-    tool = mod.call_tools()[0]
-    assert tool.name == "my_thoughts" and tool.writes is False and tool.offline == "brief"
+    tool = next(t for t in mod.call_tools() if t.name == "my_thoughts")
+    assert tool.writes is False and tool.offline == "brief"
     assert "You can't put any back." in tool.run({})
     si = calls.config_template()["systemInstruction"]
     assert "my_thoughts" in si and "'how are you?' or 'why do you feel low?', call brain_feelings" in si
     a.settings.set("alive.think", False)
     assert think.on_mind(a)  # it did think it
     a.settings.set("alive.share", False)
-    assert not think.on_mind(a) and not mod.call_tools() and "On your mind" not in headless_context(a)
+    assert not think.on_mind(a) and "my_thoughts" not in [t.name for t in mod.call_tools()]
+    assert "On your mind" not in headless_context(a)
     assert (
         "'what are you thinking?' or 'why do you feel low?', call brain" in calls.config_template()["systemInstruction"]
     )

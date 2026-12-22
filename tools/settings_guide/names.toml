@@ -1318,6 +1318,23 @@
 "alive.asks" = { name = "May ask you for things" }
 "alive.share" = { name = "Bring its thoughts along" }
 "alive.no_limits" = { name = "No limits at MAX" }
+"alive.walk" = { name = "Let it wander" }
+"alive.obsession" = { name = "Get hooked on things" }
+"alive.argue" = { name = "Stand by its views" }
+"alive.bench" = { name = "Build for fun" }
+"alive.bets" = { name = "Make bets" }
+"alive.bets_call" = { name = "Bets may call" }
+"alive.looked" = { name = "Look at dead runs" }
+"alive.weather" = { name = "A day of its own" }
+"alive.told_once" = { name = "Tell a find once" }
+"alive.huh" = { name = "Say huh at the desk" }
+"alive.been_there" = { name = "Say it's been there" }
+"alive.shared_past" = { name = "Remember what you two did" }
+"alive.watch" = { name = "Let it watch videos" }
+"alive.watch_model" = { name = "Model that watches videos" }
+"alive.hold_on" = { name = "Look things up mid-call" }
+"alive.walk_with" = { name = "Wander together on calls" }
+"alive.cold_open" = { name = "Calls may find it busy" }
 "compete.a" = { name = "First AI" }
 "compete.b" = { name = "Second AI" }
 "compete.judge" = { name = "The judge" }

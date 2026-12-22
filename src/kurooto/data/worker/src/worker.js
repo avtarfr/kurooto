@@ -400,6 +400,7 @@ export class Line {
       if (p === '/call-report' && req.method === 'POST') return this.report(req);
       if (p === '/tool' && req.method === 'POST') return this.tool(req);
       if (p === '/tasks') return this.tasks(req);
+      if (p === '/opening' && req.method === 'POST') return this.opening();
       if (p === '/transcript' && req.method === 'POST') return this.transcript(req);
       if (p === '/upload' && req.method === 'POST') return this.upload(req, url, who);
       if (who.kind !== 'device') return refuse('that needs a paired device', 403);
@@ -894,6 +895,15 @@ export class Line {
       if (r.status !== 503) return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', ...CORS } });
     }
     return json({ finished: [], running: 0, approvals: [], computer: 'offline' });
+  }
+
+  // A call you start: was it in the middle of something (kurooto/alive/oncall.py)? {} when it wasn't, or can't be asked.
+  async opening() {
+    if (this.online()) {
+      const r = await this.relay('POST', '/opening', '{}');
+      if (r.status === 200) return new Response(r.body, { status: 200, headers: { 'content-type': 'application/json', ...CORS } });
+    }
+    return json({});
   }
 
   async transcript(req) {

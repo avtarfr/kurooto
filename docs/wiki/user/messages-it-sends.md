@@ -279,6 +279,11 @@ With [Alive](alive.md) on, not counted in the daily limit: its level (Quiet, Nor
 | a deadline its source moved, work that no longer fits, time to leave, a request it started again, a thought that changes today | `alive.events` |
 | a call about one of these that couldn't wait | `alive.calls` |
 | the result of something it said it would do | `alive.follow` |
+| one thing it came across and wanted to tell you, once | `alive.told_once` |
+| back from checking something you two disagreed about, or taking something back | `alive.argue` |
+| a bet it offers you, or how one ended | `alive.bets` |
+| a run of yours that died, with the line it found | `alive.looked` |
+| back from a walk you sent it on, or with an answer it looked up during a call | |
 
 ### Deadlines, study and exams
 

@@ -565,10 +565,12 @@ class Chat(Module):
 
         if not alive.on(self.app) or msg.via == "setup":
             return []
-        from kurooto.alive import current, loop, think
+        from kurooto.alive import argue, current, loop, shared, tell, think, walk, watch
 
         out = []
         try:
+            names = [f.name for f in msg.files or []]
+            shared.replied(self.app, msg.text)
             here = current.line(self.app, msg.text) if not msg.files else ""
             kept = loop.kept(self.app, take=True)[:3] if alive.part_on(self.app, "events") else []
             told = "\n".join(f"- {k['text']}" for k in kept)
@@ -576,6 +578,11 @@ class Chat(Module):
                 x
                 for x in (
                     here,
+                    walk.been(self.app, msg.text, names),
+                    watch.line(self.app, msg.text, msg.files),
+                    tell.line(self.app, msg.text),
+                    argue.line(self.app, msg.text),
+                    shared.line(self.app, msg.text),
                     think.line(self.app, msg.text),
                     f"{KEPT} Answer them first; then, in one sentence each, say what still matters of this:\n{told}"
                     if told

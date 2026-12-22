@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.16.0 (2026-12-23)
+
+- **Kurooto has a life of its own** (with `alive.think`, each part with its switch):
+  - **It goes for walks on the web.** Chance deals it a few pages, it takes the one that pulls and goes on from there. Kurooto
+    opens each page itself, and only a line that's really there counts. One AI walks, the other thinks it over. `/walk`,
+    `/walk eels`, `/walks`.
+  - **Something gets hold of it** when walks keep leading back to it, until it runs dry: `/obsession`.
+  - **It stands by its views.** Object, and it goes and looks before it gives in; it takes back what was wrong. `/views`.
+  - **It builds small things for fun,** in a sandbox, and says beforehand what it expects. `/bench`, drawings included.
+  - **It bets** on something real with a date, and you may take the other side. `/bets`.
+  - **It looks at runs of yours that died** and comes back with the line in your code. It changes and runs nothing. `/looked`.
+  - **It tells a good find once,** at the desk with a "Huh.", on a call, in a chat or as one message, then never again.
+  - It says when it has read a page you bring up, remembers what you two did, and has a day of its own that colours its
+    wording a little.
+- **It watches videos** (`alive.watch`): a YouTube link or Short, or a reel saved as a file, with your Gemini key.
+- **On calls:** it guesses, looks it up while you talk on, and comes back with whether it was right ("hold on"); you
+  wander together ("go on"); and now and then a call you start finds it in the middle of something.
+- **The Alive page** shows all of it, each with Delete. A find can be the hello at your desk when nothing of yours matters
+  more.
+- `kurooto watch` keeps the last lines of a run that failed, on this computer.
+
 ## 0.15.0 (2026-12-22)
 
 - **MAX has no more small limits** (`alive.no_limits`, on). Three nudges a day, one worry a day, two duplicates a morning:

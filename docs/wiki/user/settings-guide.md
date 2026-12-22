@@ -51,7 +51,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Add-ons](#add-ons): 10 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
-- [Alive](#alive): 15 settings
+- [Alive](#alive): 32 settings
 - [Competition and ring mode](#competition-and-ring-mode): 13 settings
 - [Project threads](#project-threads): 17 settings
 
@@ -11865,6 +11865,167 @@ Its latest thoughts go along to your chats and calls, so it can bring one up and
 - **Costs and what leaves this computer:** A few lines more with each request and call. They go to your AI, and on a
   call to the voice service.
 - **Depends on:** Let it think by itself, or thoughts it already had.
+
+### `alive.walk`
+
+It goes out on the web by itself: a few pages dealt by chance, one that pulls it in, then on from there.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Kurooto opens the pages itself and keeps a line from each that is really on it. The Alive page
+  and `/walks` show where it's been; `/walk eels` sends it somewhere. The first eight come close together, so it has
+  been places by the next day.
+- **Costs and what leaves this computer:** Two to six requests a walk, from your AIs' limits. The pages see this
+  computer's address, like any page you open.
+- **Depends on:** Let it think.
+
+### `alive.obsession`
+
+One subject at a time can get hold of it for days: it digs deeper until it runs dry, then sums it up.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** It starts by itself when walks keep leading back to the same thing. `/obsession` shows it, with
+  the notes it made.
+- **Costs and what leaves this computer:** Two requests a dig, from your AIs' limits.
+- **Depends on:** Let it think, and Let it wander.
+
+### `alive.argue`
+
+It holds views and says what would change them. When you object, it goes and checks before it gives in or stands by it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** It also goes back to things it told you, and takes back what was wrong. `/views` lists what it
+  thinks.
+- **Costs and what leaves this computer:** Two requests for each thing it checks, from your AIs' limits.
+- **Depends on:** Let it think, for going and checking.
+
+### `alive.bench`
+
+It builds small programs for the fun of it, to see something or because it doubts it, and runs them in a sandbox.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** They have no internet, no files of yours and two minutes to run. `/bench` shows the latest;
+  `/bench again slower` has it change one. Only while the computer is plugged in.
+- **Costs and what leaves this computer:** A request for each version, up to eight, from your AIs' limits.
+- **Depends on:** Let it think; Linux with bubblewrap.
+
+### `alive.bets`
+
+It takes a side on something real that will be settled on a public page, and offers you the other side.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Win, and you may send it on a walk anywhere. Lose, and the desk's screen is its own for a day.
+  Never about money, health, people you know or anything private. `/bets` has the score.
+- **Costs and what leaves this computer:** One request a bet, two when it's settled.
+- **Depends on:** Let it think.
+
+### `alive.bets_call`
+
+How a bet ended may come as a call, when Alive would call for it.
+
+- **Values:** On or off. **Default:** off.
+- **When to change it:** Off, it's a message.
+- **Depends on:** It makes bets; Phone calls.
+
+### `alive.looked`
+
+A run of yours died, or its number is far off, and you left it there: it reads the code and comes back with the line.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Only runs you gave it: started with `kurooto watch`, logged with `kurooto runlog`, or kept in a
+  repository Research follows. It changes nothing and runs nothing. Say `/looked wrong` when it was wrong; after two in
+  a month it only looks when you ask.
+- **Costs and what leaves this computer:** The run's last lines and the code files it names go to your AI. Two requests,
+  from your AIs' limits.
+- **Depends on:** Let it think.
+
+### `alive.weather`
+
+It has a day of its own: a lost bet or a thing that worked colours its wording a little, and how much it goes out.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** It fades within two days, always has a cause, and never changes how well or how fast it works
+  for you.
+
+### `alive.told_once`
+
+A really good find is told once, wherever you are: at the desk, on a call, in a chat, or as one message.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Then it's spent and never repeated. Ask "where was that?" and you get the page. Off, finds stay
+  on the Alive page.
+- **Depends on:** Let it wander.
+
+### `alive.huh`
+
+At the desk it only says "Huh." when it has something. Say "what?" and you hear it; say nothing and that's it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to have it come up in talk or as a message only.
+- **Depends on:** Tell a find once; Voice.
+
+### `alive.been_there`
+
+When you bring up a page it has read by itself, it says so, with how far it got.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Only when it really did: it's looked up in its own list of pages.
+- **Depends on:** Let it wander.
+
+### `alive.shared_past`
+
+It remembers what you two did with a thing (an argument, a bet, something it told you) and may bring it up, with its
+date.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Only things that happened, never about other people, health, money or mood. All of them are on
+  the Alive page, each with Delete.
+- **Costs and what leaves this computer:** One line more with a request it fits.
+
+### `alive.watch`
+
+It watches videos: a YouTube link or Short you send, a reel saved as a file, and videos on its walks.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Gemini watches and writes down what happens and what's said. A long one is watched for its
+  first 30 minutes. A link to a reel on another site can't be opened: send the file.
+- **Costs and what leaves this computer:** The link or the file goes to Google with your Gemini key; on the free tier
+  Google may use it.
+- **Depends on:** A Gemini API key.
+
+### `alive.watch_model`
+
+The Gemini model that watches videos.
+
+- **Values:** A model's name, like `gemini-flash-latest`. Empty: the newest Flash. When it's busy, the newest Flash-Lite
+  takes over. **Default:** empty.
+- **When to change it:** Leave it empty unless a model gives you trouble.
+- **Depends on:** Let it watch videos.
+
+### `alive.hold_on`
+
+On a call, a question that takes thought gets its guess first; then it looks it up while you talk on, and comes back.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** It says whether its own guess was right. Hang up before that and the answer comes as a message.
+- **Costs and what leaves this computer:** One request to your AI for each such question.
+- **Depends on:** Phone calls or Live, and Chat.
+
+### `alive.walk_with`
+
+On a call, say "go on" and you wander the web together, a page at a time, two sentences each. "Boring" ends it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if it wanders when you didn't ask.
+- **Costs and what leaves this computer:** Kurooto opens the pages; their text goes to the voice service.
+
+### `alive.cold_open`
+
+Now and then a call you start finds it in the middle of something of its own, and it says what.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Only things it really was on, each once, and it drops it the moment you speak. One call in
+  three at most, one in two at MAX.
+- **Depends on:** Phone calls.
 
 ## Competition and ring mode
 

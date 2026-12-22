@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shlex
+import textwrap
 import threading
 import time
 import uuid
@@ -802,6 +803,8 @@ class Home(App):
             for left, right in rows:
                 t.append(f"{left:<7}", style=dim).append(pages.clip(right, width - 8) + "\n", style=self.c("fg"))
 
+        if self.board.get("won"):  # it won this screen in a bet (alive/bets.py)
+            t.append(textwrap.fill(str(self.board["won"]), width) + "\n", style=self.c("accent-text"))
         run = [j for j in self.body.get("jobs") or [] if j.get("status") in ("running", "queued")][:3]
         group("Now", [("◐" if j["status"] == "running" else "◌", j.get("title") or "") for j in run])
         group("Today", [(str(i.get("at") or ""), i.get("what") or "") for i in pages.coming(self.board)[:5]])

@@ -1,6 +1,7 @@
 """The short hello when you sit down: the one thing that matters now, not a list (0.11.0, alive.hello).
 
-    pick(app, t)       the one thing: what was kept for you, a class or event soon, a deadline within a day; or None
+    pick(app, t)       the one thing: what was kept for you, a class or event soon, a deadline within a day, or the one
+                       thing it wants to tell you (tell.py); or None
     compose(app, t)    (the words, the part's name): "Morning, Sam. Problem set 3 is due at 18:00 today."; None when
                        there's nothing worth saying and it isn't the day's first hello
 
@@ -16,7 +17,7 @@ import time
 from typing import TYPE_CHECKING
 
 from kurooto import alive
-from kurooto.alive import loop
+from kurooto.alive import loop, tell
 from kurooto.core import limits, persona
 from kurooto.core.clock import now
 from kurooto.core.state import jload, jsave
@@ -76,6 +77,9 @@ def pick(app: App, t: dt.datetime, n: int = 1) -> list[tuple[str, str, str]]:
             got = None
         if got:
             found.append((got[0], name, got[1], ""))
+    h = tell.held(app)
+    if h and not h.get("huhed"):  # only when nothing of yours matters more
+        found.append((0.2, "find", h["text"], "tell"))
     return [f[1:] for f in sorted(found, reverse=True)[:n]]
 
 
@@ -106,7 +110,7 @@ def compose(app: App, t: dt.datetime | None = None, others: bool = False) -> tup
     text = f"{opening} {_shorten(words, limits.of(app, 'alive.hello:MAX_CHARS'))}".strip()
     for g in got:
         if g[2] and _shorten(g[1], 40).rstrip("…") in text:  # one that didn't fit keeps waiting
-            loop.drop(app, g[2])
+            tell.spend(app, "hello") if g[2] == "tell" else loop.drop(app, g[2])
     return persona.template(app, text), [g[0] for g in got]
 
 

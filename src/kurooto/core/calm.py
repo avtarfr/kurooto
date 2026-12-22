@@ -1048,6 +1048,27 @@ REASONS: dict[str, Reason] = {
             stop=to(False, "It won't ask for things for itself any more"),
         ),
         R(
+            "alive.told",
+            "one thing Kurooto came across and wanted to tell you, once",
+            many="things Kurooto came across",
+            setting="alive.told_once",
+            stop=to(False, "What it finds stays on the Alive page and comes up when you ask"),
+        ),
+        R(
+            "alive.argue",
+            "Kurooto back from checking something you two disagreed about, or taking something back",
+            many="things Kurooto went and checked",
+            setting="alive.argue",
+            stop=to(False, "It doesn't go and check any more when you object"),
+        ),
+        R(
+            "alive.bet",
+            "a bet Kurooto offers you, or how one ended",
+            many="Kurooto's bets",
+            setting="alive.bets",
+            stop=to(False, "No more bets"),
+        ),
+        R(
             "threads.agent",
             "a project's agent: the morning briefing, or a thread that still waits for you",
             many="messages from your projects' agents",
