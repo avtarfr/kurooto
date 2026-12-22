@@ -15,6 +15,7 @@
   by another AI. `/thoughts`, or ask what it's been thinking about.
 - A request that failed before doing anything is started again once by itself (`alive.restart`).
 - **Fix: `/help <word>`** puts the feature with that name first; a long answer used to be cut before reaching it.
+
 ## 0.10.9 (unreleased)
 
 - **New Features, Plugins and Settings pages.** Sections on the left, short rows with a switch, a search box, and
