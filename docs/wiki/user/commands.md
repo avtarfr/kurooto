@@ -490,6 +490,7 @@ help with setup, repairs and scripts. `kurooto <command> --help` shows each one'
 | `kurooto reserve` | write Markdown copies of alarms, deadlines, calendar and settings for AI programs |
 | `kurooto cases [list \| check \| export \| forget <id \| all>]` (`--out`, `--all`) | test cases from the Wrong button |
 | `kurooto classpack check <file>`, `export --checked today [--from <note>] [--title …] [--elective …] [--out …]`, `import <file>` | class packs |
+| `kurooto home` | (0.14.0) [Kurooto's own screen](dashboard.md#kurootos-screen-in-the-terminal-0140) in this terminal: talk to it, and the dashboard's pages |
 | `kurooto term` (`--shell`, `--print`, `--install`, `--default on \| off \| status`, `-e <command>`) | open Kurooto Terminal |
 | `kurooto addons` (`list`), `add <git url> [--ref <tag>] [--yes]`, `add <name>` (an official one), `official`, `update <name> [--ref …] [--yes]`, `show <name>`, `remove <name>`, `undo <name>` | [add-ons by link](add-ons.md#add-ons-by-link) and [official add-ons](add-ons.md#official-add-ons): read its card, then add, update, remove, undo |
 

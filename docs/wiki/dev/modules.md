@@ -1115,7 +1115,12 @@ arrives. 0.9.0: `busy(t0, until)` is the planned-block ledger for Start-by and R
 - **terminal** (`modules/terminal/`): Kurooto Terminal, a real terminal window (`kurooto term`): `plan.py` decides tabs,
   shell and terminal program; `kitty.py` (Linux, macOS) and `wt.py` (Windows Terminal fragment) draw it; `look.py`
   turns the palette into a terminal scheme (a named theme's dark flavour from `core/palette.py:role_map`); `launchers.py` adds app-menu entries; `defaults.py` (opt-in) makes it the
-  default terminal and can undo exactly what it changed; `run.py` is the CLI.
+  default terminal and can undo exactly what it changed; `run.py` is the CLI. Its first tab is `kurooto home`
+  (0.14.0, `kurooto/tui/`, Textual): `client.py` talks to the running Kurooto over the dashboard's own API and its live
+  stream, `pages.py` turns what the API says into rows, details and buttons (pure functions, no Textual), `app.py`
+  draws them, `brain.py` draws the brain in braille from `brain.bin`, made from the dashboard's mesh by
+  `tools/gen_tui_brain.py`. It has no powers of its own: a page that needs more gets it from the API first. With
+  `terminal.screen` off, `plan.py` gives the pre-0.14.0 window.
 - **research** (`modules/research.py`): a weekly papers digest (arXiv, bioRxiv, medRxiv, PubMed, feeds), daily
   project logs from git and `runs/`, and questions about idle projects. `papers()` collects with `mark_seen=False` and
   marks them in `research-papers.json` once delivered: right after the plain digest, or in the `research.digest`

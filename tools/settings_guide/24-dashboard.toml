@@ -250,15 +250,31 @@ values = "`default` or `here`."
 when = "Pick `here` if the dashboard runs in a browser that isn't your default."
 
 [s."terminal.tabs"]
-tip = "The Kurooto Terminal's tabs, in order: your AI's program, your shell, Kurooto chat, the log."
-values = "A list of `agent`, `shell`, `chat`, `logs`, and `top`."
-when = "Drop tabs you don't use, or reorder them."
+tip = "The Kurooto Terminal's tabs, in order: Kurooto's own screen, your shell, the log, and others you add."
+values = "A list of `home` (Kurooto's screen), `shell`, `logs`, `top`, `chat` (plain chat) and `agent` (Claude Code or agy)."
+when = "Add `agent` for a tab with your AI's own program; drop tabs you don't use, or reorder them."
 needs = "Kurooto Terminal."
+
+[s."terminal.screen"]
+tip = "The terminal's first tab is Kurooto's own screen: talk to it there and use the dashboard's pages."
+what = "Off brings back the window as it was before 0.14.0: your AI's program first, with `kurooto top` beside it, and a plain chat tab. `kurooto home` still opens the screen in any terminal."
+when = "Turn it off if you'd rather start in Claude Code or agy."
+needs = "Kurooto Terminal."
+
+[s."terminal.screen_brain"]
+tip = "Kurooto's brain on its terminal screen, drawn in dots; what it's doing lights up the part that does it."
+when = "Turn it off for a wider chat."
+needs = "Kurooto's screen in the terminal."
+
+[s."terminal.screen_motion"]
+tip = "The brain on the terminal screen turns slowly while the window is in front."
+when = "Turn it off to keep it still, or to save a little battery."
+needs = "Kurooto's screen in the terminal, with its brain."
 
 [s."terminal.top"]
 tip = "Where `kurooto top` goes: a column beside the first tab, a tab of its own, or nowhere."
 needs = "Kurooto Terminal."
-when = "Pick `tab` on a narrow screen."
+when = "Pick `left` on a wide screen to see it beside Kurooto's own screen."
 
 [s."terminal.shell"]
 tip = "Which shell the terminal runs: fish if you have it, else yours, or one you name."

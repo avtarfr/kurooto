@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.0 (unreleased)
+
+- **Kurooto Terminal opens on Kurooto itself.** Its first tab is a screen of Kurooto's own, no longer your AI's program:
+  talk to it in the same chats as the dashboard and the phone app, with answers as they're written, buttons, `/`
+  commands and files dropped on the window.
+- **The dashboard's pages in the terminal:** today, activity, jobs, schedule, features, plugins, settings, projects,
+  memory and what's waiting for you, with search, details and buttons. Alt and a letter, or Ctrl+K.
+- **Its brain, drawn in dots,** turns beside the chat; a part lights up only when Kurooto does that kind of work.
+- `kurooto home` opens the same screen in any terminal.
+- Switches: `terminal.screen` (off: the window as it was), `terminal.screen_brain`, `terminal.screen_motion`. Claude Code or
+  agy is still a tab if you add `agent` to `terminal.tabs`. Tabs you had chosen yourself stay as they are.
+- `kurooto top` is a tab of its own by default (`terminal.top`; `left` puts it back beside the first tab).
+- New dependency: Textual (MIT licence), for this screen only.
+
 ## 0.13.0 (unreleased)
 
 - **Project threads** (off; Features → Project threads, needs Phone calls). A project gets a **main chat** and

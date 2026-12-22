@@ -297,7 +297,7 @@ def main(a, ctx: Context | None = None) -> int:
         return 0 if ok else 1
     plan = offer(ctx, plan)
     notes = list(plan.notes)
-    if any(t.key == "chat" for t in plan.tabs) and not running(ctx):
+    if any(t.key in ("home", "chat") for t in plan.tabs) and not running(ctx):
         notes.append("Kurooto isn't running, so the chat tab can't answer yet: `kurooto on` starts it.")
     ok, msg = launch(ctx, plan)
     for line in [*notes, msg]:

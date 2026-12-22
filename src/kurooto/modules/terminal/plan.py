@@ -1,6 +1,6 @@
-"""What Kurooto Terminal opens, worked out from your settings: its tabs (your AI's own program, your shell, Kurooto
-chat, Kurooto's log, and `kurooto top` as a column beside the first tab), which shell, and which terminal program
-draws them. Nothing here starts anything or writes anything.
+"""What Kurooto Terminal opens, worked out from your settings: its tabs (Kurooto's own screen, `kurooto home`, your
+shell, Kurooto's log, `kurooto top`, and if you want them the plain chat and your AI's own program), which shell, and
+which terminal program draws them. Nothing here starts anything or writes anything.
 """
 
 from __future__ import annotations
@@ -17,8 +17,9 @@ from pathlib import Path, PureWindowsPath
 from kurooto.core import proc
 from kurooto.core.state import jload
 
-TABS = ("agent", "shell", "chat", "logs", "top")
-DEFAULT_TABS = ["agent", "shell", "chat", "logs"]
+TABS = ("home", "agent", "shell", "chat", "logs", "top")
+DEFAULT_TABS = ["home", "shell", "logs"]
+OLD_TABS = ["agent", "shell", "chat", "logs"]  # before 0.14.0, and with terminal.screen off: top beside the first
 AGENTS = ("claude", "agy")  # AI programs with a terminal of their own
 LOGIN_SHELLS = ("bash", "zsh", "fish", "ksh", "sh", "dash", "tcsh", "csh")
 KITTY_GOOD = (0, 36)  # kitty from 0.36 sizes the column (launch --bias); older ones still work, half and half
@@ -38,7 +39,7 @@ Which = Callable[[str, list[Path]], "str | None"]
 
 @dataclass
 class Tab:
-    key: str  # agent, shell, chat, logs or top
+    key: str  # home, agent, shell, chat, logs or top
     title: str  # what the tab says: agy, fish, kurooto, logs, top
     argv: list[str]
     cwd: str
@@ -271,7 +272,7 @@ def build(
     env: dict | None = None,
     no_kitty: bool = False,
 ) -> Plan:
-    """The whole plan from your settings (terminal.tabs, .top, .shell, .font_size, .kitty)."""
+    """The whole plan from your settings (terminal.tabs, .screen, .top, .shell, .font_size, .kitty)."""
     os_ = os_ or os_name()
     home = home or Path.home()
 
@@ -279,7 +280,12 @@ def build(
         return settings.get(f"terminal.{key}", default)
 
     keys = _list_setting(s("tabs", DEFAULT_TABS))
-    top_where = str(s("top", "left") or "off").lower()
+    top_where = str(s("top", "tab") or "off").lower()
+    if s("screen", True) is False and "home" in keys:  # the window as it was before 0.14.0
+        if keys == DEFAULT_TABS:
+            keys, top_where = list(OLD_TABS), "left" if top_where == "tab" else top_where
+        else:
+            keys = [k for k in keys if k != "home"] or ["chat"]
     if top_where == "tab" and "top" not in keys:
         keys.append("top")
     shell, shell_note = find_shell(str(s("shell", "auto") or "auto"), os_, app_dir, which, login)
@@ -293,6 +299,8 @@ def build(
         plan.notes.append(shell_note)
 
     def tab(key: str) -> Tab | None:
+        if key == "home":
+            return Tab("home", name, kurooto_argv("home", app_dir=app_dir), str(home), hold=True)
         if key == "agent":
             found = find_agent(settings, app_dir, os_, which)
             if not found:
@@ -302,7 +310,9 @@ def build(
         if key == "shell":
             return Tab("shell", program_name(shell[0]), shell, str(home))
         if key == "chat":
-            return Tab("chat", name, kurooto_argv("ask", app_dir=app_dir), str(home), hold=True)
+            return Tab(
+                "chat", "chat" if "home" in keys else name, kurooto_argv("ask", app_dir=app_dir), str(home), hold=True
+            )
         if key == "logs":
             return Tab("logs", "logs", kurooto_argv("logs", "-f", app_dir=app_dir), str(home), hold=True)
         return Tab("top", "top", kurooto_argv("top", app_dir=app_dir), str(home))

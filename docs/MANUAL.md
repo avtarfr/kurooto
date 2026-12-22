@@ -3713,11 +3713,16 @@ websites; on Linux it also checks that every request comes from your own user ac
 *Turn it off:* Features → Terminals → Turn off (the terminals end).
 
 ### Kurooto Terminal
-Kurooto in a real terminal window of its own, laid out like the dashboard's terminals: one tab each for your AI's own
-program (agy or Claude Code, started in your notes folder; whichever of them is installed if your AI is an API key), your
-shell, Kurooto chat (`kurooto ask`) and Kurooto's log, with `kurooto top` as a column on the left of the first tab.
-Everything is in Kurooto's colours (Settings → `look.palette`). The chat tab shows Kurooto's name, a few examples and
-a `kurooto ❯` prompt; type plain English as in chat.
+Kurooto in a real terminal window of its own. The first tab is **Kurooto's own screen** (0.14.0, also `kurooto home` in any
+terminal): you talk to Kurooto there, in the same chats as the dashboard and the phone app, and use the dashboard's pages
+(today, activity, jobs, schedule, features, plugins, settings, projects, memory, waiting), with its brain beside them.
+Alt and a page's underlined letter opens it, Ctrl+K goes anywhere, `/` lists every command, Ctrl+Q closes it (Kurooto
+keeps running). Then your shell, Kurooto's log and `kurooto top`, a tab each. Everything is in Kurooto's colours
+(Settings → `look.palette`).
+
+*To have the window as it was* (your AI's own program first, `kurooto top` beside it): `terminal.screen` off. *To add
+Claude Code or agy as a tab:* put `agent` in `terminal.tabs`. All its keys:
+[Dashboard, in the terminal](wiki/user/dashboard.md#kurootos-screen-in-the-terminal-0140).
 
 **Open it:** `kurooto term`, or **Kurooto Terminal** in your app menu (Start menu, Launchpad, your Linux app launcher)
 once the feature is on. `kurooto term --shell` opens just your shell in Kurooto's colours (also **Kurooto Shell** in
@@ -3733,8 +3738,9 @@ without opening anything.
 `kurooto term --install` gets kitty and fish any time; so does **Set up** on the card when there's no terminal
 program at all. `kurooto term -e CMD` opens one window in Kurooto's colours running CMD.
 
-**Settings** (Settings → Kurooto Terminal, once it's on): `tabs` (in order; any of `agent`, `shell`, `chat`, `logs`,
-`top`), `top` (`left`: a column beside the first tab; `tab`: a tab of its own; `off`), `shell` (`auto`, or a program
+**Settings** (Settings → Kurooto Terminal, once it's on): `tabs` (in order; any of `home`, `shell`, `logs`,
+`top`, `chat`, `agent`), `screen` (Kurooto's own screen; off: the window as before 0.14.0), `screen_brain`,
+`screen_motion`, `top` (`tab`: a tab of its own; `left`: a column beside the first tab; `off`), `shell` (`auto`, or a program
 such as `zsh` or `pwsh`), `font_size`, `kitty` (Linux and macOS; off: your usual terminal, a window per tab),
 `default`, and `default_opens` (what opening "a terminal" gives you while Kurooto is your default: `shell`, just your
 shell in Kurooto's colours, or `layout`, the whole window; `kurooto term` always opens the whole window).

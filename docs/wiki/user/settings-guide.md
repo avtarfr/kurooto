@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 52 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 55 settings
 - [Add-ons](#add-ons): 7 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
@@ -10690,18 +10690,46 @@ Where links to other sites open: this computer's default browser, or the browser
 
 ### `terminal.tabs`
 
-The Kurooto Terminal's tabs, in order: your AI's program, your shell, Kurooto chat, the log.
+The Kurooto Terminal's tabs, in order: Kurooto's own screen, your shell, the log, and others you add.
 
-- **Values:** A list of `agent`, `shell`, `chat`, `logs`, and `top`. **Default:** `["agent", "shell", "chat", "logs"]`.
-- **When to change it:** Drop tabs you don't use, or reorder them.
+- **Values:** A list of `home` (Kurooto's screen), `shell`, `logs`, `top`, `chat` (plain chat) and `agent` (Claude Code
+  or agy). **Default:** `["home", "shell", "logs"]`.
+- **When to change it:** Add `agent` for a tab with your AI's own program; drop tabs you don't use, or reorder them.
 - **Depends on:** Kurooto Terminal.
+
+### `terminal.screen`
+
+The terminal's first tab is Kurooto's own screen: talk to it there and use the dashboard's pages.
+
+Off brings back the window as it was before 0.14.0: your AI's program first, with `kurooto top` beside it, and a plain
+chat tab. `kurooto home` still opens the screen in any terminal.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you'd rather start in Claude Code or agy.
+- **Depends on:** Kurooto Terminal.
+
+### `terminal.screen_brain`
+
+Kurooto's brain on its terminal screen, drawn in dots; what it's doing lights up the part that does it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off for a wider chat.
+- **Depends on:** Kurooto's screen in the terminal.
+
+### `terminal.screen_motion`
+
+The brain on the terminal screen turns slowly while the window is in front.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep it still, or to save a little battery.
+- **Depends on:** Kurooto's screen in the terminal, with its brain.
 
 ### `terminal.top`
 
 Where `kurooto top` goes: a column beside the first tab, a tab of its own, or nowhere.
 
-- **Values:** One of: `left` (a column beside the first tab); `tab` (a tab of its own); `off`. **Default:** `left`.
-- **When to change it:** Pick `tab` on a narrow screen.
+- **Values:** One of: `left` (a column beside the first tab); `tab` (a tab of its own); `off`. **Default:** `tab`.
+- **When to change it:** Pick `left` on a wide screen to see it beside Kurooto's own screen.
 - **Depends on:** Kurooto Terminal.
 
 ### `terminal.shell`

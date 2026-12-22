@@ -615,6 +615,7 @@ def update(now: bool) -> int:
 
 # ------------------------------------------------------------- top, logs, sync, backup, restore, runlog, watch
 def home_parsers(sub) -> None:
+    sub.add_parser("home", help="Kurooto's own screen in this terminal: talk to it, and the dashboard's pages")
     t = sub.add_parser("top", help="a status board in this terminal: this computer and Kurooto (q quits)")
     t.add_argument("--once", action="store_true", help="print one screen and exit")
     t.add_argument("--size", default="", help=argparse.SUPPRESS)
@@ -660,6 +661,10 @@ def home_parsers(sub) -> None:
 
 def home_run(a) -> int | None:
     """Runs the commands home_parsers() added; None for any other command."""
+    if a.cmd == "home":
+        from kurooto.tui.app import main as home_main
+
+        return home_main()
     if a.cmd == "top":
         from kurooto import top
 

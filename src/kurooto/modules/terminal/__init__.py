@@ -1,16 +1,19 @@
-"""Kurooto Terminal: Kurooto in a real terminal window of its own, laid out like the dashboard's terminals. One tab
-each for your AI's own program (agy or Claude Code, started in your notes folder), your shell, Kurooto chat
-(`kurooto ask`) and Kurooto's log, with `kurooto top` as a column beside the first tab; all in Kurooto's colours.
-`kurooto term` opens it; turning this feature on adds "Kurooto Terminal" to your app menu.
+"""Kurooto Terminal: Kurooto in a real terminal window of its own. Its first tab is Kurooto's own screen (0.14.0,
+`kurooto home`, kurooto/tui): talk to it there, with the dashboard's pages and its brain in the same window. Then your
+shell, Kurooto's log and `kurooto top`; your AI's own program (agy or Claude Code) and the plain chat (`kurooto ask`)
+are tabs you can add. All in Kurooto's colours. `kurooto term` opens it; turning this feature on adds "Kurooto
+Terminal" to your app menu.
 
     Linux, macOS   kitty: your own if you have it, or the official kitty that Set up or `kurooto term --install`
                    puts in Kurooto's folder (no admin). The shell is fish if you have it (Kurooto can get the
                    official fish too, the same way), otherwise your own.
     Windows        Windows Terminal: Kurooto adds its profiles and colours as a "fragment" (no admin). PowerShell.
 
-Settings (terminal.*): tabs (in order: agent, shell, chat, logs, top), top ("left": a column beside the first tab;
-"tab"; "off"), shell ("auto": fish if you have it, else yours; or a program, e.g. "zsh"), font_size, kitty (Linux
-and macOS: off uses your usual terminal, a window per tab), default (make Kurooto Terminal your default terminal:
+Settings (terminal.*): tabs (in order: home, agent, shell, chat, logs, top), screen (off: the window as it was before
+0.14.0, with your AI's program first), screen_brain and screen_motion (the brain on that screen, and its turning), top
+("left": a column beside the first tab; "tab"; "off"), shell ("auto": fish if you have it, else yours; or a program,
+e.g. "zsh"), font_size, kitty (Linux and macOS: off uses your usual terminal, a window per tab), default (make Kurooto
+Terminal your default terminal:
 see defaults.py; off undoes it), default_opens (what a default-terminal launch opens on Linux: "shell", one window
 with your shell in Kurooto's colours, or "layout", the whole window; on Windows it's always the shell). Turning the
 feature off removes the launchers and Kurooto's Windows Terminal profiles and undoes "default terminal". Nothing
@@ -27,8 +30,11 @@ from kurooto.modules.base import Module
 register_defaults(
     "terminal",
     {
-        "tabs": ["agent", "shell", "chat", "logs"],  # in order; agent = your AI's own program, when it's installed
-        "top": "left",  # kurooto top: "left" (a column beside the first tab), "tab" (a tab of its own) or "off"
+        "tabs": ["home", "shell", "logs"],  # in order; also chat, top and agent (your AI's own program)
+        "screen": True,  # the home tab: talk to Kurooto and use its pages (kurooto/tui); off: as before 0.14.0
+        "screen_brain": True,  # its brain in braille on that screen, lit by what it's doing
+        "screen_motion": True,  # the brain turns while the window is in front
+        "top": "tab",  # kurooto top: "left" (a column beside the first tab), "tab" (a tab of its own) or "off"
         "shell": "auto",  # auto: fish if you have it, otherwise your own shell (PowerShell on Windows); or a name
         "font_size": 11,
         "kitty": True,  # Linux and macOS: kitty (yours, or Kurooto's copy); off: your usual terminal, a window a tab
@@ -43,8 +49,9 @@ class KurootoTerminal(Module):
     id = "terminal"
     title = "Kurooto Terminal"
     description = (
-        "Kurooto in a terminal window of its own: your AI's program, your shell, Kurooto chat and its log, with the "
-        "status board beside them, in Kurooto's colours (kitty on Linux and macOS, Windows Terminal on Windows). "
+        "Kurooto in a terminal window of its own: talk to it and use the dashboard's pages there, with its brain "
+        "beside them; then your shell, its log and the status board, in Kurooto's colours (kitty on Linux and macOS, "
+        "Windows Terminal on Windows). "
         "Adds Kurooto Terminal to your app menu; `kurooto term` opens it too."
     )
     privacy = (

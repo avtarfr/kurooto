@@ -28,8 +28,8 @@ in `tools/settings_guide/`, then `tools/gen_settings_guide.py`), tests.
   (`S608`); values are always bound. Tests may use fake secrets and temp paths (`S105`, `S106`, `S108`, `S310`). CI runs
   `ruff check` and `ruff format --check`; run both before pushing.
 - Standard library first. The dependency list (`pyproject.toml [project] dependencies`) is short on purpose:
-  `cryptography`, `filelock`, `keyring`, `psutil`, `ptyprocess`/`pywinpty`, `python-dateutil`, `segno`, `tzdata`,
-  `websockets`, `zstandard` (Linux). HTTP is `urllib.request`, always through `core/egress.py:urlopen` for an
+  `cryptography`, `filelock`, `keyring`, `psutil`, `ptyprocess`/`pywinpty`, `python-dateutil`, `segno`, `textual`
+  (0.14.0, only for `kurooto home`; imported nowhere else), `tzdata`, `websockets`, `zstandard` (Linux). HTTP is `urllib.request`, always through `core/egress.py:urlopen` for an
   internet address (see Privacy rules); the web server is `http.server`. Adding a dependency
   means updating `uv.lock` **and** `requirements.lock` (CI compares them) and is a decision for the owner.
 - No new subprocess calls through `subprocess` directly: use `core/proc.py:run` (no console windows, UTF-8, tree kill,

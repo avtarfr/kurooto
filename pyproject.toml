@@ -1,6 +1,6 @@
 [project]
 name = "kurooto"
-version = "0.13.0"
+version = "0.14.0"
 description = "A personal assistant that runs on your own computer and talks to you on Telegram, by phone and in a local dashboard."
 readme = "README.md"
 license = "Apache-2.0"
@@ -16,6 +16,7 @@ dependencies = [
     "python-dateutil>=2.9",
     "pywinpty>=2.0; sys_platform == 'win32'",
     "segno>=1.6",
+    "textual>=8.2",
     "tzdata>=2024.1",
     "websockets>=15",
     "zstandard>=0.23; sys_platform == 'linux'",

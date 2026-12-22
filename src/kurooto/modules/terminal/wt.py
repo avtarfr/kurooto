@@ -42,7 +42,7 @@ def guid(profile: str, app: str = APP) -> str:
 
 def profile_name(t: Tab) -> str:
     """The main profile, "Kurooto", is your shell in Kurooto's colours (the one "default terminal" picks)."""
-    return {"shell": APP, "chat": f"{APP} chat", "top": f"{APP} top", "logs": f"{APP} logs"}.get(
+    return {"shell": APP, "home": f"{APP} home", "chat": f"{APP} chat", "top": f"{APP} top", "logs": f"{APP} logs"}.get(
         t.key, f"{APP} {t.title}"
     )
 

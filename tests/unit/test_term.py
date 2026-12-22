@@ -59,8 +59,30 @@ def plan_for(tmp_path, os_="linux", settings=None, version=(0, 49, 2), **found):
 
 
 # ------------------------------------------------------------------------------------------------- the plan
-def test_linux_plan_is_laid_out_like_the_dashboard(tmp_path):
+def before(**kw):
+    """Settings with Kurooto's own screen off: the window as it was before 0.14.0."""
+    return S(terminal__screen=False, **kw)
+
+
+def test_the_first_tab_is_kurootos_own_screen(tmp_path):
     p = plan_for(tmp_path)
+    assert [(t.key, t.title) for t in p.tabs] == [
+        ("home", "kurooto"),
+        ("shell", "fish"),
+        ("logs", "logs"),
+        ("top", "top"),
+    ]
+    assert p.tabs[0].argv[-1] == "home" and p.tabs[0].hold and p.top is None
+    assert not any("claude" in " ".join(t.argv) or "agy" in " ".join(t.argv) for t in p.tabs)
+    p = plan_for(tmp_path, settings=S(terminal__tabs=["home", "agent", "chat"], terminal__top="left"))
+    assert [t.title for t in p.tabs] == ["kurooto", "agy", "chat"] and p.top is not None
+    p = plan_for(tmp_path, settings=before(terminal__tabs=["home", "shell"]))  # tabs of your own: only it goes
+    assert [t.key for t in p.tabs] == ["shell", "top"]
+    assert [t.key for t in plan_for(tmp_path, settings=before(terminal__tabs=["home"])).tabs] == ["chat", "top"]
+
+
+def test_with_the_screen_off_the_plan_is_as_before(tmp_path):
+    p = plan_for(tmp_path, settings=before())
     assert [t.title for t in p.tabs] == ["agy", "fish", "kurooto", "logs"]
     assert [t.key for t in p.tabs] == ["agent", "shell", "chat", "logs"]
     assert p.top is not None and p.top.argv[-1] == "top"
@@ -81,17 +103,19 @@ def test_tabs_top_and_name_follow_the_settings(tmp_path):
     assert p.top is None and "top" not in [t.key for t in p.tabs]
     p = plan_for(tmp_path, settings=S(terminal__tabs=[], terminal__top="left"))  # nothing beside: top is a tab
     assert [t.key for t in p.tabs] == ["shell"] and p.top is not None
-    p = plan_for(tmp_path, settings=S(terminal__tabs=["agent"]), agy=None)  # no AI program: the top gets the tab
+    p = plan_for(
+        tmp_path, settings=S(terminal__tabs=["agent"], terminal__top="left"), agy=None
+    )  # no AI program: the top gets the tab
     assert [t.key for t in p.tabs] == ["top"] and p.top is None
     assert any("No AI program" in n for n in p.notes)
 
 
 def test_agent_is_your_ai_program_else_whichever_is_installed(tmp_path):
-    p = plan_for(tmp_path, settings=S(brain__main="claude"), claude="/x/claude")
+    p = plan_for(tmp_path, settings=before(brain__main="claude"), claude="/x/claude")
     assert p.tabs[0].title == "claude" and p.tabs[0].argv == ["/x/claude"]
-    p = plan_for(tmp_path, settings=S(brain__main="gemini"))  # an API brain: an installed AI program's tab
+    p = plan_for(tmp_path, settings=before(brain__main="gemini"))  # an API brain: an installed AI program's tab
     assert p.tabs[0].title == "agy"
-    p = plan_for(tmp_path, settings=S(brain__main="gemini"), agy=None, claude="/x/claude")
+    p = plan_for(tmp_path, settings=before(brain__main="gemini"), agy=None, claude="/x/claude")
     assert p.tabs[0].title == "claude"
 
 
@@ -157,7 +181,7 @@ def test_kurooto_commands_go_through_the_launcher_when_installed(tmp_path):
 
 
 def test_describe_lists_the_tabs(tmp_path):
-    text = "\n".join(describe(plan_for(tmp_path)))
+    text = "\n".join(describe(plan_for(tmp_path, settings=before())))
     assert "kitty 0.49.2" in text and "1 agy" in text and "kurooto top beside it" in text and "4 logs" in text
 
 
@@ -204,7 +228,7 @@ def test_chat_look():
 
 # -------------------------------------------------------------------------------------------------- kitty
 def test_kitty_conf_and_session(tmp_path):
-    p = plan_for(tmp_path)
+    p = plan_for(tmp_path, settings=before())
     conf = kitty.conf(p, look.colours(p.palette))
     assert "font_size 11\n" in conf and "shell /usr/bin/fish -l" in conf and "cursor_trail 1" in conf
     assert "map alt+1 goto_tab 1" in conf and "color1 " in conf
@@ -213,7 +237,7 @@ def test_kitty_conf_and_session(tmp_path):
     assert sess[3].startswith("launch --title top --cwd ") and sess[3].endswith(" top")
     assert "--hold --location=vsplit --bias=68 /home/you/.local/bin/agy" in sess[4] and sess[5] == "focus"
     assert "new_tab kurooto" in sess and sess[-1] == "focus_tab 0"
-    old = plan_for(tmp_path, version=(0, 30, 0))
+    old = plan_for(tmp_path, version=(0, 30, 0), settings=before())
     assert "cursor_trail" not in kitty.conf(old, look.colours())
     assert "--bias" not in kitty.session(old) and "focus_tab" not in kitty.session(old)
     mac = plan_for(tmp_path, os_="macos")
@@ -260,7 +284,8 @@ def test_profile_guids_follow_microsofts_scheme():
 
 
 def windows_plan(tmp_path):
-    return plan_for(tmp_path, os_="windows", wt="C:/wt.exe", pwsh="C:/Program Files/PowerShell/7/pwsh.exe")
+    ps = "C:/Program Files/PowerShell/7/pwsh.exe"
+    return plan_for(tmp_path, os_="windows", settings=before(), wt="C:/wt.exe", pwsh=ps)
 
 
 def test_fragment(tmp_path):

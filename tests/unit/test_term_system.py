@@ -275,7 +275,7 @@ def test_settings_have_safe_defaults():
     from kurooto.modules.terminal import KurootoTerminal
 
     d = _DEFAULTS["terminal"]
-    assert d["default"] is False and d["tabs"] == ["agent", "shell", "chat", "logs"] and d["kitty"] is True
+    assert d["default"] is False and d["tabs"] == ["home", "shell", "logs"] and d["kitty"] is True
     assert KurootoTerminal.id == "terminal" and "Stays on this computer" in KurootoTerminal.privacy
 
 
@@ -286,13 +286,13 @@ def test_kurooto_term_print_opens_and_writes_nothing(tmp_path, monkeypatch, caps
     monkeypatch.setenv("KUROOTO_HOME", str(tmp_path / "k"))
     assert cli.main(["term", "--print"]) == 0
     out = capsys.readouterr().out
-    assert out.startswith("Kurooto Terminal on ") and "shell:" in out and " ask " in out + " "
+    assert out.startswith("Kurooto Terminal on ") and "shell:" in out and " home " in out + " "
     assert not (tmp_path / "k" / "state" / "terminal").exists()
     assert cli.main(["term", "--print", "-e", "vim", "notes.md"]) == 0
     assert "one window: vim notes.md" in capsys.readouterr().out
     assert cli.main(["term", "--print", "--shell"]) == 0
     out = capsys.readouterr().out
-    assert "one window: " in out and "kurooto ask" not in out.split("one window: ")[1]
+    assert "one window: " in out and "kurooto home" not in out.split("one window: ")[1]
 
 
 def test_default_needs_the_feature_on(tmp_path, monkeypatch, capsys):

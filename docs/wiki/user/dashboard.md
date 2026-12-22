@@ -947,10 +947,35 @@ to that program's service, as when you run it yourself.
 
 ## Kurooto Terminal (a window of its own)
 
-**What it does.** Kurooto in a real terminal window of its own, laid out like the dashboard's terminals: a tab each for
-your AI's own program (agy or Claude Code, started in your notes folder; whichever is installed if your AI is an API
-key), your shell, Kurooto chat (`kurooto ask`, with a `kurooto ❯` prompt; type plain English as in chat) and
-Kurooto's log, with `kurooto top` as a column on the left of the first tab. Everything is in Kurooto's colours.
+**What it does.** Kurooto in a real terminal window of its own. The first tab is **Kurooto's own screen** (0.14.0, below):
+you talk to Kurooto there and use the dashboard's pages. Then your shell, Kurooto's log and `kurooto top`, a tab each.
+Your AI's own program (agy or Claude Code) and the plain chat (`kurooto ask`) are tabs you can add. Everything is in
+Kurooto's colours.
+
+### Kurooto's screen in the terminal (0.14.0)
+
+`kurooto home` opens it in any terminal; it's also the window's first tab. It shows the same chats as the dashboard and the
+phone app, live: write in one and it's in all of them.
+
+- **Chat.** Your chats on the left, with projects and their threads; answers come in as they're written, with their
+  buttons. Drop a file on the window to attach it. `/` lists every command. Point at a message for copy, reply, ask again
+  and branch.
+- **Pages** along the top: today, activity, jobs, schedule, features, plugins, settings, projects, memory and what's
+  waiting for you. Features turn on and off there, and each setting shows the values it takes and how to type them.
+  What needs a card to read first (adding a plugin) or a diff (the AI's changes) opens on the dashboard.
+- **Its brain**, drawn in dots and turning slowly. As on the dashboard, a part lights up only when Kurooto does that kind of
+  work; the words under it say what. A window under 118 columns leaves it out, and one under 78 the list of chats too.
+
+| Key | Does |
+|---|---|
+| **Enter** · **Shift+Enter** (or Ctrl+J) | send · a new line |
+| **Alt** + the underlined letter | that page (**Alt+H** is chat) |
+| **Ctrl+K** | go to any page or chat |
+| **Ctrl+N** · **Ctrl+B** | a new chat · show or hide the chats |
+| **/** · **Enter** (on a page) | search it · do the first button (turn on, change) |
+| **Esc** | back to chat |
+| **Alt+X** | stop the answer being written |
+| **Ctrl+Q** | close the screen; Kurooto keeps running |
 
 **Turn it on:** Dashboard → Features → Kurooto Terminal. It then appears in your app menu (Start menu, Launchpad,
 your Linux launcher) as **Kurooto Terminal**. If there's no terminal program at all, **Set up** gets one.
@@ -978,8 +1003,11 @@ your Linux launcher) as **Kurooto Terminal**. If there's no terminal program at 
 
 | Setting | Default | Effect |
 |---|---|---|
-| `terminal.tabs` | `["agent", "shell", "chat", "logs"]` | the tabs, in order; `top` can be one too |
-| `terminal.top` | `left` | `left`: a column beside the first tab; `tab`: a tab of its own; `off` |
+| `terminal.tabs` | `["home", "shell", "logs"]` | the tabs, in order: `home` (Kurooto's screen), `shell`, `logs`, `top`, `chat` (plain chat), `agent` (Claude Code or agy) |
+| `terminal.screen` | on | the first tab is Kurooto's own screen; off: the window as it was before 0.14.0, with your AI's program first and `kurooto top` beside it |
+| `terminal.screen_brain` | on | its brain on that screen |
+| `terminal.screen_motion` | on | the brain turns while the window is in front |
+| `terminal.top` | `tab` | `tab`: a tab of its own; `left`: a column beside the first tab; `off` |
 | `terminal.shell` | `auto` | fish if you have it, else yours; or a program such as `zsh` or `pwsh` |
 | `terminal.font_size` | `11` | the font size |
 | `terminal.kitty` | on | Linux and macOS: off uses your usual terminal, a window per tab |

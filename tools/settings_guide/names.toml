@@ -1182,7 +1182,10 @@
 "look.projects" = { name = "Repositories in Projects box", input = "folder" }
 "look.hidden_features" = { name = "Features hidden from list" }
 "look.links_in" = { name = "Open links in", options = [["default", "Default browser"], ["here", "This browser"]] }
-"terminal.tabs" = { name = "Tabs to open", options = [["agent", "Your AI's program"], ["shell", "Your shell"], ["chat", "Kurooto chat"], ["logs", "The log"], ["top", "Kurooto top"]], many = true }
+"terminal.tabs" = { name = "Tabs to open", options = [["home", "Kurooto's screen"], ["shell", "Your shell"], ["logs", "The log"], ["top", "Kurooto top"], ["chat", "Plain chat"], ["agent", "Your AI's program"]], many = true }
+"terminal.screen" = { name = "Kurooto's terminal screen" }
+"terminal.screen_brain" = { name = "Brain on terminal screen" }
+"terminal.screen_motion" = { name = "Brain turns in terminal" }
 "terminal.top" = { name = "Where top appears" }
 "terminal.shell" = { name = "Shell it runs" }
 "terminal.font_size" = { name = "Text size in terminal", unit = "points" }
