@@ -508,7 +508,7 @@
     ].join("");
     const own2 = own ? [
       mi('data-rename="1"', "edit", "Rename"), mi('data-pin="1"', "pin", s.pinned ? "Unpin" : "Pin"),
-      tl.threads && !s.fresh && projs.some((p) => p.threads && p.slug !== s.project) ? mi('data-bring="1"', "branch", "Copy into a project as a thread") : "",
+      tl.threads && !s.fresh && !["main", "agent"].includes(s.role) && projs.some((p) => p.threads && p.slug !== s.project) ? mi('data-bring="1"', "branch", "Copy into a project as a thread") : "",
       tl.archive ? mi('data-arch="1"', "arch", s.archived ? "Unarchive" : "Archive") : "",
       mi('data-del="1"', "trash", "Delete", "bad"),
     ].join("") : "";

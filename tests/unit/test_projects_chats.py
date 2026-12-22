@@ -117,7 +117,7 @@ def test_the_chat_page_lists_the_projects_and_starts_a_chat_in_one(chat):  # noq
     assert api.get("chat")[1]["projects"] == []
     project(chat)
     out = api.get("chat")[1]
-    assert out["projects"] == [{"slug": "ring-model", "title": "Ring Model"}]
+    assert out["projects"] == [{"slug": "ring-model", "title": "Ring Model", "threads": False}]
     code, made = api.post("chat/op", {"op": "session.new", "session": S1, "project": "ring"})
     assert code == 200 and made["ok"]
     row = next(r for r in api.get("chat")[1]["sessions"] if r["id"] == S1)

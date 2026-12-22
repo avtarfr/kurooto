@@ -307,7 +307,7 @@ def test_a_thread_that_changes_files_works_in_a_copy_and_proposes(w, tmp_path):
     w.run()
     p = proposals.waiting(w.app)
     assert len(p) == 1 and (folder / "main.tex").read_text(encoding="utf-8") == "old\n"
-    assert w.states()["Title two"] == "waiting" and "A change to look at" in w.said(boss)[-1]
+    assert w.states()["Title two"] == "waiting" and "needs you: a change to look at: " in w.said(boss)[-1]
     assert any("A better title" in t for t in w.said(sid))
 
 
@@ -480,6 +480,28 @@ def test_every_part_is_off_for_one_project_or_for_all(w, key):
     w.app.settings.set(f"threads.{key}", True)
     assert "off" in pm.command(w.app, None, f"threads Glacier Flow {key} off") and not crew.opt(w.app, w.slug, key)
     assert re.search(rf"- {key}: off", pm.command(w.app, None, "threads Glacier Flow"))
+
+
+@pytest.mark.parametrize(
+    ("said", "at"),
+    [
+        ("weekdays at 9: look for new papers", "9:00"),
+        ("every monday 9:30 look for new papers", "9:30"),
+        ("mon and thu at 6 pm, look for new papers", "18:00"),
+        ("daily 07:15 look for new papers", "7:15"),
+    ],
+)
+def test_a_schedule_is_read_as_people_write_it(w, said, at):
+    converted(w)
+    threads.every(w.app, w.slug, said)
+    (r,) = crew.load(w.app, w.slug)["every"]
+    assert r["what"] == "look for new papers" and at in f"{r['spec']} {r['label']}"
+
+
+def test_a_schedule_that_cant_be_read_says_how(w):
+    converted(w)
+    with pytest.raises(ValueError, match="weekdays at 9"):
+        threads.every(w.app, w.slug, "sometimes look for new papers")
 
 
 def test_the_agent_chat_sees_and_acts_on_every_projects_threads(w):

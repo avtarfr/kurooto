@@ -28,6 +28,10 @@ BATCH = 8  # threads proposed at once, at most
 CARDS = 60
 SHORT = re.compile(r"(?im)^\W*in short\W*:\W*(\S.*)$")
 NEED = re.compile(r"(?im)^\W*need\W*:\W*(\S.*)$")
+WHEN = re.compile(
+    r"(?is)^(?:every )?(?P<days>[a-z][a-z, ]*?),?(?: at)? (?P<h>\d{1,2})(?:[:.](?P<m>\d\d))? ?(?P<half>am|pm)?"
+    r"(?:\s*[:,]\s*|\s+)(?P<what>\S.*)$"
+)
 SAID = re.compile(r"(?i)\bthreads?\b|\bin parallel\b|\bat the same time\b")
 
 
@@ -134,8 +138,11 @@ def start(app: App, slug: str, task: str, title: str = "", files: bool = False, 
     no = crew.spend(app, slug, threads=1)
     if no:
         return "", no
+    from kurooto.modules.calls.sessions import first_words
+
     ss, sid = _calls(app).sessions, uuid.uuid4().hex[:16]
-    ok, why = ss.new(sid, clip(title or task, 60), slug)
+    title = clip(title, 60) or first_words(task)
+    ok, why = ss.new(sid, title, slug)
     if not ok:
         return "", why
     boss = ss.get(crew.load(app, slug)["main"]) or {}
@@ -145,7 +152,7 @@ def start(app: App, slug: str, task: str, title: str = "", files: bool = False, 
     crew.change(app, slug, lambda d: d["threads"].__setitem__(sid, rec))
     app.events.emit("thread_started", by=by, files=bool(files))
     why = run(app, slug, sid, task, "Task")
-    return sid, why or f"Started a thread: {clip(title or task, 60)}."
+    return sid, why or f"Started a thread: {title}."
 
 
 def run(app: App, slug: str, sid: str, text: str, label: str) -> str:
@@ -329,8 +336,8 @@ def finished(app: App, job, result, info: dict) -> None:
     slug, _, sid = got
     if result.ok:
         state, line = gist(result.text)
-        if _proposal(app, job.id):
-            state, line = "waiting", f"A change to look at. {line}"
+        if p := _proposal(app, job.id):
+            state, line = "waiting", f"a change to look at: {p.get('title') or 'in its files'}"
     else:
         state, line = "failed", "It couldn't finish: " + clip(result.detail or "its AI gave no answer", 160)
     asked = job.id in crew.load(app, slug)["threads"].get(sid, {}).get("jobs", [])
@@ -344,10 +351,10 @@ def finished(app: App, job, result, info: dict) -> None:
         _calls(app).chat.say(f"{name}{word}: {line}", session=boss, quiet=True)
 
 
-def _proposal(app: App, jid: str) -> bool:
+def _proposal(app: App, jid: str) -> dict | None:
     from kurooto.core import proposals
 
-    return any(p.get("job") == jid for p in proposals.waiting(app))
+    return next((p for p in proposals.waiting(app) if p.get("job") == jid), None)
 
 
 # ----------------------------------------------------------------------------------------------- what the AI gets
@@ -365,7 +372,7 @@ def for_request(app: App, job) -> str:
             + (f", started for this: {t['task']}" if t["task"] else "")
             + ". Stay on it; other threads do the rest. When what you were asked is done, end with one line that "
             'starts with "In short:" and gives the result itself (the finding, the number, the names), since they '
-            'may read only that line: never "it\'s above" or how you did it. If you can\'t go on without something '
+            "may read only that line: never \"it's above\" or how you did it. If you can't go on without something "
             'from them, end instead with one line that starts with "Need:" and says what.'
         )
     from kurooto.crew import view
@@ -496,7 +503,15 @@ def every(app: App, slug: str, text: str) -> str:
 
     if not crew.opt(app, slug, "scheduled"):
         return "Scheduled threads are off (Settings: threads.scheduled, or this project's own switch)."
-    r = parse_every(text)  # ValueError has the usage
+    m = WHEN.match(text.strip())  # "weekdays at 9: ..." as /every's "weekdays 9:00 ..."
+    if m and int(m["h"]) < 24:
+        h = int(m["h"]) % 12 + 12 * (m["half"].lower() == "pm") if m["half"] else int(m["h"])
+        text = f"{m['days'].replace(' and ', ',')} {h}:{m['m'] or '00'} {m['what']}"
+    try:
+        r = parse_every(text)
+    except ValueError:
+        raise ValueError("When, then what it does: weekdays at 9: look for new papers. (daily, weekdays, weekends, or "
+                         "days like mon,thu; then a time.)") from None  # fmt: skip
     if r["what"].startswith("/"):
         return "A scheduled thread is a request in your own words. /every runs a command on a schedule."
     r = {"id": uuid.uuid4().hex[:6], **r, "sid": ""}
