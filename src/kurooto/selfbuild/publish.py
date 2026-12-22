@@ -43,6 +43,13 @@ def identity(who: dict | None) -> list[str]:
     return ["-c", f"user.name={name}", "-c", f"user.email={mail}", "-c", "commit.gpgsign=false"]
 
 
+def called(app: App, name: str) -> str:
+    """The repository's name on GitHub: selfbuild.repo_name with the plugin's in it. What GitHub wouldn't
+    take is kurooto-<name> instead."""
+    want = str(app.settings.get("selfbuild.repo_name") or "").strip().replace("{name}", name)
+    return want if re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,99}", want) else f"kurooto-{name}"
+
+
 def push(app: App, repo: Path, name: str, title: str, public: bool, who: dict) -> tuple[str, str]:
     """(its address, "") once it's on GitHub, or ("", why not). Makes the repository the first time."""
     from kurooto.core import egress
@@ -50,7 +57,7 @@ def push(app: App, repo: Path, name: str, title: str, public: bool, who: dict) -
     has = scratch.git(app, repo, "remote", "get-url", "origin")
     url = has.out.strip() if has.ok else ""
     if not url:
-        full = f"{who['login']}/kurooto-{name}"
+        full = f"{who['login']}/{called(app, name)}"
         r = _gh("repo", "create", full, "--public" if public else "--private", "--description",
                 f"{title}: a plugin for Kurooto"[:300], cwd=repo, timeout=120)  # fmt: skip
         if r is None or not r.ok:

@@ -125,4 +125,24 @@ object ChatDemo {
             .put("read", read).put("archived", JSONArray().put(old1).put(old2))
             .put("projects", projects).put("brains", brains).put("switches", switches)
     }
+
+    /** (0.14.0) A project's overview as your computer would answer it: the thesis has threads, the others don't yet. */
+    fun threads(slug: String, act: String): JSONObject {
+        if (slug != "thesis" && slug.isNotEmpty()) return JSONObject().put("ok", true).put("note", "")
+            .put("preview", JSONArray()).put("note", "Its 2 chats become threads beside a new main chat. Nothing is copied or lost, and you can go back.")
+        fun t(id: String, title: String, state: String, line: String) =
+            JSONObject().put("id", id).put("title", title).put("state", state).put("line", line).put("slug", "thesis")
+        fun group(id: String, title: String, vararg rows: JSONObject) =
+            JSONObject().put("id", id).put("title", title).put("threads", JSONArray().apply { rows.forEach { put(it) } })
+        fun sw(key: String, title: String, on: Boolean) = JSONObject().put("key", key).put("title", title).put("on", on).put("can", true)
+        val page = JSONObject().put("slug", slug).put("title", "Thesis").put("on", true)
+            .put("groups", JSONArray()
+                .put(group("waiting", "Waiting on you", t("b0", "Chapter 2 outline", "waiting", "Keep the data section before the model, or after?")))
+                .put(group("working", "Working", t("b1", "Papers on sliding laws", "working", "Reading the third of five")))
+                .put(group("ready", "Ready to look at", t("a11ce00000000001", "Thesis outline", "ready", "Six chapters, with a page count for each"))))
+            .put("every", JSONArray().put(JSONObject().put("id", "e1").put("label", "Weekdays at 9:00").put("what", "look for new papers")))
+            .put("limits", JSONObject().put("threads", 3).put("a_day", 20).put("ai", 7).put("ai_a_day", 40).put("at_once", 3))
+            .put("settings", JSONArray().put(sw("ask_first", "Propose threads before starting them", true)).put(sw("scheduled", "Threads on a schedule", true)).put(sw("agent", "The project's agent", false)))
+        return JSONObject().put("ok", true).put("note", if (act == "page") "" else "Demo: your computer does this.").put("page", page)
+    }
 }

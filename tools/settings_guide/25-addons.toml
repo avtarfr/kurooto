@@ -30,6 +30,13 @@ when = "Turn it off to keep them on this computer only; Push again under a plugi
 cost = "The plugin's code goes to your own GitHub account, after a check for keys and personal details. Your data never does."
 needs = "Build plugins, and GitHub's gh signed in (`gh auth login` in a terminal)."
 
+[s."selfbuild.repo_name"]
+tip = "What the repository of a plugin built here is called on your GitHub."
+values = "A name GitHub takes: letters, digits, `-`, `_` and `.`, up to 100. `{name}` stands for the plugin's own name."
+format = "`kurooto-{name}`, or `my-{name}`"
+when = "Change it if your repositories follow another pattern. It's used when one is made; those you have keep theirs."
+needs = "Build plugins, and `selfbuild.github` on."
+
 [s."selfbuild.switch_off"]
 tip = "Switch a plugin built here off when it fails three times within an hour, and offer to fix it."
 when = "Turn it off if you'd rather keep a plugin on while you look at what's wrong with it."

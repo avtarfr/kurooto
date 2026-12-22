@@ -17,6 +17,7 @@ register_defaults(
     {
         "folder": "",  # where your plugins' repositories are; "" is my-plugins in Kurooto's data folder
         "github": True,  # Add also pushes it to your GitHub (private unless you picked public), when gh is signed in
+        "repo_name": "kurooto-{name}",  # what its repository there is called; {name} is the plugin's
         "switch_off": True,  # a plugin made here that keeps failing is switched off, and you're offered a fix
     },
 )

@@ -36,7 +36,7 @@ Ask for something Kurooto can't do, and your AI writes it as a plugin of yours:
 Each plugin has a git repository of its own, in `my-plugins` in Kurooto's data folder (`selfbuild.folder` moves it).
 
 With GitHub's `gh` signed in on this computer (`gh auth login` in a terminal), **Add** also puts the code on your
-GitHub as `kurooto-<name>`:
+GitHub as `kurooto-<name>` (`selfbuild.repo_name` changes the pattern, 0.14.0):
 
 - **Build it (private)**: only you can see it. This is the first button unless you asked for a public one.
 - **Build it (public)**, or "... into a public repo" in what you ask: anyone can read it and add it by its link.
@@ -79,6 +79,7 @@ A plugin built here that fails three times within an hour is switched off, and y
 |---|---|
 | `selfbuild.folder` | where the repositories are |
 | `selfbuild.github` | keep them on your GitHub too (on) |
+| `selfbuild.repo_name` | what its repository there is called (`kurooto-{name}`) |
 | `selfbuild.switch_off` | switch one off that keeps failing (on) |
 
 ## When something looks wrong

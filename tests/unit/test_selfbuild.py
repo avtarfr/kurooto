@@ -194,6 +194,25 @@ def test_public_only_when_you_tap_public(world):
     assert world.pushed == [("water-log", False)] and "github.com/sam/kurooto-water-log" in world.told[-1][0]
 
 
+def test_you_say_what_its_repository_is_called(world):
+    assert publish.called(world.app, "water-log") == "kurooto-water-log"
+    for want, got in {
+        "my-{name}": "my-water-log",
+        "test-1": "test-1",
+        "": "kurooto-water-log",
+        "a b": "kurooto-water-log",
+        "../x": "kurooto-water-log",
+        "-x/{name}": "kurooto-water-log",
+    }.items():
+        world.app.settings.set("selfbuild.repo_name", want)
+        assert publish.called(world.app, "water-log") == got
+    world.app.settings.set("selfbuild.repo_name", "my-{name}")
+    p = {"name": "water-log", "title": "W", "description": "", "does": [], "commands": [], "hosts": [], "programs": []}
+    b = {"plan": {**p, "example": {"say": ""}, "ask": ""}}
+    text, _ = make._card(world.app, b, {"login": "sam", "email": "x"})
+    assert "my-water-log on your GitHub (sam)" in text
+
+
 def test_a_change_keeps_the_old_one_until_update(world):
     app = world.app
     make.ask(app, "log how much water I drink")

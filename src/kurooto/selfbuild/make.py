@@ -151,13 +151,15 @@ def planned(app: App, job, result, payload: dict) -> None:
     if (b.get("sid") or b.get("update")) and old and not wider(old, p) and not p["ask"]:
         _build(app, b)  # nothing new to agree to: the result is the card
         return
-    text, buttons = _card(b, publish.account(app))
+    text, buttons = _card(app, b, publish.account(app))
     _tell(app, b, text, *buttons)
 
 
-def _card(b: dict, who: dict | None) -> tuple[str, list[list[tuple[str, str]]]]:
+def _card(app: App, b: dict, who: dict | None) -> tuple[str, list[list[tuple[str, str]]]]:
     """The plan to agree to and its rows of buttons, in the chat and on the dashboard. who: publish.account()."""
-    text = plan.card(b["plan"], who["login"] if who else "", update=bool(b.get("update")))
+    text = plan.card(
+        b["plan"], who["login"] if who else "", bool(b.get("update")), publish.called(app, b["plan"]["name"])
+    )
     if b.get("update"):
         return text, [[("Build it", "yes"), ("Change", "change"), ("No", "drop")]]
     if not who:
@@ -662,7 +664,7 @@ def rows(app: App, who: dict | None = None) -> list[dict]:
             except (addons.AddonError, OSError) as e:
                 text = str(e)
         elif b["status"] == "card":
-            text, buttons = _card(b, who)
+            text, buttons = _card(app, b, who)
         elif b["status"] == "failed":
             err = b.get("error") or ""
             text = err[:1].upper() + err[1:]

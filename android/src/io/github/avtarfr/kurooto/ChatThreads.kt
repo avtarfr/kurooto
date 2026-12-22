@@ -96,14 +96,13 @@ fun ColumnScope.ThreadsSheet(cu: ChatUi, slug: String, title: String, close: () 
     var busy by remember(slug) { mutableStateOf(false) }
     val all = slug.isEmpty()
     SheetHeader(if (all) "Threads everywhere" else title, "Threads are separate chats that each work on one thing.")
-    if (cu.demo) { SheetText("Demo: threads work on your computer."); return }
 
     fun ask(args: JSONObject, done: (JSONObject) -> Unit = {}) {
         busy = true
         if (!args.has("project")) args.put("project", slug)
         if (all) args.put("all", true)
         thread {
-            val r = try { JSONObject(BeingAsk.send(cu.a, "project.threads", args.toString())) } catch (e: Exception) {
+            val r = if (cu.demo) ChatDemo.threads(slug, args.optString("act")) else try { JSONObject(BeingAsk.send(cu.a, "project.threads", args.toString())) } catch (e: Exception) {
                 JSONObject().put("ok", false).put("note", "That didn't come back.")
             }
             cu.a.h.post {

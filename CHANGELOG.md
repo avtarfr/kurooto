@@ -12,6 +12,7 @@
 - Switches: `terminal.screen` (off: the window as it was), `terminal.screen_brain`, `terminal.screen_motion`. Claude Code or
   agy is still a tab if you add `agent` to `terminal.tabs`. Tabs you had chosen yourself stay as they are.
 - `kurooto top` is a tab of its own by default (`terminal.top`; `left` puts it back beside the first tab).
+- **Build plugins:** `selfbuild.repo_name` sets what a plugin's repository is called on your GitHub.
 - New dependency: Textual (MIT licence), for this screen only.
 
 ## 0.13.0 (2026-12-22)

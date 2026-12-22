@@ -1393,6 +1393,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 |---|---|---|---|
 | `selfbuild.folder` | `""` | Folder for built plugins | Where the plugins you had built keep their code, one git repository each. Empty: Kurooto's own data folder. ([guide](wiki/user/settings-guide.md#selfbuildfolder)) |
 | `selfbuild.github` | `true` | Keep them on GitHub | When you add a plugin that was built for you, also put its code in a repository on your GitHub. ([guide](wiki/user/settings-guide.md#selfbuildgithub)) |
+| `selfbuild.repo_name` | `"kurooto-{name}"` | Repository name | What the repository of a plugin built here is called on your GitHub. ([guide](wiki/user/settings-guide.md#selfbuildreponame)) |
 | `selfbuild.switch_off` | `true` | Switch off a failing one | Switch a plugin built here off when it fails three times within an hour, and offer to fix it. ([guide](wiki/user/settings-guide.md#selfbuildswitchoff)) |
 
 ### `skills`

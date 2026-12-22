@@ -153,8 +153,8 @@ def read(app: App, data: dict | None, name: str = "") -> tuple[dict | None, str]
     return plan, ""
 
 
-def card(plan: dict, github: str, update: bool = False) -> str:
-    """What you say yes to. github: your account there, "" when nothing will be pushed."""
+def card(plan: dict, github: str, update: bool = False, repo: str = "") -> str:
+    """What you say yes to. github: your account there, "" when nothing will be pushed; repo: what it's called there."""
     out = [f"{plan['title']}: {plan['description']}".strip().rstrip(":")]
     out += [f"- {x}" for x in plan["does"]]
     if plan["commands"]:
@@ -166,7 +166,11 @@ def card(plan: dict, github: str, update: bool = False) -> str:
     if update:
         out.append("It changes the plugin you have; nothing changes until you've seen the result and tapped Update.")
     else:
-        where = f"kurooto-{plan['name']} on your GitHub ({github})" if github else "a repository on this computer"
+        where = (
+            f"{repo or 'kurooto-' + plan['name']} on your GitHub ({github})"
+            if github
+            else "a repository on this computer"
+        )
         out.append(f"Kept in: {where}. Nothing is added or pushed until you've seen it work and tapped Add.")
     if plan["ask"]:
         out.append(f"One question first: {plan['ask']} (Change answers it.)")

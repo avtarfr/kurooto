@@ -8,4 +8,5 @@ object ChatDemo {
     const val FOURIER = ""
 
     fun store() = JSONObject()
+    fun threads(slug: String, act: String) = JSONObject()
 }

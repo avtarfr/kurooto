@@ -48,7 +48,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
 - [Dashboard and terminal](#dashboard-and-terminal): 55 settings
-- [Add-ons](#add-ons): 7 settings
+- [Add-ons](#add-ons): 8 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
 - [Alive](#alive): 12 settings
@@ -10844,6 +10844,17 @@ When you add a plugin that was built for you, also put its code in a repository 
 - **Costs and what leaves this computer:** The plugin's code goes to your own GitHub account, after a check for keys and
   personal details. Your data never does.
 - **Depends on:** Build plugins, and GitHub's gh signed in (`gh auth login` in a terminal).
+
+### `selfbuild.repo_name`
+
+What the repository of a plugin built here is called on your GitHub.
+
+- **Values:** A name GitHub takes: letters, digits, `-`, `_` and `.`, up to 100. `{name}` stands for the plugin's own
+  name. **Default:** `kurooto-{name}`.
+- **Format:** `kurooto-{name}`, or `my-{name}`
+- **When to change it:** Change it if your repositories follow another pattern. It's used when one is made; those you
+  have keep theirs.
+- **Depends on:** Build plugins, and `selfbuild.github` on.
 
 ### `selfbuild.switch_off`
 

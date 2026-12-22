@@ -1298,6 +1298,7 @@
 # Alive
 "selfbuild.folder" = { name = "Folder for built plugins", input = "folder" }
 "selfbuild.github" = { name = "Keep them on GitHub" }
+"selfbuild.repo_name" = { name = "Repository name" }
 "selfbuild.switch_off" = { name = "Switch off a failing one" }
 "alive.level" = { name = "How much it speaks up", options = [["quiet", "Quiet"], ["normal", "Normal"], ["max", "MAX"]] }
 "alive.state" = { name = "Know where you are" }
