@@ -163,6 +163,7 @@ needs = "The Study tracker."
 [s."study.research_paths"]
 tip = "Words or folders whose windows count as Research time."
 values = "A list of words or folder names."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"thesis\", \"climate-model\"]`."
 when = "Add your project folders so time there isn't lost."
 needs = "The Study tracker."
 
@@ -211,6 +212,7 @@ needs = "The Study tracker and the phone's places sense (Brain)."
 [s."study.places_labels"]
 tip = "The places (their names in the phone app) where an arrival offers a session; empty: any you saved."
 values = "A list of names, e.g. library, lab."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"library\", \"lab\"]`."
 when = "Set it so home doesn't offer a session."
 needs = "study.places."
 
@@ -317,6 +319,7 @@ needs = "Handwritten notes and an AI."
 [s."handwritten.overlap_courses"]
 tip = "Only these courses' handwritten notes are checked for overlap; empty: every course."
 values = "A list of courses (slug, name or short name), or empty."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"linear-algebra\"]`."
 when = "List the courses where a friend's notes repeat yours, so the rest cost nothing."
 needs = "`handwritten.overlap`; a note's course comes from linking (or `course:` in its header)."
 

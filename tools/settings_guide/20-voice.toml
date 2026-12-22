@@ -96,6 +96,7 @@ needs = "`voice.listen.wake_word`."
 [s."voice.listen.name_variants"]
 tip = "More spellings of its name to accept (the common mishearings of Kurooto are built in)."
 values = "A list of spellings."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"kuroto\", \"kurota\"]`."
 when = "Add the way the transcriber writes the name you gave it, if it keeps missing it."
 needs = "`voice.listen.on`."
 

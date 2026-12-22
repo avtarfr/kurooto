@@ -46,6 +46,7 @@ when = "Turn it off if your notes' dated tasks aren't deadlines you want chased.
 [s."deadlines.skip_notes"]
 tip = "Notes or folders the deadline scan leaves alone."
 values = "A list of note paths or folders inside your notes."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"archive/\", \"courses/old.md\"]`."
 when = "Add an ideas list or an archive whose dates aren't due dates."
 needs = "`deadlines.scan_notes`."
 

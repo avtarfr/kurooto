@@ -80,6 +80,7 @@ needs = "`notify.calm.on`; Dreaming tunes it."
 [s."notify.calm.stopped"]
 tip = "Kinds of message you stopped with Less of this → Stop."
 values = "A list of kinds."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"quiz\", \"research\"]`."
 when = "Remove a kind to start getting it again (or use Undo on the message that stopped it)."
 needs = "`notify.calm.on`. Used only for kinds whose feature has no switch of its own."
 

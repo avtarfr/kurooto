@@ -136,6 +136,7 @@ needs = "Classroom → notes."
 [s."classroom_notes.skip"]
 tip = "Courses to leave out, by words from their names (`/classnotes skip` fills it)."
 values = "A list of words."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"orientation\", \"library\"]`."
 when = "Add clubs and old courses you don't want in your notes."
 needs = "Classroom → notes."
 
