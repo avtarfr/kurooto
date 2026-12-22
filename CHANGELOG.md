@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.14.0 (unreleased)
+## 0.14.0 (2026-12-22)
 
 - **Kurooto Terminal opens on Kurooto itself.** Its first tab is a screen of Kurooto's own, no longer your AI's program:
   talk to it in the same chats as the dashboard and the phone app, with answers as they're written, buttons, `/`
@@ -14,7 +14,7 @@
 - `kurooto top` is a tab of its own by default (`terminal.top`; `left` puts it back beside the first tab).
 - New dependency: Textual (MIT licence), for this screen only.
 
-## 0.13.0 (unreleased)
+## 0.13.0 (2026-12-22)
 
 - **Project threads** (off; Features → Project threads, needs Phone calls). A project gets a **main chat** and
   **threads**: chats that each work on one thing at the same time. The main chat answers, passes your message on or starts
@@ -32,7 +32,7 @@
 - The call line keeps up to 200 chats (was 100).
 - **Fixed:** a project's memory kept passing requests ("wants two threads") as if they were facts about the project.
 
-## 0.12.1 (unreleased)
+## 0.12.1 (2026-12-22)
 
 - **Fresh chat:** an AI that knows nothing about you, for general questions. None of your notes, memory or profile go in,
   and nothing is learned from it. The button on the Chat page, or `/fresh <question>` from anywhere (`chat.fresh`).
@@ -51,7 +51,7 @@
   of Kurooto's own commands; it has all of them now, and the dashboard's Chat page lists them too.
 - Brain's week plan is **`/weekplan`**. `/plan` has meant "plan first" since 0.10.3, so Brain's could not be reached.
 
-## 0.12.0 (unreleased)
+## 0.12.0 (2026-12-22)
 
 - **Build plugins** (off; Features → Build plugins). Ask for something Kurooto can't do ("build a water log into
   yourself") and your AI writes it as a plugin of yours. You see what it may reach before it's built and what it
@@ -62,7 +62,7 @@
 - **One that keeps failing is switched off,** with Fix it.
 - `/build`, `/built`, and Build one on the Plugins page.
 
-## 0.11.0 (unreleased)
+## 0.11.0 (2026-12-22)
 
 - **Alive** (off; Features → Alive, needs Brain). Kurooto reacts when something happens, not only on a timetable: a
   deadline moved at its source, work that no longer fits, time to leave, a request that failed. It picks how to bring it
@@ -78,7 +78,7 @@
 - A request that failed before doing anything is started again once by itself (`alive.restart`).
 - **Fix: `/help <word>`** puts the feature with that name first; a long answer used to be cut before reaching it.
 
-## 0.10.9 (unreleased)
+## 0.10.9 (2026-12-22)
 
 - **New Features, Plugins and Settings pages.** Sections on the left, short rows with a switch, a search box, and
   everything about each thing in its tooltip: what it does, choices, default, when to change it, cost, what leaves your
