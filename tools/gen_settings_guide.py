@@ -424,11 +424,8 @@ def auto_format(v: object, e: dict) -> str:
     if e.get("input") == "date":
         return f"`YYYY-MM-DD`, such as `2026-12-25`.{each}"
     if e.get("input") in ("path", "folder"):
-        what = "folder" if e["input"] == "folder" else "file"
-        return f"The {what}'s full path, such as `/srv/notes` or `D:\\notes`.{each}".replace(
-            "/srv/notes` or `D:\\notes",
-            "/srv/notes` or `D:\\notes" if what == "folder" else "/srv/a.txt` or `D:\\a.txt",
-        )
+        what, eg = ("folder", "notes") if e["input"] == "folder" else ("file", "a.txt")
+        return f"The {what}'s full path, such as `/srv/{eg}` or `D:\\{eg}`.{each}"
     if e.get("input") == "color":
         return "`#rrggbb`, such as `#9cc46b`."
     if isinstance(v, str) and SCHEDULE.match(v):

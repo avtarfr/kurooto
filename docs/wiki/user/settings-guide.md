@@ -550,7 +550,7 @@ A second lane, so two AI programs can each have automatic work running.
 
 How many requests of Competition and Ring mode run at once. Your own never wait for them.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** 1 to 4. **Default:** `3`.
 - **Format:** A whole number, such as `3`.
 - **When to change it:** Set it to 1 if two seats share an AI that can't run two at once. A panel then takes about three
   times as long.
@@ -11951,6 +11951,7 @@ One message in the morning about your projects that have an agent, only when the
 When the morning briefing comes. It's skipped if this computer is off for five hours after.
 
 - **Values:** A time, such as `08:30`. **Default:** `08:30`.
+- **Format:** `HH:MM`, 24-hour, such as `08:30`.
 - **When to change it:** Set it to when you sit down to work.
 
 ### `threads.pick_up`

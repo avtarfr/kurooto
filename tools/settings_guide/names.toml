@@ -1329,7 +1329,7 @@
 "threads.everything" = { name = "Agent chat" }
 "threads.agent" = { name = "Agents for projects" }
 "threads.briefing" = { name = "Morning briefing for projects" }
-"threads.brief_at" = { name = "Time of the briefing" }
+"threads.brief_at" = { name = "Time of the briefing", input = "time" }
 "threads.pick_up" = { name = "Pick up what's open" }
 "threads.remind" = { name = "Remind about waiting threads" }
 "threads.remind_h" = { name = "Hours before a reminder" }
