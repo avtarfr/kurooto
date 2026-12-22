@@ -1714,7 +1714,19 @@ written ahead with `pending = "<why>"`. `tools/gen_settings_guide.py` reads that
 script because `server.static()` serves no `.json`) and `android/assets/settings-help.json` (the same entries, for
 `SettingHelp.kt`). `--check` fails on a setting with no entry, an entry with no `tip` or `when`, an entry for a setting
 that's gone, or a stale file; `tests/unit/test_settings_guide.py` also checks that no tip is the code comment copied.
-So: register the setting with a comment, add its entry to the group file the error names, run the generator.
+So: register the setting with a comment, add its entry to the group file the error names, add its name to
+`names.toml`, run the generator.
+
+**Plain names (0.10.9).** `tools/settings_guide/names.toml` has one line per setting and per `parent` box:
+`"notify.desktop_kinds" = { name = "What pops up", options = [["call", "Calls"], ...], many = true }`. `name` is
+required (2 to 5 words, sentence case, at most 40 characters, not the key spelled out, unique in its section and box;
+under a box's name one word is enough). `unit` is the words after a number. `input` (`time`, `date`, `path`,
+`folder`, `color`, `secret`, `longtext`, `code`) is given only when the value's type doesn't say which control to
+show. `options` are `[value, label]` pairs, with `many = true` for a list; leave them out for a setting listed in
+`core/choices.py`, and for lists of AIs, which the API builds from what's set up. `check_names` refuses a missing or
+unknown name, a wrong type and a default outside its options. The generator copies these fields into
+`settings-guide.js` and the app's asset (a box gets `name`), and the name into the table in
+`docs/SETTINGS_GUIDE.md`. `tests/unit/test_settings_names.py` keeps the hand-written option lists in step with the code.
 
 `home.js` (`renderSettings`) loads `settings-guide.js` once when Settings opens and puts each setting's tip under it as a
 `<details class="set-guide">` line that opens the whole entry, with a link to its anchor on the site's wiki page; the
