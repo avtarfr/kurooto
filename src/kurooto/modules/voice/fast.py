@@ -60,7 +60,7 @@ def numbers(turn: dict) -> dict:
     for k in STAMPS:
         if k in turn:
             out[f"{k}_ms"] = max(0, round((turn[k] - end) * 1000))
-    for k in ("face_ms", "streamed", "fast", "live", "live_warm", "capped"):
+    for k in ("face_ms", "streamed", "fast", "live", "live_warm", "live_early", "capped"):
         if k in turn:
             out[k] = turn[k]
     return out
@@ -154,6 +154,7 @@ class Early:
         self.v = v
         self.lock = threading.Lock()
         self.got: dict | None = None  # {"n", "text", "end_ms", "done"}: the latest pause's
+        self.taken: dict | None = None  # the one hear() took last
         self.jobs: queue.Queue = queue.Queue(maxsize=1)
         self.thread: threading.Thread | None = None
 
@@ -168,6 +169,7 @@ class Early:
         """(the listener's thread; never blocks) The stretch up to its last speech, at a first short pause."""
         job = {"n": len(pcm), "text": None, "end_ms": None, "done": threading.Event(), "stale": False}
         job["words"] = threading.Event()  # (0.15.0) its words are in (done: judged too)
+        job["own"], job["own_in"] = None, threading.Event()  # those written out here (words may be Google's: heard())
         with self.lock:
             if self.got is not None:
                 self.got["stale"] = True  # spoke again since: that pause's words are of no use
@@ -186,6 +188,36 @@ class Early:
                 self.jobs.put_nowait((job, pcm, flags))
             except queue.Full:
                 _over(job)
+
+    def heard(self, n: int, text: str) -> None:
+        """(0.15.0, sooner.py; never blocks) Google's words for the stretch up to byte n, sooner than those written out
+        here: they're used, and the others stay for a second opinion (own())."""
+        with self.lock:
+            j = self.got
+        if j is None or j["n"] != n or j["words"].is_set() or not text:
+            return
+        j["text"], j["by"] = text, "live"
+        self._finished(j, text)
+        j["words"].set()
+
+    def own(self, pcm: bytes | None) -> str | None:
+        """(hear) The words written out here for the stretch just taken, when it took Google's; None otherwise."""
+        j = self.taken
+        if j is None or j.get("by") != "live":
+            return None
+        j["own_in"].wait(self.WAIT_S)
+        if j["own"] is None and pcm is not None:  # not written out at the pause: Google's were in already
+            j["own"] = self.v._write_out(pcm)
+        return j["own"] or None
+
+    def _finished(self, job: dict, text: str | None) -> None:
+        t = (text or "").strip()
+        if t.endswith("?"):
+            job["end_ms"] = self.QUESTION_END_MS
+        elif t.endswith((".", "!")) and len(t.split()) >= 3:
+            job["end_ms"] = self.SENTENCE_END_MS
+        elif t and self._wait_unfinished() and unfinished(t):
+            job["end_ms"] = self.UNFINISHED_MS
 
     def end_ms(self, spoke: int) -> float | None:
         """(the listener's thread) A sooner end, when the words up to `spoke` bytes are in and sound finished; (0.9.2,
@@ -219,11 +251,13 @@ class Early:
         """(hear) The words written out early, when the stretch is what was paused on plus quiet; else None."""
         with self.lock:
             j, self.got = self.got, None
+        self.taken = None
         if j is None or len(pcm) < j["n"]:
             return None
         if any(flags[j["n"] // FRAME_BYTES :]):  # spoke again after the pause
             return None
         j["words"].wait(self.WAIT_S)
+        self.taken = j
         return j["text"] or None
 
     def _loop(self) -> None:
@@ -234,20 +268,17 @@ class Early:
                     look = getattr(self.v, "_fast_look", None)
                     if look is not None:  # (0.15.0) before the words, which take a while
                         look(job)
-                    self.v._early_who = None
+                    self.v._early_who, self.v._early_job = None, job
                     text = self.v._early_text(pcm, flags)
-                    job["text"] = text
+                    job["own"] = text
                     job["who"], self.v._early_who = getattr(self.v, "_early_who", None), None
-                    t = (text or "").strip()
-                    if t.endswith("?"):
-                        job["end_ms"] = self.QUESTION_END_MS
-                    elif t.endswith((".", "!")) and len(t.split()) >= 3:
-                        job["end_ms"] = self.SENTENCE_END_MS
-                    elif t and self._wait_unfinished() and unfinished(t):
-                        job["end_ms"] = self.UNFINISHED_MS
+                    if not job["words"].is_set():
+                        job["text"] = text
+                        self._finished(job, text)
+                    job["own_in"].set()
                     job["words"].set()
                     fast_pause = getattr(self.v, "_fast_pause", None)
-                    if fast_pause is not None:  # (0.9.2, voice.listen.fast_live)
+                    if fast_pause is not None and job.get("by") != "live":  # (0.9.2, voice.listen.fast_live)
                         fast_pause(job, pcm, text)
             except Exception as e:
                 self.v.app.events.emit("voice_failed", part="early", error=f"{type(e).__name__}"[:100])
@@ -257,6 +288,7 @@ class Early:
 
 
 def _over(job: dict) -> None:
+    job["own_in"].set()
     job["words"].set()
     job["done"].set()
 

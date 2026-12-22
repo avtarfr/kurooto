@@ -416,6 +416,12 @@ Google**, even with `voice.speaker_id.guest_brain` `local`. Nothing is written t
   you look at it or within 10 minutes of your last turn, so it's ready when you stop. Unused, it closes after 100 seconds
   (Google itself ends a silent one after 120), and just looking at the screen doesn't open another for 10 minutes. Your
   session's setup goes to Google when it opens, even if you then say nothing.
+- `voice.listen.live_early` (0.15.0): Live listens along while you speak, so its answer starts about two seconds sooner (in
+  our timing 0.9 seconds after the last word instead of 3). It starts on it at your first short pause and drops it if you
+  go on. Your words go to Google from the moment Voice ID knows your voice (about a second in, or your first pause), and only when
+  they're likely for Kurooto: a conversation is open, or your face is looking at it and talking. Kurooto still decides here
+  whether you meant it; if not, the answer is thrown away unheard, nothing it wanted to do is done, and the connection is
+  closed. **Privacy: Google can get the sound of something that wasn't meant for Kurooto.** Never a voice that isn't yours.
 - `voice.live.breaker.on`: after two failed connections in 10 minutes Live rests ("Live resting" in `/voice`) and your
   turns go the usual way at once; it tries again every minute with an empty setup.
 - `voice.live.ack` plays the heard-you sound when Live is slow to start; `voice.live.resume` keeps your conversation's

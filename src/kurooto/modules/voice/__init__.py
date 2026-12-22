@@ -244,6 +244,10 @@ register_defaults(
             # connection while you speak, and the gate judges at your first pause, so the turn goes the moment it ends.
             # Only turns the gate judged addressed are ever sent
             "fast_live": False,
+            # (0.15.0, with live, live_prewarm and Voice ID; sooner.py) your turn goes to Live while you're still saying
+            # it, once Voice ID knows your voice and it looks meant for Kurooto (a conversation open, or your face
+            # looking at it and talking). The answer is played only if the gate then says it was
+            "live_early": False,
         },
         "live": {  # (0.9.2) Gemini Live at the desk (voice.listen.live)
             # two failed connections in 10 minutes: "Live resting", turns go the usual way at once (no 5 s wait), and
@@ -758,6 +762,7 @@ class Voice(Module):
         self._judging: dict = {}  # (fast_live) prompts being judged now -> an Event
         self._stretch_at: float | None = None  # (fast_live) when the stretch being heard began
         self._early_who = None  # (fast_live) Early's thread: the verdict _early_text just made
+        self._early_job: dict | None = None  # (0.15.0) and the pause it's for
 
     # ------------------------------------------------------------------------------------- 0.9.2: room modes
     def setting(self, key: str, default=None):
@@ -1424,6 +1429,10 @@ class Voice(Module):
             speech_s = sum(1 for f in flags if f) * 512 / 16000 if flags else len(pcm) / 32000
             who = vid.check(pcm, speech_s, adapt=False)
             self._early_who = who if fast_live else None  # (0.9.2, fast_live) hear() takes it, not a second check
+            if fast_live and self._early_job is not None:
+                self._early_job["who"] = who  # (0.15.0) at once: hear() may be here before the words are written out
+                if self._early_job.get("by") == "live":  # Google's words are in: these only if they're needed (own())
+                    return None
             if vid.s("gate", True) and not self.portal.open and who.decision != "owner":
                 return None
         return self._write_out(pcm)
@@ -1516,6 +1525,8 @@ class Voice(Module):
             return self._hear(h, audio, flags, turn, rec)
         finally:
             self._rec = None
+            if audio is not None:
+                self.live.sooner.over(len(audio))  # (0.15.0) sent while you said it, and not taken: thrown away
             if rec is not None:
                 if not rec["speech_s"]:
                     rec["speech_s"] = h.speech_s or (sum(1 for f in flags if f) * 512 / 16000 if flags else h.seconds)
@@ -1594,6 +1605,9 @@ class Voice(Module):
         self._moment(ctx, who)
         self._count_voices(h, who)
         d = g.decide(h, ctx)
+        if not d.addressed and d.why != TOLD_OFF and (own := self.early.own(audio)) and own != h.text:
+            h.text = own  # (0.15.0, sooner.py) Google's words said no: those written out here get a say too
+            d = g.decide(h, ctx)
         if d.why == TOLD_OFF:
             rec.update(gate="told off", rule=TOLD_OFF, path="told off")
             self._told_off(h, audio)
@@ -2962,6 +2976,7 @@ class Voice(Module):
             gain=self._new_gain(),
             early=self.early if self.setting("listen.early") else None,
             aec=self.aec,
+            sooner=self.live.sooner if self.setting("listen.live_early") else None,
         )
         self.listener.start()
         self.portal.state("addressed" if self.portal.open else "listening")
@@ -3089,6 +3104,7 @@ class Voice(Module):
             self.listener = None
             self._level_buf = bytearray()
             self.barge.reset()
+        self.live.sooner.clear()
         if self.aec is not None:
             self.aec.close()
             self.aec = None

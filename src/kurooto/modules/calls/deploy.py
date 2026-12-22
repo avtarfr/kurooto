@@ -362,7 +362,7 @@ class Deployer:
             "tz": zones.canonical(s.get("you.timezone")) or "UTC",
             "public_url": url,
             "version": f"{__version__}+{source_hash()}",
-            "live_model": s.get("calls.live_model") or "gemini-3.8-live",
+            "live_model": s.get("calls.live_model") or "gemini-4-live",
             "ntfy_server": s.get("calls.ntfy_server") or "https://ntfy.sh",
             "notes_repo": s.get("calls.notes_repo") or "",
         }

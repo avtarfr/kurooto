@@ -244,10 +244,14 @@ class VoiceID:
         return ""
 
     # -------------------------------------------------------------------------------------------- hearing
-    def check(self, pcm: bytes, speech_s: float, voices: int | None = None, adapt: bool = True) -> sid.Verdict:
+    def check(
+        self, pcm: bytes, speech_s: float, voices: int | None = None, adapt: bool = True, peek: bool = False
+    ) -> sid.Verdict:
         """One stretch of speech: owner, unsure or guest. The sound isn't kept; the score never leaves here. adapt
-        False: never learned from (a stretch spoken over Kurooto's own voice, barge.py)."""
-        self.last_above = False
+        False: never learned from (a stretch spoken over Kurooto's own voice, barge.py). peek (0.15.0, sooner.py): a
+        look at a stretch still being said: nothing is counted, learned or noted from it."""
+        if not peek:
+            self.last_above = False
         f = self._forced
         if f is not None and f[0] is pcm:  # (0.9.2) a claimed turn: his, said by a tap with his face in view
             self._forced = None
@@ -276,6 +280,9 @@ class VoiceID:
             self.thresholds(pr) if pr else None,
         )
         v = ver.check(pcm, speech_s, ctx, missing=missing, **self.rules())
+        if peek:
+            ver.last = None
+            return v
         self.who[v.decision] = self.who.get(v.decision, 0) + 1
         self.last_word = v.word
         if v.decision == sid.GUEST:

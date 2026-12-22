@@ -220,6 +220,19 @@ def in_step(app: App) -> str:
     return IN_STEP.replace("{{", "{").replace("}}", "}")
 
 
+def made(app: App) -> str:
+    """What it made and may use while it thinks, for a step's prompt; "" with nothing on."""
+    rows = [f"- {b['title']}: {b['plan']['description']}" for n, b in mine(app).items() if _tools(app, n)]
+    return "\nYou made these for yourself; use their tools when they help:\n" + "\n".join(rows) + "\n" if rows else ""
+
+
+def _tools(app: App, name: str) -> bool:
+    from kurooto.core import addons
+
+    feats = (addons.installed(app.paths).get(name) or {}).get("manifest", {}).get("features") or []
+    return any(app.is_on(f) and app.modules[f].agent_tools() for f in feats if f in app.modules)
+
+
 def heard(app: App, got: dict, by: str = "") -> dict | None:
     """The want in an answer, kept and set going; None when there's none it may have. by: the question it came from."""
     from kurooto.alive.think import _norm, clean

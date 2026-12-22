@@ -2475,7 +2475,9 @@ that. Packages go into Kurooto's own folder, never your system.
   and talking opens Live while you speak; the gate, the local model and Voice ID judge at your first pause; only turns
   judged said to Kurooto are sent), `voice.listen.live_prewarm` (Live's connection opened ahead on your recognised face
   looking at it, your wake word in your voice, or (0.15.0) as you start to speak; closed after 100 s unused; **your
-  session's setup goes to Google then**), `voice.live.breaker.on` ("Live resting" after two failed connections in 10 minutes), `voice.live.ack` (a
+  session's setup goes to Google then**), `voice.listen.live_early` (0.15.0: your words go to Live while you say them, once
+  Voice ID knows your voice and they're likely for Kurooto; the answer is played only if they were; **Google can get the
+  sound of something that wasn't meant for it**), `voice.live.breaker.on` ("Live resting" after two failed connections in 10 minutes), `voice.live.ack` (a
   soft sound while Live hasn't answered), `voice.live.resume` (context kept 10 minutes, your session only),
   `voice.live.spoken_max_s` (stops at a sentence end past that many seconds). *Undo:* turn them off.
 - `/voice` says what it's doing and counts what it heard (`/health` has a line too).

@@ -52,10 +52,11 @@ register_defaults(
     "calls",
     {
         "worker": {"url": "", "name": "", "version": ""},
-        "live_model": "gemini-3.8-live",
+        # (0.15.0) gemini-4-live: its first sound came about a third sooner than 3.8's; the same key
+        "live_model": "gemini-4-live",
         # more Gemini Live models to try, in order, when live_model is unavailable (fallback.py); they get a plainer
         # session (tools that wait, a voice they know), and voice_by_model picks a voice per model
-        "live_models": ["gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-latest"],
+        "live_models": ["gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-latest"],
         "voice_by_model": {},
         # how calls listen and speak: "live" (Gemini Live), "phone" (the phone's own speech recognition and voice,
         # turn by turn), "auto" (Live, and the phone's speech when Live fails). voice_by_kind: per kind of call, e.g.
@@ -1941,7 +1942,7 @@ class Calls(Module):
         if learned:
             lines.append("What earlier calls taught you (follow these):\n" + "\n".join(f"- {x}" for x in learned))
         cfg = {
-            "_model": self.setting("live_model") or "gemini-3.8-live",
+            "_model": self.setting("live_model") or "gemini-4-live",
             "responseModalities": ["AUDIO"],
             "systemInstruction": "\n".join(lines),
             "tools": [{"functionDeclarations": [t.declaration() for t in tools]}],
@@ -1994,7 +1995,7 @@ class Calls(Module):
         """The Gemini Live models a call tries, in order: live_model, then live_models (fallback.py)."""
         extra = self.setting("live_models") or []
         extra = [extra] if isinstance(extra, str) else list(extra)
-        names = [str(m).strip() for m in [self.setting("live_model") or "gemini-3.8-live", *extra]]
+        names = [str(m).strip() for m in [self.setting("live_model") or "gemini-4-live", *extra]]
         return list(dict.fromkeys(m for m in names if re.fullmatch(r"[A-Za-z0-9][\w.-]{0,79}", m)))[:6]
 
     def live_profiles(self) -> dict:

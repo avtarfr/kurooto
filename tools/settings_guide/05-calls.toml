@@ -37,7 +37,7 @@ when = "When you'd like a different voice. Takes effect on the next call."
 [s."calls.voice_by_model"]
 tip = "A voice for each Live model, where a model doesn't know the one in `calls.voice`."
 values = "A JSON object, model → voice name."
-format = "JSON: `{\"gemini-3.8-live\": \"Kore\"}`."
+format = "JSON: `{\"gemini-4-live\": \"Kore\"}`."
 when = "Only if a fallback model refuses your chosen voice."
 
 [s."calls.turn_brain"]

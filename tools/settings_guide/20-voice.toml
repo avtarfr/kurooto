@@ -887,7 +887,8 @@ tip = "Open Gemini Live's connection ahead when Face presence recognises you loo
 what = """A turn that goes to Gemini Live first waits for the connection and its setup (often most of a second). With
 this on, the connection to your own Live session is opened ahead, with no sound, when Face presence recognises your
 face looking at the camera, or hears your wake word in your voice (Voice ID); never for anyone else's face and never
-the guest session. Nothing you say is sent until the gate has judged a turn said to Kurooto. (0.15.0) It also
+the guest session. Nothing you say is sent until the gate has judged a turn said to Kurooto (unless
+`voice.listen.live_early` is on). (0.15.0) It also
 opens the moment you start to speak, while you look at it or within 10 minutes of your last turn, so it's ready when you
 stop. An unused connection closes after 100 seconds (Google ends a silent one after 120); after one you only looked at,
 looking alone doesn't open another for 10 minutes; one idle for a few seconds is checked (a ping) before your turn uses it. **Privacy:** your session's setup (the instructions a call's setup carries: your name, the tools,
@@ -912,6 +913,22 @@ values = "`false` (default) or `true`."
 when = "Turn it on with Live when you want its answers to start sooner."
 cost = "Like voice.listen.live_prewarm: your session's setup goes to Google when you look at it and talk, before the turn is judged; no sound until it is."
 needs = "`voice.listen.live`, `voice.listen.early`, Face presence (enrolled), and Voice ID for the check at the pause."
+
+[s."voice.listen.live_early"]
+tip = "Your words go to Gemini Live while you're still saying them, so the answer starts about two seconds sooner."
+what = """Without it, a whole turn is sent once you've stopped, and Google then has to take all of it in. With it, Live
+listens along: about a second into what you say (or at your first pause) Voice ID checks your voice, and from then on Live
+gets the sound as you speak. At a pause of a fifth of a second it starts on its answer, and drops it if you go on; its own
+writing-out of your words is there at once, so Kurooto needn't wait for the slower one here to decide whether they were
+meant for it (that one is asked before anything is judged not for it). In our timing the first sound came 0.9 seconds after
+the last word, instead of 3. If they weren't, the answer is thrown away unheard, nothing it wanted to do is
+done, and that connection is closed. It happens only when what you say is likely for Kurooto: a conversation is open, or
+your face is looking at it and talking; never for a voice that isn't yours, and not while several people are talking.
+**Privacy:** the sound of something you said near Kurooto can reach Google before it's clear it wasn't meant for it."""
+values = "`false` (default) or `true`."
+when = "Turn it on when you want spoken answers as quick as they get."
+cost = "Your Gemini key's use goes up a little: a turn that wasn't meant for it counts too."
+needs = "`voice.listen.live`, `voice.listen.live_prewarm` and Voice ID; Face presence, unless `voice.listen.live_everyone` is on and a conversation is open."
 
 [s."voice.live.breaker.on"]
 tip = "After two failed Live connections in 10 minutes, Live rests: turns go the usual way at once instead of waiting 5 s."

@@ -697,6 +697,7 @@ class Gain:
 
 
 EARLY_MS = 300  # (voice.listen.early) a pause this long hands the stretch so far on early
+SOON_MS = 190  # (0.15.0, voice.listen.live_early) and one this long is told to Live as the end (sooner.py)
 
 
 # ------------------------------------------------------------------------------------------------- listener
@@ -725,7 +726,9 @@ class Listener:
         gain: Gain | None = None,
         early=None,
         aec=None,
+        sooner=None,
     ):
+        self.sooner = sooner  # (0.15.0, sooner.py) the stretch goes to Gemini Live while it's being said
         self.gain = gain  # voice.listen.auto_gain: the room's noise floor and one level (Gain)
         # (0.9.3, voice.listen.aec) every frame through aec.process() first: its own voice taken out before the VAD,
         # barge-in, Voice ID and the levels hear it; one that fails is dropped (the sound goes on as heard)
@@ -758,6 +761,10 @@ class Listener:
         if t is not None and t is not threading.current_thread() and t.is_alive():
             t.join(JOIN_S)
 
+    def _let_go(self, buf) -> None:
+        if buf is not None and self.sooner is not None:
+            self.sooner.cancel()
+
     def _run(self) -> None:
         frame_ms = FRAME * 1000 / RATE
         pre: collections.deque[bytes] = collections.deque(maxlen=max(1, int(self.PRE_MS / frame_ms)))
@@ -766,6 +773,7 @@ class Listener:
         quiet = 0
         spoke = 0  # (early) bytes of buf up to its last speech frame
         paused = -1  # (early) the `spoke` the last early.pause() was handed
+        hushed = -1  # (0.15.0) and the last sooner.pause()
         wake_buf = bytearray()
         woke_at = 0.0
         barging = False
@@ -784,6 +792,7 @@ class Listener:
                     self.on_level(frame)
                 if self.barge is not None and self.barge.wants():  # Kurooto speaking: barge.py hears for it
                     if not barging:
+                        self._let_go(buf)
                         pre.clear()
                         buf, quiet, flags = None, 0, bytearray()
                         wake_buf.clear()
@@ -796,6 +805,7 @@ class Listener:
                     barging = False
                     self.vad.reset()
                 if self.hold():
+                    self._let_go(buf)
                     pre.clear()
                     buf, quiet = None, 0
                     flags = bytearray()
@@ -820,31 +830,43 @@ class Listener:
                         quiet = 0
                         if self.on_start:
                             self.on_start()
+                        if self.sooner is not None:
+                            self.sooner.begin(bytes(buf[: -len(frame)]))
+                            self.sooner.frame(frame, True)
                     else:
                         pre.append(frame)
                     continue
                 buf += frame
                 flags.append(1 if p >= self.START else 0)
                 quiet = quiet + 1 if p < self.STOP else 0
+                if self.sooner is not None:
+                    self.sooner.frame(frame, p >= self.START, quiet > 0)
                 end_ms = self.END_MS
                 if self.early is not None:
                     if not quiet:
                         spoke = len(buf)
-                    elif quiet * frame_ms >= EARLY_MS and paused != spoke:
+                    elif self.sooner is not None and quiet * frame_ms >= SOON_MS and hushed != spoke:
+                        hushed = spoke
+                        self.sooner.pause(spoke)
+                    if quiet and quiet * frame_ms >= EARLY_MS and paused != spoke:
                         paused = spoke
                         n = spoke // (FRAME * 2)
                         pre_, pf = bytes(buf[:spoke]), bytes(flags[:n])
                         self.early.pause(self.gain.level(pre_, pf) if self.gain is not None else pre_, pf)
+                        if self.sooner is not None:
+                            self.sooner.known(spoke)
                     if quiet:
                         end_ms = self.early.end_ms(spoke) or end_ms
                 if quiet * frame_ms >= end_ms or len(buf) >= self.MAX_S * RATE * 2:
                     seconds = len(buf) / (RATE * 2)
                     woke = time.monotonic() - woke_at <= seconds + 2
                     audio, cut = bytes(buf), bytes(flags)
+                    if self.sooner is not None:
+                        self.sooner.end()
                     if self.gain is not None:
                         audio = self.gain.level(audio, cut)
                     buf, quiet, flags = None, 0, bytearray()
-                    spoke, paused = 0, -1
+                    spoke, paused, hushed = 0, -1, -1
                     self.vad.reset()
                     self.on_speech(audio, woke, seconds, cut)
                     del audio

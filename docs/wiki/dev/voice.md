@@ -673,6 +673,25 @@ calls `Voice._fast_look()` before writing out: `nearby.owner_attending()` since 
 (0.15.0: `peek()`, `take()` and `end_ms()` wait for the words only; they waited for the judge, up to 3 s twice). The gate decides the words so far, its judge `_judge_kept()` (answers kept
 `JUDGED_S`, keyed by the prompt with digits masked; a prompt being judged is waited for, never asked twice). `_hear()`
 takes `job["who"]` through `_fast_early()` (`Early.peek`) when nothing more was said. Nothing is sent before `_take()`.
+*live_early* (0.15.0, `sooner.py`): `Listener(sooner=...)` calls `Sooner.begin(pre)`, `frame()`, `pause()`, `end()` and, when it
+lets a stretch go, `cancel()`; none waits. After `CHECK_S` of speech (`SHORT_S` at a pause, again every `AGAIN_S`, `TRIES`
+times) `_check()` on a thread asks `VoiceID.check(peek=True)` (counts and learns nothing) and `meant()`, takes
+`Live.early_session()`, and `_push()` sends what was said so far, then every frame (`_send()` holds `Session.order()`, so
+pieces stay in order and before a turn sent whole). `pause(spoke)` after `audio.SOON_MS` of quiet sends `activityEnd`; `GO_ON`
+frames of speech after it send a new `activityStart`: the stretch's queue is emptied but for Google's words, `Session.part`
+goes up (a tool asked for before never runs) and `Session.skip` makes `_read()` drop everything until Google's words for the
+last part are in. Google's words and `voiceActivity ACTIVITY_END` reach `Session.heard` → `fast.Early.heard()`, which ends the
+stretch sooner and gives `hear()` its text; `Early.own()` is Whisper's, asked before a turn is judged not addressed.
+`end()` leaves the stretch in `waits` (and sends `activityEnd` if no pause did). Its answer
+gathers in the stretch's own queue; `_tools()` waits on `Session.hold`, and Google's resumption handle in `kept_handle`.
+`Live.turn()` → `take(pcm)` (matched by length, the same frames) → `go()`, and `_answer(..., early)` plays from that queue
+without sending. Anything else ends in `_drop()`, which closes the session: Google has no way to take back a turn sent. `over()`
+runs at the end of every `hear()`, `tick()` after `WAIT_S`. `status()["live"]`: `early`, `early_used`, `early_dropped`; a turn's
+`live_early`. The model: `calls.live_model` (`gemini-4-live` since 0.15.0). Measured on 2026-12-23, made-up lines, 8 turns each,
+first sound after `activityEnd`: 3.8 whole 1.5 to 1.7 s, early 0.8 s; 4 whole 1.3 to 1.4 s, early 0.56 s. The whole way (real listener, Whisper base, gate, Live
+to the first piece at the output), last word to first sound: 3.8 whole 3.2 s, 4 whole 2.8 s, 4 early 0.94 s (16 turns, 0.88 to
+1.25). An early turn with no sound after `sooner.FIRST_S` is sent whole on a new session. A session closed with
+1008 or 1011 (the key's limit per minute) puts its model last for `BAD_S`.
 
 **Fixes (0.9.2).** Tool results: `_acted()` now returns `ACTED` / `ACTED_RUNNING` (set lines), only for tools that may
 act; a turn whose tools all only read (`READS`, or `Tool.writes is False`, `_reads()`) falls back the usual way

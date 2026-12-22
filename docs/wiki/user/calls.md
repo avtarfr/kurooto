@@ -635,8 +635,8 @@ Dashboard → Settings → calls. The ones you're likely to change:
 | `calls.voice_by_kind` | `{}` | Voice mode per kind of call. |
 | `calls.voice` | empty | A Gemini Live voice name; empty is Google's default. |
 | `calls.voice_by_model` | `{}` | A voice per Live model. |
-| `calls.live_model` | `gemini-3.8-live` | The Live model calls try first. |
-| `calls.live_models` | `["gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-latest"]` | Live models to try next. `[]` keeps to `live_model`. |
+| `calls.live_model` | `gemini-4-live` | The Live model calls try first. |
+| `calls.live_models` | `["gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-latest"]` | Live models to try next. `[]` keeps to `live_model`. |
 | `calls.turn_brain` | `gemini` | Who answers turn-by-turn calls on your computer: `gemini` (your key) or `local` (Local AI models). |
 | `calls.text_model` | `gemini-flash-latest` | The Gemini model for turn-by-turn calls. |
 | `calls.persona` | empty | Extra words on how to talk on calls. |

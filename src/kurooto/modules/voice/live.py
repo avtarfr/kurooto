@@ -46,6 +46,8 @@ Faster (0.9.2):
   ends a session nothing was said on after 120 s, whatever pings it gets, so one is never kept longer than that.
 - **Kept** (0.15.0, with voice.live.resume): when a conversation closes, his session stays, silent, for PREWARM_IDLE_S:
   the next one starts on it at once and carries on. Muted, off, asleep, or a call taken at the desk: closed as before.
+- **While you speak** (0.15.0, voice.listen.live_early): sooner.py. The turn goes to his session as he says it, once
+  Voice ID says it's his voice; the answer that comes is played only when the gate then admits the turn.
 - **Breaker** (voice.live.breaker.on): BREAKER_FAILS failed opens (connect or setup refused, never a slow first sound)
   within BREAKER_WINDOW_S: "Live resting": turns go the usual way at once (only the 5 s wait is skipped), and every
   PROBE_S a connection with an empty setup (a model name, nothing of anyone's) is tried; one that works ends it.
@@ -69,11 +71,14 @@ import re
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from kurooto.core import egress, nearby, tap
 from kurooto.core.clock import now
 from kurooto.modules.voice import fast
+from kurooto.modules.voice.sooner import FIRST_S as EARLY_FIRST_S
+from kurooto.modules.voice.sooner import Sooner, Stretch
 
 if TYPE_CHECKING:
     from kurooto.modules.voice import Voice
@@ -178,6 +183,23 @@ class Session:
         self.desk: dict | None = None  # (0.15.0) the call taken at the desk its setup was written for
         self.opened_at = self.used_at = time.monotonic()
         self.going = False  # (0.9.2) Google said goAway: the next turn opens afresh (resumed, with live.resume)
+        self.hold: asyncio.Event | None = None  # (0.15.0, sooner.py) set once the gate took the turn: tools wait for it
+        self.kept_handle: tuple[str, float] | None = None  # the handle that came before that
+        self._order: asyncio.Lock | None = None
+        # you went on speaking after a pause sent as your end: "on" while you do, "last" once it was told you stopped
+        # again. What comes until Google's words for that are in belongs to the answer it dropped
+        self.skip = ""
+        self.part = 0  # how often that happened: a tool asked for before it never runs
+        self.heard: Callable[[str, bool], None] | None = None  # Google's words for it, and that it has them all
+
+    def order(self) -> asyncio.Lock:
+        """(on Live's loop) What's sent while you speak goes out in order, before a turn sent whole."""
+        if self._order is None:
+            self._order = asyncio.Lock()
+        return self._order
+
+    def waiting(self) -> bool:
+        return self.hold is not None and not self.hold.is_set()
 
     def put(self, item: tuple) -> None:
         q = self.q
@@ -208,6 +230,7 @@ class Live:
         self._probe_at = 0.0
         self._probing = False
         self._handle: tuple[str, float] | None = None  # (resume) Google's handle for his session, and when
+        self.sooner = Sooner(self)  # (0.15.0, voice.listen.live_early)
 
     def on(self) -> bool:
         return bool(self.v.setting("listen.live"))
@@ -224,6 +247,9 @@ class Live:
             "on": self.on(),
             "prewarm": bool(self.v.setting("listen.live_prewarm")),
             "fast": bool(self.v.setting("listen.fast_live")),
+            "early": bool(self.v.setting("listen.live_early")),
+            "early_used": self.sooner.used,
+            "early_dropped": self.sooner.dropped,
             "warm": bool(s is not None and not s.closed and s.warm),
             "warm_used": self.warm_count,
             "breaker": bool(self.v.setting("live.breaker.on")),
@@ -251,6 +277,7 @@ class Live:
     def tick(self) -> None:
         """Every second from Voice.background: an unused prewarmed session past PREWARM_IDLE_S closes; while resting, a
         probe when it's due."""
+        self.sooner.tick()
         s = self.sess
         if s is not None and s.warm and not s.closed and time.monotonic() - s.used_at > PREWARM_IDLE_S:
             if s.why == "face":
@@ -383,6 +410,21 @@ class Live:
         fast.stamp(turn, "live_open")
         return sess
 
+    def early_session(self) -> Session | None:
+        """(0.15.0, sooner.py; its own thread) A session of his a turn can go to while it's being said: the one opened
+        ahead or the open conversation's, at rest. Opened now when there's none; None when it can't be had soon."""
+        if self._warming is None and (self.sess is None or self.sess.closed or self.sess.going):
+            self.prewarm("spoke")
+        w = self._warming
+        if w is not None:
+            w.wait(CONNECT_S)
+        s = self.sess
+        if s is None or s.guest or s.desk is not self.v.desk_calling or s.playing or s.q is not None or not s.ended:
+            return None
+        if not (s.warm or s.portal == self.v.portal.session) or s.waiting() or not self._ready(s):
+            return None
+        return s
+
     def _resume_handle(self) -> str | None:
         h = self._handle
         if h is None or time.monotonic() - h[1] > RESUME_S:
@@ -410,6 +452,7 @@ class Live:
         s, self.sess = self.sess, None
         self.close_guest()
         self._end(s)
+        self.sooner.waits = None  # what it was still answering went with it
 
     def close_guest(self) -> None:
         """(0.9.2) The guest session ends (the portal closed, or the owner's turn came). Never waits."""
@@ -423,6 +466,8 @@ class Live:
         s.put(("closed",))
         loop = self.loop
         if loop is not None and not loop.is_closed():
+            if s.hold is not None:  # (0.15.0) tools still waiting for the gate: they see it's closed, and stop
+                loop.call_soon_threadsafe(s.hold.set)
             asyncio.run_coroutine_threadsafe(_close(s.ws), loop)
 
     def turn(self, text: str, turn: dict, guest: str = "") -> str | None:
@@ -449,8 +494,24 @@ class Live:
         before = set(turn)
         self._ran = ran = []
         try:
+            early = self.sooner.take(pcm)  # (0.15.0) sent while you said it: its answer is on the way
             sess = self._session(key, calls, turn)
-            heard, said = self._answer(sess, pcm, turn)
+            if early is not None and early.sess is not sess:  # that connection went meanwhile: sent whole on a new one
+                early = None
+            if early is not None:
+                turn["live_early"] = 1
+                self.sooner.go(early)
+            try:
+                heard, said = self._answer(sess, pcm, turn, early)
+            except Failed as e:
+                if early is None or e.stage != "first sound" or ran:
+                    raise
+                # (0.15.0) nothing came of it (it made nothing of what came last, say): sent whole after all
+                self._event("early late", model=sess.model)
+                self.close()
+                turn.pop("live_early", None)
+                sess = self._session(key, calls, turn)
+                heard, said = self._answer(sess, pcm, turn)
         except Exception as e:  # never silence: the usual way answers (and is timed as usual)
             self.close()
             for k in set(turn) - before:
@@ -719,23 +780,25 @@ class Live:
         return ws
 
     # ----------------------------------------------------------------------------------------------- a turn
-    def _answer(self, sess: Session, pcm: bytes, turn: dict) -> tuple[str, str]:
-        """Sends the turn, plays the answer as it comes; (what Live heard, what it said)."""
-        q: queue.Queue = queue.Queue()
+    def _answer(self, sess: Session, pcm: bytes, turn: dict, early: Stretch | None = None) -> tuple[str, str]:
+        """Sends the turn (early: it went while you said it), plays the answer as it comes; (what Live heard, what it
+        said)."""
+        q: queue.Queue = queue.Queue() if early is None else early.q
         sess.q = q
-        with sess.lock:
-            sess.ended = False
-        try:
-            self._call(_send_turn(sess.ws, pcm, start=not sess.active), CONNECT_S)
-        except Exception:
-            raise Failed("send") from None
-        sess.active = False
-        fast.stamp(turn, "sent")
+        if early is None:
+            with sess.lock:
+                sess.ended = False
+            try:
+                self._call(_send_turn(sess, pcm, start=not sess.active), CONNECT_S)
+            except Exception:
+                raise Failed("send") from None
+            sess.active = False
+        fast.stamp(turn, "sent", early.end_at if early is not None else None)
         heard: list[str] = []
         said: list[str] = []
         cue = Cue(self.v, turn) if self.v.setting("live.ack") else None  # (0.9.2, voice.live.ack)
         try:
-            first = self._first(q, heard, said, turn, cue)
+            first = self._first(q, heard, said, turn, cue, EARLY_FIRST_S if early is not None else FIRST_S)
         finally:
             if cue is not None:
                 cue.heard()
@@ -755,7 +818,7 @@ class Live:
                 except Exception:
                     pass
         fast.stamp(turn, "answer")
-        sess.q = None
+        sess.q = sess.heard = None
         sess.used_at = time.monotonic()
         if not sess.guest:  # (0.9.0, mind.promises.answers) a promise said at the desk is written down; never a guest's
             try:
@@ -784,12 +847,13 @@ class Live:
                 return False
         return False
 
-    def _first(self, q: queue.Queue, heard: list, said: list, turn: dict, cue: Cue | None = None) -> bytes | None:
-        """Waits for the first sound (FIRST_S); None: none came. (0.9.2) cue: the heard-you sound, after ACK_AFTER_S
-        and on a tool call. (0.9.3, a fix) A tool call stops the clock while the tool runs (TOOL_RUN_S at most: Live
+    def _first(self, q: queue.Queue, heard: list, said: list, turn: dict, cue: Cue | None = None,
+               wait: float = 0.0) -> bytes | None:  # fmt: skip
+        """Waits for the first sound (wait, else FIRST_S); None: none came. (0.9.2) cue: the heard-you sound, after
+        ACK_AFTER_S and on a tool call. (0.9.3, a fix) A tool call stops the clock while the tool runs (TOOL_RUN_S at most: Live
         can't speak before its result), and the full FIRST_S starts again once the result is sent, the cue played
         again then; the turnComplete Live may send with its tool call isn't the answer's end (one per call)."""
-        end = time.monotonic() + FIRST_S
+        end = time.monotonic() + (wait or FIRST_S)
         running = 0  # tool calls whose result isn't sent yet
         skip_done = 0  # turnCompletes that may close the turn a tool call ended
         if cue is not None:
@@ -922,9 +986,24 @@ class Live:
                 m = _parse(raw)
                 sru = m.get("sessionResumptionUpdate")
                 if isinstance(sru, dict) and not sess.guest and sru.get("resumable") and sru.get("newHandle"):
-                    self._handle = (str(sru["newHandle"]), time.monotonic())  # (0.9.2) his session only, memory
+                    h = (str(sru["newHandle"]), time.monotonic())  # (0.9.2) his session only, memory
+                    if sess.waiting():  # (0.15.0) of a turn the gate hasn't taken: it counts only if it does
+                        sess.kept_handle = h
+                    elif not sess.closed:
+                        self._handle = h
                 if m.get("goAway") is not None:  # (0.9.2) Google will close it soon: the next turn opens afresh
                     sess.going = True
+                over = (m.get("voiceActivity") or {}).get("type") == "ACTIVITY_END"
+                written = (m.get("serverContent") or {}).get("inputTranscription") or {}
+                if sess.heard is not None and (over or written.get("text")):
+                    sess.heard(str(written.get("text") or ""), over)
+                if sess.skip:
+                    if sess.skip == "on" or not (over or written.get("text")):
+                        if written.get("text"):
+                            sess.put(("in", str(written["text"])))
+                        continue
+                    with sess.lock:
+                        sess.skip, sess.ended, sess.stale, sess.swallow = "", False, False, False
                 if m.get("toolCall") and not sess.stale:
                     sess.swallow = False
                     sess.put(("tool",))
@@ -960,8 +1039,11 @@ class Live:
                     sess.put(("interrupted",))
                 if sc.get("turnComplete"):
                     sess.put(("done",))
-        except Exception:
-            pass
+        except Exception as e:
+            code = _code(e)
+            if code in (1008, 1011) and not sess.closed:  # (0.15.0) your key's limit per minute, or a fault of theirs
+                self.bad[sess.model] = time.monotonic() + BAD_S  # the next Live model goes first for a while
+                self._event("closed", model=sess.model, code=code, who="guest" if sess.guest else None)
         finally:
             sess.closed = True
             sess.put(("closed",))
@@ -969,6 +1051,11 @@ class Live:
     async def _tools(self, sess: Session, call: dict) -> None:
         out = []
         loop = asyncio.get_running_loop()
+        if sess.waiting():  # (0.15.0) nothing is done for a turn that may not have been said to it
+            part = sess.part
+            await sess.hold.wait()
+            if sess.closed or sess.part != part:
+                return
         for fc in call.get("functionCalls") or []:
             name, args = str(fc.get("name") or ""), fc.get("args")
             if sess.guest:  # (0.9.2) the guest session declares none; one asked for anyway never runs
@@ -1069,13 +1156,16 @@ async def _activity(ws) -> None:
     await ws.send(json.dumps({"realtimeInput": {"activityStart": {}}}))
 
 
-async def _send_turn(ws, pcm: bytes, start: bool = True) -> None:
-    if start:
-        await ws.send(json.dumps({"realtimeInput": {"activityStart": {}}}))
-    for i in range(0, len(pcm), CHUNK):
-        data = base64.b64encode(pcm[i : i + CHUNK]).decode("ascii")
-        await ws.send(json.dumps({"realtimeInput": {"audio": {"data": data, "mimeType": f"audio/pcm;rate={IN_RATE}"}}}))
-    await ws.send(json.dumps({"realtimeInput": {"activityEnd": {}}}))
+async def _send_turn(sess: Session, pcm: bytes, start: bool = True) -> None:
+    ws = sess.ws
+    async with sess.order():
+        if start:
+            await ws.send(json.dumps({"realtimeInput": {"activityStart": {}}}))
+        for i in range(0, len(pcm), CHUNK):
+            data = base64.b64encode(pcm[i : i + CHUNK]).decode("ascii")
+            audio = {"data": data, "mimeType": f"audio/pcm;rate={IN_RATE}"}
+            await ws.send(json.dumps({"realtimeInput": {"audio": audio}}))
+        await ws.send(json.dumps({"realtimeInput": {"activityEnd": {}}}))
 
 
 async def _close(ws) -> None:

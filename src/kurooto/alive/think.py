@@ -109,7 +109,7 @@ What grabbed you: {why}
 
 What you found so far:
 {found}
-
+{made}
 Take exactly ONE next step: look one thing up, check one thing against a source, or work one thing out. Prefer what \
 could prove your current idea wrong; if a side door is more interesting than the question, take it. {rules}
 
@@ -279,7 +279,7 @@ def tick(app: App) -> str:
         return "check"
     brain = brains[len(t["steps"]) % len(brains)] if brains else ""  # the AIs take turns on a thread
     prompt = STEP.format(q=t["q"], why=t.get("why") or "-", found=_found(t), rules=RULES,
-                         want=wants.in_step(app))  # fmt: skip
+                         want=wants.in_step(app), made=wants.made(app))  # fmt: skip
     _submit(app, prompt, f"Thinking: {t['q']}", {"do": "step", "id": t["id"], "brain": brain}, brain)
     return "step"
 

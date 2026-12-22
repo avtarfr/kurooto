@@ -43,7 +43,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Research, projects and proposals](#research-projects-and-proposals): 59 settings
 - [Teaching Kurooto and what it remembers](#teaching-kurooto-and-what-it-remembers): 68 settings
 - [Brain](#brain): 162 settings
-- [Voice and voice notes](#voice-and-voice-notes): 117 settings
+- [Voice and voice notes](#voice-and-voice-notes): 118 settings
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
@@ -1801,7 +1801,7 @@ The voice mode for one kind of call, e.g. the alarm always on the phone's speech
 
 The Gemini Live model calls try first.
 
-- **Values:** A Gemini Live model name. **Default:** `gemini-3.8-live`.
+- **Values:** A Gemini Live model name. **Default:** `gemini-4-live`.
 - **When to change it:** When Google brings out a newer Live model, or this one is retired. A model that fails moves the
   call to the next in `calls.live_models`.
 
@@ -1809,10 +1809,10 @@ The Gemini Live model calls try first.
 
 Other Live models to try, in order, when the first one is down.
 
-- **Values:** A list of model names; `[]` keeps to `calls.live_model`. **Default:** `["gemini-3.1-flash-live-preview",
-  "gemini-2.5-flash-native-audio-latest"]`.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["gemini-3.1-flash-live-preview",
-  "gemini-2.5-flash-native-audio-latest"]`.
+- **Values:** A list of model names; `[]` keeps to `calls.live_model`. **Default:** `["gemini-3.8-live",
+  "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-latest"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["gemini-3.8-live",
+  "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-latest"]`.
 - **When to change it:** Add a model you know works on your key; empty it if you'd rather fall back to turn by turn than
   to an older model.
 
@@ -1828,7 +1828,7 @@ Which Gemini Live voice calls speak in; empty is Google's default.
 A voice for each Live model, where a model doesn't know the one in `calls.voice`.
 
 - **Values:** A JSON object, model → voice name. **Default:** none.
-- **Format:** JSON: `{"gemini-3.8-live": "Kore"}`.
+- **Format:** JSON: `{"gemini-4-live": "Kore"}`.
 - **When to change it:** Only if a fallback model refuses your chosen voice.
 
 ### `calls.turn_brain`
@@ -9663,12 +9663,12 @@ Open Gemini Live's connection ahead when Face presence recognises you looking at
 A turn that goes to Gemini Live first waits for the connection and its setup (often most of a second). With this on, the
 connection to your own Live session is opened ahead, with no sound, when Face presence recognises your face looking at
 the camera, or hears your wake word in your voice (Voice ID); never for anyone else's face and never the guest session.
-Nothing you say is sent until the gate has judged a turn said to Kurooto. (0.15.0) It also opens the moment you start to
-speak, while you look at it or within 10 minutes of your last turn, so it's ready when you stop. An unused connection
-closes after 100 seconds (Google ends a silent one after 120); after one you only looked at, looking alone doesn't open
-another for 10 minutes; one idle for a few seconds is checked (a ping) before your turn uses it. **Privacy:** your
-session's setup (the instructions a call's setup carries: your name, the tools, the lessons from earlier calls) goes to
-Google when it opens, even if you then say nothing.
+Nothing you say is sent until the gate has judged a turn said to Kurooto (unless `voice.listen.live_early` is on).
+(0.15.0) It also opens the moment you start to speak, while you look at it or within 10 minutes of your last turn, so
+it's ready when you stop. An unused connection closes after 100 seconds (Google ends a silent one after 120); after one
+you only looked at, looking alone doesn't open another for 10 minutes; one idle for a few seconds is checked (a ping)
+before your turn uses it. **Privacy:** your session's setup (the instructions a call's setup carries: your name, the
+tools, the lessons from earlier calls) goes to Google when it opens, even if you then say nothing.
 
 - **Values:** `false` (default) or `true`. **Default:** off.
 - **When to change it:** Turn it on when Live answers but the first word takes long to come.
@@ -9697,6 +9697,27 @@ a second.
   look at it and talk, before the turn is judged; no sound until it is.
 - **Depends on:** `voice.listen.live`, `voice.listen.early`, Face presence (enrolled), and Voice ID for the check at the
   pause.
+
+### `voice.listen.live_early`
+
+Your words go to Gemini Live while you're still saying them, so the answer starts about two seconds sooner.
+
+Without it, a whole turn is sent once you've stopped, and Google then has to take all of it in. With it, Live listens
+along: about a second into what you say (or at your first pause) Voice ID checks your voice, and from then on Live gets
+the sound as you speak. At a pause of a fifth of a second it starts on its answer, and drops it if you go on; its own
+writing-out of your words is there at once, so Kurooto needn't wait for the slower one here to decide whether they were
+meant for it (that one is asked before anything is judged not for it). In our timing the first sound came 0.9 seconds
+after the last word, instead of 3. If they weren't, the answer is thrown away unheard, nothing it wanted to do is done,
+and that connection is closed. It happens only when what you say is likely for Kurooto: a conversation is open, or your
+face is looking at it and talking; never for a voice that isn't yours, and not while several people are talking.
+**Privacy:** the sound of something you said near Kurooto can reach Google before it's clear it wasn't meant for it.
+
+- **Values:** `false` (default) or `true`. **Default:** off.
+- **When to change it:** Turn it on when you want spoken answers as quick as they get.
+- **Costs and what leaves this computer:** Your Gemini key's use goes up a little: a turn that wasn't meant for it
+  counts too.
+- **Depends on:** `voice.listen.live`, `voice.listen.live_prewarm` and Voice ID; Face presence, unless
+  `voice.listen.live_everyone` is on and a conversation is open.
 
 ### `voice.live.breaker.on`
 

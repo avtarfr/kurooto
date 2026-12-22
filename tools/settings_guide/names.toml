@@ -1080,6 +1080,7 @@
 "voice.listen.wait_unfinished" = { name = "Wait for unfinished sentences" }
 "voice.listen.live_prewarm" = { name = "Open Live connection early" }
 "voice.listen.fast_live" = { name = "Open Live while speaking" }
+"voice.listen.live_early" = { name = "Live listens along" }
 "voice.live.breaker.on" = { name = "Rest after failed connections" }
 "voice.live.ack" = { name = "Sound while Live thinks" }
 "voice.live.resume" = { name = "Keep Live context" }

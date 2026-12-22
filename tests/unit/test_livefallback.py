@@ -81,13 +81,15 @@ def calls_on(app):
 def test_live_models_in_order_and_what_the_line_is_told(env):
     calls = env.app.modules["calls"]
     assert calls.live_models() == [
+        "gemini-4-live",
         "gemini-3.8-live",
         "gemini-3.1-flash-live-preview",
         "gemini-2.5-flash-native-audio-latest",
     ]
     # the setup's model as set up; the others what any Live model takes: waiting tools, a voice they know
     assert calls.live_profiles() == {
-        "gemini-3.8-live": {},
+        "gemini-4-live": {},
+        "gemini-3.8-live": {"non_blocking": False, "voice": ""},
         "gemini-3.1-flash-live-preview": {"non_blocking": False, "voice": ""},
         "gemini-2.5-flash-native-audio-latest": {"non_blocking": False, "voice": ""},
     }
@@ -98,18 +100,18 @@ def test_live_models_in_order_and_what_the_line_is_told(env):
     assert p["gemini-2.5-flash-native-audio-latest"] == {"non_blocking": False, "voice": "Aoede"}
     env.app.settings.set("calls.voice", "SomeOldVoice")  # not one the other models know: Google's default there
     assert calls.live_profiles()["gemini-3.1-flash-live-preview"]["voice"] == ""
-    env.app.settings.set("calls.voice_by_model", {"gemini-3.8-live": "Puck"})
-    assert calls.live_profiles()["gemini-3.8-live"] == {"voice": "Puck"}
-    env.app.settings.set("calls.live_models", ["gemini-live-b", "gemini-3.8-live", "bad id; drop", "gemini-live-c"])
-    assert calls.live_models() == ["gemini-3.8-live", "gemini-live-b", "gemini-live-c"]
+    env.app.settings.set("calls.voice_by_model", {"gemini-4-live": "Puck"})
+    assert calls.live_profiles()["gemini-4-live"] == {"voice": "Puck"}
+    env.app.settings.set("calls.live_models", ["gemini-live-b", "gemini-4-live", "bad id; drop", "gemini-live-c"])
+    assert calls.live_models() == ["gemini-4-live", "gemini-live-b", "gemini-live-c"]
     env.app.settings.set("calls.live_models", "gemini-live-b")  # typed as one name
-    assert calls.live_models() == ["gemini-3.8-live", "gemini-live-b"]
+    assert calls.live_models() == ["gemini-4-live", "gemini-live-b"]
     msg = calls.state_message()
-    assert msg["live"]["models"] == ["gemini-3.8-live", "gemini-live-b"]
+    assert msg["live"]["models"] == ["gemini-4-live", "gemini-live-b"]
     assert msg["live"]["profiles"]["gemini-live-b"]["non_blocking"] is False
     assert msg["live"]["text_model"] == "gemini-flash-latest" and msg["live"]["voice"] == "auto"
     assert "turn by turn" in msg["texts"]["turns"] and "Telegram" in msg["texts"]["text_call"]
-    assert msg["config"]["_model"] == "gemini-3.8-live"  # the first, as before (older call lines read only this)
+    assert msg["config"]["_model"] == "gemini-4-live"  # the first, as before (older call lines read only this)
 
 
 def test_voice_mode_per_kind_of_call(env):

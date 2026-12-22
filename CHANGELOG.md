@@ -17,6 +17,12 @@
   `selfbuild.add_itself`, `alive.asks`. On Linux with bubblewrap; elsewhere it always asks.
 - **The voice is there sooner.** Live's connection opens the moment you start to speak and stays, silent, for a while after
   a talk. It was opened when your face came into view, closed after 30 seconds, and was mostly gone when you spoke.
+- **Live can listen along while you speak** (`voice.listen.live_early`, off): in our timing its answer starts 0.9 seconds
+  after your last word instead of 3. It begins at your first short pause and drops it if you go on. Only your voice, only
+  when it's likely for Kurooto, and nothing is said or done until Kurooto has decided here that it was.
+  Google can then get the sound of something that wasn't meant for it.
+- **Calls and Live use Gemini 4 Live first** (`calls.live_model`): in our timing it started to speak about a third sooner than
+  3.8, which is now the first to try after it. A model you set yourself stays.
 - **Fixed: your words waited for the local model** that judges whether you meant Kurooto, up to six seconds.
 - **Fixed: an add-on could leave the voice muted for good.** Its mute now lasts only while Kurooto runs and never undoes
   yours; one that mutes every few seconds is ignored for a while; and Kurooto's own recorder says whose it is, so it's no

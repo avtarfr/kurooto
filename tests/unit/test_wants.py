@@ -186,7 +186,9 @@ def test_it_makes_it_and_adds_it_without_a_tap(own):
     assert isinstance(m, box.Boxed) and a.is_on("water_log")
     assert "2 of 8" in say(a, "/water 2") and "3 of 8" in say(a, "/water 1")
     assert wants.every(a)[0]["title"] == "Water log" and store.built(a)["water-log"]["used"]
+    assert "Water log: Counts glasses of water." in wants.made(a)  # its next thoughts may use it
     own.tap("undo")
+    assert wants.made(a) == ""
     assert "water_log" not in a.modules and own.state() == "no"
 
 
