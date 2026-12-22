@@ -1778,7 +1778,7 @@ function guideFor(G, key, tip) {
   if (!e && !p) return "";
   const dl = (rows) => `<dl>${rows.filter(([, t]) => t).map(([h, t]) => `<dt>${h}</dt><dd>${guideText(t)}</dd>`).join("")}</dl>`;
   const body = e
-    ? (e.what ? `<p>${guideText(e.what)}</p>` : "") + dl([["Values", e.values], ["Default", e.default], ["When to change it", e.when], ["What it costs or sends", e.cost], ["Depends on", e.needs]])
+    ? (e.what ? `<p>${guideText(e.what)}</p>` : "") + dl([["Values", e.values], ["Format", e.format], ["Default", e.default], ["When to change it", e.when], ["What it costs or sends", e.cost], ["Depends on", e.needs]])
     : p.children.map((c) => { // the box's keys as typed in it ("from"), each with its tip and default
       const x = G.settings[c] || {};
       return `<div class="sg-kid"><code>${esc(c.slice(key.length + 1))}</code> ${guideText(x.tip || "")}${x.default ? ` <span class="sg-def">Default: ${guideText(x.default)}.</span>` : ""}</div>`;

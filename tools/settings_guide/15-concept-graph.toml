@@ -24,27 +24,33 @@ when = "Move it to after you've stopped using your AI for the day."
 [s."integrate.per_night"]
 tip = "How many batches a night: fitted to your AI's plan, or a number you set as a hard ceiling."
 values = "`auto`, or a whole number."
+format = "`auto`, or a whole number such as `40`."
 when = "Set a number if the reading uses more of your AI than you like."
 
 [s."integrate.share_pct"]
 tip = "The most of a subscription's usage window (or a free key's day) the reading may take, in %."
+values = "1 to 100."
 when = "Lower it if you run short of your AI the next morning; raise it to get through books faster."
 
 [s."integrate.max_cost_per_night"]
 tip = "With a paid API key: the most a night's reading may cost, in US dollars."
+values = "Any number from 0 up."
 when = "Raise it to read faster; lower it to spend less."
 cost = "This is money on your API key's bill, as the service reports it."
 
 [s."integrate.price_per_mtok.in"]
 tip = "An API key that reports no cost: its price per million input tokens (USD), for the estimate."
+values = "Any number from 0 up."
 when = "Set it to your key's real price so the night's budget is right."
 
 [s."integrate.price_per_mtok.out"]
 tip = "An API key that reports no cost: its price per million output tokens (USD), for the estimate."
+values = "Any number from 0 up."
 when = "Set it to your key's real price so the night's budget is right."
 
 [s."integrate.batch_pages"]
 tip = "About how many pages go into one request."
+values = "Any whole number above 0. 0 counts as 12, the default."
 when = "Lower it if requests time out or answers get sloppy; raise it to read faster."
 
 [s."integrate.roles.bulk"]
@@ -79,6 +85,7 @@ when = "Move it to a time your AI is free."
 
 [s."integrate.garden_per_day"]
 tip = "The most notes in the daily second pass."
+values = "Any whole number above 0. 0 counts as 40, the default."
 when = "Lower it to spend less of your AI's limit."
 needs = "`integrate.garden`."
 
@@ -119,6 +126,7 @@ when = "Turn it off to look only at concept notes."
 
 [s."integrate.duplicates_per_day"]
 tip = "How many pairs of copied notes it takes up in a day, at most."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Lower it to have fewer taken up each day."
 
 [s."integrate.auto_merge"]
@@ -127,6 +135,7 @@ when = "Turn it off to be asked about every pair. It only ever merges notes Kuro
 
 [s."integrate.auto_merge_min"]
 tip = "How alike two notes must be (0.92 to 1) to merge without asking."
+values = "0.92 to 1."
 when = "Raise it if merges surprise you; it never goes below 0.92."
 needs = "`integrate.auto_merge`."
 

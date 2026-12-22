@@ -54,7 +54,6 @@ when = "Change it only if another program uses 8770. Restart Kurooto afterwards;
 tip = "`/run all` and `kurooto run all`: every nightly process that's on, now, one after another."
 when = "Turn it off if you never want the nightly work run on demand."
 
-
 [s."uninstall.offer"]
 tip = "When you turn a feature off, ask whether to remove what Kurooto installed for it (a model, a program), with its size."
 values = "`true` (ask, Remove or Keep; nothing goes without your tap), `false` (never ask; `kurooto installed` and `kurooto remove` still work)."

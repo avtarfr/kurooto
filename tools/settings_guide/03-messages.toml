@@ -20,13 +20,14 @@ cost = "Nothing leaves. On, what was sent and why is recorded on this computer f
 
 [s."notify.calm.messages"]
 tip = "How many messages a day may come by themselves; the rest wait for the evening bundle."
-values = "A whole number."
+values = "Any whole number from 0 up."
 when = "Raise it if useful things keep waiting until evening; lower it for a quieter day. The first time a day the limit holds one, a line says so with Send them as they come today / Raise to 12 / Fine."
 needs = "`notify.calm.on`."
 
 [s."notify.calm.calls"]
 tip = "A limit on the calls a day that come by themselves; empty (the default): no limit."
 values = "A whole number; 0: none by themselves; null: no limit."
+format = "A whole number, such as `2`."
 when = "Set a number if calls get too many (`/calm calls 2`; `/calm calls off` removes it). Only calls you answer use it up, and the day turns at `checkins.day_starts`. A call past it waits in the evening bundle as a call link. The alarm, calls you asked for and deadlines under 12 hours away never count."
 needs = "`notify.calm.on`, Phone calls."
 
@@ -65,12 +66,14 @@ needs = "`notify.calm.on`."
 [s."notify.calm.habituate"]
 tip = "After this many of a kind go unanswered in a row, they wait for the evening until you answer one."
 values = "A JSON object, kind → number; set by Dreaming, with Undo."
+format = "JSON: `{\"quiz\": 3}`."
 when = "Dreaming fills it in from what you leave unanswered. Remove a kind to have it always come as it happens."
 needs = "`notify.calm.on`; Dreaming tunes it."
 
 [s."notify.calm.windows"]
 tip = "Hours a kind of message may come in; outside them it waits for the evening bundle."
 values = "A JSON object, kind → `\"10:00-18:00\"`; set by Dreaming, with Undo."
+format = "JSON: `{\"quiz\": \"10:00-18:00\"}`. Times are 24-hour."
 when = "Dreaming sets it from when you actually answer; edit or remove a kind to change its hours."
 needs = "`notify.calm.on`; Dreaming tunes it."
 
@@ -200,6 +203,7 @@ when = "Turn it off to keep every pop-up until you close it."
 
 [s."ask.expire_hours"]
 tip = "Hours an unanswered question stays open before it expires (unless its asker set another time)."
+values = "Any whole number above 0. 0 counts as 48, the default."
 when = "Raise it if you often answer days later; lower it so old questions stop lingering."
 cost = "Nothing."
 
@@ -222,17 +226,20 @@ needs = "Telegram and a paired phone app."
 
 [s."telegram.chat_id"]
 tip = "Your chat with the bot (set when you pair; don't change by hand)."
+values = "Your chat's number, set when you connect Telegram."
 when = "Never by hand: pairing sets it. Pair again (`kurooto telegram`) to move to another chat."
 needs = "Telegram. Not shown on the dashboard."
 
 [s."telegram.allowed_users"]
 tip = "The Telegram accounts that may use your bot (set when you pair)."
 values = "A list of Telegram user ids."
+format = "Whole numbers, one at a time."
 when = "Set by pairing. Anyone not on it is ignored, so don't add accounts you don't own."
 needs = "Telegram. Not shown on the dashboard."
 
 [s."telegram.api_base"]
 tip = "Telegram's API address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a Bot API server of your own."
 cost = "Every Telegram message goes to this address."
 needs = "Telegram. Not shown on the dashboard."

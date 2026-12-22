@@ -8,6 +8,7 @@ needs = "The Calendar feature (Google calendars: the Google Calendar feature)."
 
 [s."calendar.days"]
 tip = "How many days ahead Kurooto reads your calendar."
+values = "Any whole number above 0. 0 counts as 14, the default."
 when = "Raise it to see deadlines and exams further ahead; lower it on a very busy calendar."
 
 [s."calendar.refresh"]
@@ -16,6 +17,7 @@ when = "Shorten it if events you add late don't show up in time; lengthen it to 
 
 [s."calendar.remind_min"]
 tip = "Minutes before each timed event for a reminder; 0 is off."
+values = "Any whole number from 0 up."
 when = "Set it (say, 10) if you want a nudge before every event."
 
 [s."calendar.no_calls_in_events"]
