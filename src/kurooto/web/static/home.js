@@ -566,6 +566,13 @@ function barStatus(m) {
   healthBadge($("#health-badge"), m.health);
   $("#ver").textContent = m.version;
 }
+// (0.10.8) your phone can't be reached: the call line has been down a while (modules/calls/outage.py)
+function lineDown(text) {
+  const el = $("#line-down");
+  if (!el) return;
+  el.textContent = text || "";
+  el.classList.toggle("hidden", !text);
+}
 // what isn't working (core/health.py): a badge that opens the Features tab, where each has its Fix button
 function healthBadge(el, hp) {
   if (!el) return;
@@ -2163,6 +2170,7 @@ function connect() {
     else if (m.t === "body") {
       const first = !last; last = m; LIGHT = m.sys.profile === "light" || matchMedia("(prefers-reduced-motion: reduce)").matches;
       body.update(m); renderStatus(m); if (BEING) BEING.update(m);
+      lineDown(m.line_down);
       if (B3 && paneShown("brain")) { api("brain3d").then(d => { B3.update(d); updateBrainMeta(d); }).catch(() => {}); }
       if (current() === "jobs" || current() === "schedule") renderTab();
       if (first && DENSE) { renderNav(); if (dtab === "kurooto") chatDraw(); }

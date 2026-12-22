@@ -17,7 +17,7 @@ Class attributes:
 | `title`, `description` | shown on the feature card |
 | `privacy` | one or two plain sentences: what leaves the computer and where it goes. The default is "Stays on this computer.", so a module that sends anything must override it |
 | `requires` | ids of features that must be on first (`App.enable` refuses otherwise; `App.disable` refuses to turn off something another feature requires). `"telegram"` means somewhere to talk: Telegram or the phone app's chat (`calls`), via `app.py:met` |
-| `telegram_only` | `True` when `"telegram"` in `requires` means Telegram itself (Voice notes, Files into notes): the phone app doesn't stand in |
+| `telegram_only` | `True` when `"telegram"` in `requires` means Telegram itself: the phone app doesn't stand in. None of the features that come with Kurooto set it (0.10.8); an add-on may |
 | `extra` | True: an add-on that ships with Kurooto: in no preset, listed apart under Features, on only by hand (Exam season, Learns from its own work) |
 | `bundle` | the id of the add-on bundle it lives in (`"research_addon"`): no card or wizard entry of its own (`/api/state` sends `bundle`; home.js and setup.js leave it out), a switch on the bundle's card instead, and it comes on and goes off with the bundle |
 | `heavy` | True: its scheduled work and background task wait for the charger in battery saver mode (`core/power.py`) |

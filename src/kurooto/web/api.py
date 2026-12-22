@@ -21,7 +21,8 @@ from kurooto.providers.base import Verdict
 if TYPE_CHECKING:
     from kurooto.app import App
 
-STARTER = ["telegram", "chat", "reminders", "checkins", "deadlines"]  # GBrain: a 0.5 GB download, so it's opt-in
+# (0.10.8) no Telegram: the phone app's chat is where Kurooto talks to you; Telegram is the other way, on the setup page
+STARTER = ["chat", "reminders", "checkins", "deadlines"]  # GBrain: a 0.5 GB download, so it's opt-in
 # The wizard's "What do you do?": what's added to Starter for each answer ("other": Starter alone)
 ROLES = {
     "student": ["subjects", "startby", "quiz", "capture", "doubts", "weekly"],

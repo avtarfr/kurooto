@@ -1319,9 +1319,8 @@ class Skills(Module):
         ok, said = send_file(
             self.app, zip_path, f"Study pack: {title}. Upload it to your AI and paste the prompt below.", to=to
         )
-        if (
-            ok and "telegram" in self.app.notifier.channels
-        ):  # the prompt on its own, ready to copy (it's in the zip too)
+        # the prompt on its own, ready to copy (it's in the zip too): on Telegram, or without it in the app's chat
+        if ok and ("telegram" in self.app.notifier.channels or self.app.app_main()):
             self.app.notify(
                 studypack.prompt_text(title, aim, info["topics"], self.app, cited=info.get("cited", False)),
                 kind="result",

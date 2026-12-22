@@ -198,7 +198,7 @@ you decide whether to send it to whoever is helping you.
    still comes after a restart, and can be cancelled with `/reminders` once Telegram is connected).
 5. **About you** (★ recommended, optional): teach Kurooto what your other AI accounts already know about you. See
    [About you](#about-you) below. **Skip for now** if you'd rather do it later.
-6. **Features:** the **★ Starter** set is a good start (Telegram, chat, reminders, check-ins and deadlines; the notes
+6. **Features:** the **★ Starter** set is a good start (chat, reminders, check-ins and deadlines, with Phone calls for the app; the notes
    brain is a 0.5 GB download, so it's yours to tick). **What do you do?** (Student, Working, Research, Something
    else) adds what suits it: a student gets subjects, start-by dates, the quiz, after-class notes, doubts and the
    weekly summary; working, commitments, start-by dates, the calendar and the weekly summary; research, the Research
@@ -210,10 +210,10 @@ you decide whether to send it to whoever is helping you.
    ([Calm by default](#calm-by-default-why-each-message-came-and-a-daily-limit)): "Kurooto sends at most 6 messages a
    day on its own; the rest wait for one evening bundle at 20:00. Your own reminders, alarms and approvals always
    come." The number beside it changes `notify.calm.messages`.
-7. **Chat:** pick where you talk to Kurooto: **Telegram** or **The Kurooto phone app instead**. The phone app needs
-   Phone calls (tick it on the Features step, **Set up now**); then **Pair my phone now**, or pair after Done. Its chat
-   does what the bot does; files come as links (see [Without Telegram](#without-telegram)). *Undo:* pick Telegram
-   instead, or add it later in Features. For **Telegram**, make your own bot in two minutes:
+7. **Chat:** where you talk to Kurooto: **the Kurooto phone app** (picked already), or **Telegram** under **Other
+   ways**. The phone app needs Phone calls (ticked on the Features step, **Set up now**); then **Pair my phone now**,
+   or pair after Done (see [Without Telegram](#without-telegram)). *Undo:* pick Telegram instead, or add it later in
+   Features. For **Telegram**, make your own bot in two minutes:
    1. Open [@BotFather](https://t.me/BotFather) in Telegram, send `/newbot`, answer its two questions (a display name,
       then a username ending in `bot`).
    2. BotFather replies with a token like `123456789:AAH…`. Paste it in the wizard and press **Check**.
@@ -2147,6 +2147,13 @@ calendar event (or only `#nocall` ones, see [Calendar](#calendar)), focus, `/hol
 that comes due then is held, you're told ("Held a call until 18:02 (class: Linear Algebra): the essay"), and it's
 placed by itself when that ends. "call me now" (or "ring me about the essay") calls right away.
 
+**When your phone can't be reached (0.10.8):** if the call line has been down for 10 minutes (`calls.line_warn_min`), a
+desktop notice and a banner on the dashboard say "Your phone can't be reached: the call line is down since 14:05.
+Messages wait and go out when it's back." One line follows when it's back, with how many waiting messages went out.
+Messages to the app's chat are kept for up to 3 days and sent in order. An alarm or call that can't go through the line
+also pops up and rings on this computer for 20 seconds. *Turn off:* `calls.line_warn_min` = `0` (no notice or banner),
+`calls.line_down_ring` = `false` (no ring here). *Leaves your computer:* nothing new.
+
 **On the call:** speak naturally. If the loudspeaker's echo cuts Kurooto off, use **Interrupt** to talk over it, or
 the earpiece / earphones. The mic gate slider makes it need a louder voice in a noisy room. Open questions and
 approvals come up at the start of the call, and you can answer them there; an approval that comes in during a call is
@@ -3824,8 +3831,8 @@ you set it up):
   `deadline`, `question`, `approval`: that decides where it shows, as in Settings → notify; `approval` and `--urgent`
   get through focus). `--button "Rerun=runs:42:again"` adds a button (one row each, up to 8): after the `=` either a
   web address, or `prefix:ref:action` for a feature (or one of your add-ons) that handles that prefix; `--click URL`
-  adds an **Open** button for a link. `--print-id` prints the Telegram message's id, and `--reply-to ID` sends the
-  next message as a reply to it.
+  adds an **Open** button for a link. `--print-id` prints the message's id (Telegram's, or without Telegram the app
+  chat's), and `--reply-to ID` sends the next message as a reply to it.
 - `kurooto send report.pdf --caption "This week's numbers"` sends a file from this computer to your Telegram (up to
   50 MB; exit code 2 when Kurooto isn't running). `--to drive` puts it in your Google Drive instead and sends the
   link ([Drive upload](#drive-upload); bigger files go there by itself). With Skills on, the AI can send you files from your notes folder too
@@ -4037,14 +4044,18 @@ link, which phone it belongs to, when it was made and last used.
 ring on silent, or show on the lock screen as a call. If you need those, use Telegram reminders or an Android phone.
 
 ### Without Telegram
-Telegram is optional (0.5.18) once the phone app is paired: pick the phone app on the setup page's Chat step, or turn
-Telegram off in Features while Phone calls is on.
+Kurooto works fully without Telegram (0.10.8): new setups start with the phone app's chat, and Telegram is under
+**Other ways** on the setup page's Chat step. Already on Telegram? Nothing changes; turn it off in Features while Phone
+calls is on to move to the app.
 
 - Everything Kurooto sends comes to the app's chat (reminders, check-ins, the morning message, AI answers, with their
   buttons); questions and approvals come with answer buttons under **Waiting for you**.
 - `/pause`, `/resume`, `/status`, `/focus`, `/hold`, `/calls` and `/help` work in the chat.
-- Features that send you things turn on with the app instead of Telegram; Voice notes and Files into notes still need
-  Telegram.
+- Features that send you things turn on with the app instead of Telegram, Voice notes and Files into notes included
+  (from the app's chat or the dashboard's).
+- Run all's progress and settled questions change in place.
+- Paused: what you send in the app is kept and done on `/resume`.
+- Your phone can't be reached: see [Phone calls](#phone-calls).
 - Files (a long answer, `kurooto send`, a file your AI sends): a link in the chat. With Drive upload on, a Google Drive
   link (deleted after `drive_upload.temp_days`); otherwise a copy sealed on your computer, kept on your call line for a
   day (up to 10 MB), opened in the phone's browser; otherwise the chat says the file stays on your computer, with its

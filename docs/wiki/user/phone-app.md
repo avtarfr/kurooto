@@ -705,10 +705,11 @@ kept in this chat, so it isn't on that page either. See [the dashboard's Chat pa
 
 ## Using the app instead of Telegram
 
-Telegram is optional (0.5.18). In setup, on the **Chat** step, pick **The Kurooto phone app instead**. It needs
-[Phone calls](calls.md) (a free Gemini key and your call line on a free Cloudflare account; the Features step sets it
-up), then you pair your phone right there or after **Finish setup**. Already set up with Telegram? Turn Telegram off
-in Features: as long as Phone calls is on, everything moves to the app.
+Kurooto works fully without Telegram, and new setups start with the app (0.10.8): on the setup page's **Chat** step
+it's already picked, and Telegram is under **Other ways**. The app needs [Phone calls](calls.md) (a free Gemini key and
+your call line on a free Cloudflare account; the Features step sets it up), then you pair your phone right there or
+after **Finish setup**. Already set up with Telegram? Nothing changes. To move to the app, turn Telegram off in
+Features: as long as Phone calls is on, everything moves to the app.
 
 Without Telegram:
 
@@ -718,15 +719,20 @@ Without Telegram:
 - `/pause`, `/resume`, `/status`, `/focus`, `/hold` and `/calls` work in the chat, and `/help` lists them with
   everything else, the same index as on Telegram; links in messages (each `/help` group's wiki page) open with a tap.
 - Features that send you things (Reminders, Check-ins, Deadlines, Weekly summary...) turn on with the app instead of
-  Telegram. Voice notes and Files into notes still need Telegram (they're about what you send the bot; share files
-  to the app instead).
+  Telegram.
+- Voice notes and Files into notes work here too: hold the mic to send a voice note; send a file and then `/file` to
+  file it into your notes. The same from the dashboard's Chat page.
+- Run all's progress, and a settled question's message, change in place, as on Telegram.
+- While Kurooto is paused (`/pause`), what you send is kept and done when you `/resume`; `/resume`, `/status` and
+  `/help` answer at once.
+- If your phone can't be reached, the computer says so: see [calls.md](calls.md#when-your-phone-cant-be-reached).
 - A file Kurooto would have sent on Telegram (a long answer, `kurooto send`, a file your AI sends you) comes as a link:
   see [Files from your computer](#files-from-your-computer).
 - `kurooto doctor` says "talks to you: in the phone app's chat" and doesn't count the missing bot as a problem.
 
-What Telegram still does better: voice messages, sending files straight from Telegram's own share sheet on any
-device, and a desktop app. You can add Telegram later (Features → Telegram); then both work, and the chat gets
-Kurooto's own messages only with `notify.app_chat` on.
+What Telegram still does better: sending files from any device's share sheet, and its own desktop app. You can add
+Telegram later (Features → Telegram); then both work, and the chat gets Kurooto's own messages only with
+`notify.app_chat` on.
 
 ## Files from your computer
 

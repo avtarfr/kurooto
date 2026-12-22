@@ -240,7 +240,7 @@ class App:
         loop, stop = self._loop, self._stop
         if loop is None or stop is None or not hasattr(m, "background") or not loop.is_running():
             return
-        if not self.power.may_run(m):  # on battery or paused: it starts when that ends
+        if not self.power.listens(m):  # on battery or paused: it starts when that ends
             return
 
         def go():

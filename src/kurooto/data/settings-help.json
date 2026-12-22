@@ -110,6 +110,8 @@
 "calls.later_min": "Minutes until it calls back after you tap Later on a ringing call.",
 "calls.lessons_everywhere": "Each lesson from the look back after a call is also a dated line in your how-to-help-me note, so every AI request follows it.",
 "calls.lessons_max": "How many lessons from past calls every call is told; a repeat replaces the older one.",
+"calls.line_down_ring": "An alarm or call while the call line is down also pops up and rings on this computer.",
+"calls.line_warn_min": "Minutes your call line can be down before this computer says your phone can't be reached; 0: never.",
 "calls.live_model": "The Gemini Live model calls try first.",
 "calls.live_models": "Other Live models to try, in order, when the first one is down.",
 "calls.mode_when_moving": "A call Kurooto places by itself while your phone says you're walking or in a vehicle uses the phone's own speech.",

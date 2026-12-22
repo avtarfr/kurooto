@@ -53,6 +53,17 @@ when = "When a cheaper or faster model suits you, or this one is retired."
 tip = "Your own words on how calls should sound, such as \"be brief and a bit cheeky\"."
 when = "When calls feel too chatty or too stiff. Your persona card applies to calls too; this adds call-only wording."
 
+[s."calls.line_warn_min"]
+tip = "Minutes your call line can be down before this computer says your phone can't be reached; 0: never."
+what = "One desktop notice and a banner on the dashboard, and one line when it's back with how many waiting messages went out. Messages for the phone wait and go out then."
+values = "Minutes; 0 turns the notice and the banner off."
+when = "Raise it if your network often drops for a while; 0 if you'd rather not be told."
+
+[s."calls.line_down_ring"]
+tip = "An alarm or call while the call line is down also pops up and rings on this computer."
+what = "A pop-up and two beeps repeated for 20 seconds, when your phone may not get the call."
+when = "Turn it off if this computer shouldn't make noise, for example where you share a room."
+
 [s."calls.ring_s"]
 tip = "Seconds a call rings before it counts as missed (a wake-up call rings 5 minutes)."
 when = "Raise it if you often reach the phone just too late."

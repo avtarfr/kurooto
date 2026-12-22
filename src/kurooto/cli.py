@@ -1404,6 +1404,11 @@ def term_run(a) -> int | None:
 
 
 # ------------------------------------------------------------------- (ws5) flags for scripts, usage, skills in agents
+def _message_id(s: str) -> int | str:
+    """A message's id as --print-id gave it: Telegram's number, or without Telegram "app:<id>"."""
+    return int(s) if s.isdigit() else s
+
+
 def notify_flags(no) -> None:
     no.add_argument(
         "--button",
@@ -1413,8 +1418,8 @@ def notify_flags(no) -> None:
         help="a button (one row each): WHAT is a feature's prefix:ref:action, or a web address",
     )
     no.add_argument("--click", default="", metavar="URL", help="a link to open, as an Open button")
-    no.add_argument("--reply-to", type=int, default=None, metavar="ID", help="answer an earlier Telegram message")
-    no.add_argument("--print-id", action="store_true", help="print the Telegram message's id (for --reply-to)")
+    no.add_argument("--reply-to", type=_message_id, default=None, metavar="ID", help="answer an earlier message")
+    no.add_argument("--print-id", action="store_true", help="print the message's id (for --reply-to)")
 
 
 def notify_extra(a) -> dict:

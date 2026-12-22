@@ -186,7 +186,7 @@ function chatMessage(m, update = false) {
   const out = {
     title: String(m.title || 'Kurooto').slice(0, 120), message: m.text, priority: 3, tags: ['stop', update ? 'chat-update' : 'chat'],
     time: Math.floor(Date.now() / 1000), id: m.id, seq: m.seq, re: m.re || '', reply: !!m.reply, buttons: m.buttons,
-    session: m.session || 'main', from: m.from,
+    session: m.session || 'main', from: m.from, at: m.at,
   };
   for (const k of ['file', 'quote', 'edited', 'deleted', 'pinned']) if (m[k] !== undefined) out[k] = m[k];
   const size = () => new TextEncoder().encode(JSON.stringify(out)).length;
@@ -1179,6 +1179,8 @@ export class Line {
       buttons: (Array.isArray(msg.buttons) ? msg.buttons : []).slice(0, 6).map((x) => (String(x?.url || '').startsWith('https://') ? { label: String(x.label).slice(0, 40), url: String(x.url) } : { label: String(x?.label || '').slice(0, 40) })),
       reply: !!msg.reply,
     };
+    // a change may take buttons away (a question that's settled): the computer never swaps them for others
+    if (had && Array.isArray(msg.buttons) && !msg.buttons.length) m.buttons = [];
     m.seq = log.seq + 1;
     m.text = String(msg.text || '').slice(0, CHAT_TEXT);
     m.session = sid;

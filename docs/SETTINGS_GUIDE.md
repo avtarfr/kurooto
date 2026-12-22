@@ -226,6 +226,8 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `calls.later_min` | `30` | Minutes until it calls back after you tap Later on a ringing call. ([guide](wiki/user/settings-guide.md#callslatermin)) |
 | `calls.lessons_everywhere` | `true` | Each lesson from the look back after a call is also a dated line in your how-to-help-me note, so every AI request follows it. ([guide](wiki/user/settings-guide.md#callslessonseverywhere)) |
 | `calls.lessons_max` | `12` | How many lessons from past calls every call is told; a repeat replaces the older one. ([guide](wiki/user/settings-guide.md#callslessonsmax)) |
+| `calls.line_down_ring` | `true` | An alarm or call while the call line is down also pops up and rings on this computer. ([guide](wiki/user/settings-guide.md#callslinedownring)) |
+| `calls.line_warn_min` | `10` | Minutes your call line can be down before this computer says your phone can't be reached; 0: never. ([guide](wiki/user/settings-guide.md#callslinewarnmin)) |
 | `calls.live_model` | `"gemini-3.8-live"` | The Gemini Live model calls try first. ([guide](wiki/user/settings-guide.md#callslivemodel)) |
 | `calls.live_models` | `["gemini-3.1-flash-live-preview", "gemini-2.5-flash-nativ…` | Other Live models to try, in order, when the first one is down. ([guide](wiki/user/settings-guide.md#callslivemodels)) |
 | `calls.mode_when_moving` | `false` | A call Kurooto places by itself while your phone says you're walking or in a vehicle uses the phone's own speech. ([guide](wiki/user/settings-guide.md#callsmodewhenmoving)) |

@@ -101,6 +101,9 @@ class Connector:
                     if not f.done():
                         f.set_exception(ConnectionError("the call line disconnected"))
                 self.waiting.clear()
+            outage = getattr(self.calls, "outage", None)  # (0.10.8) down long enough: say so (outage.py)
+            if outage is not None and not stop.is_set():
+                await asyncio.to_thread(outage.watch)
             await _sleep(stop, backoff)
             backoff = min(60, backoff * 2)
 

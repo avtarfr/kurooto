@@ -221,7 +221,7 @@ Then three buttons pick a set:
 
 | Button | Turns on |
 |---|---|
-| **★ Starter (recommended)** | Telegram, Chat with your AI, Reminders, Check-ins, Deadlines |
+| **★ Starter (recommended)** | Chat with your AI, Reminders, Check-ins, Deadlines (and Phone calls, for the app) |
 | **Everything** | every feature offered (Exam season is not in any set: turn it on by hand later) |
 | **Pick myself** | only what you tick |
 
@@ -243,15 +243,15 @@ number in the box beside it (`notify.calm.messages`); more about the limit in
 
 ### 7. Chat: Telegram or the phone app
 
-Pick where you talk to Kurooto: **Telegram** (your own private bot) or **The Kurooto phone app instead**.
+You talk to Kurooto in **the Kurooto phone app** (picked already); **Telegram** is under **Other ways**.
 
-**The phone app instead.** Its chat does what the bot does: commands, reminders, check-ins, questions with buttons,
-your AI's answers; files come as links. It needs Phone calls: tick it on the Features step and press **Set up now**
-(a free Gemini key, then your call line on a free Cloudflare account). Back here, **Pair my phone now** shows a QR code
-(or pair after **Finish setup**). Telegram can be added later from the dashboard. More:
+**The phone app.** Its chat takes your messages, voice notes and files, and brings reminders, check-ins, questions with
+buttons and your AI's answers. It needs Phone calls: ticked on the Features step, press **Set up now** (a free Gemini
+key, then your call line on a free Cloudflare account). Back here, **Pair my phone now** shows a QR code (or pair after
+**Finish setup**). Telegram can be added later from the dashboard. More:
 [Using the app instead of Telegram](phone-app.md#using-the-app-instead-of-telegram).
 
-**Telegram.** You talk to Kurooto through your own private bot. It takes about two minutes:
+**Telegram instead.** Your own private bot. It takes about two minutes:
 
 1. In Telegram, open **@BotFather** (Telegram's official bot-maker, with the blue tick) and send `/newbot`.
 2. Answer its two questions: a display name, then a username ending in `bot`.

@@ -114,7 +114,8 @@ Every kind of call Kurooto can place, and where each is explained:
 **When it rings.** Your paired phones ring for up to 60 seconds (`calls.ring_s`; a wake-up call, 5 minutes). Telegram gets a quiet "Calling
 you: ..." message with an **Answer** link, so you can pick up from any device. That Telegram message is silent when a
 phone app is paired (`telegram.silent_kinds`). If your computer can't reach your call line, Telegram instead gets an
-urgent "I tried to call you, but your call line isn't connected." with the same **Answer** link.
+urgent "I tried to call you, but your call line isn't connected." with the same **Answer** link. It also pops up and
+rings on your computer ([below](#when-your-phone-cant-be-reached)).
 
 **Buttons on the ringing phone:**
 
@@ -143,6 +144,22 @@ bundle with a **Call now** link (valid for 26 hours). A call you decline doesn't
 the next day (`notify.calm.decline_settles`). Calls you asked for, the alarm, the exam leave-by alarm and a deadline
 less than 12 hours away never count and are never held. `/calls` and the dashboard list today's calls that didn't
 ring, each with why. See [Messages Kurooto sends by itself](messages-it-sends.md#calls-it-places-by-itself).
+
+## When your phone can't be reached
+
+The call line is the way from your computer to your phone. When it's down (your network, Cloudflare, or a line that
+didn't update):
+
+- After 10 minutes, a desktop notice and a banner on the dashboard: "Your phone can't be reached: the call line is down
+  since 14:05. Messages wait and go out when it's back."
+- When it's back, one line with how many waiting messages went out. What was for the app's chat is kept for up to 3 days
+  and sent in order; questions stay while they're open; files that couldn't go up follow as links.
+- An alarm or a call meanwhile also pops up and rings on this computer for 20 seconds. A scheduled call may still reach
+  your phone: your call line places it by itself.
+
+Nothing is said while Kurooto is paused. **Turn it off:** `calls.line_warn_min` = `0` (no notice or banner; another
+number changes the wait), `calls.line_down_ring` = `false` (no ring on the computer). This sends nothing new outside
+your computer.
 
 ## When calls are held
 

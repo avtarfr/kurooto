@@ -288,7 +288,8 @@ See [calls.md](calls.md).
 
 ## Voice notes
 
-**What it does.** Send your bot a voice message: it's written out ("Heard: ..."), then handled exactly like a typed
+**What it does.** Send a voice message in your chat (hold the mic in the phone app, the microphone on the dashboard's
+Chat page, or your bot): it's written out ("Heard: ..."), then handled exactly like a typed
 message (a reminder, a question for the AI, a note). Mixed languages are kept as spoken. The recording is saved in
 your notes inbox.
 

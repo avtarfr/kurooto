@@ -225,10 +225,15 @@ What the AI may read and write on your computer is on [AI models](ai-brains.md).
 
 ## Files into notes
 
-**What it does.** Send a photo, PDF, document, video or audio file to your bot and it's saved in your notes. With
+**What it does.** Send a photo, PDF, document, video or audio file in your chat (the phone app, the dashboard's Chat
+page or your bot) and it's saved in your notes. With
 Chat on, the AI then files it properly: a note in the right place that says what the file is and links to it.
 
-**Turn it on.** Dashboard → Features → **Files into notes**. Needs Telegram. Filing by the AI needs **Chat**.
+**Turn it on.** Dashboard → Features → **Files into notes**. Needs the phone app (Phone calls) or Telegram. Filing by
+the AI needs **Chat**.
+
+**From the app or the dashboard** (without Telegram too, 0.10.8): attach the file; with Chat on the AI reads it and
+answers, and `/file` just after files it. A file attached on the dashboard is copied into your inbox when it's filed.
 
 **From Telegram.**
 - Send the file. It's saved as `<date>-<time>-<name>` in your inbox (`inbox/` in your notes, or in your files folder

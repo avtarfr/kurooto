@@ -476,7 +476,7 @@ class Telegram(Module):
                 out[name] = (short if len(short) >= 3 else text.strip() or name)[:100]
 
         add("help", "what I can do")
-        for m in self.app.enabled():
+        for m in [*self.app.enabled(), *self.app.basics()]:  # (0.10.8) without Telegram, /pause and co. still list
             try:
                 for c in m.commands():
                     add(c.name, c.help)

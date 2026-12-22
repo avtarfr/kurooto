@@ -54,7 +54,7 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | "… Telegram takes files up to 50 MB" when Kurooto sends you something | Turn on [Drive upload](google.md): bigger files then come as a Google Drive link. |
 | I don't want Telegram | Pick **The Kurooto phone app instead** on the setup page's Chat step (it needs Phone calls), or turn Telegram off in Features once Phone calls is on: everything then comes to the app's chat ([phone-app.md](phone-app.md#using-the-app-instead-of-telegram)). |
 | "X needs Telegram or the phone app (Phone calls) first" | That feature sends you things: connect Telegram, or set up Phone calls and pair the app. |
-| "Voice notes needs Telegram first" with the phone app | Voice notes and Files into notes are about what you send the bot; they need Telegram itself. Share files to the app instead. |
+| "Voice notes needs Telegram first" with the phone app | Update Kurooto: since 0.10.8 Voice notes and Files into notes work with the app too. |
 | `kurooto doctor` says "talks to you: on this computer only" | Neither Telegram nor Phone calls is on, so messages only pop up on this computer. Set one up (a note, not a problem). |
 
 ## The AI
@@ -127,6 +127,8 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | What you see | What to do |
 |---|---|
 | "Not connected to your call line", or "I tried to call you, but your call line isn't connected" | Is the computer online? It reconnects by itself within a minute. Still not: Features → Phone calls → Set up. |
+| "Your phone can't be reached: the call line is down since …" | The same: check the network, then Features → Phone calls → Set up. What was for your phone goes out when the line is back ([calls.md](calls.md#when-your-phone-cant-be-reached)). |
+| This computer beeps for an alarm or call | The call line was down, so the phone might not get it. `calls.line_down_ring` = `false` turns it off. |
 | Cloudflare sign-in didn't finish | Press Set up again; the sign-in link is also in the progress log. |
 | "Your call line couldn't be updated" | Calls keep working on the old version. Features → Phone calls → Set up tries again. |
 | "Held a call until …" | A class, `/hold`, focus, a calendar event, the night or an exam was on; it rings by itself when that ends. `/calls` lifts a hold. Too many events hold calls? Set `calendar.nocall_events` to `tagged`. |

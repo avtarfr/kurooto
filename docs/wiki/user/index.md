@@ -77,11 +77,12 @@ all of them.
 ## Every feature, and where it's explained
 
 Turn features on and off on the dashboard's **Features** page (or in the setup wizard). A feature that's off answers
-its commands with "X is off: Features → X → Turn on". Some features need another one first (shown below).
+its commands with "X is off: Features → X → Turn on". Some features need another one first (shown below). Where one
+needs Telegram, the phone app's chat does as well (0.10.8).
 
 | Feature | What it does | Needs | Page |
 |---|---|---|---|
-| Telegram | your own bot, Kurooto's main channel | | [Talking to Kurooto](talking-to-kurooto.md) |
+| Telegram | your own bot, one way to talk to Kurooto | | [Talking to Kurooto](talking-to-kurooto.md) |
 | Chat with your AI | free text goes to the AI you picked | | [Talking to Kurooto](talking-to-kurooto.md#chat-with-your-ai) |
 | Reminders | "remind me at 9 to call mum" | Telegram | [Reminders and deadlines](reminders-and-deadlines.md) |
 | Check-ins | asks how the day is going; replies go to your journal | Telegram | [Check-ins and journal](check-ins-and-journal.md) |

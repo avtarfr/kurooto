@@ -28,7 +28,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Your AI](#your-ai): 80 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 42 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
-- [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
+- [Phone calls and the call line](#phone-calls-and-the-call-line): 54 settings
 - [Morning alarm](#morning-alarm): 13 settings
 - [Reminders, deadlines and start-by dates](#reminders-deadlines-and-start-by-dates): 50 settings
 - [Check-ins, journal and the week](#check-ins-journal-and-the-week): 22 settings
@@ -1720,6 +1720,25 @@ Your own words on how calls should sound, such as "be brief and a bit cheeky".
 - **Values:** Text. **Default:** empty.
 - **When to change it:** When calls feel too chatty or too stiff. Your persona card applies to calls too; this adds
   call-only wording.
+
+### `calls.line_warn_min`
+
+Minutes your call line can be down before this computer says your phone can't be reached; 0: never.
+
+One desktop notice and a banner on the dashboard, and one line when it's back with how many waiting messages went out.
+Messages for the phone wait and go out then.
+
+- **Values:** Minutes; 0 turns the notice and the banner off. **Default:** `10`.
+- **When to change it:** Raise it if your network often drops for a while; 0 if you'd rather not be told.
+
+### `calls.line_down_ring`
+
+An alarm or call while the call line is down also pops up and rings on this computer.
+
+A pop-up and two beeps repeated for 20 seconds, when your phone may not get the call.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if this computer shouldn't make noise, for example where you share a room.
 
 ### `calls.ring_s`
 
