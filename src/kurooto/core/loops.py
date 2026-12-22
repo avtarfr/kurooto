@@ -61,11 +61,15 @@ def steps_of(text: str) -> list[str]:
 
 
 def role(app: App, name: str) -> dict:
-    """A role's AI, model and effort as submit takes them: {"brain": "", "model": "", "effort": "auto"}; an AI that
-    isn't set up here is "" (your main AI)."""
+    return seat(app, str(app.settings.get(f"jobs.loop_{name}") or ""))
+
+
+def seat(app: App, text: str) -> dict:
+    """ "<AI>[:<model>][@<effort>]" as submit takes it: {"brain": "", "model": "", "effort": "auto"}; an AI that isn't
+    set up here is "" (your main AI). Also Competition's and Ring mode's seats (kurooto/arena)."""
     from kurooto import providers
 
-    spec, _, effort = str(app.settings.get(f"jobs.loop_{name}") or "").partition("@")
+    spec, _, effort = text.partition("@")
     spec, effort = spec.strip(), effort.strip().lower()
     choices = providers.choices(app)
     brain = model = ""

@@ -25,6 +25,7 @@ class Verdict(StrEnum):
 EFFORTS = ("low", "medium", "high")
 DEEP = ("xhigh", "max")  # (0.10.4) Claude Code's two levels above high: asked for by name, never picked automatically
 TEXT_ONLY = "Answer with text only. Don't use any tools: don't read, write or run anything."
+WEB_ONLY = "Answer with text only. You may search the web; don't read files, write or run anything."  # (0.12.1)
 
 
 @dataclass
@@ -40,6 +41,7 @@ class Task:
     mcp: list[str] | None = None  # the command that serves the same tools over MCP, for agent programs
     mcp_env: dict = field(default_factory=dict)  # what that command needs to reach the running Kurooto
     text_only: bool = False  # the answer is just text: agent programs are told to use no tools
+    web: bool = False  # (0.12.1) text only, but it may search and read the web (a fresh chat)
     on_process: Callable | None = None  # (pid) when an agent program starts: cancelling it stops its process tree
     stop: Any = None  # a threading.Event set when the request is cancelled or stopped: no more steps after it
     images: list = field(default_factory=list)  # pictures to look at (paths): API brains get them with the request,

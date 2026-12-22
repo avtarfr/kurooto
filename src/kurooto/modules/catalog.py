@@ -2,6 +2,7 @@
 
 from kurooto.modules.alarm import Alarm
 from kurooto.modules.alive import Alive
+from kurooto.modules.arena import Compete, Ring
 from kurooto.modules.awake import Awake
 from kurooto.modules.backups import Backups
 from kurooto.modules.books import Books
@@ -83,6 +84,8 @@ CATALOG = [
     Projects,
     Skills,
     SelfBuild,
+    Compete,
+    Ring,
     Sorter,
     Finder,
     Hints,

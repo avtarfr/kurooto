@@ -437,6 +437,12 @@ class App:
 
             guest.handle(self, msg)
             return
+        sid = str(getattr(msg, "session", "") or "")
+        if sid and not msg.text.strip().startswith("/") and self.is_on("chat"):  # (0.12.1) a fresh chat: straight to
+            chat = self.modules["chat"]  # the AI, and nothing here reads, learns from or acts on what's said in it
+            if chat.is_fresh(sid):
+                msg.reply(chat.ask_fresh(msg, sid))
+                return
         from kurooto.mind import (
             tone,
         )  # (Brain, stage 04) its tone tag, on this computer only; nothing without Brain's tone switch

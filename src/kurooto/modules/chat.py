@@ -47,6 +47,7 @@ register_defaults(
         # (0.10.3) a web_search tool for every AI: Google Search through your Gemini key (core/websearch.py); off: a new
         # kind of request, and it uses the key's free limit
         "web_search": False,
+        "fresh": True,  # (0.12.1) chats with none of your notes, memory or profile (the Fresh chat button, /fresh)
         "web_search_model": "gemini-flash-latest",  # (0.10.3) the Gemini model that searches
     },
 )
@@ -149,7 +150,12 @@ class Chat(Module):
 
     # ------------------------------------------------------------------------------ sessions (0.8.10)
     def session_file(self, sid: str):
-        return self.dir / "sessions" / f"{sid}.json"
+        return self.dir / ("fresh" if self.is_fresh(sid) else "sessions") / f"{sid}.json"
+
+    def is_fresh(self, sid: str) -> bool:
+        """(0.12.1, chat.fresh) Its turns are kept apart from the other chats', where nothing learns from them."""
+        calls = self.app.modules.get("calls")
+        return bool(sid) and calls is not None and hasattr(calls, "sessions") and calls.sessions.fresh(sid)
 
     def _jobs_file(self):
         return self.dir / "session-jobs.json"
@@ -208,7 +214,8 @@ class Chat(Module):
     def forget_session(self, sid: str) -> None:
         """A phone app chat was deleted: its context goes too."""
         if sid and sid != MAIN:
-            self.session_file(sid).unlink(missing_ok=True)
+            for d in ("sessions", "fresh"):  # its row is gone by now
+                (self.dir / d / f"{sid}.json").unlink(missing_ok=True)
             from kurooto.core import compact
 
             compact.forget(self, sid)
@@ -483,6 +490,56 @@ class Chat(Module):
             self.turns = {**dict(list(self.turns.items())[-50:]), jid: sid or MAIN}
         return helper.waiting_line() if waits else "On it."
 
+    def ask_fresh(self, msg: Incoming, sid: str = "") -> str:
+        """(0.12.1) A message in a fresh chat (sid), or /fresh <question> (""): the AI gets this chat's own turns and
+        nothing else of yours (jobs audience "fresh", providers/context.py:fresh_context). It never becomes a
+        reminder, a note or anything else Kurooto does."""
+        if msg.files:
+            return "A fresh chat takes words only. Send the file in one of your usual chats."
+        brain, effort = self.pick(msg, sid)
+        model = msg.model or self.model_of(sid, brain)
+        text = msg.text.strip()
+        quote = getattr(msg, "quote", None)
+        if quote and quote.get("text"):
+            whose = "your" if quote.get("from") == "kurooto" else "their own"
+            text = f'[They are replying to {whose} earlier message: "{quote["text"]}"]\n\n{text}'
+        if sid:
+            from kurooto.core import compact
+
+            whole = [h for h in jload(self.session_file(sid), []) or [] if isinstance(h, dict)]
+            recent = whole[compact.window(whole, SESSION_CHARS) :]
+            if recent:
+                past = [f"User: {h['user']}\nAssistant: {h['assistant']}" for h in recent]
+                text = "\n".join(["Previous conversation:", *past, f"\nCurrent request:\n{text}"])
+        quiet = msg.via in ("terminal", "setup", "voice")
+        jid = self.app.jobs.submit(
+            text, title="Fresh chat", audience="fresh", quiet=quiet, reply_to=None if quiet else msg.message_id,
+            **({"brain": brain} if brain else {}), **({"effort": effort} if effort != "auto" else {}),
+            **({"model": model} if model else {}),
+        )  # fmt: skip
+        msg.job = jid
+        here = str(getattr(msg, "session", "") or "")
+        if sid:
+            self.mine = {*list(self.mine)[-50:], jid}
+            self.turns = {**dict(list(self.turns.items())[-50:]), jid: sid}
+        if here and here != MAIN:  # the answer lands in the chat it was asked in
+            self._job_session(jid, here)
+        return "On it."
+
+    def _cmd_fresh(self, msg: Incoming, arg: str) -> str:
+        if self.setting("fresh") is False:
+            return "Fresh chats are off (Settings: chat.fresh)."
+        if arg.strip():
+            msg.text = arg.strip()
+            return self.ask_fresh(msg)
+        calls = self.app.modules.get("calls")
+        if calls is None or not hasattr(calls, "sessions") or not calls.sessions.on():
+            return "Ask with it: /fresh <question>. It's answered with none of your notes or memory."
+        ok, note = calls.sessions.new(uuid.uuid4().hex[:16], "Fresh chat", fresh=True)
+        if not ok:
+            return note
+        return "Made a fresh chat; it's in your list of chats. The AI there knows nothing about you."
+
     def _pictures(self, files) -> list:
         """(0.9.0) The pictures among the files sent with a message (a photo on Telegram or from the phone, one attached
         on the dashboard's Chat page), for the request's Task.images: an API brain gets them with the request and
@@ -743,6 +800,8 @@ class Chat(Module):
         """(0.10.3, chat.compact) Fold what fell out of the chat's window into its summary (core/compact.py)."""
         from kurooto.core import compact
 
+        if self.is_fresh(sid):  # (0.12.1) no summary of it is made
+            return
         try:
             compact.maybe(self.app, self, sid, SESSION_CHARS, SESSION_KEEP)
         except Exception as e:
@@ -773,6 +832,8 @@ class Chat(Module):
             Command(
                 "deep", "deep research: a cited report on a question, kept as a note", self._deep, "/deep <question>"
             ),
+            Command("fresh", "ask with none of your notes or memory; alone, it opens a chat like that",
+                    self._cmd_fresh, "/fresh <question>"),  # fmt: skip
             Command("chat", "your app chats; /chat use <number> carries one on here, /chat use none", self._chat_cmd),
             Command("image", "a picture from your Gemini key: /image <what to draw> (images.on)", self._image),
         ]
@@ -929,6 +990,11 @@ def history_files(app) -> list:
     """Every file of chat turns: Telegram's and main's, then each phone app chat's (core/retention.py, gists.py)."""
     d = app.paths.state / "chat"
     return [d / "history.json", *sorted((d / "sessions").glob("*.json"))]
+
+
+def fresh_files(app) -> list:
+    """(0.12.1) The turns of fresh chats: for forgetting only, never for learning."""
+    return sorted((app.paths.state / "chat" / "fresh").glob("*.json"))
 
 
 def limit_lines(app) -> list[str]:

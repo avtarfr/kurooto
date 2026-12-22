@@ -314,6 +314,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `chat.deep` | `true` | Research reports with /deep | /deep <question>: a research report from agy or Claude Code that searches the web and cites its sources. ([guide](wiki/user/settings-guide.md#chatdeep)) |
 | `chat.deep_cards` | `true` | Offer flashcards from reports | Offer Make flashcards under a /deep report's note; they become cards /quiz asks. ([guide](wiki/user/settings-guide.md#chatdeepcards)) |
 | `chat.deep_note` | `true` | Keep reports as notes | Keep each /deep report as a note in your inbox too. ([guide](wiki/user/settings-guide.md#chatdeepnote)) |
+| `chat.fresh` | `true` | Fresh chats | Fresh chats: the AI gets none of your notes, memory or profile. It can search the web. ([guide](wiki/user/settings-guide.md#chatfresh)) |
 | `chat.handoff` | `true` | Move chats between devices | Carry a chat elsewhere and back: /chat use on Telegram, and call on a dashboard chat. ([guide](wiki/user/settings-guide.md#chathandoff)) |
 | `chat.pick_brain` | `true` | Pick the AI per chat | Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local. ([guide](wiki/user/settings-guide.md#chatpickbrain)) |
 | `chat.web_search` | `false` | Web search for every AI | A web_search tool for every AI: Google Search through your Gemini key, with the pages it used. ([guide](wiki/user/settings-guide.md#chatwebsearch)) |
@@ -367,6 +368,18 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `commitments.hooks` | `[]` | Words that hold calls | Words of yours that start a hold: "gym" alone holds calls for 90 minutes. ([guide](wiki/user/settings-guide.md#commitmentshooks)) |
 | `commitments.items` | `[]` | Regular commitments | Your regular commitments (the gym, a shift, a standup), each on its days and hours. ([guide](wiki/user/settings-guide.md#commitmentsitems)) |
 | `commitments.no_calls` | `true` | No calls during commitments | No calls while a commitment is on. ([guide](wiki/user/settings-guide.md#commitmentsnocalls)) |
+
+### `compete`
+
+| Setting | Default | Name | What it does |
+|---|---|---|---|
+| `compete.a` | `"claude:sonnet@high"` | First AI | The first of the two AIs that answer. Written AI:model@effort, like claude:sonnet@high. ([guide](wiki/user/settings-guide.md#competea)) |
+| `compete.b` | `"agy@high"` | Second AI | The second of the two. Written the same way: agy@high is Antigravity with its newest model. ([guide](wiki/user/settings-guide.md#competeb)) |
+| `compete.judge` | `"claude:opus@medium"` | The judge | The AI that judges the two answers. It isn't told who wrote them. ([guide](wiki/user/settings-guide.md#competejudge)) |
+| `compete.judged` | `true` | An AI judges too | Have an AI judge the answers as well as you. Off: only your pick counts. ([guide](wiki/user/settings-guide.md#competejudged)) |
+| `compete.knows_you` | `true` | Both know you | Give both AIs your profile and memory, as your AI usually gets. Off: only the question. ([guide](wiki/user/settings-guide.md#competeknowsyou)) |
+| `compete.page` | `true` | Competition on Arena page | Show Competition on the dashboard's Arena page (Alt+X). ([guide](wiki/user/settings-guide.md#competepage)) |
+| `compete.twice` | `true` | Judge both ways round | Judge twice with the answers swapped. A judge that changes its mind counts as a tie. ([guide](wiki/user/settings-guide.md#competetwice)) |
 
 ### `dashboard`
 
@@ -1348,6 +1361,17 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `retro.routines` | `true` | Suggest routines | Propose a routine it sees in your records (the same thing at the same time, 3+ weeks). ([guide](wiki/user/settings-guide.md#retroroutines)) |
 | `retro.transcripts` | `true` | Read call transcripts | The look back reads today's call transcripts. ([guide](wiki/user/settings-guide.md#retrotranscripts)) |
 | `retro.when` | `"daily 23:50"` | Look-back time | When the nightly look back runs; `weekly sun 21:00` looks back over the whole week instead. ([guide](wiki/user/settings-guide.md#retrowhen)) |
+
+### `ring`
+
+| Setting | Default | Name | What it does |
+|---|---|---|---|
+| `ring.ask_first` | `true` | Show the cost first | Show who sits and how many requests it takes, and wait for Go. ([guide](wiki/user/settings-guide.md#ringaskfirst)) |
+| `ring.chair` | `"claude:opus@medium"` | The chair | The AI that reads the whole discussion and writes the result. ([guide](wiki/user/settings-guide.md#ringchair)) |
+| `ring.knows_you` | `true` | The panel knows you | Give the panel your profile and memory. Off: only the question. ([guide](wiki/user/settings-guide.md#ringknowsyou)) |
+| `ring.page` | `true` | Ring mode on Arena page | Show Ring mode on the dashboard's Arena page (Alt+X), as it happens. ([guide](wiki/user/settings-guide.md#ringpage)) |
+| `ring.rounds` | `3` | How many rounds | 2: ideas and answers. 3: their picks too. 4: a second round of answers before the picks. ([guide](wiki/user/settings-guide.md#ringrounds)) |
+| `ring.seats` | `["claude:sonnet@medium", "agy@medium", "claude:opus@medium"]` | Who sits | Who sits on the panel, in order: Maker, Skeptic, Outsider, Reader, Researcher. ([guide](wiki/user/settings-guide.md#ringseats)) |
 
 ### `runall`
 

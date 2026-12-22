@@ -4252,6 +4252,16 @@ count coffee" changes it. One that keeps failing is switched off with **Fix it**
 **Undo:** Undo under the message, or Remove on the Plugins page; its repository stays in `my-plugins` in the data folder
 until you delete it. One on GitHub is deleted there.
 
+## Competition, ring mode and fresh chats
+
+*0.12.1.* **Competition** (off; Features): `/compete <question>` has two AIs answer, Claude's Sonnet and Antigravity out
+of the box. You pick A or B without the names; Opus judges both ways round; then you see who was who. `/compete` alone
+shows the score. **Ring mode** (off; Features): `/ring <question>` seats three AIs that write ideas, answer each other and
+pick; you see the cost before it starts and get one result. Both are on the Arena page (Alt+X). **Fresh chat** (on): the
+button on the Chat page, or `/fresh`: an AI with none of your notes, memory or profile. All of it: the wiki's
+Competition and ring mode page.
+**Undo:** turn the feature off, or `chat.fresh` for fresh chats; delete `compete.json` or `ring.json` in the state folder.
+
 ## Colours (Look)
 
 Kurooto's pages (the setup page, the dashboard and the morning page) and its terminals come in three palettes of its

@@ -987,7 +987,7 @@ class PhoneChat:
         ss = self.sessions
         row = ss.get(src) or {}
         title = _clip(f"{row.get('title') or 'Chat'} (branch)", 60)
-        ok, note = ss.new(new_sid, title, str(row.get("project") or ""))
+        ok, note = ss.new(new_sid, title, str(row.get("project") or ""), bool(row.get("fresh")))
         if not ok:
             return no(note)
         if row.get("brain") or row.get("effort"):
@@ -1132,7 +1132,7 @@ class PhoneChat:
         elif not ss.on():
             ok, note = False, "Separate chats are off (Settings: calls.chat_sessions)."
         elif op == "session.new":
-            ok, note = ss.new(sid, str(a.get("title") or ""), str(a.get("project") or ""))
+            ok, note = ss.new(sid, str(a.get("title") or ""), str(a.get("project") or ""), bool(a.get("fresh")))
         elif op == "session.project":  # (0.10.0) a chat's project, or none with ""
             ok, note = ss.set_project(sid, str(a.get("project") or ""))
         elif op == "session.archive":  # (0.10.0) out of the dashboard's list, or back

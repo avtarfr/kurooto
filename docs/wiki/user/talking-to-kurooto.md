@@ -178,6 +178,21 @@ file. A request that's stuck for 10 minutes is stopped with a message.
 **Turn it off:** Features → Chat with your AI → Turn off. Instant requests and commands keep working; free text gets
 the "I can't answer free text yet" reply. Skills and the Nightly look back need Chat.
 
+### Fresh chats
+
+*0.12.1.* A fresh chat knows nothing about you: the AI gets none of your notes, memory or profile, and nothing is learned
+from what you say there. It can search the web. Use one for a general question, or for an answer that isn't shaped by
+what Kurooto knows.
+
+- **Fresh chat** on the dashboard's Chat page, or `/fresh` alone, opens one. It remembers its own messages, says "fresh"
+  in the list, and can't be in a project. On the phone it's an ordinary chat in your list.
+- `/fresh <question>` asks one thing that way from any chat.
+
+What you say there is never taken as a request to Kurooto: "remind me at 9" goes to the AI as words. Commands starting
+with / still work. The messages stay in that chat on this computer until you delete it, and `/forget` reaches them.
+With Antigravity as your AI, `agy` still reads its own instructions file, which is outside Kurooto.
+*Off:* `chat.fresh`.
+
 ## Questions and approvals
 
 This is always there; it isn't a feature you turn on. Sometimes Kurooto needs something only you know ("which chapter

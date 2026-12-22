@@ -795,6 +795,12 @@ def agent_tools(app: App) -> list[Tool]:
     return out
 
 
+def _fresh_job(app: App, job: str | None) -> bool:
+    """(0.12.1) Is this a fresh chat's request (modules/chat.py)?"""
+    jobs = getattr(app, "jobs", None)
+    return bool(job) and jobs is not None and hasattr(jobs, "audience") and jobs.audience(job) == "fresh"
+
+
 def _guest_job(app: App, job: str | None) -> bool:
     """(voice id) Is this AI request a guest's (core/guest.py)? Then it gets no tool, by any route."""
     jobs = getattr(app, "jobs", None)
@@ -834,6 +840,8 @@ def _tools_for(app: App, job: str | None = None) -> list[Tool]:
 
     if _guest_job(app, job):  # (voice id) a voice that isn't the owner's: no tools at all (core/guest.py)
         return []
+    if _fresh_job(app, job):  # (0.12.1) a fresh chat's: nothing of yours, only the web search
+        return [t for t in agent_tools(app) if t.name == "web_search"]
     sc = scratch.for_job(app, job) if job else None
     if sc is not None and not sc.lazy:
         return scratch.tools(app, sc, job)
@@ -855,6 +863,8 @@ def run_tool(app: App, name: str, args: dict, tools: list[Tool] | None = None, v
     this is a step of (its tool log, core/jobs.py:Jobs.note_step)."""
     if _guest_job(app, job):
         return "Not allowed: this request came from a voice that isn't the owner's."  # (voice id) core/guest.py
+    if tools is None and _fresh_job(app, job):
+        tools = _tools_for(app, job)
     tool = next((t for t in (tools if tools is not None else agent_tools(app)) if t.name == name), None)
     if not tool:
         return f"There's no {name} tool (that feature may be off)."

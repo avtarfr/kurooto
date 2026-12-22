@@ -25,7 +25,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## Contents
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
-- [Your AI](#your-ai): 80 settings
+- [Your AI](#your-ai): 81 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 42 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 54 settings
@@ -52,6 +52,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
 - [Alive](#alive): 12 settings
+- [Competition and ring mode](#competition-and-ring-mode): 13 settings
 
 ## You and how it talks to you
 
@@ -985,6 +986,18 @@ an AI picked, a third list picks its model (the ones that AI is set up with, or 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have every message go to your main AI.
 - **Costs and what leaves this computer:** Nothing new: the message goes to the AI you named instead of your main one.
+
+### `chat.fresh`
+
+Fresh chats: the AI gets none of your notes, memory or profile. It can search the web.
+
+The Fresh chat button on the Chat page, and /fresh. The AI sees that chat's own messages and nothing else of yours,
+Kurooto's tools are left out, and nothing is learned from what's said.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Use one for a general question, or for an answer that isn't shaped by what it knows of you.
+  Turn it off to remove the button and the command.
+- **Costs and what leaves this computer:** Your words there go to your AI, as in any chat.
 
 ### `chat.deep`
 
@@ -11195,3 +11208,125 @@ At least this many minutes between two steps of its own thinking.
 - **Values:** Minutes, 5 or more. **Default:** `20`.
 - **When to change it:** Raise it when you often reach your AI's limit.
 - **Depends on:** Let it think by itself.
+
+## Competition and ring mode
+
+Two AIs answering the same question for you to judge, and a panel of AIs that argues one out. A seat is written as the
+AI, with its model and effort if you want: `claude:sonnet@high`, `agy@high`. More in [Arena](arena.md).
+
+For every setting in this group, unless its entry says otherwise:
+
+- **Costs and what leaves this computer:** Your question goes to each AI you name here. Every answer counts toward that
+  AI's limits.
+- **Depends on:** Competition and Ring mode are features of their own, each with its switch.
+
+### `compete.a`
+
+The first of the two AIs that answer. Written AI:model@effort, like claude:sonnet@high.
+
+- **Values:** `<AI>`, `<AI>:<model>` or either with `@low`, `@medium`, `@high`. The AI must be set up here. **Default:**
+  `claude:sonnet@high`.
+- **When to change it:** Change it to try another pair. Scores are kept per pair, so the old ones stay.
+- **Depends on:** Competition.
+
+### `compete.b`
+
+The second of the two. Written the same way: agy@high is Antigravity with its newest model.
+
+- **Values:** The same as the first. **Default:** `agy@high`.
+- **When to change it:** Two models of one AI work too: `claude:sonnet@high` against `claude:opus@high`.
+- **Depends on:** Competition.
+
+### `compete.judge`
+
+The AI that judges the two answers. It isn't told who wrote them.
+
+- **Values:** The same as the first. **Default:** `claude:opus@medium`.
+- **When to change it:** Best an AI that isn't one of the two: models tend to like their own writing.
+- **Costs and what leaves this computer:** One or two short requests a round.
+- **Depends on:** Competition.
+
+### `compete.judged`
+
+Have an AI judge the answers as well as you. Off: only your pick counts.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to save its requests.
+- **Depends on:** Competition.
+
+### `compete.twice`
+
+Judge twice with the answers swapped. A judge that changes its mind counts as a tie.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Keep it on: judges lean toward the answer they read first. Off halves the judge's requests.
+- **Depends on:** Competition.
+
+### `compete.knows_you`
+
+Give both AIs your profile and memory, as your AI usually gets. Off: only the question.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to compare them on the question alone.
+- **Costs and what leaves this computer:** On, what your AI is usually told about you goes to both. The judge only gets
+  the question and the answers.
+- **Depends on:** Competition.
+
+### `compete.page`
+
+Show Competition on the dashboard's Arena page (Alt+X).
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to use it from chat only.
+- **Depends on:** Competition.
+
+### `ring.seats`
+
+Who sits on the panel, in order: Maker, Skeptic, Outsider, Reader, Researcher.
+
+- **Values:** 2 to 5 AIs, written like claude:sonnet@medium. One that isn't set up here is left out. **Default:**
+  `["claude:sonnet@medium", "agy@medium", "claude:opus@medium"]`.
+- **When to change it:** Mix makes: different AIs miss different things. More seats cost more and take longer.
+- **Costs and what leaves this computer:** Each seat is one request per round.
+- **Depends on:** Ring mode.
+
+### `ring.chair`
+
+The AI that reads the whole discussion and writes the result.
+
+- **Values:** Written like a seat. **Default:** `claude:opus@medium`.
+- **When to change it:** Use the strongest one you have; it's a single request.
+- **Depends on:** Ring mode.
+
+### `ring.rounds`
+
+2: ideas and answers. 3: their picks too. 4: a second round of answers before the picks.
+
+- **Values:** `2` to `4`. **Default:** `3`.
+- **When to change it:** 3 is enough for most questions. Another round under the result adds more when you want it.
+- **Depends on:** Ring mode.
+
+### `ring.ask_first`
+
+Show who sits and how many requests it takes, and wait for Go.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you don't need asking. The Arena page says the cost beside its button either
+  way.
+- **Depends on:** Ring mode.
+
+### `ring.knows_you`
+
+Give the panel your profile and memory. Off: only the question.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off for a general question, or to hear what they say without knowing you.
+- **Depends on:** Ring mode.
+
+### `ring.page`
+
+Show Ring mode on the dashboard's Arena page (Alt+X), as it happens.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to use it from chat only.
+- **Depends on:** Ring mode.

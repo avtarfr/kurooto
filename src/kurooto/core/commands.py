@@ -182,6 +182,7 @@ GROUPS: tuple[Group, ...] = (
     Group("brain", "Brain", "mind", ("mind", "alive")),
     Group("skills", "Skills and routines", "skills-and-routines", ("skills",)),
     Group("plugins", "Plugins built here", "selfbuild", ("selfbuild",)),
+    Group("arena", "Competition and ring mode", "arena", ("compete", "ring")),
     Group("research", "Research", "research", ("research", "research_addon")),
     Group(
         "google",

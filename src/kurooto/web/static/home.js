@@ -237,7 +237,7 @@ function loadLook() {
     setChatPage(look.values.chat_page !== false);
     setNewPages(look.values.new_pages !== false);
     setWaitingPage(look.values.being_held_link !== false);
-    seeAlive();
+    seeAlive(); seeArena();
     if (m !== BRAIN_MON) { BRAIN_MON = m; if (B3 && B3.setMonitor) B3.setMonitor(m); }
     const v = cleanHide(look.values.panes);
     if (Object.keys(PANES).filter((p) => v.has(p)).join() !== hideList().join()) { HIDE = v; MAX = null; applyPanes(); }
@@ -822,7 +822,7 @@ function showTab(name) {
   renderNav();
   try { localStorage.setItem("kurooto.dash.tab", name); } catch { /* fine */ }
   // the settings-like tabs get room (the canvases above shrink and redraw by themselves)
-  $(".grid").classList.toggle("tall", ["features", "phone", "research", "about", "settings", "terminals", "console", "chat", "memory", "projects", "plugins", "alive"].includes(name));
+  $(".grid").classList.toggle("tall", ["features", "phone", "research", "about", "settings", "terminals", "console", "chat", "memory", "projects", "plugins", "alive", "arena"].includes(name));
   renderTab();
 }
 function renderNav() {
@@ -927,6 +927,7 @@ function renderPage(name, body) {
   else if (name === "memory") renderMemory(body);
   else if (name === "waiting") renderWaiting(body);
   else if (name === "alive") renderAlive(body);
+  else if (name === "arena") renderArena(body);
 }
 // The Waiting page (0.9.1, look.being_held_link, core/waiting.py): what Calm holds, in full, and the "while you were
 // away" card (face.away.summary); the being's held count opens it. Send now sends them (as the evening bundle would).
@@ -949,6 +950,22 @@ async function renderAlive(body) {
   body.onclick = body.onchange = body.onsubmit = null;
   try { if (!window.ALIVE) await loadScript("/static/alive.js?v=1"); } catch { body.innerHTML = '<p class="d">The Alive page could not load.</p>'; return; }
   window.ALIVE.draw(body);
+}
+// The Arena page (0.12.1, modules/arena.py): there while Competition or Ring mode is on; arena.js
+function setArenaPage(on) {
+  if (on === !!DLABEL.arena) return;
+  if (on) { PKEY.arena = "x"; TABS.arena = "Arena"; DLABEL.arena = "arena"; }
+  else { if (PAGE === "arena") closePage(); delete PKEY.arena; delete TABS.arena; delete DLABEL.arena; }
+  renderNav(); renderMenu(); if (PAGE) renderPageNav();
+}
+const seeArena = () => api("arena").then((d) => setArenaPage(!!d.on)).catch(() => {});
+async function renderArena(body) {
+  body.onclick = body.onchange = body.onsubmit = null;
+  try {
+    if (!window.ARENA) await loadScript("/static/arena.js?v=1");
+    if (!window.CHATPAGE) await loadScript("/static/chat.js?v=1"); // its Markdown
+  } catch { body.innerHTML = '<p class="d">The Arena page could not load.</p>'; return; }
+  window.ARENA.draw(body);
 }
 async function renderWaiting(body) {
   body.onclick = body.onchange = body.onsubmit = null;
@@ -2206,6 +2223,8 @@ function connect() {
       SEEN.set(m, performance.now() / 1000); feed.unshift(m); feed.length = Math.min(feed.length, 200); body.event(m); if (BEING) BEING.event(m); if (current() === "activity") renderTab();
       if (m.kind === "study_mode") setStudy(!!m.on, false); // /study mode on|off, or the timer's end
       else if (/^module_(en|dis)abled$/.test(m.kind) && m.module === "alive") seeAlive();
+      else if ((/^module_(en|dis)abled$/.test(m.kind) && /^(compete|ring)$/.test(m.module)) || (m.kind === "setting_changed" && /^(compete|ring)\.page$/.test(m.key))) seeArena();
+      else if (m.kind === "arena_step") { if (current() === "arena" && window.ARENA) window.ARENA.live(); }
       else if (/^selfbuild_/.test(m.kind) && current() === "plugins" && window.KPages) KPages.built(DENSE ? $("#ov-body") : $("#tab-body"), m.kind === "selfbuild_added");
       else if (current() === "alive" && /^(alive_raised|owner_state|promise_)/.test(m.kind)) renderTab();
       else if (m.kind === "setting_changed" && m.key === "look.design") loadDesign(); // changed somewhere else

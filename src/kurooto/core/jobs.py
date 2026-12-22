@@ -58,7 +58,7 @@ from kurooto.mind import records
 from kurooto.providers import effort as effort_mod
 from kurooto.providers.agy import Agy
 from kurooto.providers.base import DEEP, Result, Task, Verdict, short_model
-from kurooto.providers.context import guest_context, headless_context
+from kurooto.providers.context import fresh_context, guest_context, headless_context
 
 if TYPE_CHECKING:
     from kurooto.app import App
@@ -145,6 +145,7 @@ NOTES_CUE = re.compile(r"(?i)\b(?:my|the|in|from|of)\s+(?:own\s+)?notes?\b|\bnot
 URL = re.compile(r"https?://\S+")
 LANES = ("you", "bg", "chk")  # your own requests; work nobody is waiting for; a second kind of that work, so two
 # AI programs (agy and Claude Code) can each have a job running at once
+TEXT_WEB = 2  # (0.12.1) submit's text_only: just text, with the web search allowed (kurooto/arena)
 GRACE_S = 120  # the watchdog's grace past a try's time limit (and the brain's own grace)
 ACTIVE = ("queued", "running")
 FOLLOW_GRACE_S = 120  # (settled) a job that ended here this recently may still be on its way to its follow-up
@@ -228,6 +229,18 @@ class Job:
     background: bool = False
     model: str | None = None  # the model that answered (agy's --model, Claude Code's own report)
     receipt: str | None = None  # the run receipt
+
+
+def fresh_folder(app, jid: str) -> Path:
+    """(0.12.1, a fresh chat) An empty working folder for one request; the ones before it are cleared away."""
+    import shutil
+
+    top = app.paths.state / "fresh"
+    for d in top.glob("j*") if top.is_dir() else ():
+        if time.time() - d.stat().st_mtime > 6 * 3600:
+            shutil.rmtree(d, ignore_errors=True)
+    (top / jid).mkdir(parents=True, exist_ok=True)
+    return top / jid
 
 
 def guest_folder(app) -> Path:
@@ -365,7 +378,8 @@ class Jobs:
         model: str | None = None,
     ) -> str:
         """Queue an AI request. background=True: work nobody is waiting for, which waits for the charger when the
-        laptop is on battery. text_only=True: the answer is just text (agent programs are told to use no tools).
+        laptop is on battery. text_only=True: the answer is just text (agent programs are told to use no tools);
+        TEXT_WEB (0.12.1): the same, but it may search the web.
         why: the answer's reason when it comes by itself (core/calm.py, e.g. "research.papers"); otherwise it's an
         answer to something asked, never held.
         lane: "you" (your own request) or "bg" / "chk" (automatic work); unset, background work goes in "bg".
@@ -376,7 +390,9 @@ class Jobs:
         for agent programs, which open them.
         scratch: the id of the scratch folder it works in (core/scratch.py): it may write there and nowhere else.
         audience: "guest" (Voice ID: someone else's voice, core/guest.py): a sealed run with none of your data, no
-        tools, no MCP, an empty working folder and a guest context; "" is you.
+        tools, no MCP, an empty working folder and a guest context; "fresh" (0.12.1, modules/chat.py): you, asking
+        with none of your notes, memory or profile, the web allowed, and its words blanked here once it's answered;
+        "" is you.
         model: (0.10.1) run it on this model of the AI it's pinned to (`brain`), e.g. a chat's model; another AI
         standing in uses its own.
         project: (0.10.0) the slug of the project this request is made in (modules/chat.py): it gets that project's
@@ -427,8 +443,8 @@ class Jobs:
                     time.time() + 120 if offline else None,  # core/helper.py:RETRY_S
                     json.dumps([str(p) for p in images]) if images else None,
                     scratch,
-                    "guest" if audience == "guest" else "",
-                    "" if audience == "guest" else str(project or ""),
+                    audience if audience in ("guest", "fresh") else "",
+                    "" if audience else str(project or ""),
                 ),
             )
             if model and brain and audience != "guest":  # (0.10.1) a model of the AI it's pinned to
@@ -469,7 +485,7 @@ class Jobs:
         return Job(*r[:9], bool(r[9]), *r[10:14], r[14] or "you", r[15], bool(r[16]), r[17], r[18])
 
     def audience(self, jid: str | None) -> str:
-        """(voice id) "guest" for a guest's request (core/guest.py), else ""."""
+        """(voice id) "guest" for a guest's request (core/guest.py), "fresh" for a fresh chat's (0.12.1), else ""."""
         if not jid:
             return ""
         row = self._read("select audience from jobs where id=?", (str(jid),))
@@ -1012,6 +1028,7 @@ class Jobs:
                 )
                 main, fallback = pinned, other or fallback
                 fallbacks = [other] if other is not None else fallbacks
+        fresh = self.audience(jid) == "fresh"  # (0.12.1) you, with none of your notes or memory (modules/chat.py)
         guest = self.audience(jid) == "guest"  # (voice id) someone else's voice: a sealed run (core/guest.py)
         if guest:  # only the AI it was given (the local model with guest_brain: local), never a stand-in
             if want:  # gone meanwhile: nothing answers (never your main AI instead)
@@ -1029,6 +1046,7 @@ class Jobs:
         minutes = (s.get("brain.timeout_min") or {}).get(level, 15)
         tools = tools_for(self.app, jid)  # in a scratch folder: writing only there (core/scratch.py)
         text_only, pics = self._read("select text_only, images from jobs where id=?", (jid,))
+        web = fresh or text_only == TEXT_WEB
         text_only = bool(text_only)
         from kurooto.core import assembler, scratch, selfdoc  # what's remembered that your message refers to
 
@@ -1036,6 +1054,10 @@ class Jobs:
         used_rows: list[dict] = []  # (0.10.0, jobs.inspect) the remembered items that went in, for "forget"
         if guest:  # (voice id) none of your memory, notes, profile, tools or scratch; an empty folder
             sc, tools, text_only, pics = None, [], True, None
+            memory, self.recalled[jid] = "", 0
+            extra = doc = scx = ""
+        elif fresh:  # (0.12.1) the same, but it may search the web
+            sc, text_only, pics = None, True, None
             memory, self.recalled[jid] = "", 0
             extra = doc = scx = ""
         else:
@@ -1049,6 +1071,8 @@ class Jobs:
             doc = selfdoc.for_request(self.app, job.prompt)
             scx = scratch.context(self.app, sc) if sc else ""
             extra = "\n\n".join(x for x in (proj["block"] if proj is not None else "", memory, doc, scx) if x)
+        if text_only:  # just text: no tools (and agent programs no MCP), but the web search when that's allowed
+            tools = [t for t in tools if t.name == "web_search"] if web else []
         task = Task(
             prompt=job.prompt,
             effort=level,
@@ -1056,31 +1080,40 @@ class Jobs:
             subagents=not guest and not text_only and self._subagents(jid),
             on_step=lambda name, args=None: self.note_step(jid, name, args),
             title=job.title,
-            cwd=guest_folder(self.app) if guest else sc.work if sc is not None else self.app.workspace,
+            cwd=guest_folder(self.app)
+            if guest
+            else fresh_folder(self.app, jid)
+            if fresh
+            else sc.work
+            if sc is not None
+            else self.app.workspace,
             scratch=sc.work if sc is not None else None,
             reads=[sc.src] if sc is not None else (proj["reads"] if proj is not None else []),
             timeout_s=minutes * 60,
             context=guest_context(self.app)
             if guest
+            else fresh_context(web=True)
+            if fresh
             else headless_context(
                 self.app, extra, lane=job.lane or "you", bare=proj is not None and not proj["inherit"]
             ),
-            tools=[] if text_only else tools,  # text-only work gets no tools (and agent programs no MCP)
+            tools=tools,
             run_tool=(lambda name, args: "Not allowed.")
             if guest
             else (lambda name, args: run_tool(self.app, name, args, tools, job=jid)),
             mcp=None if text_only else mcp_command(),
             # its tool uses come back as steps; a guest's run is marked too, so an agent program with Kurooto's MCP
             # server set up in its own settings (agy) gets no tools listed and every call refused (core/tools.py)
-            mcp_env={ENV_JOB: jid} if guest else {**run_env(self.app.paths), ENV_JOB: jid},
+            mcp_env={ENV_JOB: jid} if guest or fresh else {**run_env(self.app.paths), ENV_JOB: jid},
             text_only=text_only,
+            web=web,
             images=[Path(p) for p in json.loads(pics or "[]")],
             on_process=lambda pid: self._started(jid, pid, job),
             stop=stop,
-            session="" if guest or sc is not None else self._conversation(jid),
+            session="" if guest or fresh or sc is not None else self._conversation(jid),
             compact_chars=_int(s.get("jobs.compact_tools"), 120000),
         )
-        if s.get("jobs.inspect") is not False:
+        if s.get("jobs.inspect") is not False and not fresh:
             parts = {"project": proj["block"] if proj is not None else "", "memory": memory, "selfdoc": doc,
                      "scratch": scx}  # fmt: skip
             self._sent(jid, {
@@ -1302,7 +1335,8 @@ class Jobs:
 
     def _after(self, job: Job, result: Result, used=None, tell: bool = True) -> None:
         """A finished job: the answer to you (unless it's quiet), then its follow-up (then_action)."""
-        if tell and not result.ok and self.rescue is not None:  # (0.11.0, alive.restart) started again once instead
+        aud = self.audience(job.id)
+        if tell and not result.ok and self.rescue is not None and not aud:  # (0.11.0, alive.restart)
             try:
                 if self.rescue(job, result, list(self.steps.get(job.id, ()))):
                     return
@@ -1321,7 +1355,10 @@ class Jobs:
                 self._following.discard(job.id)
         with self._lock:
             steps = self.steps.pop(job.id, [])
-        if self.watchers and self.audience(job.id) != "guest":  # (voice id) nothing learns from a guest's turn
+        if aud == "fresh":  # (0.12.1) its words stay in its chat only: nothing here to learn from or look up
+            with self._lock:
+                self._db.execute("update jobs set prompt='', result=null, detail=null where id=?", (job.id,))
+        if self.watchers and not aud:  # (voice id) nothing learns from a guest's turn, nor a fresh chat's
             try:
                 payload = json.loads((then[1] if then else None) or "{}")
             except ValueError:

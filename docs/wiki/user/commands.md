@@ -79,6 +79,17 @@ More: [Alive](alive.md).
 
 More: [Build plugins](selfbuild.md).
 
+### Competition and ring mode
+
+| Command | What it does |
+|---|---|
+| `/compete <question>` | two AIs answer; you pick without the names, and a third judges |
+| `/compete` | the score so far |
+| `/ring <question>` | a panel of AIs argues it out; you see the cost first |
+| `/ring stop` | end the panel at work |
+
+More: [Competition and ring mode](arena.md).
+
 ### Chat with your AI
 
 | Command | What it does |

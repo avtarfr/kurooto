@@ -276,6 +276,22 @@ def headless_context(app: App, extra: str = "", lane: str = "you", bare: bool = 
     return "\n".join(lines)
 
 
+def fresh_context(web: bool = False) -> str:
+    """(0.12.1) What the AI is told in a fresh chat: the date and nothing about whose computer this is."""
+    return "\n".join(
+        [
+            "You are a helpful, knowledgeable assistant in a chat. Answer the question on its own.",
+            f"It is {now():%A %d %B %Y, %H:%M}.",
+            "This chat starts from nothing: you haven't been given the person's notes, files, memory, calendar or "
+            "profile. If they ask for something in those, say this is a fresh chat and their usual chats have them.",
+            "You may search the web when the answer may have changed; say where it came from. "
+            if web
+            else "You can't look anything up.",
+            "Never read files, run programs or change anything. Markdown is fine.",
+        ]
+    )
+
+
 def guest_context(app: App) -> str:
     """(voice id) What the AI is told for a guest's turn (core/guest.py): someone who isn't the owner. Built from
     scratch: no name of the owner, no profile, no notes folder, no memory, no persona, nothing of theirs."""

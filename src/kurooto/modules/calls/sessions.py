@@ -146,6 +146,7 @@ class Sessions:
             o["project_title"] = titles.get(slug, "")
             o["brain"], o["effort"] = str(r.get("brain") or ""), str(r.get("effort") or "")  # (0.10.0) "" the default
             o["model"] = str(r.get("model") or "")  # (0.10.1) a model of that AI, "" the effort's own
+            o["fresh"] = bool(r.get("fresh"))  # (0.12.1) none of your notes or memory in it
             o["archived"] = bool(r.get("archived"))  # (0.10.0, dashboard.chat_archive) out of the dashboard's list
         return out
 
@@ -271,7 +272,16 @@ class Sessions:
         rec = projectspace.find(self.app, project)
         return (rec["slug"], "") if rec else ("", f"There's no project {project}.")
 
-    def new(self, sid: str, title: str = "", project: str = "") -> tuple[bool, str]:
+    def fresh(self, sid: str) -> bool:
+        """(0.12.1, chat.fresh) A chat whose AI gets none of your notes, memory or profile (modules/chat.py)."""
+        row = self.get(sid) if sid and sid != MAIN else None
+        return bool(row and row.get("fresh"))
+
+    def new(self, sid: str, title: str = "", project: str = "", fresh: bool = False) -> tuple[bool, str]:
+        if fresh and self.app.settings.get("chat.fresh") is False:
+            return False, "Fresh chats are off (Settings: chat.fresh)."
+        if fresh and project:
+            return False, "A fresh chat has no notes or memory, so it can't be in a project."
         if sid == MAIN or not SID.fullmatch(sid or ""):
             return False, "That isn't a new chat's id."
         slug, why = self.valid_project(project)
@@ -290,10 +300,12 @@ class Sessions:
                          "read": "", "named": "you" if title else ""}  # fmt: skip
             if slug:
                 rows[sid]["project"] = slug
+            if fresh:
+                rows[sid]["fresh"] = True
             self._save(d)
         self.app.events.emit("chat_session", op="new")
         self.push()
-        return True, "New chat."
+        return True, "Fresh chat: it knows nothing about you." if fresh else "New chat."
 
     def rename(self, sid: str, title: str) -> tuple[bool, str]:
         title = _clip(title, TITLE_MAX)
@@ -310,6 +322,8 @@ class Sessions:
         request is made in that project. Kurooto's own chat is scoped with /project use instead."""
         if sid == MAIN:
             return False, "Kurooto's own chat is scoped with /project use <name>."
+        if project and self.fresh(sid):
+            return False, "A fresh chat has no notes or memory, so it can't be in a project."
         slug, why = self.valid_project(project)
         if why:
             return False, why
@@ -406,7 +420,7 @@ class Sessions:
         if sid == MAIN or str(self.calls.setting("chat_titles") or "") != "ai":
             return None
         r = self.get(sid)
-        if r is None or r.get("named") in ("you", "fixed", "ai"):
+        if r is None or r.get("fresh") or r.get("named") in ("you", "fixed", "ai"):
             return None
         prompt = (
             "Write a short title (at most 6 words, no quotes, no full stop) for a chat that starts like this. "

@@ -409,6 +409,7 @@ back to the board. In the roomy layout they're tabs under the panes.
 | Schedule | Alt+C | everything scheduled: reminders, check-ins, calls, syncs, digests |
 | Features | Alt+F | turn features on and off, set them up |
 | Plugins | Alt+L | (0.10.9) what you added to Kurooto and the official list: add, check, update, remove |
+| Arena | Alt+X | (0.12.1) with Competition or Ring mode on: two AIs' answers side by side, a panel as it works ([Arena](arena.md)) |
 | Phone | Alt+P | your call line, pairing a phone, a test ring |
 | Research | Alt+R | paper sources, the digest, project repositories |
 | About you | Alt+Y | your persona card and your profile, to read and edit |
@@ -871,6 +872,7 @@ a page.
 | **Alt+C** | Schedule | |
 | **Alt+F** | Features | |
 | **Alt+L** | Plugins (0.10.9) | |
+| **Alt+X** | Arena, with Competition or Ring mode on (0.12.1) | |
 | **Alt+P** | Phone | |
 | **Alt+R** | Research | |
 | **Alt+Y** | About you | |

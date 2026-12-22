@@ -144,10 +144,12 @@ def _requests(app: App, lo: float, hi: float) -> int:
 
 
 def _chats(app: App, lo: float, hi: float) -> int:
-    from kurooto.modules.chat import history_files  # Telegram's and main's, and each phone app chat's (0.8.10)
+    from kurooto.modules.chat import fresh_files, history_files
+
+    # Telegram's and main's, and each phone app chat's (0.8.10)
 
     n = 0
-    for f in history_files(app):
+    for f in [*history_files(app), *fresh_files(app)]:
         turns = (jload(f, []) or []) if f.exists() else []
         keep = [t for t in turns if not (isinstance(t, dict) and _in(float(t.get("at") or 0), lo, hi))]
         if len(keep) != len(turns):

@@ -42,7 +42,7 @@ from typing import TYPE_CHECKING
 
 from kurooto.core import egress, proc
 from kurooto.core.state import jload, jsave
-from kurooto.providers.base import AUTH_FAIL, RATE_LIMIT, TEXT_ONLY, Brain, Result, Task, Verdict
+from kurooto.providers.base import AUTH_FAIL, RATE_LIMIT, TEXT_ONLY, WEB_ONLY, Brain, Result, Task, Verdict
 
 if TYPE_CHECKING:
     from kurooto.app import App
@@ -136,7 +136,7 @@ class Agy(Brain):
         minutes = max(1, task.timeout_s // 60)
         prompt = (task.context + "\n\n" + task.prompt).strip() if task.context else task.prompt
         if task.text_only:  # unattended runs may not use tools; text-only work says so plainly
-            prompt = f"{TEXT_ONLY}\n\n{prompt}"
+            prompt = f"{WEB_ONLY if task.web else TEXT_ONLY}\n\n{prompt}"
         long = handover(prompt, task.cwd, task.text_only)
         args = self._args(long[1] if long else prompt, task.effort, minutes, task.model)
         env = {**os.environ, **task.mcp_env} if task.mcp_env else None  # agy hands it on to `kurooto mcp`

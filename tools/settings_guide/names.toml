@@ -99,6 +99,7 @@
 "local_helper.offer" = { name = "Offer the offline helper" }
 "chat.context_line" = { name = "Tell AI how you asked" }
 "chat.pick_brain" = { name = "Pick the AI per chat" }
+"chat.fresh" = { name = "Fresh chats" }
 "chat.deep" = { name = "Research reports with /deep" }
 "chat.deep_note" = { name = "Keep reports as notes" }
 "chat.deep_cards" = { name = "Offer flashcards from reports" }
@@ -1299,3 +1300,16 @@
 "alive.character" = { name = "Talk like itself" }
 "alive.think" = { name = "Let it think" }
 "alive.think_min" = { name = "Between thinking steps", unit = "minutes" }
+"compete.a" = { name = "First AI" }
+"compete.b" = { name = "Second AI" }
+"compete.judge" = { name = "The judge" }
+"compete.judged" = { name = "An AI judges too" }
+"compete.twice" = { name = "Judge both ways round" }
+"compete.knows_you" = { name = "Both know you" }
+"compete.page" = { name = "Competition on Arena page" }
+"ring.seats" = { name = "Who sits" }
+"ring.chair" = { name = "The chair" }
+"ring.rounds" = { name = "How many rounds", options = [[2, "2"], [3, "3"], [4, "4"]] }
+"ring.ask_first" = { name = "Show the cost first" }
+"ring.knows_you" = { name = "The panel knows you" }
+"ring.page" = { name = "Ring mode on Arena page" }

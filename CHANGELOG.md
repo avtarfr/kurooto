@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.1 (unreleased)
+
+- **Fresh chat:** an AI that knows nothing about you, for general questions. None of your notes, memory or profile go in,
+  and nothing is learned from it. The button on the Chat page, or `/fresh <question>` from anywhere (`chat.fresh`).
+- **Competition** (off; Features → Competition). `/compete <question>`: two AIs answer, you pick without seeing the names,
+  and a third judges twice with the order swapped. The score keeps your picks and the judge's apart.
+- **Ring mode** (off; Features → Ring mode). `/ring <question>`: three AIs write ideas, answer each other and pick. You
+  see who sits and what it costs before it starts, and get one result.
+- **The Arena page** (Alt+X) shows both, live.
+
 ## 0.12.0 (unreleased)
 
 - **Build plugins** (off; Features → Build plugins). Ask for something Kurooto can't do ("build a water log into

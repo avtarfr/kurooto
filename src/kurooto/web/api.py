@@ -66,6 +66,8 @@ MODULE_ORDER = [
     "projects",
     "skills",
     "selfbuild",
+    "compete",
+    "ring",
     "hints",
     "library",
     "remember",
@@ -471,6 +473,10 @@ class Api:
         if path == "alive":  # (0.11.0) where you are, what it brought up and why, its thoughts (modules/alive.py)
             m = self.app.modules.get("alive")
             return 200, m.page() if m is not None else {"on": False}
+        if path == "arena":  # (0.12.1) Competition's rounds and Ring mode's panels, for the Arena page
+            from kurooto.modules import arena
+
+            return 200, arena.page(self.app)
         if path == "builds":  # (0.12.0) plugins built here (selfbuild/make.py), for the Plugins page
             from kurooto.selfbuild import make, publish
 
@@ -522,6 +528,10 @@ class Api:
 
         if path in projects_api.POSTS:
             return projects_api.post(self.app, path, b)
+        if path == "arena":  # {what, q} or {what, id, act}
+            from kurooto.modules import arena
+
+            return 200, {"ok": True, "message": arena.act(self.app, b)}
         if path in ("builds/ask", "builds/act"):  # {what, public} or {id, act}: your own words and taps
             from kurooto.selfbuild import make
 

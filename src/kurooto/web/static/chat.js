@@ -339,11 +339,11 @@
     }
     const archived = L.sessions.filter((r) => r.archived), shown = L.sessions.filter((r) => !r.archived || S.showArchived || r.id === S.sid);
     const more = tl.archive && archived.length ? `<button class="arch" data-showarch="1">${S.showArchived ? "Hide archived" : `Archived (${archived.length})`}</button>` : "";
-    const rows = shown.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk" title="working">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.project_title ? `${esc(r.project_title)} · ` : ""}${esc(String(r.last || "").replace(/^\[[^\]]{2,80}\]\s*/, ""))}</span></button>`).join("");
+    const rows = shown.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk" title="working">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.fresh ? "fresh · " : ""}${r.project_title ? `${esc(r.project_title)} · ` : ""}${esc(String(r.last || "").replace(/^\[[^\]]{2,80}\]\s*/, ""))}</span></button>`).join("");
     const canNew = L.switches && L.switches.chat_sessions !== false;
     const projs = L.projects || []; // (0.10.0) a new chat can start in a project
     const pick = canNew && projs.length ? `<select class="np" data-newproj="1" aria-label="Project for a new chat" title="Start the new chat in a project (its instructions, memory and files)"><option value="">New chats: no project</option>${projs.map((p) => `<option value="${esc(p.slug)}"${p.slug === S.newProject ? " selected" : ""}>${esc(p.title)}</option>`).join("")}</select>` : "";
-    return `<nav class="ss" aria-label="chats">${canNew ? `<button class="newc" data-new="1">${icon("edit")}New chat</button>` : ""}${pick}${box}<div class="lbl">Chats</div>${rows}${more}</nav>`;
+    return `<nav class="ss" aria-label="chats">${canNew ? `<button class="newc" data-new="1">${icon("edit")}New chat</button>${L.fresh ? `<button class="newc fresh" data-new="fresh" title="The AI gets none of your notes, memory or profile, and nothing is learned from what you say there. It can search the web.">${icon("plus")}Fresh chat</button>` : ""}` : ""}${pick}${box}<div class="lbl">Chats</div>${rows}${more}</nav>`;
   }
   function waitingHtml() {
     const items = (S.list && S.list.waiting) || [];
@@ -474,7 +474,7 @@
     const menu = items || own2 ? `<details class="more"><summary class="ib" title="More" aria-label="More">${icon("more")}</summary><div class="menu" role="menu">${items}${items && own2 ? "<hr>" : ""}${own2}</div></details>` : "";
     const stop = busy && job; // Send turns into Stop while the AI works on this chat
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
-    S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}">${sessionsHtml()}<div class="th"><div class="hd" title="The same chat as in the phone app"><b>${esc(s.title || "New chat")}</b>${pj || (s.project_title ? `<span class="chip">${esc(s.project_title)}</span>` : "")}<span class="sp"></span>${menu}</div>${waitingHtml()}
+    S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}">${sessionsHtml()}<div class="th"><div class="hd" title="The same chat as in the phone app"><b>${esc(s.title || "New chat")}</b>${s.fresh ? '<span class="chip" title="The AI here has none of your notes, memory or profile, and nothing is learned from this chat.">fresh: knows nothing about you</span>' : pj || (s.project_title ? `<span class="chip">${esc(s.project_title)}</span>` : "")}<span class="sp"></span>${menu}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
       <div class="in">${re ? `<div class="re">${icon("reply")}<span>Replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}
       <div class="pk" role="listbox" aria-label="Prompts" hidden></div>
@@ -1012,7 +1012,7 @@
       const r = await S.api("chat/answer", { item: d.wreply, answer: text.trim() }); say(r.note || "", !r.ok); load(false); return;
     }
     if (d.new) {
-      const sid = newId(), r = await S.api("chat/op", { op: "session.new", session: sid, ...(S.newProject ? { project: S.newProject } : {}) });
+      const sid = newId(), r = await S.api("chat/op", { op: "session.new", session: sid, ...(d.new === "fresh" ? { fresh: true } : S.newProject ? { project: S.newProject } : {}) });
       if (!r.ok) { say(r.note || "No new chat.", true); return; }
       S.list.sessions = r.sessions || S.list.sessions; await openThread(sid); S.body.querySelector(".cp textarea").focus(); return;
     }
@@ -1059,5 +1059,5 @@
     }, 300);
   }
 
-  window.CHATPAGE = { mount, live };
+  window.CHATPAGE = { mount, live, md };
 })();

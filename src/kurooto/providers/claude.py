@@ -725,7 +725,8 @@ class ClaudeCode(Brain):
             if _has_flag(base, "--permission-prompts"):  # newer Claude Code: who answers a --print run's prompts
                 args += ["--permission-prompts", "host"]
         if task.text_only:
-            args += ["--tools", ""]
+            web = "WebSearch,WebFetch"  # (0.12.1) a fresh chat's: nothing but these two
+            args += ["--tools", web, "--allowedTools", web] if task.web else ["--tools", ""]
         else:
             cfg, dirs = permissions(self.app, task)
             f = tmp / "settings.json"

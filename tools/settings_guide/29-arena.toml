@@ -1,0 +1,80 @@
+title = "Competition and ring mode"
+page = "arena.md"
+intro = """Two AIs answering the same question for you to judge, and a panel of AIs that argues one out. A seat is written
+as the AI, with its model and effort if you want: `claude:sonnet@high`, `agy@high`."""
+cost = "Your question goes to each AI you name here. Every answer counts toward that AI's limits."
+needs = "Competition and Ring mode are features of their own, each with its switch."
+
+[s."compete.a"]
+tip = "The first of the two AIs that answer. Written AI:model@effort, like claude:sonnet@high."
+values = "`<AI>`, `<AI>:<model>` or either with `@low`, `@medium`, `@high`. The AI must be set up here."
+when = "Change it to try another pair. Scores are kept per pair, so the old ones stay."
+needs = "Competition."
+
+[s."compete.b"]
+tip = "The second of the two. Written the same way: agy@high is Antigravity with its newest model."
+values = "The same as the first."
+when = "Two models of one AI work too: `claude:sonnet@high` against `claude:opus@high`."
+needs = "Competition."
+
+[s."compete.judge"]
+tip = "The AI that judges the two answers. It isn't told who wrote them."
+values = "The same as the first."
+when = "Best an AI that isn't one of the two: models tend to like their own writing."
+cost = "One or two short requests a round."
+needs = "Competition."
+
+[s."compete.judged"]
+tip = "Have an AI judge the answers as well as you. Off: only your pick counts."
+when = "Turn it off to save its requests."
+needs = "Competition."
+
+[s."compete.twice"]
+tip = "Judge twice with the answers swapped. A judge that changes its mind counts as a tie."
+when = "Keep it on: judges lean toward the answer they read first. Off halves the judge's requests."
+needs = "Competition."
+
+[s."compete.knows_you"]
+tip = "Give both AIs your profile and memory, as your AI usually gets. Off: only the question."
+when = "Turn it off to compare them on the question alone."
+cost = "On, what your AI is usually told about you goes to both. The judge only gets the question and the answers."
+needs = "Competition."
+
+[s."compete.page"]
+tip = "Show Competition on the dashboard's Arena page (Alt+X)."
+when = "Turn it off to use it from chat only."
+needs = "Competition."
+
+[s."ring.seats"]
+tip = "Who sits on the panel, in order: Maker, Skeptic, Outsider, Reader, Researcher."
+values = "2 to 5 AIs, written like claude:sonnet@medium. One that isn't set up here is left out."
+when = "Mix makes: different AIs miss different things. More seats cost more and take longer."
+cost = "Each seat is one request per round."
+needs = "Ring mode."
+
+[s."ring.chair"]
+tip = "The AI that reads the whole discussion and writes the result."
+values = "Written like a seat."
+when = "Use the strongest one you have; it's a single request."
+needs = "Ring mode."
+
+[s."ring.rounds"]
+tip = "2: ideas and answers. 3: their picks too. 4: a second round of answers before the picks."
+values = "`2` to `4`."
+when = "3 is enough for most questions. Another round under the result adds more when you want it."
+needs = "Ring mode."
+
+[s."ring.ask_first"]
+tip = "Show who sits and how many requests it takes, and wait for Go."
+when = "Turn it off if you don't need asking. The Arena page says the cost beside its button either way."
+needs = "Ring mode."
+
+[s."ring.knows_you"]
+tip = "Give the panel your profile and memory. Off: only the question."
+when = "Turn it off for a general question, or to hear what they say without knowing you."
+needs = "Ring mode."
+
+[s."ring.page"]
+tip = "Show Ring mode on the dashboard's Arena page (Alt+X), as it happens."
+when = "Turn it off to use it from chat only."
+needs = "Ring mode."
