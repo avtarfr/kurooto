@@ -222,6 +222,8 @@ def files(d: Path) -> dict[str, str]:
         for n in names:
             f = Path(top) / n
             rel = (rel_top / n).as_posix()
+            if rel == ".git":  # a git worktree's pointer (selfbuild's folders), not a file of the add-on
+                continue
             if f.is_symlink() or not f.is_file():
                 raise AddonError(f"it holds a link or a special file ({rel}); add-ons can't")
             total += f.stat().st_size

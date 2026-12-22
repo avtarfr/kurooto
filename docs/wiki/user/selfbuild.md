@@ -85,7 +85,7 @@ A plugin built here that fails three times within an hour is switched off, and y
 
 | What you see | What to do |
 |---|---|
-| "Building a plugin needs Claude Code or Antigravity set up here" | Set one up in Settings → Your AI. A key alone can't write and run code. |
+| "Building a plugin needs Claude Code or Antigravity set up here" | Set one up in Settings → AI. A key alone can't write and run code. |
 | "I couldn't build ...: it still doesn't work after 3 tries" | The message says what was wrong. **Change** with a smaller or clearer wish often helps; **Try again** starts from what's there. |
 | "It hasn't been tried: this computer has no sandbox" | Install bubblewrap (`bwrap`) on Linux and build it again, or read its code before you tap Add. |
 | "It works here, but pushing it failed" | Check `gh auth status` in a terminal, then **Push again**. |

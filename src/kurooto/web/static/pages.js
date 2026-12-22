@@ -319,7 +319,8 @@ window.KPages = (() => {
   }
   async function built(host, all) { // a step ended while you look: only the list changes, so what you're typing stays
     if (P.view !== "build" || !host.querySelector(".kp-builds")) { if (all && host.querySelector(".kp-plugins")) { await loadPlugins(); drawPlugins(host); } return; }
-    await (all ? loadPlugins() : loadBuilds()); const el = host.querySelector(".kp-builds"); if (el) el.innerHTML = P.bl.on ? buildRows() : "";
+    await (all ? loadPlugins() : loadBuilds()); const box = host.querySelector("[data-build] textarea"); if (all && !(box && box.value)) { P.log = ""; drawPlugins(host); return; } // the counts too
+    const el = host.querySelector(".kp-builds"), log = host.querySelector("#kp-log"); if (el) el.innerHTML = P.bl.on ? buildRows() : ""; if (log) log.innerHTML = P.log = "";
   }
   async function loadPlugins() { const [st, al, sets] = await Promise.all([api("state"), api("addons").catch(() => ({ linked: [], kept: [], official: [] })), api("settings").catch(() => ({ sections: [] })), loadBuilds()]); P.st = F.st = st; P.al = al; F.sets = sets.sections || []; const look = F.sets.find((x) => x.section === "look"); F.hidden = new Set((look && look.values.hidden_features) || []); }
   const local = (url) => /^(\/|~|[a-z]:[\\/]|file:)/i.test(String(url || "")); // added from a folder of this computer

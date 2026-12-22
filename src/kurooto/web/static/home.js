@@ -2206,7 +2206,7 @@ function connect() {
       SEEN.set(m, performance.now() / 1000); feed.unshift(m); feed.length = Math.min(feed.length, 200); body.event(m); if (BEING) BEING.event(m); if (current() === "activity") renderTab();
       if (m.kind === "study_mode") setStudy(!!m.on, false); // /study mode on|off, or the timer's end
       else if (/^module_(en|dis)abled$/.test(m.kind) && m.module === "alive") seeAlive();
-      else if (/^selfbuild_/.test(m.kind) && current() === "plugins" && window.KPages) KPages.built($("#tab-body"), m.kind === "selfbuild_added");
+      else if (/^selfbuild_/.test(m.kind) && current() === "plugins" && window.KPages) KPages.built(DENSE ? $("#ov-body") : $("#tab-body"), m.kind === "selfbuild_added");
       else if (current() === "alive" && /^(alive_raised|owner_state|promise_)/.test(m.kind)) renderTab();
       else if (m.kind === "setting_changed" && m.key === "look.design") loadDesign(); // changed somewhere else
       else if (STUDY && /^(study|deadline|quiz|setting_changed)/.test(m.kind)) smSoon();

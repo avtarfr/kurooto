@@ -213,10 +213,13 @@ def test_a_change_keeps_the_old_one_until_update(world):
         (work / "README.md").write_text("Now with coffee.\n")
 
     world.written(coffee)
+    assert "Files: 2 changed" in world.told[-1][0], world.told[-1][0]
+    assert [x["state"] for x in make.rows(app)] == ["ready: waits for Update", "added"]
     assert addons.installed(app.paths)["water-log"]["manifest"]["version"] == "1.0.0"
     world.tap("add")
     assert "updated" in world.told[-1][0], world.told[-1][0]
     assert addons.installed(app.paths)["water-log"]["manifest"]["version"] == "1.1.0" and app.is_on("water_log")
+    assert len(make.rows(app)) == 1 and say(app, "/built").count("added") == 1
 
 
 def test_a_change_that_reaches_further_shows_its_card(world):
@@ -313,6 +316,11 @@ def test_the_dashboard_asks_and_taps(world):
     world.planned()
     row = api.get("builds", {})[1]["builds"][0]
     assert row["status"] == "card" and row["buttons"][0] == ("Build it", "private")
+    assert not row["text"].startswith("Water log") and "a repository on this computer" in row["text"]
+    world.who = {"login": "sam", "email": "x"}
+    store.change(world.app, row["id"], public=True)
+    row = api.get("builds", {})[1]["builds"][0]
+    assert row["buttons"][0] == ("Build it (public)", "public") and "on your GitHub (sam)" in row["text"]
     api.post("builds/act", {"id": row["id"], "act": "private"})
     assert world.build()["status"] == "building"
     world.app.disable("selfbuild")

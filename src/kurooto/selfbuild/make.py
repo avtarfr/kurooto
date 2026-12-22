@@ -110,7 +110,9 @@ def ask(app: App, request: str, reply_to=None, name: str = "", public: bool = Fa
     b = store.new(app, request, name=name, update=bool(name), public=public, reply_to=reply_to, force=force)
     _plan(app, b)
     if name:
-        return f"I'll work out how to change {name}. It keeps working as it is until you've seen the new version."
+        known = store.built(app).get(name) or {}
+        title = known.get("title") or name
+        return f"I'll work out how to change {title}. It keeps working as it is until you've seen the new version."
     return "I'll check whether I can do that already, and plan it if not. The plan comes here."
 
 
@@ -625,24 +627,34 @@ STATUS = {
 }
 
 
+def _shown(app: App) -> list[dict]:
+    """The records worth a line: what's under way, what failed, and each plugin you have once (its latest)."""
+    have = {b["id"] for b in store.built(app).values()}
+    return [b for b in store.every(app) if b["status"] != "dropped" and (b["status"] != "added" or b["id"] in have)]
+
+
+def _state(b: dict) -> str:
+    if b.get("checking") and b["status"] == "building":
+        return "being checked"
+    said = STATUS[b["status"]]
+    return said.replace("Add", "Update").replace("added", "updated") if b.get("update") and said != "added" else said
+
+
 def listing(app: App) -> str:
-    rows = [b for b in store.every(app) if b["status"] != "dropped"][:12]
+    rows = _shown(app)[:12]
     if not rows:
         return "Nothing built yet. Say what I should be able to do: /build log how much water I drink"
     out = []
     for b in rows:
         where = f" {b['url']}" if b.get("url") else f" {b['repo']}" if b.get("repo") and b["status"] == "added" else ""
-        state = "being checked" if b.get("checking") and b["status"] == "building" else STATUS[b["status"]]
-        out.append(f"- {b.get('title') or b['request'][:60]}: {state}{where}")
+        out.append(f"- {b.get('title') or b['request'][:60]}: {_state(b)}{where}")
     return "\n".join(out)
 
 
 def rows(app: App, who: dict | None = None) -> list[dict]:
     """The dashboard's list (Plugins, Build one). who: publish.account(), for the cards."""
     out = []
-    for b in store.every(app):
-        if b["status"] == "dropped":
-            continue
+    for b in _shown(app):
         text, buttons = "", []
         if b["status"] == "ready":
             try:
@@ -653,15 +665,12 @@ def rows(app: App, who: dict | None = None) -> list[dict]:
             text, buttons = _card(b, who)
         elif b["status"] == "failed":
             err = b.get("error") or ""
-            text, buttons = (
-                err[:1].upper() + err[1:],
-                [[("Try again", "again"), ("Change", "change"), ("Drop", "drop")]],
-            )
+            text = err[:1].upper() + err[1:]
+            buttons = [[("Try again", "again"), ("Change", "change"), ("Drop", "drop")]]
         flat = [x for r in buttons for x in r]
         title = b.get("title") or textwrap.shorten(b["request"], 80, placeholder="…")
         text = text.removeprefix(f"{title}: ")  # it's the row's heading already
-        state = "being checked" if b.get("checking") and b["status"] == "building" else STATUS[b["status"]]
-        out.append({"id": b["id"], "name": b.get("name") or "", "title": title, "state": state,
+        out.append({"id": b["id"], "name": b.get("name") or "", "title": title, "state": _state(b),
                     "status": b["status"], "text": text, "buttons": flat, "url": b.get("url") or "",
                     "repo": b.get("repo") or "", "public": bool(b.get("public")), "at": b["at"]})  # fmt: skip
     return out[:20]
