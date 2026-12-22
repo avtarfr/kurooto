@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.9 (unreleased)
+## 0.10.9 (2026-12-22)
 
 - **New Features, Plugins and Settings pages.** Sections on the left, short rows with a switch, a search box, and
   everything about each thing in its tooltip: what it does, choices, default, when to change it, cost, what leaves your
