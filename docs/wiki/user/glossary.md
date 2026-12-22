@@ -14,7 +14,7 @@ Words this wiki uses, in plain terms. Back to the [wiki's front page](index.md).
 | **@BotFather** | Telegram's official bot that makes new bots and gives you their token. |
 | **Brief (call brief)** | A short summary your call line keeps (what's due, today's classes, open questions) so calls work even while your computer is off. |
 | **Call line** | A small program Kurooto puts on your own free Cloudflare account. Your phone talks to it for calls; it can ring your phone while your computer sleeps. See [Phone calls](calls.md). |
-| **Calm** | The rules that keep Kurooto quiet: every message that comes by itself says why, and at most 6 messages and 1 call a day come by themselves. See [Messages Kurooto sends by itself](messages-it-sends.md). |
+| **Calm** | The rules that keep Kurooto quiet: every message that comes by itself says why, and at most 6 messages a day come by themselves (calls have no number limit unless you set one). See [Messages Kurooto sends by itself](messages-it-sends.md). |
 | **Case / test case** | A plain-English request Kurooto got wrong (or didn't understand), kept so you can teach it what you meant. See [Teaching Kurooto](teaching-kurooto.md). |
 | **Chat** | The feature that sends free text to your AI model. Without it, only commands and instant requests work. |
 | **Check-in** | A message (or call) at a time you choose asking how the day is going; your reply goes to your journal. |

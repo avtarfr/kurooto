@@ -16,6 +16,14 @@ Call me now / Tomorrow morning / Skip.
 A check-in day runs from 05:00 to 05:00 (checkins.day_starts), so a night check-in at 00:30, or one pushed past
 midnight, still belongs to the evening before: its journal and study logs go to that day.
 
+One late call, not two (checkins.join_late, on): by call, when the evening and night check-ins of a day are within 90
+minutes of each other (e.g. 00:00 and 23:15), one call covers both, the debrief then goodnight, tomorrow and the alarm.
+It comes at the later of the two times, or at the night one's time when you moved that one. Skip, Tomorrow morning and
+Later on that call, and its answer, count for both. As messages nothing changes.
+
+A check-in you set inside your night hours still calls: the night hours don't hold the time you chose (being asleep,
+a class, /hold, focus and calendar events still do).
+
 Gone to bed: with the alarm set, a night check-in call that comes after your bedtime (or within a few hours of you
 setting the alarm yourself) doesn't ring; it moves to the wake-up call, and a message offers Call me now or Skip
 (checkins.asleep_defers).
@@ -40,6 +48,7 @@ import datetime as dt
 import re
 import time
 
+from kurooto.core.availability import NIGHT_HOURS
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave
@@ -66,6 +75,8 @@ register_defaults(
         "ai_notes": True,  # with Chat on: after a check-in call, the AI writes your journal and study logs
         "day_starts": "05:00",  # a check-in day runs from here to here: a night check-in at 00:30 is the evening's
         "asleep_defers": True,  # by call, alarm set and you've gone to bed: the night check-in waits for the morning
+        # (0.10.7) by call, evening and night within 90 minutes of each other: one call covers both
+        "join_late": True,
         # 0.9.0: Brain's sleep (which follows the phone, Face presence and the bedside) counts as the night too:
         # check-ins and calls Kurooto places by itself wait while it says you're asleep (calls you asked for and the
         # alarm don't)
@@ -84,6 +95,16 @@ STUCK_MIN = 15  # a check-in call with no outcome after this long becomes a mess
 GRACE_S = 2 * 3600  # a check-in this late still asks (past it: "I missed your check-in")
 ASLEEP_SET_H = 3  # an alarm you set yourself this recently means you've gone to bed
 DONE = ("answered", "skipped", "deferred")  # a check-in that's over for its day
+JOIN_MIN = 90  # evening and night check-ins this close get one call (checkins.join_late)
+PARTNER = {"evening": "night", "night": "evening"}
+HELD_WHY = {  # why a check-in call didn't ring (core/calm.py held_cause), as its message says it
+    "limit": "today's call came already",
+    "exams": "exam season",
+    "declined": "you declined it earlier",
+    "gate": "Brain said to wait",
+    "muted": "you muted calls like this",
+    "busy": "another call was going on",
+}
 LEARN_DAYS, LEARN_MIN_DAYS, LEARN_OFF_DAYS, LEARN_GAP_MIN = 14, 5, 4, 30  # look back, answered, off, minutes off
 LEARN_LATE_H = 3  # a reply later than this after the check-in says nothing about when you'd like it
 REFLECT_N, REFLECT_STUDY_MIN = 3, 15  # the evening's "what you did today": at most this many, study this long or more
@@ -268,6 +289,10 @@ class Checkins(Module):
 
     def _schedule(self, name: str, hhmm: str, day: dt.date) -> dt.datetime:
         at = self.at(day, hhmm)
+        self._book(name, at, day)
+        return at
+
+    def _book(self, name: str, at: dt.datetime, day: dt.date) -> None:
         self.app.scheduler.action("checkins.fire", self._fire)
         self.app.scheduler.at(
             at,
@@ -278,13 +303,68 @@ class Checkins(Module):
             grace_s=GRACE_S,
             respect="quiet",
         )
-        return at
+
+    # ------------------------------------------------------------------------- one late call, not two
+    def joined_at(self, day: dt.date) -> dt.datetime | None:
+        """(checkins.join_late) When the day's one call for both the evening and night check-ins is: by call, both
+        still planned and within JOIN_MIN of each other. The later of the two, or the night one's time when you moved
+        it. None: each comes by itself."""
+        if not self.setting("join_late") or not self._by_call():
+            return None
+        plan = self.today(day)
+        pair = [plan.get(n) or {} for n in ("evening", "night")]
+        if any(c.get("status") != "planned" or not c.get("time") for c in pair):
+            return None
+        evening, night = (self.at(day, c["time"]) for c in pair)
+        if abs(evening - night) > dt.timedelta(minutes=JOIN_MIN):
+            return None
+        return night if pair[1].get("moved") else max(evening, night)
+
+    def _follower(self, name: str, day: dt.date, *statuses: str) -> str | None:
+        """The night check-in, when the evening's call (name) covers it and it's in one of these states."""
+        if name != "evening":
+            return None
+        n = self.today(day).get("night") or {}
+        return "night" if n.get("with") == "evening" and n.get("status") in statuses else None
+
+    def _unjoin(self, name: str, day: dt.date) -> None:
+        """This one moved, was skipped or put off: the other one, if it waited for a joined time, gets its own back."""
+        other = PARTNER.get(name)
+        if not other or day != self.day_of():
+            return
+        c = self.today(day).get(other) or {}
+        if c.get("status") != "planned" or not c.get("time"):
+            return
+        at = self.at(day, c["time"])
+        if at > now() - dt.timedelta(seconds=GRACE_S):
+            self._book(other, max(at, now() + dt.timedelta(seconds=30)), day)
+
+    def _own_night(self, day: dt.date, hhmm: str | None) -> tuple:
+        """The night reasons a check-in set for hhmm looks past: the fixed night hours, when you set it inside them."""
+        if not hhmm:
+            return ()
+        n = self.app.availability.night(self.at(day, hhmm), brain=False)
+        return (NIGHT_HOURS,) if n and n[0] == NIGHT_HOURS else ()
 
     def _fire(self, p: dict) -> None:
         name, day = p["name"], p.get("day") or self.day_of().isoformat()
         plan = self.today(dt.date.fromisoformat(day))
         if plan.get(name, {}).get("status") != "planned":
             return
+        d = dt.date.fromisoformat(day)
+        at = None if p.get("missed") or p.get("early") or name not in PARTNER else self.joined_at(d)
+        if at:
+            due = now() >= at - dt.timedelta(seconds=60)
+            if (name == "night" or due) and self._asleep(plan["night"]):  # gone to bed: the night one waits
+                self._asleep_defer("night", d)
+                if name == "night":
+                    return
+                plan = self.today(d)  # the evening one goes on by itself
+            elif not due:
+                self._book(name, at, d)  # it comes with the other one, in one call
+                return
+            elif self._fire_joined(name, d, at):
+                return
         if p.get("missed"):
             self.app.notify(
                 self._worded(
@@ -338,12 +418,43 @@ class Checkins(Module):
         self._save(plan, dt.date.fromisoformat(day))
         self.app.events.emit("checkin_asked", name=name)
 
+    def _fire_joined(self, fired: str, day: dt.date, at: dt.datetime) -> bool:
+        """The one call for the evening and night check-ins (keyed as the evening's). False: a call can't be placed
+        today, so each goes on by itself, as a message."""
+        held = self._held("evening", day.isoformat(), goodnight=True, hhmm=f"{at:%H:%M}")
+        if held == "message":
+            other = PARTNER[fired]  # its job may be the one that just ran: make sure the other has one
+            self._book(other, now() + dt.timedelta(seconds=30), day)
+            return False
+        self.app.scheduler.cancel("checkins:night")  # one call: the evening's booking carries both
+        if held == "later":
+            return True
+        self.app.scheduler.cancel("checkins:evening")
+        if self.at(day, self.today(day)["evening"]["time"]) != at:  # not its own time: not one to learn from
+            self._status("evening", day, "planned", joined_at=f"{at:%H:%M}")
+        self._status("night", day, "calling", **{"with": "evening"})
+        self.app.events.emit("checkin_joined", time=f"{at:%H:%M}")
+        self._call("evening", day)
+        return True
+
+    def call_now(self, name: str, day: str) -> str:
+        """Call me now (a message's button, or a call that didn't ring): you asked, so it rings."""
+        if not self._by_call():
+            return "Phone calls aren't on."
+        d = dt.date.fromisoformat(day) if day else self.day_of()
+        self._undefer(name, d)
+        self._call(name, d, asked=True)
+        return "Calling you now."
+
     def _call(self, name: str, day: dt.date, asked: bool = False) -> None:
         """Ring the check-in now. Whatever happens, it doesn't stay "calling": with no outcome after a while it becomes
         a message. Past the day's calls (notify.calm.calls; not when you tapped Call me now), it comes as a message
         right away (call_outcome "held")."""
         ref = f"{name}|{day.isoformat()}"
-        extra = [("Tomorrow morning", f"chk:{ref}:defer")] if name == "night" else []
+        follower = self._follower(name, day, "planned", "calling", "asked", "deferred")
+        extra = [("Tomorrow morning", f"chk:{ref}:defer")] if name == "night" or follower else []
+        if follower:
+            self._status(follower, day, "calling")
         rang = self.app.modules["calls"].ring(
             self._reason(name),
             key=f"checkins:{name}:{day.isoformat()}",
@@ -380,6 +491,10 @@ class Checkins(Module):
         self._status(name, day, "asked")
         q = (self.setting("questions") or {}).get(name) or "How's it going?"
         ref = f"{name}|{day.isoformat()}"
+        follower = self._follower(name, day, "planned", "calling", "asked")
+        if follower:  # one call for both: one message with both questions
+            self._status(follower, day, "asked")
+            q += "\n\n" + ((self.setting("questions") or {}).get(follower) or "Anything else before bed?")
         self.app.notify(
             self._worded(f"{name.title()} check-in ({why}): {q}\n\n(Reply to this message, or:)"),
             kind="question",
@@ -402,14 +517,19 @@ class Checkins(Module):
     def _reason(name: str) -> str:
         return CALL_REASON.get(name) or f"{name.title()} check-in"
 
-    def _held(self, name: str, day: str) -> str | None:
+    def _held(self, name: str, day: str, goodnight: bool = False, hhmm: str = "") -> str | None:
         """A check-in call during a no-call time (a class, /hold, focus, a calendar event, night) waits until the
         block ends if that's still today ("later"), or comes as a message instead ("message"). None: call now. The
-        night check-in is the goodnight call, so the night itself doesn't hold it."""
+        night check-in (and a joined call, goodnight) is the goodnight call, so the night itself doesn't hold it; nor
+        do the night hours hold an evening or midday one you set inside them."""
         av = self.app.availability
-        reason, until = av.call_block()
+        goodnight = goodnight or name == "night"
+        d = dt.date.fromisoformat(day)
+        own = self._own_night(d, hhmm or (self.today(d).get(name) or {}).get("time"))
+        past = {"ignore": own} if own else {}
+        reason, until = av.call_block(**past)
         hold = None
-        if not reason and name != "night":  # 0.9.0 (agent_plan.holds_calls): a block of yours that's running
+        if not reason and not goodnight:  # 0.9.0 (agent_plan.holds_calls): a block of yours that's running
             calls = self.app.modules.get("calls")
             hold = (
                 calls.plan_block_hold("checkins") if calls is not None and hasattr(calls, "plan_block_hold") else None
@@ -418,13 +538,17 @@ class Checkins(Module):
         if not reason:
             return None
         night = av.night(now())
-        if name == "night":
+        if goodnight:
             if night and night[0] == reason:
                 return None
             when = until + dt.timedelta(minutes=1)
         else:
-            when, _ = av.next_callable(hold[0] if hold else None)
-        if self.day_of(when) != dt.date.fromisoformat(day) or (name != "night" and av.night(when)):
+            when, _ = av.next_callable(hold[0] if hold else None, **past)
+        later = None if goodnight else av.night(when)
+        calm = getattr(self.app, "calm", None)
+        if calm is not None:  # listed until it rings (/calls, the dashboard)
+            calm.call_held("checkins.call", key=f"checkins:{name}:{day}", reason=self._reason(name), cause=reason)
+        if self.day_of(when) != d or (later and later[0] not in own):
             return "message"  # too late for a call today
         self.app.scheduler.at(
             when,
@@ -470,6 +594,10 @@ class Checkins(Module):
 
     def _asleep_defer(self, name: str, day: dt.date) -> None:
         """The night check-in found you asleep: it moves to the wake-up call, and a message says so."""
+        calm = getattr(self.app, "calm", None)
+        if calm is not None:
+            key = f"checkins:{name}:{day.isoformat()}"
+            calm.call_held("checkins.call", key, self._reason(name), "you're asleep")
         self.defer(name, day, via="asleep")
         ref = f"{name}|{day.isoformat()}"
         self.app.notify(
@@ -488,8 +616,10 @@ class Checkins(Module):
         day = day or self.day_of().isoformat()
         plan = self.today(dt.date.fromisoformat(day))
         if name in plan:
-            plan[name]["status"] = "answered"
-            plan[name]["answered_at"] = now().isoformat(timespec="seconds")
+            follower = self._follower(name, dt.date.fromisoformat(day), "calling", "asked")
+            for n in [name, *([follower] if follower else [])]:
+                plan[n]["status"] = "answered"
+                plan[n]["answered_at"] = now().isoformat(timespec="seconds")
             self._save(plan, dt.date.fromisoformat(day))
         self.app.events.emit("checkin_answered", name=name, chars=len(msg.text), via="telegram")
         if name == "evening" and self.setting("reflect_open"):  # (0.9.0) "I emailed the draft" closes that thread
@@ -514,6 +644,9 @@ class Checkins(Module):
         plan[name] = {"time": hhmm, "status": "planned", "moved": now().isoformat()}
         self._save(plan, day)
         self.app.scheduler.cancel(f"checkins:unstick:{name}")
+        calm = getattr(self.app, "calm", None)
+        if calm is not None:  # moved after you declined it: that's asking for it again
+            calm.allow_again(f"checkins:{name}:{day.isoformat()}")
         if before:
             self.app.events.emit(
                 "checkin_moved", name=name, from_time=before, to_time=hhmm, day=day.isoformat(), via=via
@@ -523,6 +656,10 @@ class Checkins(Module):
         if day != today:
             return f"{name.title()} check-in {_label(day, today)} at {hhmm}."
         at = self._schedule(name, hhmm, day)
+        self._unjoin(name, day)
+        one = self.joined_at(day) if name in PARTNER else None
+        if one:
+            return f"{name.title()} check-in at {at:%H:%M}: one call with the {PARTNER[name]} one, at {one:%H:%M}."
         return f"{name.title()} check-in at {at:%H:%M}."
 
     def postpone(self, name: str, minutes: int, day: dt.date | None = None, via: str = "telegram") -> str:
@@ -549,10 +686,14 @@ class Checkins(Module):
         if day is None and self._after_midnight(today) and over:
             day = today + dt.timedelta(days=1)  # no day given, after midnight, tonight's is over: the coming one
         day = day or today
+        follower = self._follower(name, day, "calling", "asked")  # one call for both: skipped together
         self._status(name, day, "skipped")
+        if follower:
+            self._status(follower, day, "skipped")
         if day == today:
             self.app.scheduler.cancel(f"checkins:{name}")
         self.app.scheduler.cancel(f"checkins:unstick:{name}")
+        self._unjoin(name, day)
         self._undefer(name, day)
         self.app.events.emit("checkin_skipped", name=name, day=day.isoformat(), via=via)
         return f"No {name} check-in {_label(day, today)}."
@@ -566,10 +707,14 @@ class Checkins(Module):
         """Too tired: what's left of this check-in moves to the wake-up call (or, with no alarm set, a message in the
         morning)."""
         day = day or self.day_of()
+        follower = self._follower(name, day, "calling", "asked")
         self._status(name, day, "deferred")
+        if follower:
+            self._status(follower, day, "deferred")
         if day == self.day_of():
             self.app.scheduler.cancel(f"checkins:{name}")
         self.app.scheduler.cancel(f"checkins:unstick:{name}")
+        self._unjoin(name, day)
         jsave(
             self.deferred_file,
             {"day": day.isoformat(), "name": name, "classes": self.logs_due(day), "at": now().isoformat()},
@@ -712,7 +857,8 @@ class Checkins(Module):
             for k in range(1, LEARN_DAYS + 1):
                 d = today - dt.timedelta(days=k)
                 e = self.today(d).get(name) or {}
-                if e.get("status") != "answered" or e.get("lighter"):  # a lighter day's time was mine, not yours
+                # a lighter day's time was mine, not yours; nor was the time of a call that came with the other one
+                if e.get("status") != "answered" or e.get("lighter") or e.get("with") or e.get("joined_at"):
                     continue
                 at = self.at(d, e.get("time") or cur)  # moved: the time it was moved to
                 if e.get("answered_at") and not e.get("moved"):
@@ -770,11 +916,7 @@ class Checkins(Module):
                 self.skip(name, d, via="not_tonight")
                 return "OK, not tonight."
             if act == "now":
-                if not self._by_call():
-                    return "Phone calls aren't on."
-                self._undefer(name, d)
-                self._call(name, d, asked=True)
-                return "Calling you now."
+                return self.call_now(name, d.isoformat())
             return self.skip(name, d, via="button")
 
         return {"chk": btn, "chkl": self._learn_button}
@@ -788,6 +930,9 @@ class Checkins(Module):
     def _list(self, msg: Incoming, arg: str) -> str | None:
         plan = self.today()
         rows = [f"{n}: {c.get('time') or '-'} ({c['status']})" for n, c in plan.items()]
+        one = self.joined_at(self.day_of())
+        if one:
+            rows.append(f"Evening and night: one call at {one:%H:%M}.")
         if not rows:
             return "No check-ins today. /checkin evening 22:00 sets one."
         buttons = [
@@ -876,9 +1021,12 @@ class Checkins(Module):
         if not self._by_call():
             return []
         day, out = self.day_of(), []
+        one = self.joined_at(day)
         for name, c in self.today(day).items():
+            if one and name == "night":
+                continue  # the evening's call, below, covers it
             if c.get("status") == "planned" and c.get("time"):
-                at = self.at(day, c["time"])
+                at = one if one and name == "evening" else self.at(day, c["time"])
                 if at.timestamp() > time.time() - 120:
                     out.append(
                         {
@@ -897,18 +1045,26 @@ class Checkins(Module):
             return False
         d = dt.date.fromisoformat(day)
         self.app.scheduler.cancel(f"checkins:unstick:{name}")
+        follower = self._follower(name, d, "calling", "asked")
         if outcome == "answered":
-            self._status(name, d, "answered", answered_at=now().isoformat(timespec="seconds"))
+            for n in [name, *([follower] if follower else [])]:
+                self._status(n, d, "answered", answered_at=now().isoformat(timespec="seconds"))
         elif outcome == "later":  # "Later" on the ringing phone: the same check-in, half an hour on
             calls = self.app.modules.get("calls")
             self.postpone(name, (calls.setting("later_min") if calls else None) or 30, d, via="call")
+            self._carry(follower, name, d)
         elif outcome == "skip":
             self.skip(name, d, via="call")
         elif outcome in ("missed", "decline"):
             if (self.today(d).get(name) or {}).get("status") == "calling":  # not already asked by message
                 self._fallback(name, d, "missed call" if outcome == "missed" else "declined")
-        elif outcome == "held":  # past the day's calls (core/calm.py): by message instead
-            self._fallback(name, d, "today's call came already")
+        elif outcome == "held":  # it wasn't placed (core/calm.py, Brain's gate, a call going on): by message instead
+            calm = getattr(self.app, "calm", None)
+            cause = calm.held_cause(key) if calm is not None else ""
+            said = HELD_WHY.get(cause, "it couldn't ring just now")
+            if cause == "limit" and calm.call_limit() == 0:
+                said = "calls of mine are set to none"
+            self._fallback(name, d, said)
         else:
             return False
         return True
@@ -921,10 +1077,19 @@ class Checkins(Module):
             return None
         d = dt.date.fromisoformat(day)
         if self.day_of(at) == d:
-            return self.move(name, f"{at:%H:%M}", d, via="call")
+            follower = self._follower(name, d, "calling", "answered")
+            out = self.move(name, f"{at:%H:%M}", d, via="call")
+            return self._carry(follower, name, d) or out
         if self.day_of(at) > d and (name == "night" or at.hour < 12):
             return self.defer(name, d, via="call")
         return self.move(name, f"{at:%H:%M}", self.day_of(at), via="call")
+
+    def _carry(self, follower: str | None, name: str, day: dt.date) -> str | None:
+        """The call covered the night check-in too, and it's wanted later: the night one moves with the evening's."""
+        c = self.today(day).get(name) or {}
+        if not follower or c.get("status") != "planned":
+            return None
+        return self.move(follower, c["time"], day, via="call")
 
     def call_transcript(self, key: str, lines: list[dict]) -> None:
         """After a check-in call: with Chat on, the AI writes your journal (and study logs for the classes you talked
@@ -1162,6 +1327,8 @@ class Checkins(Module):
     def script(self, name: str) -> str:
         """What the call goes through, step by step, with today's details filled in."""
         app, today = self.app, self.day_of()
+        covers = self._follower("evening", today, "planned", "calling", "asked", "answered")
+        joined = name == "evening" and bool(covers or self.joined_at(today))  # one call: goodnight comes with it
         plan = daily.plan(app, today, 1200)
         notes_by_ai = self.setting("ai_notes") and daily.ai_on(app)
         later = "If they want this call later, use change_checkin (postpone or move), never schedule_call."
@@ -1250,7 +1417,12 @@ class Checkins(Module):
                 f"Coming up: {e.get('title')}, {e.get('when') or e.get('due', '')}. Offer a 10-minute quiz now{quiz} "
                 "or tomorrow."
             )
-        night = self._night_planned(today)
+        night = None if joined else self._night_planned(today)
+        if joined:
+            es = app.modules.get("exam_season")
+            exam = es.call_line("tomorrow") if es is not None and app.is_on("exam_season") else ""
+            if exam:  # as on the night call (exam_season.in_calls)
+                steps.append(exam)
         if night:
             steps.append(f"Tomorrow and the alarm are for the night check-in at {night}; don't ask them now.")
         else:
@@ -1277,6 +1449,12 @@ class Checkins(Module):
             "Evening debrief, about 5 to 8 minutes: the day in review. One question at a time; let them talk and "
             "keep yours short. " + later
         )
+        if joined:
+            steps[-1] += (
+                " This is also their night check-in, so end with goodnight. If they're too tired at any point, call "
+                "defer_checkin with name night and say goodnight."
+            )
+            head = head.replace("the day in review.", "the day in review, then goodnight (both check-ins in one call).")
         return "\n".join([head] + [f"{i}. {s}" for i, s in enumerate(steps, 1)])
 
     def _desk_line(self, day: dt.date) -> str:

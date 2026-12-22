@@ -25,9 +25,14 @@ when = "Raise it if useful things keep waiting until evening; lower it for a qui
 needs = "`notify.calm.on`."
 
 [s."notify.calm.calls"]
-tip = "How many calls a day may come by themselves; one past it waits in the evening bundle as a call link."
-values = "A whole number; 0: none by themselves."
-when = "Raise it if you like being called for reminders and check-ins; set 0 to be called only when you asked. The alarm and calls you asked for never count."
+tip = "A limit on the calls a day that come by themselves; empty (the default): no limit."
+values = "A whole number; 0: none by themselves; null: no limit."
+when = "Set a number if calls get too many (`/calm calls 2`; `/calm calls off` removes it). Only calls you answer use it up, and the day turns at `checkins.day_starts`. A call past it waits in the evening bundle as a call link. The alarm, calls you asked for and deadlines under 12 hours away never count."
+needs = "`notify.calm.on`, Phone calls."
+
+[s."notify.calm.decline_settles"]
+tip = "A call of Kurooto's own that you decline doesn't ring again about the same thing until the next day."
+when = "Turn it off if a declined call may be tried again the same day. Other things still ring either way."
 needs = "`notify.calm.on`, Phone calls."
 
 [s."notify.calm.evening_at"]

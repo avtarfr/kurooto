@@ -5,6 +5,7 @@
   waits; Send now sends them all (Calm.send_held, as the evening bundle would).
 - The "while you were away" card (face.away.summary, modules/face): the pop-ups held while you were away and the talk
   box's answers that came meanwhile; its Send now shows the held pop-ups (Face.show_away).
+- (0.10.7) Today's calls Kurooto would have placed that didn't ring, each with why and Call now (Calm.held_calls).
 - How many proposals wait for your tap and open questions (counts only; their own pages answer them).
 - (0.9.1, L29) Held messages and open questions a call or a desk talk went over ("talked through on your 17:00 call"),
   each with Settled.
@@ -31,13 +32,17 @@ def on(app: App) -> bool:
 def view(app: App) -> dict:
     if not on(app):
         return {"off": True}
-    out: dict = {"held": [], "card": None, "proposals": 0, "questions": 0}
+    out: dict = {"held": [], "calls": [], "card": None, "proposals": 0, "questions": 0}
     calm = getattr(app, "calm", None)
     if calm is not None:
         try:
             out["held"] = calm.held_rows()
         except Exception as e:
             app.events.emit("waiting_failed", part="held", error=type(e).__name__)
+        try:
+            out["calls"] = calm.held_calls()
+        except Exception as e:
+            app.events.emit("waiting_failed", part="calls", error=type(e).__name__)
     face = app.modules.get("face") if app.is_on("face") else None
     card = getattr(face, "away_card", None) if face is not None else None
     if card:
@@ -76,6 +81,14 @@ def settle(app: App, kind: str, rid: str) -> str:
 def send_held(app: App) -> str:
     calm = getattr(app, "calm", None)
     return calm.send_held() if calm is not None else "Nothing is waiting."
+
+
+def call_now(app: App, rid: str) -> str:
+    """(0.10.7) Call now on a call that didn't ring: your tap, so it rings."""
+    calls = app.modules.get("calls")
+    if calls is None or not app.is_on("calls"):
+        return "Phone calls aren't on."
+    return calls.call_held_now(rid)
 
 
 def show_away(app: App) -> str:

@@ -59,9 +59,26 @@ def _has(raw: dict, dotted: str) -> bool:
     return True
 
 
+def calls_no_limit(app: App) -> None:
+    """0.10.7, once: the daily call limit is off by default now. Settings files often hold a copy of the old Calm
+    defaults, so a saved notify.calm.calls of 1 (the old default) goes; any other number is kept, and a 1 you set later
+    stays."""
+    f = app.paths.state / MARKER
+    done = jload(f, {}) or {}
+    if "calls_no_limit" in done:
+        return
+    calm = ((app.settings.user().get("notify") or {}).get("calm")) or {}
+    old = calm.get("calls") == 1 and not isinstance(calm.get("calls"), bool)
+    if old:
+        app.settings.reset("notify.calm.calls")
+        app.events.emit("upgraded", to="0.10.7", calls_limit="off")
+    jsave(f, {**done, "calls_no_limit": {"at": time.time(), "was_default": old}})
+
+
 def run(app: App) -> str:
     """At start, before the features start. "upgraded" (from 0.1, once), "fresh" (a new install), or ""."""
     app.scheduler.action("upgrade.whats_new", lambda p: whats_new(app))
+    calls_no_limit(app)
     f = app.paths.state / MARKER
     done = jload(f, {}) or {}
     if "0.2.0" in done:

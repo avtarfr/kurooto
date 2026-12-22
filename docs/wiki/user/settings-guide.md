@@ -26,12 +26,12 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
 - [Your AI](#your-ai): 80 settings
-- [Messages and where they reach you](#messages-and-where-they-reach-you): 41 settings
+- [Messages and where they reach you](#messages-and-where-they-reach-you): 42 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
 - [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
 - [Morning alarm](#morning-alarm): 13 settings
 - [Reminders, deadlines and start-by dates](#reminders-deadlines-and-start-by-dates): 50 settings
-- [Check-ins, journal and the week](#check-ins-journal-and-the-week): 21 settings
+- [Check-ins, journal and the week](#check-ins-journal-and-the-week): 22 settings
 - [Classes and timetable](#classes-and-timetable): 19 settings
 - [Calendar](#calendar): 11 settings
 - [Quiz and exams](#quiz-and-exams): 45 settings
@@ -1113,11 +1113,21 @@ How many messages a day may come by themselves; the rest wait for the evening bu
 
 ### `notify.calm.calls`
 
-How many calls a day may come by themselves; one past it waits in the evening bundle as a call link.
+A limit on the calls a day that come by themselves; empty (the default): no limit.
 
-- **Values:** A whole number; 0: none by themselves. **Default:** `1`.
-- **When to change it:** Raise it if you like being called for reminders and check-ins; set 0 to be called only when you
-  asked. The alarm and calls you asked for never count.
+- **Values:** A whole number; 0: none by themselves; null: no limit. **Default:** none.
+- **When to change it:** Set a number if calls get too many (`/calm calls 2`; `/calm calls off` removes it). Only calls
+  you answer use it up, and the day turns at `checkins.day_starts`. A call past it waits in the evening bundle as a call
+  link. The alarm, calls you asked for and deadlines under 12 hours away never count.
+- **Depends on:** `notify.calm.on`, Phone calls.
+
+### `notify.calm.decline_settles`
+
+A call of Kurooto's own that you decline doesn't ring again about the same thing until the next day.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if a declined call may be tried again the same day. Other things still ring either
+  way.
 - **Depends on:** `notify.calm.on`, Phone calls.
 
 ### `notify.calm.evening_at`
@@ -2826,6 +2836,17 @@ With check-ins by call and an alarm set, the night check-in waits for the mornin
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to be called anyway.
 - **Depends on:** `checkins.by_call` and the Morning alarm.
+
+### `checkins.join_late`
+
+When the evening and night check-ins are within 90 minutes of each other, one call covers both.
+
+It does the day in review, then goodnight, tomorrow and the alarm. It comes at the later of the two times, or at the
+night one's time when you moved that one. As messages nothing changes.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to get two calls.
+- **Depends on:** `checkins.by_call`, Phone calls.
 
 ### `checkins.asleep_follows_brain`
 

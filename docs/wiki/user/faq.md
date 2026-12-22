@@ -55,7 +55,8 @@ are never given for you. The alarm and calls work the same way: your AI asks bef
 
 **It messages me too much. How do I quiet it?**
 Tap **Less of this** under a message (Stop, Fewer or Another time), or lower the daily limit with `/calm 4`. At most 6
-messages and 1 call a day come by themselves by default; the rest wait for one evening bundle. `/why` says why the last
+messages a day come by themselves by default; the rest wait for one evening bundle. Calls have no number limit unless you
+set one (`/calm calls 2`); one you decline doesn't ring again about the same thing that day. `/why` says why the last
 one came. See [Messages Kurooto sends by itself](messages-it-sends.md).
 
 **How do I stop it calling me at a bad time?**

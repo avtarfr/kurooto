@@ -39,6 +39,7 @@ register_defaults(
 )
 
 ON_CALL = "you're on a call"  # the reason call_block() gives while a call is live (updates wait for it too)
+NIGHT_HOURS = "it's night"  # (0.10.7) night()'s reason for the fixed night hours (not one that says you're asleep)
 BRAIN_ASLEEP = "you're asleep (Brain)"  # (0.9.0) night()'s reason when Brain's sleep says so
 PHONE_CALL = "you're on a phone call"  # (0.9.0) the phone app said it's in another call (calls.phone_busy)
 OWN_WHY = ("calls.own", "alarm.ring", "reminders.own")  # calls you asked for: the soft holds don't apply
@@ -121,7 +122,7 @@ class Availability:
         early = self._phone_end(began, until, t)
         if early is False:
             return None  # the phone's own alarm has rung: the night is over
-        return "it's night", early or until
+        return NIGHT_HOURS, early or until
 
     def _phone_end(self, began: dt.datetime, until: dt.datetime, t: dt.datetime):
         """(0.9.0, availability.night.phone_alarm) The phone's own alarm inside this night: when it ends instead (only
@@ -197,10 +198,11 @@ class Availability:
             return []
 
     def call_block(
-        self, t: dt.datetime | None = None, why: str | None = None, due: str | None = None
+        self, t: dt.datetime | None = None, why: str | None = None, due: str | None = None, ignore: tuple = ()
     ) -> tuple[str | None, dt.datetime | None]:
         """why/due (0.9.0): the call's reason and a deadline's due time; a call you asked for (own_call) isn't held by
-        the soft holds (Brain asleep, the phone's Do Not Disturb, moving or in another call)."""
+        the soft holds (Brain asleep, the phone's Do Not Disturb, moving or in another call). ignore: night reasons to
+        look past (NIGHT_HOURS, for a check-in you set inside the night hours); everything else still holds."""
         t = t or now()
         own = self.own_call(why, due)
         c = self.on_call_until(t)
@@ -213,7 +215,7 @@ class Availability:
         if f:
             return "focus", f
         n = self.night(t, brain=not own)
-        if n:
+        if n and n[0] not in ignore:
             return n
         for name, b in sorted(self.blockers.items()):
             if name.startswith("focus:"):
@@ -227,12 +229,17 @@ class Availability:
         return None, None
 
     def next_callable(
-        self, t: dt.datetime | None = None, limit: int = 24, why: str | None = None, due: str | None = None
+        self,
+        t: dt.datetime | None = None,
+        limit: int = 24,
+        why: str | None = None,
+        due: str | None = None,
+        ignore: tuple = (),
     ) -> tuple[dt.datetime, str | None]:
         """The earliest time at or after t when a call is allowed (follows chained blocks)."""
         t = t or now()
         for _ in range(limit):
-            reason, until = self.call_block(t, why=why, due=due)
+            reason, until = self.call_block(t, why=why, due=due, ignore=ignore)
             if not reason:
                 return t, None
             t = until + dt.timedelta(minutes=1)

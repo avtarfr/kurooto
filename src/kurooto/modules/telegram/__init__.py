@@ -548,7 +548,7 @@ class Telegram(Module):
             Command("resume", "wake me up after /pause", lambda m, a: self.app.power.resume()),
             Command("status", "what's going on", self._status),
             Command("hold", "no calls until a time (/hold 18:00, /hold 2h)", self._hold),
-            Command("calls", "allow calls again", self._calls),
+            Command("calls", "allow calls again; today's calls that didn't ring", self._calls),
             Command("focus", "do-not-disturb (/focus 2h, /focus until 18:00, /focus off)", self._focus),
         ]
 
@@ -635,9 +635,18 @@ class Telegram(Module):
         self.app.events.emit("calls_held", until=until.isoformat())
         return f"No calls until {until:%a %H:%M}. Messages still come here. /calls lifts it."
 
-    def _calls(self, msg: Incoming, arg: str) -> str:
+    def _calls(self, msg: Incoming, arg: str) -> str | None:
         self.app.availability.set_quiet(None)
-        return "Calls are allowed again (night hours and other holds still apply)."
+        said = "Calls are allowed again (night hours and other holds still apply)."
+        calm = getattr(self.app, "calm", None)
+        held = calm.held_calls() if calm is not None else []
+        if not held:
+            return said
+        said += "\n\nToday's calls that didn't ring:\n" + "\n".join(f"- {x}" for x in calm.call_lines())
+        if not msg.respond or not self.app.is_on("calls"):
+            return said
+        msg.reply(said, buttons=[[(f"Call now: {x['reason']}"[:40], f"call:{x['id']}:now")] for x in held[-6:]])
+        return None
 
     def _focus(self, msg: Incoming, arg: str) -> str:
         a = self.app.availability

@@ -49,8 +49,8 @@ for, the setting that controls it, and what it was about (the deadline, the clas
 
 The phone app, the desktop and calls get the plain message, without these buttons.
 
-**The daily limit.** At most **6 messages and 1 call a day** come by themselves (`notify.calm.messages`,
-`notify.calm.calls`). Past that:
+**The daily limit.** At most **6 messages a day** come by themselves (`notify.calm.messages`). Calls have no number
+limit unless you set one (see [Calls it places by itself](#calls-it-places-by-itself)). Past the message limit:
 
 - **the first time a day the limit holds a message, you're told at once**, in one line on Telegram and in the phone
   app's chat: "That's today's 6 messages that came by themselves. The rest wait for the evening bundle at 20:00, which
@@ -134,13 +134,32 @@ After-class notes; Undo puts it back.)" with **Apply** / **No**. Only for questi
 "monthly" in the table below), never for reminders. **No** keeps that kind out of it for 90 days. It needs a month of
 records first.
 
+## Calls it places by itself
+
+Check-ins, deadline and quiz calls, the Sunday review: calls you didn't ask for right then.
+
+- **No number limit by default** (0.10.7). `/calm calls 2` or `notify.calm.calls` sets one, `0` for none;
+  `/calm calls off` removes it. With a number, only calls you answered use it up (one missed or declined doesn't),
+  and the day runs from `checkins.day_starts` (05:00), so a check-in after midnight belongs to the evening before.
+  A call past the limit waits in the evening bundle with a **Call now** link; a check-in comes as a message.
+- **Declining settles it** (`notify.calm.decline_settles`): the same thing doesn't ring again until the next day
+  starts. Other calls still ring. "Later" on the ringing screen works as before, and moving a check-in yourself asks
+  for it again.
+- **Always ring:** the alarm, calls you asked for, and a deadline less than 12 hours away. A class, `/hold`, focus,
+  calendar events, an exam, the night and Brain's gate still hold calls as described in
+  [Phone calls](calls.md#when-calls-are-held).
+- **Nothing is dropped silently:** today's calls that didn't ring are listed by `/calls`, on the dashboard's Waiting
+  page (with **Call now**) and with the dashboard's call details, each with the reason.
+
 **From Telegram:**
 
 | Command | Does |
 |---|---|
-| `/calm` | today's count ("2 of 6 messages and 0 of 1 calls", or "the limit is off today" after Send them as they come today), how many wait for the bundle and how many of those the daily limit held, what you stopped or moved to the evening (and what waits after some go unanswered, or outside its hours), with **Start ... again** buttons |
+| `/calm` | today's count ("2 of 6 messages and 0 calls", or "the limit is off today" after Send them as they come today), how many wait for the bundle and how many of those the daily limit held, what you stopped or moved to the evening (and what waits after some go unanswered, or outside its hours), with **Start ... again** buttons |
 | `/calm 8` | allow 8 messages a day |
-| `/calm calls 2` | allow 2 calls a day |
+| `/calm calls 2` | limit the calls that come by themselves to 2 answered a day |
+| `/calm calls off` | no call limit (the default) |
+| `/calls` | allow calls again after `/hold`, and list today's calls that didn't ring, with why and **Call now** |
 | `/calm evening 21:00` | move the evening bundle |
 | `/calm off`, `/calm on` | turn Calm off (everything comes as it happens, no Why? buttons) or back on |
 | `/why` | why the last message that came by itself came, with Less of this |
@@ -152,7 +171,8 @@ records first.
 |---|---|---|
 | `notify.calm.on` | `true` | `false` restores the old behaviour exactly: nothing waits, no Why? buttons, nothing recorded |
 | `notify.calm.messages` | `6` | messages a day that come by themselves; more wait for the bundle |
-| `notify.calm.calls` | `1` | calls a day that come by themselves |
+| `notify.calm.calls` | none | a limit on the calls a day that come by themselves; only answered ones count |
+| `notify.calm.decline_settles` | `true` | a declined call doesn't ring again about the same thing that day |
 | `notify.calm.evening_at` | `20:00` | the evening bundle |
 | `notify.calm.monthly` | `true` | the monthly suggestion |
 | `notify.calm.stopped` | `[]` | kinds you stopped (filled by Less of this) |

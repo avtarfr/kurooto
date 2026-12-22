@@ -136,11 +136,13 @@ Check-ins, the alarm, deadline nudges and exam leave-by alarms have their own fo
 a message with **Call me now / Tomorrow morning / Skip**; the alarm repeats; a missed deadline call becomes an urgent
 message; a missed leave-by alarm becomes an urgent "Time to leave" message).
 
-**The daily call limit.** With Calm on (the default), at most 1 call a day comes by itself
-(`notify.calm.calls`). Past that, a check-in comes as a message, and any other call waits in the evening bundle with a
-**Call now** link (valid for 26 hours). Calls you asked for, the alarm, the exam leave-by alarm and a deadline less
-than 12 hours away never count and are never held. `/calm calls 2` allows two. See
-[Messages Kurooto sends by itself](messages-it-sends.md).
+**Calls Kurooto places by itself.** There's no number limit unless you set one (`/calm calls 2`,
+`notify.calm.calls`; `/calm calls off` removes it). With a number, only calls you answered use it up, the day turns at
+`checkins.day_starts` (05:00), and past it a check-in comes as a message while any other call waits in the evening
+bundle with a **Call now** link (valid for 26 hours). A call you decline doesn't ring again about the same thing until
+the next day (`notify.calm.decline_settles`). Calls you asked for, the alarm, the exam leave-by alarm and a deadline
+less than 12 hours away never count and are never held. `/calls` and the dashboard list today's calls that didn't
+ring, each with why. See [Messages Kurooto sends by itself](messages-it-sends.md#calls-it-places-by-itself).
 
 ## When calls are held
 

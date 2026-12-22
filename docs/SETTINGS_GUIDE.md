@@ -310,6 +310,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `checkins.by_call` | `false` | Check-ins come as a call (a missed call falls back to Telegram). ([guide](wiki/user/settings-guide.md#checkinsbycall)) |
 | `checkins.day_starts` | `"05:00"` | When a check-in day begins, so a night check-in at 00:30 still counts for the evening before. ([guide](wiki/user/settings-guide.md#checkinsdaystarts)) |
 | `checkins.follow_register` | `false` | On a quiet day (Brain's register), the evening call does how it went and tomorrow first, then asks whether to go on. ([guide](wiki/user/settings-guide.md#checkinsfollowregister)) |
+| `checkins.join_late` | `true` | When the evening and night check-ins are within 90 minutes of each other, one call covers both. ([guide](wiki/user/settings-guide.md#checkinsjoinlate)) |
 | `checkins.journal` | `true` | Each check-in's answer goes into your journal. ([guide](wiki/user/settings-guide.md#checkinsjournal)) |
 | `checkins.learn_times` | `true` | A check-in you keep moving or answering late moves to when you actually do it, with Undo. ([guide](wiki/user/settings-guide.md#checkinslearntimes)) |
 | `checkins.questions.evening` | `"How did today go? What got done, and what slipped?"` | What the evening check-in asks. ([guide](wiki/user/settings-guide.md#checkinsquestionsevening)) |
@@ -1058,7 +1059,8 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `notify.app_chat` | `false` | Kurooto's own messages also show in the phone app's chat, not just on Telegram. ([guide](wiki/user/settings-guide.md#notifyappchat)) |
 | `notify.app_kinds` | `["call", "question", "approval"]` | Which kinds of message also reach your phone app. ([guide](wiki/user/settings-guide.md#notifyappkinds)) |
 | `notify.calm.bundle_one` | `false` | Send the evening bundle as one long message instead of one by one. ([guide](wiki/user/settings-guide.md#notifycalmbundleone)) |
-| `notify.calm.calls` | `1` | How many calls a day may come by themselves; one past it waits in the evening bundle as a call link. ([guide](wiki/user/settings-guide.md#notifycalmcalls)) |
+| `notify.calm.calls` | `null` | A limit on the calls a day that come by themselves; empty (the default): no limit. ([guide](wiki/user/settings-guide.md#notifycalmcalls)) |
+| `notify.calm.decline_settles` | `true` | A call of Kurooto's own that you decline doesn't ring again about the same thing until the next day. ([guide](wiki/user/settings-guide.md#notifycalmdeclinesettles)) |
 | `notify.calm.evening` | `[]` | Kinds of message that always wait for the evening bundle. ([guide](wiki/user/settings-guide.md#notifycalmevening)) |
 | `notify.calm.evening_at` | `"20:00"` | When the evening bundle comes with everything that waited today. ([guide](wiki/user/settings-guide.md#notifycalmeveningat)) |
 | `notify.calm.fewer` | `{}` | Kinds of message limited to a number a day; more wait for the evening. ([guide](wiki/user/settings-guide.md#notifycalmfewer)) |

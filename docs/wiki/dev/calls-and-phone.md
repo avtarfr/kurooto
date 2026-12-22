@@ -127,8 +127,11 @@ one message (`why="calls.line_update"`). Tests: `tests/unit/test_apk_ship.py` (t
    Turned off, `Calls.stop` parks the booked `calls:ring:*` jobs in `calls/parked-calls.json`; `start()` books
    them again (`_unpark`), and one whose time passed is reported in a message, not rung late.
 3. `Calls.ring`:
-   - asks Calm first (`core/calm.py:Calm.call_ok`: by default one self-started call a day; the alarm and calls the user
-     asked for are exempt). A refused call is held for the evening bundle as a line with a call link;
+   - for a self-started call, Brain's gate and a call already going on or ringing first (refused: the owning module
+     hears `"held"`, and `Calm.call_held` records why);
+   - then Calm (`core/calm.py:Calm.call_ok`: no number limit unless `notify.calm.calls` is set; the alarm, calls the
+     user asked for and deadlines under 12 hours away are exempt). A call past the limit or held by exam season waits
+     in the evening bundle as a line with a call link; one declined earlier that day is only listed;
    - records it in `<state>/calls/rings.json`;
    - sends `admin_later("ring", ...)`: the Worker's `Line.ring` mints a ticket (2 h; 3 h for alarms), sends a
      k1-sealed message to paired Android devices (`Line.toPhones`: their own connections first, and ntfy as a

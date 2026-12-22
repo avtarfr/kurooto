@@ -545,6 +545,9 @@ class Calls(Module):
         key = p.get("key") or "held-" + hashlib.sha256(str(p.get("reason", "")).encode()).hexdigest()[:10]
         # the same call held twice is still one booking
         self.schedule(when, p.get("reason", ""), key=key, why=p.get("why"), due=p.get("due"))
+        calm = getattr(self.app, "calm", None)
+        if calm is not None:  # listed until it rings (/calls, the dashboard)
+            calm.call_held(p.get("why"), key, p.get("reason", ""), why)
         at = f"{when:%H:%M}" if when.date() == now().date() else f"{when:%a %H:%M}"
         text = f"Held a call until {at} ({why}): {p.get('reason', '')}"
         self.app.notify(text, kind="info", why=p.get("why") or "calls.held", due=p.get("due"))
@@ -1137,21 +1140,10 @@ class Calls(Module):
     ) -> str:
         """Ring your paired phones now (and say so on Telegram, with a link to answer from anywhere). `buttons`: more
         buttons for that Telegram message, e.g. [("Tomorrow morning", "chk:night:defer")]. why/due: the envelope
-        (core/calm.py). Past the day's calls (notify.calm.calls) it doesn't ring: its feature hears "held", or it
-        waits in the evening bundle with a call link; then "" is returned."""
+        (core/calm.py). A call of Kurooto's own that Calm holds (a number limit, exam season, one you declined) doesn't
+        ring: its feature hears "held", or it waits in the evening bundle with a call link; then "" is returned."""
         why = why or ("alarm.ring" if alarm else None)
         calm = getattr(self.app, "calm", None)
-        if calm is not None and not calm.call_ok(why, key=key, alarm=alarm, due=due):
-            if not self._tell_owner_module({"key": key, "reason": reason}, "held"):
-                n = calm.limit("calls", 1)
-                calm.hold(
-                    f"A call that waited ({n} a day comes by itself): {reason}",
-                    why,
-                    kind="info",
-                    buttons=[[("Call now", {"url": self.link(reason, hours=26)})]],
-                )
-            self.app.events.emit("call_not_placed", key=key)
-            return ""
         from kurooto.mind import gate  # Brain's gate (mind/gate.py): the first 15 minutes after waking, a muted kind
 
         # a call Kurooto starts by itself (a check-in, a deadline nudge: it has a reason of its own) waits while
@@ -1167,7 +1159,24 @@ class Calls(Module):
                 **({"gate": verdict} if verdict != "ring" else {}),
                 **({"busy": busy} if busy else {}),
             )
+            if calm is not None:
+                calm.call_held(why, key, reason, "busy" if busy else "muted" if verdict == "no" else "gate")
             self._tell_owner_module({"key": key, "reason": reason}, "held")
+            return ""
+        if calm is not None and not calm.call_ok(why, key=key, alarm=alarm, due=due, reason=reason):
+            cause = calm.held_cause(key)
+            # declined earlier: nothing more is said about it (it's listed in /calls)
+            if not self._tell_owner_module({"key": key, "reason": reason}, "held") and cause != "declined":
+                lim = calm.call_limit()
+                said = "exam season" if cause != "limit" else f"{lim} a day comes by itself" if lim else "you set none"
+                calm.hold(
+                    f"A call that waited ({said}): {reason}",
+                    why,
+                    held="exams" if cause == "exams" else "calls",
+                    kind="info",
+                    buttons=[[("Call now", {"url": self.link(reason, hours=26)})]],
+                )
+            self.app.events.emit("call_not_placed", key=key)
             return ""
         if desk and automatic and not alarm:
             offered = self._desk_first(reason, key, why, due, buttons)
@@ -1301,6 +1310,7 @@ class Calls(Module):
         if not self._desk_state(since, "desk", "taken"):
             return  # the phone rang meanwhile
         self.app.scheduler.cancel(f"calls:desk:{since}")
+        self._calm_result(key, "answered")
         self._tell_owner_module({"key": key, "reason": reason}, "answered")
         self.app.events.emit("call_desk_taken", key=key)
         v.desk_call(since, reason, self.desk_script(key, reason))
@@ -1351,6 +1361,7 @@ class Calls(Module):
             since = str(int(since) + 1)
         rings[since] = {"reason": reason, "alarm": False, "key": key, "at": time.time(), "state": "taken"}
         jsave(self.dir / "rings.json", dict(list(rings.items())[-100:]))
+        self._calm_result(key, "answered")
         self._tell_owner_module({"key": key, "reason": reason}, "answered")
         self.app.notifier.retract("checkin", f"{name}:{day}")
         self.app.events.emit("call_desk_taken", key=key, waited=True)
@@ -1455,6 +1466,30 @@ class Calls(Module):
             jsave(self.dir / "rings.json", rings)
         self.app.events.emit("call_realert", n=int(r.get("again", 0)) + 1, key=r.get("key", ""))
 
+    def _calm_result(self, key: str, outcome: str) -> None:
+        calm = getattr(self.app, "calm", None)
+        if calm is not None:
+            calm.call_result(key, outcome)
+
+    def call_held_now(self, rid: str) -> str:
+        """Call now on a call that didn't ring (/calls, the dashboard): you asked, so it rings (a check-in with its
+        own steps). Returns what to say."""
+        calm = getattr(self.app, "calm", None)
+        held = calm.held_call(rid) if calm is not None else None
+        if held is None:
+            return "That one is gone (it rang since, or it was another day's)."
+        if not self.ready()[0]:
+            return "Phone calls aren't ready."
+        mid, _, rest = held["key"].partition(":")
+        if mid == "checkins" and self.app.is_on(mid):
+            name, _, day = rest.partition(":")
+            out = self.app.modules[mid].call_now(name, day)
+        else:
+            self.ring(held["reason"], key=held["key"], why="calls.own")
+            out = "Calling you now."
+        calm.held_call_placed(rid)
+        return out
+
     def _tell_owner_module(self, ring: dict, outcome: str) -> bool:
         """A check-in or alarm call was answered, missed or put off: its feature hears about it. True if that
         feature took care of what happens next (e.g. the alarm snoozes itself)."""
@@ -1520,6 +1555,8 @@ class Calls(Module):
         return 'Or say "cancel the 12:00 call" (in a terminal: kurooto call --cancel KEY).'
 
     def _button(self, since: str, act: str) -> str:
+        if act == "now":  # (0.10.7) Call now under /calls: since is the held call's id
+            return self.call_held_now(since)
         r = (jload(self.dir / "rings.json", {}) or {}).get(since)
         if not r:
             return "That call is gone."
@@ -1554,12 +1591,15 @@ class Calls(Module):
             if r:
                 self.app.scheduler.cancel(f"calls:missed:{m['since']}")
                 self.app.scheduler.cancel(f"calls:realert:{r.get('first') or m['since']}")
+                self._calm_result(r.get("key", ""), "answered")
                 self._tell_owner_module(r, "answered")
         elif name == "ring_reply":
             since, act = m.get("since", ""), m.get("action", "")
             r = self._ring_state(since, act)
             self.app.scheduler.cancel(f"calls:missed:{since}")
             self.app.scheduler.cancel(f"calls:realert:{(r or {}).get('first') or since}")
+            if r and act in ("decline", "skip"):  # settled: it doesn't ring again until the next day (core/calm.py)
+                self._calm_result(r.get("key", ""), "declined")
             if r and not self._tell_owner_module(r, act) and act == "later":
                 self._button(since, "later")
             # which call it was ("alarm:next" for the wake-up alarm): a "later" on it is a snooze (mind/signals.py)

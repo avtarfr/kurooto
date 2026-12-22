@@ -11,6 +11,12 @@
   study times", or edit in Study mode. It shows what goes and asks first, and Undo works for a week (`study.edit`).
 - **Kurooto can't loosen its own rules.** The files that enforce approvals, folders, hosts, add-ons' limits, secrets and
   updates are now protected from any change the AI proposes, and a test fails if a new one is left out.
+- **Kurooto calls you again.** There's no daily limit on its own calls unless you set one (`/calm calls 2`), and a set
+  limit counts only calls you answer. The old limit of 1 is removed from your settings once. A call you decline doesn't
+  ring again about the same thing that day (`notify.calm.decline_settles`).
+- **One late call, not two.** Evening and night check-ins within 90 minutes come as one call (`checkins.join_late`), and
+  a check-in you set inside your night hours calls instead of turning into a message.
+- **Calls that didn't ring** are listed with why in `/calls` and on the Waiting page, with Call now.
 
 ## 0.10.6 (2026-12-15)
 

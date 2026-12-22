@@ -569,13 +569,15 @@ class Api:
                 return 200, {"ok": False, "message": "Nothing of it left to quiet."}
             ok, said, uid = self.app.calm.apply(c, why="dashboard")
             return 200, {"ok": ok, "message": said, "undo": uid}
-        if path in ("waiting/send", "waiting/away", "waiting/settle"):  # (0.9.1) the Waiting page (core/waiting.py)
+        if path in ("waiting/send", "waiting/away", "waiting/settle", "waiting/call"):  # the Waiting page (0.9.1)
             from kurooto.core import waiting
 
             if not waiting.on(self.app):
                 return 200, {"ok": False, "message": "The Waiting page is off (look.being_held_link)."}
             if path == "waiting/settle":
                 said = waiting.settle(self.app, str(b.get("kind") or ""), str(b.get("id") or ""))
+            elif path == "waiting/call":  # (0.10.7) Call now on a call that didn't ring
+                said = waiting.call_now(self.app, str(b.get("id") or ""))
             else:
                 said = waiting.send_held(self.app) if path == "waiting/send" else waiting.show_away(self.app)
             return 200, {"ok": True, "message": said}

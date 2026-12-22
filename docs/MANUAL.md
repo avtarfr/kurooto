@@ -4422,11 +4422,15 @@ project). On Telegram such a message has two more buttons:
   - **Another time:** that kind always waits for the evening bundle (`notify.calm.evening`).
 The phone app, the desktop and calls get the plain message, as before.
 
-**A daily limit.** At most **6 messages and 1 call a day** come by themselves (`notify.calm.messages`,
-`notify.calm.calls`). Past that, messages wait for **one evening bundle** at 20:00 (`notify.calm.evening_at`): one
+**A daily limit.** At most **6 messages a day** come by themselves (`notify.calm.messages`). Calls have no number
+limit by default (0.10.7; `/calm calls 2` or `notify.calm.calls` sets one, `/calm calls off` removes it): with a number,
+only answered calls use it up and the day turns at `checkins.day_starts` (05:00). A call you decline doesn't ring again
+about the same thing that day (`notify.calm.decline_settles`), the evening and night check-ins within 90 minutes are
+one call (`checkins.join_late`), and `/calls` and the dashboard list the calls that didn't ring, with why. Past the
+message limit, messages wait for **one evening bundle** at 20:00 (`notify.calm.evening_at`): one
 Telegram message listing what waited, numbered, with each item's buttons ("2: Nothing new"). A question that waits
 is still open meanwhile (`/q`, and on your next call); replying to the bundle answers it when it's the only question
-in it; the phone app gets the waiting questions one by one at that time. A call past the limit isn't placed: a
+in it; the phone app gets the waiting questions one by one at that time. A call past a limit you set isn't placed: a
 check-in comes as a message instead, anything else waits in the bundle with a **Call now** link. After 20:00,
 messages come as they are.
 
@@ -4966,7 +4970,7 @@ notify`, `send`, `note`, `ask`, `ask-me`, `ask-approval`, `call`, `mcp`, `runlog
 | A reminder didn't reach my phone while the lid was shut | `kurooto doctor`: the "Reminders with the lid shut" line says what your call line holds and for how many phones. "No phone can open them yet": update the Android app and open it once. Also check the app's checklist (notifications, **Battery: unrestricted**) and that the phone was online. Reminders set in the last seconds before the lid shut on a Mac come when it wakes. |
 | A message came only in the evening bundle, or not at all | More than `notify.calm.messages` (6) came by themselves that day, it's exam season, you chose Fewer, Another time or Stop for that kind, or Dreaming tuned that kind (`/dream policy`). `/why` on the next one (or its Why? button) says which; `/calm` lists what's turned down, with buttons to start it again. `/calm off` restores the old behaviour. |
 | Requests run at a different effort than before, the fallback AI answers first, or Start-by sizes changed | Dreaming tuned it from what was recorded (one change a night, said in the morning message). `/dream policy` shows what's tuned and why; the morning line's Undo puts it back, or remove the entry from `brain.effort_map`, `brain.fallback_first` or `startby.sizes`. `dreaming.tune_effort`, `tune_fallbacks` or `tune_sizing` = false stops that area. |
-| A check-in call came as a message instead | The day's call (`notify.calm.calls`, 1) had come already. `/calm calls 2` allows two. |
+| A check-in call came as a message instead, or a call didn't ring | `/calls` says why. A limit you set (`notify.calm.calls`): `/calm calls off` removes it. |
 | "Back online" every morning | Your laptop sleeps at night. Raise `notify.presence.after_min` past your night, or turn it off (`notify.presence.on` = `false`). |
 | No "going offline" when the laptop sleeps | That message comes from your call line: it needs Phone calls set up, and Telegram from the line needs your OK (`notify.presence.line_telegram`); or add `"app"` to `notify.presence.channels`. |
 | Building my profile failed | It's a big request: if your AI hit a limit, try again later or with a stronger AI (Settings → `brain.main`). |

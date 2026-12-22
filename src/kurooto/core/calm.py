@@ -8,12 +8,19 @@ about (the deadline, class or project). On Telegram it gets two buttons:
                   Undo. Another time means: these wait for the evening bundle.
 The phone app, the desktop and calls get the plain message, as before.
 
-The daily limit (notify.calm.messages, 6; notify.calm.calls, 1): past it, messages wait for one evening bundle
-(notify.calm.evening_at, 20:00); a call past it isn't placed and waits there as a line with a call link. After that
-time, messages come as they are. Never held, never stoppable: the alarm, approvals, your own reminders, a deadline less
-than 12 hours away, and anything urgent (Kurooto can't work until you act). Answers to what you asked or did aren't
-counted at all, and neither are update notices (updates.done): several in a day fold into one (on Telegram the first is
-changed in place to the newest, "and 2 earlier today"; where it can't be changed, the newest comes with that line).
+The daily limit (notify.calm.messages, 6): past it, messages wait for one evening bundle (notify.calm.evening_at,
+20:00). After that time, messages come as they are. Never held, never stoppable: the alarm, approvals, your own
+reminders, a deadline less than 12 hours away, and anything urgent (Kurooto can't work until you act). Answers to what
+you asked or did aren't counted at all, and neither are update notices (updates.done): several in a day fold into one
+(on Telegram the first is changed in place to the newest, "and 2 earlier today"; where it can't be changed, the newest
+comes with that line).
+
+Calls Kurooto places by itself (0.10.7): no number limit by default (notify.calm.calls: null; a number limits, 0 is
+none). With a number, only calls you answered use it up, and the day runs from checkins.day_starts (05:00), so a
+check-in after midnight belongs to the evening before; a call past it isn't placed and waits in the evening bundle as a
+line with a call link. One you decline settles that matter: it doesn't ring again until the next day starts
+(notify.calm.decline_settles). Every self-started call that didn't ring is kept with its reason for the day (held_calls:
+/calls, the dashboard). The alarm, calls you asked for and a deadline under 12 hours away always ring.
 
 The first time a day the limit holds a message, one line says so at once (exempt, uncounted), with three buttons:
 Send them as they come today (the limit is off for the rest of the day, and what it held goes out now, in order),
@@ -67,7 +74,12 @@ register_defaults(
         "calm": {
             "on": True,  # reasons, Why? and Less of this, the daily limit; off: everything comes as it always did
             "messages": 6,  # messages a day that come by themselves; more wait for the evening bundle
-            "calls": 1,  # calls a day that come by themselves (the alarm and calls you asked for don't count)
+            # (0.10.7) calls a day that come by themselves; null: no limit. Only ones you answer use a number up (the
+            # alarm and calls you asked for never count)
+            "calls": None,
+            # (0.10.7) a call of Kurooto's own that you decline: that matter doesn't ring again until the next day
+            # starts (checkins.day_starts); other matters still ring
+            "decline_settles": True,
             "evening_at": "20:00",  # the evening bundle: what waited today
             "bundle_one": False,  # (0.8.17) the bundle as one message; off: a short header, then each one by itself
             "monthly": True,  # once a month: a kind of question you rarely answer, and whether to turn it off
@@ -288,6 +300,19 @@ def unregister_reason(rid: str) -> None:
 
 
 STILL_MARK = "(Since then: "
+CALL_CAUSE = {  # (0.10.7) why a call of Kurooto's own didn't ring; anything else is said as recorded
+    "limit": "the day's call limit was reached",
+    "exams": "exam season",
+    "declined": "you declined it earlier",
+    "gate": "Brain's gate said to wait",
+    "muted": "you muted calls like this",
+    "busy": "another call was going on or ringing",
+}
+
+
+def _matter(key: str | None) -> str:
+    """What a call is about, from its key: a quiz call booked for a time ("quiz:la:202611021800") is "quiz:la"."""
+    return re.sub(r":\d{12}$", "", key or "")
 
 
 def still(app: App, m) -> str:
@@ -1174,10 +1199,30 @@ class Calm:
             row = db.execute("select * from sent where id=?", (rid,)).fetchone()
         return dict(row) if row else None
 
+    def call_limit(self) -> int | None:
+        """notify.calm.calls: how many answered calls a day may come by themselves; None: no limit."""
+        v = self.s("calls")
+        try:
+            return None if v is None else max(0, int(v))
+        except (TypeError, ValueError):
+            return None
+
+    def call_day(self, t: dt.datetime | None = None) -> str:
+        """The day a call belongs to: it runs from checkins.day_starts (05:00), as check-ins do, not from midnight."""
+        v = self.app.settings.get("checkins.day_starts")
+        try:
+            s = dt.time.fromisoformat("05:00" if v is None else v or "00:00")
+        except (TypeError, ValueError):
+            s = dt.time(0, 0)
+        return ((t or now()) - dt.timedelta(hours=s.hour, minutes=s.minute)).date().isoformat()
+
     def _count(self, day: str, why: str | None = None, kind: str = "msg") -> int:
-        q = "select count(*) from sent where day=? and budgeted=1 and state in ('sent','rang')"
+        q = "select count(*) from sent where day=? and budgeted=1"
         args: list = [day]
-        q += " and kind='ring'" if kind == "ring" else " and kind!='ring'"
+        if kind == "ring":  # (0.10.7) only a call you answered uses up the day
+            q += " and kind='ring' and state='rang' and answered is not null"
+        else:
+            q += " and state in ('sent','rang') and kind!='ring'"
         if why:
             q += " and why=?"
             args.append(why)
@@ -1193,8 +1238,8 @@ class Calm:
         return {
             "messages": self._count(day),
             "messages_max": self.day_limit(),
-            "calls": self._count(day, kind="ring"),
-            "calls_max": self.limit("calls", 1),
+            "calls": self._count(self.call_day(), kind="ring"),  # answered ones
+            "calls_max": self.call_limit(),  # None: no limit
             "waiting": waiting,
             "waiting_limit": by_limit,  # of those, held by the daily limit
             "flowing": self.flowing(),  # Send them as they come today: the limit is off today
@@ -1450,45 +1495,184 @@ class Calm:
         except sqlite3.Error as e:
             self.app.events.emit("calm_failed", error=f"delivered: {e}"[:200])
 
-    def call_ok(self, why: str | None, key: str = "", alarm: bool = False, due: str | None = None) -> bool:
-        """Before a call rings: True to ring. One a day by default (the alarm, calls you asked for and a deadline
-        under 12 hours away always ring; the same call again, e.g. its repeat, isn't counted twice)."""
-        if not self.on() or alarm or not why or why == ASKED:
+    def call_ok(
+        self, why: str | None, key: str = "", alarm: bool = False, due: str | None = None, reason: str = ""
+    ) -> bool:
+        """Before a call rings: True to ring. No number limit unless notify.calm.calls is set, and then only calls you
+        answered count. The alarm, calls you asked for and a deadline under 12 hours away always ring; the same call
+        again (its repeat after a miss) isn't counted twice; a matter you declined stays quiet until the next day
+        starts. A refusal is kept with why (held_calls)."""
+        if not self.on() or alarm or not why:
             return True
         try:
             r = self.reason(why)
-            if self.exempt(why, due=due):
+            if why == ASKED or self.exempt(why, due=due):
+                self._rang_anyway(key)
                 return True
             t = now()
-            day = t.date().isoformat()
+            day = self.call_day(t)
             with self._db() as db:
-                again = db.execute(
-                    "select 1 from sent where day=? and kind='ring' and item=? and state='rang'", (day, key)
-                ).fetchone()
-            if key and again:
+                rows = db.execute(
+                    "select item, state from sent where day=? and kind='ring' and state in ('rang','declined')", (day,)
+                ).fetchall()
+            cause = ""
+            if key and self.s("decline_settles", True):
+                if any(x["state"] == "declined" and _matter(x["item"]) == _matter(key) for x in rows):
+                    cause = "declined"
+            if not cause and key and any(x["state"] == "rang" and x["item"] == key[:120] for x in rows):
                 return True
             feature = r.owner if r else why.split(".")[0]
-            keep = self.exam_keep()
-            over = (keep is not None and feature not in keep) or self._count(day, kind="ring") >= self.limit("calls", 1)
-            rec = {
-                "id": "c" + uuid.uuid4().hex[:10],
-                "ts": t.timestamp(),
-                "day": day,
-                "why": why,
-                "setting": r.setting if r else "",
-                "feature": feature,
-                "item": key[:120],
-                "kind": "ring",
-                "state": "call_held" if over else "rang",
-                "budgeted": 0 if over else 1,
-            }
-            self._insert(rec)
-            if over:
-                self.app.events.emit("calm_call_held", why=why)
-            return not over
+            if not cause:
+                keep = self.exam_keep()
+                lim = self.call_limit()
+                if keep is not None and feature not in keep:
+                    cause = "exams"
+                elif lim is not None and self._count(day, kind="ring") >= lim:
+                    cause = "limit"
+            if cause:
+                self.call_held(why, key, reason, cause)
+                return False
+            self._insert(self._ring_row(why, key, t, state="rang", budgeted=1))
+            return True
         except Exception as e:
             self.app.events.emit("calm_failed", error=f"call: {type(e).__name__}: {e}"[:200])
             return True
+
+    def _rang_anyway(self, key: str) -> None:
+        """A call that always rings (you asked, a deadline close by) takes its matter off today's held list."""
+        if not key or not self.db_file.exists():
+            return
+        with self._db() as db:
+            db.execute(
+                "update sent set state='call_called' where day=? and kind='ring' and item=? and state='call_held'",
+                (self.call_day(), key[:120]),
+            )
+
+    def _ring_row(self, why: str, key: str, t: dt.datetime, **extra) -> dict:
+        r = self.reason(why)
+        return {
+            "id": "c" + uuid.uuid4().hex[:10],
+            "ts": t.timestamp(),
+            "day": self.call_day(t),
+            "why": why,
+            "setting": (r.setting if r else "") or "",
+            "feature": r.owner if r else why.split(".")[0],
+            "item": (key or "")[:120],
+            "kind": "ring",
+            **extra,
+        }
+
+    def call_held(self, why: str | None, key: str, reason: str, cause: str) -> None:
+        """A call Kurooto would have placed by itself didn't ring, and why ("limit", "exams", "declined", "gate",
+        "muted", "busy", or the plain reason: a class, focus, asleep...), for /calls and the dashboard. Calls you
+        asked for aren't recorded. Never fails the call it's about."""
+        r = self.reason(why)
+        if not self.on() or not why or why == ASKED or (r is not None and r.exempt == "own") or why == "alarm.ring":
+            return
+        try:
+            t = now()
+            item = (key or "")[:120]
+            with self._db() as db:
+                last = db.execute(
+                    "select state, held from sent where day=? and kind='ring' and item=? and why=? "
+                    "order by ts desc, rowid desc limit 1",
+                    (self.call_day(t), item, why),
+                ).fetchone()
+            if last and last["state"] == "call_held" and last["held"] == cause:
+                return  # tried again for the same reason: one line
+            self._insert(
+                self._ring_row(why, key, t, state="call_held", held=cause, text=(reason or "")[:300], budgeted=0)
+            )
+            self.app.events.emit("calm_call_held", why=why, held=cause[:40])
+        except Exception as e:
+            self.app.events.emit("calm_failed", error=f"held call: {type(e).__name__}: {e}"[:200])
+
+    def call_result(self, key: str, outcome: str) -> None:
+        """How a self-started call went: "answered" (it counts against a number limit) or "declined" (its matter is
+        settled for the day). A miss needs nothing: it uses up nothing."""
+        if not self.on() or not key or outcome not in ("answered", "declined"):
+            return
+        try:
+            t = now().timestamp()
+            with self._db() as db:
+                row = db.execute(
+                    "select id from sent where kind='ring' and item=? and state in ('rang','declined') and ts>=? "
+                    "order by ts desc, rowid desc limit 1",
+                    (key[:120], t - 12 * 3600),
+                ).fetchone()
+                if row is None:
+                    return
+                if outcome == "answered":
+                    db.execute("update sent set state='rang', answered=? where id=?", (t, row["id"]))
+                else:
+                    db.execute("update sent set state='declined' where id=? and answered is null", (row["id"],))
+        except sqlite3.Error as e:
+            self.app.events.emit("calm_failed", error=f"call result: {e}"[:200])
+
+    def allow_again(self, key: str) -> None:
+        """You moved or booked this matter yourself after declining it: it may ring again."""
+        if not self.on() or not self.db_file.exists():
+            return
+        try:
+            with self._db() as db:
+                db.execute(
+                    "update sent set state='declined_lifted' where day=? and kind='ring' and item=? "
+                    "and state='declined'",
+                    (self.call_day(), key[:120]),
+                )
+        except sqlite3.Error as e:
+            self.app.events.emit("calm_failed", error=f"allow again: {e}"[:200])
+
+    def held_calls(self) -> list[dict]:
+        """Today's self-started calls that didn't ring (and haven't rung since), oldest first: id, at, key, reason
+        (what the call was about) and cause (why not, in plain words)."""
+        if not self.on() or not self.db_file.exists():
+            return []
+        with self._db() as db:
+            rows = db.execute(
+                "select id, ts, item, why, state, held, text from sent where day=? and kind='ring' order by ts, rowid",
+                (self.call_day(),),
+            ).fetchall()
+        out: dict[str, dict] = {}
+        for x in rows:
+            m = _matter(x["item"]) or x["id"]
+            if x["state"] == "call_held":
+                out[m] = {
+                    "id": x["id"],
+                    "at": float(x["ts"]),
+                    "key": x["item"] or "",
+                    "reason": x["text"] or self.title_of(str(x["why"]).split(".")[0]),
+                    "cause": CALL_CAUSE.get(x["held"] or "", x["held"] or CALL_CAUSE["limit"]),
+                }
+            elif x["state"] in ("rang", "declined", "declined_lifted", "call_called"):
+                out.pop(m, None)  # it rang after all
+        return sorted(out.values(), key=lambda r: r["at"])
+
+    def held_cause(self, key: str) -> str:
+        """The last reason ("limit", "exams", "declined", "gate"...) a call with this key didn't ring today; ""."""
+        if not self.on() or not self.db_file.exists():
+            return ""
+        with self._db() as db:
+            row = db.execute(
+                "select held from sent where day=? and kind='ring' and item=? and state='call_held' "
+                "order by ts desc, rowid desc limit 1",
+                (self.call_day(), (key or "")[:120]),
+            ).fetchone()
+        return str(row["held"] or "") if row else ""
+
+    def held_call(self, rid: str) -> dict | None:
+        """One of held_calls(), by id (Call now)."""
+        return next((r for r in self.held_calls() if r["id"] == rid), None)
+
+    def held_call_placed(self, rid: str) -> None:
+        with self._db() as db:
+            db.execute("update sent set state='call_called' where id=? and state='call_held'", (rid,))
+
+    def call_lines(self) -> list[str]:
+        """held_calls() as lines ("23:15 Night check-in: you declined it earlier")."""
+        return [
+            f"{dt.datetime.fromtimestamp(r['at']):%H:%M} {r['reason'][:80]}: {r['cause']}" for r in self.held_calls()
+        ]
 
     def speak_ok(self, why: str, about: str = "") -> bool:
         """Before Kurooto says something aloud by itself (Face presence's greeting): True to speak now. The same rules
@@ -2163,7 +2347,8 @@ class Calm:
         """Per feature, the messages and calls that came by themselves since then (not your own reminders)."""
         with self._db() as db:
             rows = db.execute(
-                "select feature, count(*) from sent where ts>=? and state in ('sent','bundled','rang') and why!='' "
+                "select feature, count(*) from sent where ts>=? and state in ('sent','bundled','rang','declined') "
+                "and why!='' "
                 "and coalesce(exempt,'')!='own' group by feature",
                 (since,),
             ).fetchall()
@@ -2171,7 +2356,8 @@ class Calm:
 
     # ---------------------------------------------------------------------------------------- /calm, /why
     def command(self, arg: str = "") -> tuple[str, list | None]:
-        """/calm: today's numbers and what's turned down; /calm on|off, /calm 8, /calm calls 2, /calm evening 21:00."""
+        """/calm: today's numbers and what's turned down; /calm on|off, /calm 8, /calm calls 2 (or off: no limit),
+        /calm evening 21:00."""
         a = arg.strip().lower().split()
         if a == ["off"]:
             self.app.settings.set("notify.calm.on", False)
@@ -2182,6 +2368,8 @@ class Calm:
             self.app.settings.set("notify.calm.messages", int(a[0]))
         elif len(a) == 2 and a[0] == "calls" and a[1].isdigit():
             self.app.settings.set("notify.calm.calls", int(a[1]))
+        elif len(a) == 2 and a[0] == "calls" and a[1] in ("off", "none", "unlimited"):
+            self.app.settings.set("notify.calm.calls", None)  # no limit
         elif len(a) == 2 and a[0] == "evening":
             try:
                 at = dt.time.fromisoformat(a[1].zfill(5))
@@ -2189,14 +2377,22 @@ class Calm:
                 return "Which time? /calm evening 21:00", None
             self.app.settings.set("notify.calm.evening_at", f"{at:%H:%M}")
         elif a:
-            return "/calm, /calm on, /calm off, /calm 8 (messages a day), /calm calls 2, /calm evening 21:00", None
+            return (
+                "/calm, /calm on, /calm off, /calm 8 (messages a day), /calm calls 2, /calm calls off (no limit), "
+                "/calm evening 21:00",
+                None,
+            )
         if not self.on():
             return "Calm is off: everything comes as it happens. /calm on turns it on.", None
         t = self.today()
         of = "messages (the limit is off today)" if t["flowing"] else f"of {t['messages_max']} messages"
         held = f", {t['waiting_limit']} of them held by the daily limit" if t["waiting_limit"] else ""
+        rang = f"{t['calls']} of {t['calls_max']} calls" if t["calls_max"] is not None else f"{t['calls']} calls"
+        limit = (
+            "only answered calls count" if t["calls_max"] is not None else "no limit on calls, counting answered ones"
+        )
         lines = [
-            f"Today: {t['messages']} {of} and {t['calls']} of {t['calls_max']} calls that came by themselves; "
+            f"Today: {t['messages']} {of} and {rang} that came by themselves ({limit}); "
             f"{t['waiting']} waiting for the evening bundle ({t['evening_at']}){held}.",
             "Always come: the alarm, approvals, your own reminders, deadlines under 12 hours, anything urgent. "
             "Update notices aren't counted.",
@@ -2223,7 +2419,10 @@ class Calm:
         for x in (self.s("stopped") or [])[:5]:
             r = self.reason(x)
             buttons.append([(f"Start {r.plural if r else x} again"[:60], f"calm:{x}:unstop")])
-        lines.append("/why: why the last one came. /calm 8, /calm calls 2, /calm evening 21:00, /calm off.")
+        missed = len(self.held_calls())
+        if missed:
+            lines.append(f"{missed} call{'s' if missed != 1 else ''} of mine didn't ring today: /calls lists them.")
+        lines.append("/why: why the last one came. /calm 8, /calm calls 2 (or off), /calm evening 21:00, /calm off.")
         return "\n".join(lines), buttons or None
 
     def last(self) -> dict | None:

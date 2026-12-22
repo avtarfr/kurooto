@@ -551,6 +551,11 @@ class Vitals:
             "beat": time.time() - pong if pong else None,
         }
 
+    def _calls_held(self) -> list[dict]:
+        calm = getattr(self.app, "calm", None)
+        rows = calm.held_calls()[-6:] if calm is not None else []
+        return [{"when": r["at"], "what": r["reason"][:60], "why": r["cause"]} for r in rows]
+
     def board(self, recent: list[dict] | None = None, sched: list | None = None) -> dict:
         """Kurooto's side of the dense board and `kurooto top`: each feature that's on (its processes, its last event,
         its next scheduled run), Kurooto's own process, the call line, today, what's due, the AI's corner, study
@@ -625,6 +630,7 @@ class Vitals:
                 "next": {"what": first.label[:40], "when": first.next_run} if first else None,
             },
             "calls": calls,
+            "calls_held": self._cached("calls_held", 10, self._calls_held, []),  # (0.10.7) didn't ring today
             "study": self._cached("study", 30, self._study),
             "projects": self._cached("projects", 60, self._projects, []),
             "events_today": self._cached("events_today", 10, self._events_today, 0),

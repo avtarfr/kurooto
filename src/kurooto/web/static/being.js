@@ -909,7 +909,7 @@ window.beingMount = async function (host, opts) {
     if (k === "aorta") live = callRows();
     openPanel(`<h2>${esc(r.name)}</h2><div class="s">${esc(r.sub)}</div>${live ? `<h3>Now</h3>${live}` : ""}${r.feats.some((f) => ORG[f]) ? `<h3>Features</h3>${featureRows(r.feats)}` : ""}${await settingsHTML(r.sections)}`, "heart");
   }
-  function callRows() { const L = (BODY && BODY.link) || { off: true }; if (L.off) return `<div class="grow"><span>call line</span><span>Phone calls is off</span></div>`; const calls = (BODY && BODY.calls) || []; return `<div class="grow"><span>call line</span><span>${L.connected ? "connected" : "not connected"}</span></div>${L.beat != null ? `<div class="grow"><span>heartbeat</span><span>${Number(L.beat).toFixed(1)} s ago</span></div>` : ""}<div class="grow"><span>calls booked</span><span>${calls.length ? calls.map((c) => `${new Date(c.when * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ${esc(c.what)}`).join("<br>") : "none"}</span></div>`; }
+  function callRows() { const L = (BODY && BODY.link) || { off: true }; if (L.off) return `<div class="grow"><span>call line</span><span>Phone calls is off</span></div>`; const calls = (BODY && BODY.calls) || []; return `<div class="grow"><span>call line</span><span>${L.connected ? "connected" : "not connected"}</span></div>${L.beat != null ? `<div class="grow"><span>heartbeat</span><span>${Number(L.beat).toFixed(1)} s ago</span></div>` : ""}<div class="grow"><span>calls booked</span><span>${calls.length ? calls.map((c) => `${new Date(c.when * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ${esc(c.what)}`).join("<br>") : "none"}</span></div>${((BODY && BODY.calls_held) || []).length ? `<div class="grow"><span>didn't ring</span><span>${BODY.calls_held.map((c) => `${new Date(c.when * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ${esc(c.what)}: ${esc(c.why)}`).join("<br>")}</span></div>` : ""}`; }
   function bars(rows) { return `<div class="gbars">${rows.map(([n, v, txt]) => `<div class="gbar"><em>${esc(n)}</em><i><b style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;${v > .85 ? "background:#e98f8f" : ""}"></b></i><span>${esc(txt)}</span></div>`).join("")}</div>`; }
   function pcHTML() {
     const s = SYS; if (!s) return `<div class="s">waiting for the first reading</div>`;
@@ -1273,7 +1273,7 @@ window.beingMount = async function (host, opts) {
   function callRowsOf() {
     const L = linkOf(); if (L.off) return [["call line", "Phone calls is off"]];
     const calls = (BODY && BODY.calls) || [];
-    return [["call line", L.connected ? "connected" : "not connected"]].concat(L.beat != null ? [["heartbeat", `${Number(L.beat).toFixed(1)} s ago`]] : [], [["calls booked", calls.length ? calls.map((c) => `${hhmm(c.when)} ${c.what}`).join(", ") : "none"]]);
+    return [["call line", L.connected ? "connected" : "not connected"]].concat(L.beat != null ? [["heartbeat", `${Number(L.beat).toFixed(1)} s ago`]] : [], [["calls booked", calls.length ? calls.map((c) => `${hhmm(c.when)} ${c.what}`).join(", ") : "none"]], ((BODY && BODY.calls_held) || []).length ? [["didn't ring", BODY.calls_held.map((c) => `${hhmm(c.when)} ${c.what}: ${c.why}`).join(", ")]] : []);
   }
   async function senseRows(k) {
     if (k === "hearing") {

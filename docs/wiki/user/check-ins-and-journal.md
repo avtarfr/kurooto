@@ -124,6 +124,7 @@ back half an hour, like **In 30 min** on Telegram) and **skip**.
 | `checkins.by_call` | off | with Phone calls on, check-ins are calls ([below](#check-ins-by-call)) |
 | `checkins.ai_notes` | on | with Chat on, after a check-in call the AI writes your journal and study logs |
 | `checkins.asleep_defers` | on | the night check-in call doesn't ring once you've gone to bed |
+| `checkins.join_late` | on | evening and night check-ins within 90 minutes are one call |
 | `checkins.reflect` | on | the evening check-in lists up to three things today's records show you did and asks what's first tomorrow |
 
 **What leaves your computer.** Nothing for message check-ins (your reply travels through Telegram to your own bot).
@@ -197,9 +198,19 @@ says so ("Your alarm is set, so I took it you're asleep: the night check-in move
 presence, the bedside) counts as the night too: check-ins and calls Kurooto places by itself wait while it says you're
 asleep, and the night check-in moves to the wake-up call the same way. Calls you asked for and the alarm still ring.
 
-**The daily call limit.** [Calm](messages-it-sends.md) allows one call a day that comes by itself
-(`notify.calm.calls`). Past it, a check-in comes as a message ("today's call came already"). `/calm calls 2` allows
-two.
+**One late call, not two** (`checkins.join_late`, on; 0.10.7). When the evening and night check-ins of a day are
+within 90 minutes of each other (e.g. 00:00 and 23:15), one call covers both: the day in review, then goodnight,
+tomorrow and the alarm. It comes at the later of the two times, or at the night one's time when you moved that one
+(so moving the evening one alone doesn't bring the call earlier). A skip, "Tomorrow morning" or "Later" on that call,
+and your answer, count for both; if you're too tired partway, only the night part moves to the wake-up call. As
+messages nothing changes.
+
+**Late at night.** A check-in you set inside your night hours still calls: the night hours don't hold the time you
+chose. Being asleep, a class, `/hold`, focus and calendar events still do.
+
+**Held calls.** There's no number limit on calls unless you set one (`notify.calm.calls`,
+[Calm](messages-it-sends.md#calls-it-places-by-itself)). A check-in call that can't ring comes as a message saying why,
+and `/calls` lists it with **Call now**.
 
 **While the computer is off.** Your call line knows today's check-in calls and rings them from what it last heard.
 
@@ -357,7 +368,7 @@ Once a month, Calm may suggest turning off a kind of question you rarely answer,
 | A night check-in I didn't want | Empty its time in `checkins.times`, or `/checkin night skip` for today. |
 | The night check-in didn't ring | The alarm was set and it was past your bedtime: it moved to the wake-up call (a message said so). `checkins.asleep_defers` off makes it always ring. |
 | The evening check-in didn't list something I did | It lists only what was recorded that day (a deadline marked done or given progress, a thread closed, 15+ minutes of study, an after-class answer), three at most. Mark the deadline Done, or `/threads done N`. |
-| A check-in call came as a message | The day's one call (`notify.calm.calls`) had come already, or a class, event, `/hold` or the night would have held it into the next day. `/calm calls 2` allows two calls. |
+| A check-in call came as a message | The message and `/calls` say why: a call limit you set (`/calm calls off` removes it), a class, event or `/hold` that would have held it into the next day, exam season, or you declined it. |
 | "skip Friday's check-in" went to the AI | Kurooto acts by itself only for today, tomorrow, the day after or a weekday name. |
 | "I missed your evening check-in" | The computer was off for more than 2 hours past the time. Reply to that message and it still goes into the journal. |
 | My reply wasn't saved | Reply to the check-in message itself (Telegram's Reply), and check `checkins.journal` is on. |

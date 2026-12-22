@@ -472,8 +472,10 @@ def test_one_call_a_day_by_itself(clock):
     clock.app.settings.set("notify.calm.bundle_one", True)  # (0.8.17) these read the single-message bundle
     c, app = with_calls(clock), clock.app
     calm = c.calm
+    app.settings.set("notify.calm.calls", 1)  # (0.10.7) no number limit unless you set one
     assert calm.call_ok("weekly.call", key="weekly:review:2026-11-02")
     assert calm.call_ok("weekly.call", key="weekly:review:2026-11-02")  # its repeat isn't a second call
+    calm.call_result("weekly:review:2026-11-02", "answered")  # only an answered one uses up the day
     assert not calm.call_ok("quiz.call", key="quiz:any")
     assert calm.call_ok(None, key="alarm", alarm=True) and calm.call_ok("calls.own", key="x")
     assert calm.call_ok("deadlines.call", key="deadlines:1", due=(c.t + dt.timedelta(hours=6)).isoformat())
@@ -493,7 +495,9 @@ def test_one_call_a_day_by_itself(clock):
 def test_a_check_in_call_past_the_limit_comes_as_a_message(clock):
     c, app = with_calls(clock), clock.app
     c.env.on("checkins")
+    app.settings.set("notify.calm.calls", 1)
     assert c.calm.call_ok("weekly.call", key="weekly:review:x")  # the day's call
+    c.calm.call_result("weekly:review:x", "answered")
     ch = app.modules["checkins"]
     ch._call("evening", MON)
     assert c.last()["text"].startswith("Evening check-in (today's call came already):")

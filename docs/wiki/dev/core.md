@@ -636,7 +636,14 @@ depend on it, list it in that check's `events` in `core/health_checks.py`.
   sent and recorded as "No reason recorded".
 - Exempt (`EXEMPT`): `own` (reminders the user set), `alarm`, `approval`, `deadline` (due within `DEADLINE_H = 12`),
   `urgent`, `security`, `bundle`, `limit` (the once-a-day line below).
-- The daily limit: `notify.calm.messages` (6) and `notify.calm.calls` (1, `Calm.call_ok`). Past it, messages are held
+- Calls (0.10.7): `notify.calm.calls` is null (no limit) by default; `core/upgrade.py:calls_no_limit` drops a saved old
+  default of 1 once. The ledger's `kind='ring'` rows: `rang` (`answered` set by `Calm.call_result`; only those count
+  against a number), `declined` (the matter, its key less a `:YYYYMMDDHHMM` suffix, is refused until the next call
+  day), `call_held` (with why in `held`, the call's reason in `text`; `held_calls()`), `call_called` (placed since).
+  `day` on ring rows is the call day (`call_day`, from `checkins.day_starts`), not the calendar date.
+  `modules/checkins.py:joined_at` and `_fire_joined` make one call of the evening and night check-ins: it is keyed as
+  the evening's, and the night entry carries `"with": "evening"` so outcomes apply to both.
+- The daily limit: `notify.calm.messages` (6). Past it, messages are held
   for the evening bundle at `notify.calm.evening_at` (20:00, sent by `calm:tick`). Per-kind user choices: `stopped`,
   `evening`, `fewer`. Exam season tightens it (`modules/exam_season.py:budget_during_exams`). `Calm.day_limit()`
   is the messages limit after `Rhythm.lighter_limit` (half on a lighter day); `_wait` holds with `"quiet"` during a
