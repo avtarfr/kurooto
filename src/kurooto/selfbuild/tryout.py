@@ -33,7 +33,7 @@ def _run_tests(folder: Path) -> dict:
         return {"n": 0, "ok": False, "out": "it has no tests (tests/test_*.py)"}
     try:
         r = subprocess.run(  # noqa: S603 (this Python, on the copy, in the sandbox)
-            [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."],
+            [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
             cwd=folder, capture_output=True, text=True, timeout=TESTS_S, check=False,
         )  # fmt: skip
     except subprocess.TimeoutExpired:

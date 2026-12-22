@@ -129,6 +129,15 @@ class SelfBuild(Module):
         b = store.named(self.app, m["name"]) if m else None
         return {"what": m["what"].strip(" .!"), "name": b["name"]} if m and b else None
 
+    def take(self, msg: Incoming, text: str) -> str:
+        """A request too long for the instant ones (App.handle): what to build is often said in a few sentences."""
+        for name, find in (("selfbuild.also", self._also), ("selfbuild.build", asked)):
+            s = find(text)
+            if s:
+                self.app.events.emit("intent", name=name)
+                return self._start(msg, s)
+        return ""
+
     def commands(self):
         return [
             Command("build", "build something new into Kurooto, as a plugin of yours", self._build,
@@ -149,14 +158,22 @@ class SelfBuild(Module):
 
     def _tool(self) -> Tool:
         def run(a: dict) -> str:
-            return make.ask(self.app, str(a.get("what") or ""))
+            mine = str(a.get("plugin") or "").strip()
+            b = store.named(self.app, mine) if mine else None
+            if mine and b is None:
+                have = ", ".join(store.built(self.app)) or "none"
+                return f"There's no plugin {mine} that was built here. The ones there are: {have}."
+            return make.ask(self.app, str(a.get("what") or ""), name=b["name"] if b else "")
 
         return Tool(
             "build_into_yourself",
             "Plan a new ability for Kurooto as a plugin of theirs. It only makes a plan: they see what it would do and "
             "reach, and decide. Use it only when they ask for Kurooto itself to gain an ability.",
             run,
-            {"what": arg("what they want Kurooto to be able to do, in full, in their words")},
+            {
+                "what": arg("what they want Kurooto to be able to do, in full, in their words"),
+                "plugin": arg("only to change a plugin that was built here: its name"),
+            },
             ("what",),
             writes=True,
             asks=True,

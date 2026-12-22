@@ -59,6 +59,8 @@ all of them.
   quietly change, kept by a separate program the AI can't reach; each part it grows has its own switch.
 - [Alive](alive.md): Kurooto reacts when something happens, does what it said it would, talks like itself and can think
   on its own time (0.11.0), off until you turn it on.
+- [Build plugins](selfbuild.md): ask for something Kurooto can't do, and your AI writes it as a plugin of yours (0.12.0),
+  off until you turn it on.
 - [Google](google.md): Classroom, Gmail digest and reply drafts, Google Calendar, the Agent plan calendar, Drive upload, and setting up your own Google sign-in.
 
 **Kurooto itself**
@@ -115,6 +117,7 @@ its commands with "X is off: Features → X → Turn on". Some features need ano
 | Face presence | greets you by voice when you sit down at your desk after a while (your face, on this computer only) | Voice, for the greeting | [Face presence](face.md) |
 | Stay awake on charger | the computer doesn't sleep while plugged in | | [Your computer](your-computer.md) |
 | Calendar | your calendar's events; no calls during them; class calendars others share, by link | | [Classes and timetable](classes-and-timetable.md#calendar), [Google](google.md) |
+| Build plugins | new abilities on request, written by your AI, each in a repository of yours | Claude Code or Antigravity | [Build plugins](selfbuild.md) |
 | Notes sync | your notes in your private GitHub repository | | [Notes](notes-and-concept-graph.md) |
 | Backups | a daily zip in a folder you pick | | [Updates and backups](updates-and-backups.md) |
 | Profile sync | your setup, encrypted, for a new computer | | [Updates and backups](updates-and-backups.md) |

@@ -22,6 +22,8 @@ a terminal; none of it needs you to be a programmer, except writing a Python add
 All of these commands need Kurooto running (`kurooto on`), except `kurooto addons`, `kurooto note`, `kurooto watch` (which then only
 shows its message on this computer) and `kurooto reserve`. Every command is also listed in [commands.md](commands.md).
 
+**Easiest:** ask for it. [Build plugins](selfbuild.md) (0.12.0) has your AI write the plugin, try it and add it.
+
 ---
 
 ## Your add-ons

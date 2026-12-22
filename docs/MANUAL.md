@@ -4242,6 +4242,16 @@ really done, and the result comes back. With **Let it think** (`alive.think`, of
 your AIs, never about health, money, mood or other people; `/thoughts` lists them. All of it: the wiki's Alive page.
 **Undo:** turn Alive off, or one part in Settings → Alive; delete `alive*.json` in the state folder.
 
+## Build plugins: new abilities on request
+
+*0.12.0, off.* Features → Build plugins (needs Claude Code or Antigravity). Say "build a water log into yourself", use
+`/build`, or Plugins → Build one on the dashboard. You get a card (what it does, may reach and may start), and your AI
+writes it after your tap. It's tried in a sandbox with its tests and your example before **Add** switches it on. With
+GitHub's `gh` signed in, its code goes to a repository of yours, private unless you tap public. "Make the water log also
+count coffee" changes it. One that keeps failing is switched off with **Fix it**. All of it: the wiki's Build plugins page.
+**Undo:** Undo under the message, or Remove on the Plugins page; its repository stays in `my-plugins` in the data folder
+until you delete it. One on GitHub is deleted there.
+
 ## Colours (Look)
 
 Kurooto's pages (the setup page, the dashboard and the morning page) and its terminals come in three palettes of its

@@ -70,6 +70,15 @@ More: [Talking to Kurooto](talking-to-kurooto.md).
 
 More: [Alive](alive.md).
 
+### Build plugins
+
+| Command | What it does |
+|---|---|
+| `/build <what it should do>` | plan a new ability, as a plugin of yours |
+| `/built` | the plugins built here, and how far each is |
+
+More: [Build plugins](selfbuild.md).
+
 ### Chat with your AI
 
 | Command | What it does |

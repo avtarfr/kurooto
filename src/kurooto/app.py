@@ -712,6 +712,11 @@ class App:
             self.keep.used(self.keep.intent_owner(taught[0].name, mods), "intent", msg.via)
             msg.reply(taught[0].run(msg, taught[1]) or "Done.")
             return
+        if plain and too_complex(plain) and self.is_on("selfbuild"):  # (0.12.0) a long "build ... into yourself"
+            took = self.modules["selfbuild"].take(msg, plain)
+            if took:
+                msg.reply(took)
+                return
         if plain and not too_complex(plain) and taught != "ai":
             asks = bool(QUESTION.search(plain))
             from kurooto.core import overlay  # (ws5) an add-on's intent classifier goes first (core/overlay.py)

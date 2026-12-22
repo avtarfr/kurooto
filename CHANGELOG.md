@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0 (unreleased)
+
+- **Build plugins** (off; Features → Build plugins). Ask for something Kurooto can't do ("build a water log into
+  yourself") and your AI writes it as a plugin of yours. You see what it may reach before it's built and what it
+  answered before you add it. It's tried in a sandbox, with its tests.
+- **Its code is yours:** a repository each, on your GitHub when `gh` is signed in, private unless you tap public.
+  Nothing with a key or a personal detail in it is ever added or pushed.
+- **"Make the water log also count coffee"** changes one; the old version works until you tap Update.
+- **One that keeps failing is switched off,** with Fix it.
+- `/build`, `/built`, and Build one on the Plugins page.
+
 ## 0.11.0 (unreleased)
 
 - **Alive** (off; Features → Alive, needs Brain). Kurooto reacts when something happens, not only on a timetable: a
@@ -15,6 +26,7 @@
   by another AI. `/thoughts`, or ask what it's been thinking about.
 - A request that failed before doing anything is started again once by itself (`alive.restart`).
 - **Fix: `/help <word>`** puts the feature with that name first; a long answer used to be cut before reaching it.
+
 ## 0.10.9 (unreleased)
 
 - **New Features, Plugins and Settings pages.** Sections on the left, short rows with a switch, a search box, and

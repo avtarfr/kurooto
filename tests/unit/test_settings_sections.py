@@ -25,7 +25,8 @@ def ours() -> set[str]:
     for m in pkgutil.walk_packages(kurooto.__path__, "kurooto."):
         if not m.name.endswith("__main__"):
             importlib.import_module(m.name)
-    src = "\n".join(p.read_text(encoding="utf-8") for p in Path(kurooto.__file__).parent.rglob("*.py"))
+    src = "\n".join(p.read_text(encoding="utf-8") for p in Path(kurooto.__file__).parent.rglob("*.py")
+                    if "plugin-example" not in p.parts)  # fmt: skip
     named = set(re.findall(r'register_defaults\(\s*"([a-z_]+)"', src))
     return {s for s in config._DEFAULTS if s in named}
 

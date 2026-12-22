@@ -40,6 +40,7 @@ Every claim points at code as `path:symbol` (paths under `src/kurooto/` unless t
    garden.
    [alive.md](alive.md): Alive (0.11.0): one state from the senses, how a way to bring something up is chosen, promises
    as tasks, its own thinking.
+   [selfbuild.md](selfbuild.md): Build plugins (0.12.0): from a request to a tested plugin in the user's own repository.
    [sorter.md](sorter.md): the notes sorter (0.7.4): a scratch folder's notes move by themselves, never deleting, with Undo.
    [voice.md](voice.md): Voice (0.8.8): speaking and listening on this computer, the gate (noise, chatter, addressed),
    the portal, the `{"t": "voice"}` live messages and `/api/voice`.
