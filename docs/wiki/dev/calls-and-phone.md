@@ -251,6 +251,11 @@ transcripts, events and answers until the computer takes them (`Calls.take_queue
   no tool to do it), the persona card and boundaries rule from `core/persona.py`, `calls.persona` through the same `persona.clean`, learned lessons, transcription, context compression) and `Calls.texts`. Its time line is `It is %%NOW%%, their
   local time (<zone>)`, filled in by the Worker (`TZ`) or `fallback.py`; `pending()` starts with `now` too. Without
   the zone named, a Live model once planned in UTC ("1:30 PM" at 17:00 IST). Voice by kind: `Calls.voice_for`.
+- **A call you start with Alive on (0.16.0):** the page also POSTs `/opening` as it connects. The Worker relays it;
+  `Calls.handle_request` answers `{say}` from `alive/oncall.py:opening` (something real it was on, each once, by chance;
+  `alive.cold_open`) or `{}`. `app.js:openCold` waits `COLD_MS` (1.2 s) for it and drops it if you speak first. The tools
+  `hold_on` and `wander` are Alive's own call tools; an answer that comes after you've hung up is said at the desk if it may speak there, else sent as a message.
+  An older line without the route starts calls as before.
 - Tool calls: page to `/tool`, Worker to WebSocket, `Calls.handle_request` to `Calls.run_tool`. Tools are
   `Calls.tools()`: its own (`pending_items`, `search_notes`, `read_note`, `schedule_call`, `call_now`, `hold_calls`,
   `run_task` when Chat is on), `app.ask.call_tools()`, `core/tools.py:sync_tools`, `core/tools.py:now_tools`
@@ -434,7 +439,7 @@ that `config_template` puts in the call's instructions.
   optional `GITHUB_TOKEN`.
 - Routes: top level `/health`, `/manifest.webmanifest`; the rest goes to `Line.fetch`. No auth: `/connect` and
   `POST /send` (0.7.0; both checked by the connector secret), `/pair/claim` and `GET /sealed/<32 hex>` (a sealed file: only its link's key opens it). Any valid key (device key `d1`, ticket `t1`, or a minted ticket):
-  `/status`, `/token`, `/turn`, `/text-call`, `/call-report`, `/tool`, `/tasks`, `/transcript`, `/upload`. Paired
+  `/status`, `/token`, `/opening` (0.16.0), `/turn`, `/text-call`, `/call-report`, `/tool`, `/tasks`, `/transcript`, `/upload`. Paired
   devices only: `/pending`, `/answer`, `/chat` (GET and POST), `/outbox`, `/today`, `/view`, `/view/watch` (Android
   only), `/app-call`, `/ring-reply`,
   `/push/subscribe`, `/device/key`, `/upcoming` (bedside mode), `/shortcut`, `/shortcut/new`, `/shortcut/off`, `/phone`

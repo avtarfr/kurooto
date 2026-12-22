@@ -277,9 +277,8 @@ def _home(app: App, got: dict, w: dict) -> None:
     say = str(got.get("tell") or "").strip()[:400]
     pull = got.get("pull") if isinstance(got.get("pull"), (int, float)) else 0
     if w["sent"]:
-        app.notify(
-            f"Back from {w['sent']}. {w['take'] or w['found']}\n{w['trail'][-1]['url']}", kind="info", why="asked"
-        )
+        # to you, about where you sent it: its take as it is ("you end up..."); only what's kept is checked above
+        app.notify(f"Back from {w['sent']}. {take or w['found']}\n{w['trail'][-1]['url']}", kind="info", why="asked")
     elif say and think.public(say):
         tell.hold(app, say, w["subject"], w["trail"][-1]["url"], pull, f"walk:{w['id']}")
 

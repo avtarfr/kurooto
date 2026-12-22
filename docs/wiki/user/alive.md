@@ -252,7 +252,7 @@ fits. All of it is on the Alive page, each with Delete.
 ### On calls
 
 - **"Hold on"** (`alive.hold_on`): ask something hard and it gives its guess, looks it up while you talk on, and comes back:
-  "Back. Half wrong." Hang up first and the answer comes as a message.
+  "Back. Half wrong." Hang up first and it tells you at the desk, or sends a message.
 - **"Go on"** (`alive.walk_with`): you wander together, a page at a time, two sentences each. "Boring" ends it.
 - **You catch it at something** (`alive.cold_open`): now and then a call you start finds it in the middle of something real.
   It says so in a sentence, and drops it when you speak.

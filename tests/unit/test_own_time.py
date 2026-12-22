@@ -169,9 +169,10 @@ def test_sent_on_a_walk_it_comes_back_with_it(own, dealt):
     assert think.go(own.app, "how eels are taxed")
     own.answer(take=1, why="asked")
     own.answer(line=LINE, note="", go=None, subject="eel tax", found="Eels pay no tax.")
-    own.answer(take="A tax on eels would be hard to collect.", tell="", pull=1)
+    own.answer(take="A tax on eels: you'd end up chasing them.", tell="", pull=1)
     text, kw = own.sent[-1]
-    assert text.startswith("Back from how eels are taxed. A tax on eels") and EEL in text and kw["why"] == "asked"
+    assert text.startswith("Back from how eels are taxed. A tax on eels: you'd") and EEL in text
+    assert kw["why"] == "asked" and walk.view(own.app)[0]["take"] == ""  # money and "you": said, not kept
 
 
 def test_public_money_and_health_pass_and_yours_do_not():

@@ -265,6 +265,9 @@ meanwhile.
 - **On the move** (0.9.0, `calls.mode_when_moving`, off). Turned on, with Brain's phone motion sense on, a call
   Kurooto places by itself while your phone says you're walking or in a vehicle uses your phone's own speech instead
   of Live. It never holds the call; calls you ask for and the alarm are unchanged.
+- **With Alive on** (0.16.0): it can say "hold on", look something up while you talk on and come back to it; say "go on"
+  and you wander the web together; and now and then a call you start catches it in the middle of something. Each has its
+  switch: [Alive, On calls](alive.md#on-calls).
 
 The call's transcript is kept on your computer (Kurooto's state folder → `calls/transcripts/`, readable only by your
 user account). A check-in's transcript becomes your journal and study logs; the wake-up call's becomes today's plan.
