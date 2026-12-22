@@ -1,0 +1,69 @@
+title = "Alive"
+page = "alive.md"
+intro = """How Kurooto reacts when something happens: where it thinks you are, what it brings up by itself and how, doing
+what it said it would, the way it talks, and its own thinking."""
+cost = "Nothing leaves this computer, except what its thinking asks your AIs and the web (alive.think, off until you turn it on)."
+needs = "The Alive feature, which needs Brain."
+
+[s."alive.level"]
+tip = "How much it takes for Kurooto to speak up by itself when something happens."
+values = "`quiet` (only what really can't wait), `normal` (what matters; a call when it can't wait), `max` (everything worth knowing as it happens, and calls sooner). Focus, classes, the night and your call rules count at every level."
+when = "Go to `max` when you want it to run your day with you; to `quiet` in a week you want to be left alone. `/alive max` does it from chat."
+
+[s."alive.state"]
+tip = "One answer to where you are now (asleep, in class, out, at the desk...), worked out from the senses that are on."
+when = "Keep it on: it decides when to say something aloud, message or call. Off, Kurooto treats you as if it can't tell. `/where` shows the answer and its reason."
+cost = "Nothing leaves this computer, and it's never told to an AI."
+
+[s."alive.events"]
+tip = "Bring things up as they happen: a deadline that was moved, work that no longer fits, time to leave."
+when = "Each is kept for later, said aloud, sent or worth a call, by how much it matters, how soon, and whether you can act on it. Turn it off to go back to reminders and digests only. Each thing is raised once, and `/alive` says why it came the way it did."
+
+[s."alive.calls"]
+tip = "Let what happens make it call you, when it can't wait and you can do something about it now."
+when = "Turn it off to get a message instead. Your call rules and quiet hours hold these calls like any other."
+needs = "Phone calls."
+
+[s."alive.leave_min"]
+tip = "How long you usually need to get to an event with a place. Kurooto tells you 10 minutes before you have to go."
+values = "Minutes; `0` never tells you. Online meetings and events without a place are left out."
+when = "Set it to your usual way to work or campus, e.g. 20."
+needs = "Calendar."
+
+[s."alive.restart"]
+tip = "Start a request of yours again, once, when it failed before it had done anything, and tell you so."
+when = "Turn it off to only hear that it failed. A request that already used one of Kurooto's tools is never run twice."
+cost = "One more request to your AI."
+
+[s."alive.hello"]
+tip = "When you sit down: a short spoken hello with the one thing that matters now, instead of a list."
+when = "Turn it off to get Face presence's own greeting (or none) back. It says nothing when nothing matters, except the first time a day."
+needs = "Voice; Face presence makes it notice you at once."
+
+[s."alive.follow"]
+tip = "When Kurooto says it will do something (\"I'll check that tonight\"), it does it then and brings you the result."
+when = "Turn it off and it only owns up to what it didn't do."
+cost = "One request to your AI for each such promise."
+needs = "Brain's promises (mind.promises.on)."
+
+[s."alive.current"]
+tip = "Remember the last things you dealt with, so \"that file\" works at the desk, on the phone or on a call."
+when = "Turn it off if it mixes things up. The last five are kept for six hours, as a title or a file's path."
+cost = "The titles go to your AI with a message that points at something."
+
+[s."alive.character"]
+tip = "Kurooto talks like itself: opinions, curiosity, dry humour, and it says so when you're wrong."
+when = "Its feelings then show in how it talks, and it stops sending messages about them. Turn it off for plain answers. What you wrote on your persona card always comes first."
+cost = "A few lines more with each request."
+
+[s."alive.think"]
+tip = "Let it follow up to five questions of its own, one step at a time, day and night."
+when = "They come from what surprised it, your projects, or curiosity; another AI tries to break each conclusion. Turn it on when your AI's limits have room. Your requests always go first, and it interrupts you only when something changes today. The Alive page and `/thoughts` show it all."
+cost = "Many requests a day, and web searches, from your AIs' limits. Never your health, money, mood, chat exports or other people's details."
+needs = "Claude Code or Antigravity for web searches."
+
+[s."alive.think_min"]
+tip = "At least this many minutes between two steps of its own thinking."
+values = "Minutes, 5 or more."
+when = "Raise it when you often reach your AI's limit."
+needs = "Let it think by itself."

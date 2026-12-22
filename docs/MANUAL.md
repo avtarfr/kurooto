@@ -4211,6 +4211,16 @@ The first page of the dashboard's pages: the day, and the everyday things done r
 Every button does exactly what the command or the AI's tool does (`/api/act`, core/actions.py), so the page, Telegram
 and the AI never disagree. A feature that's off says so with a link to Features.
 
+## Alive: it reacts, follows through and thinks
+
+*0.11.0, off.* Features → Alive (needs Brain). When a deadline is moved, work stops fitting, it's time to leave or a
+request fails, Kurooto picks how to bring it up: not at all, when you next talk, aloud at the desk, a message, or a call.
+`/alive quiet|normal|max` (or the Alive page, Alt+V) sets how much it takes; `/alive` says why each came as it did;
+`/where` says where it thinks you are. At the desk it says the one thing that matters. "I'll check that tonight" is
+really done, and the result comes back. With **Let it think** (`alive.think`, off) it follows questions of its own with
+your AIs, never about health, money, mood or other people; `/thoughts` lists them. All of it: the wiki's Alive page.
+**Undo:** turn Alive off, or one part in Settings → Alive; delete `alive*.json` in the state folder.
+
 ## Colours (Look)
 
 Kurooto's pages (the setup page, the dashboard and the morning page) and its terminals come in three palettes of its

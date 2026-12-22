@@ -270,6 +270,16 @@ No Stop; only Another time. When sent as urgent they always come.
 | a call that couldn't ring because your call line wasn't connected | |
 | a new version to install (only when `updates.mode` is `ask`: Update / Later / Skip) | `updates.mode` |
 
+### When something happens (Alive)
+
+With [Alive](alive.md) on, not counted in the daily limit: its level (Quiet, Normal, MAX) decides how much comes.
+
+| Message | Setting |
+|---|---|
+| a deadline its source moved, work that no longer fits, time to leave, a request it started again, a thought that changes today | `alive.events` |
+| a call about one of these that couldn't wait | `alive.calls` |
+| the result of something it said it would do | `alive.follow` |
+
 ### Deadlines, study and exams
 
 | Message | Feature | Setting | Stop | Fewer | Later | Monthly |

@@ -993,6 +993,22 @@ REASONS: dict[str, Reason] = {
         ),
         R("calls.line_update", "your call line couldn't be updated", setting="updates.mode"),
         R(
+            "alive.event",
+            "something that happened and matters to you (Alive picked how to bring it up; /alive says why)",
+            many="things that happened",
+            setting="alive.events",
+            stop=to(False, "Nothing is brought up by itself any more when something happens"),
+            counted=False,  # alive.level decides how much comes
+        ),
+        R(
+            "alive.call",
+            "a call about something that happened and couldn't wait",
+            setting="alive.calls",
+            stop=to(False, "What happens never makes it call you any more"),
+        ),
+        R("alive.follow", "the result of something Kurooto said it would do", setting="alive.follow", stop=None),
+        R("alive.think", "one step of Kurooto's own thinking", setting="alive.think", stop=None),
+        R(
             "face.greet",
             "a spoken greeting when you sat down at your desk after a while",
             setting="face.greet.on",

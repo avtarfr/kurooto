@@ -54,6 +54,8 @@ register_defaults(
 )
 
 FILE = "mind-promises.json"
+MADE: list = []  # (0.11.0) fn(app, row, text) after a promise is noted: Alive books the work (kurooto/alive/follow.py)
+DOING_S = 3 * 3600  # one whose work is under way isn't broken yet
 KEEP_DAYS = 30
 TEXT_MAX = 140
 WORK_H = 0.5  # hours of work a promise needs, until something knows better
@@ -131,7 +133,7 @@ def seen(app: App, text: str, why: str = "") -> int:
     found = detect(text)
     if not found:
         return 0
-    t = now()
+    t, new = now(), []
     with Lock(app.paths.state, "mind-promises"):
         st = _state(app)
         for f in found:
@@ -144,10 +146,43 @@ def seen(app: App, text: str, why: str = "") -> int:
                 "due": f["due"].timestamp(), "made_at": t.timestamp(), "source": str(why)[:40], "state": "open",
             }  # fmt: skip
             st["rows"].append(row)
+            new.append(row)
             _log(app, "promise_made", row)
         st["rows"] = st["rows"][-200:]
         _save(app, st)
+    for row in new:
+        for fn in list(MADE):
+            try:
+                fn(app, row, text)
+            except Exception as e:
+                app.events.emit("alive_failed", error=f"follow: {type(e).__name__}"[:60])
     return len(found)
+
+
+def _set(app: App, pid: str, fn) -> bool:
+    with Lock(app.paths.state, "mind-promises"):
+        st = _state(app)
+        r = next((x for x in st["rows"] if x["id"] == pid and x["state"] == "open"), None)
+        if r is None:
+            return False
+        fn(r)
+        _save(app, st)
+        return True
+
+
+def doing(app: App, pid: str) -> bool:
+    """(0.11.0) The work of an open promise starts now. False when it isn't open any more (kept, or said anew)."""
+    return _set(app, pid, lambda r: r.update(doing=now().timestamp()))
+
+
+def settle(app: App, pid: str, state: str) -> bool:
+    """(0.11.0) The work is over: "kept", or "broken" (whoever calls this says so)."""
+
+    def end(r: dict) -> None:
+        r["state"] = state
+        _log(app, f"promise_{state}", r)
+
+    return _set(app, pid, end)
 
 
 def said(app: App, text: str, where: str) -> int:
@@ -188,7 +223,7 @@ def review(app: App, payload: dict | None = None) -> dict:
     with Lock(app.paths.state, "mind-promises"):
         st = _state(app)
         for r in st["rows"]:
-            if r["state"] != "open":
+            if r["state"] != "open" or t - float(r.get("doing") or 0) < DOING_S:
                 continue
             verb = (VERB.match(r["act"]) or [None, "check"])[1].lower()
             kinds = KEPT_BY.get(verb, KEPT_ANY)

@@ -59,6 +59,17 @@ These belong to Kurooto itself and answer whichever features are on.
 
 More: [Talking to Kurooto](talking-to-kurooto.md).
 
+### Alive
+
+| Command | What it does |
+|---|---|
+| `/alive` | how much Kurooto speaks up by itself, the last things it brought up and why, and what it keeps for later |
+| `/alive quiet`, `/alive normal`, `/alive max` | set how much it speaks up ("go to MAX" works too) |
+| `/where` | where Kurooto thinks you are now, and why |
+| `/thoughts` | what it has been thinking about on its own |
+
+More: [Alive](alive.md).
+
 ### Chat with your AI
 
 | Command | What it does |

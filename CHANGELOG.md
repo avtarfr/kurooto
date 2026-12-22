@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11.0 (unreleased)
+
+- **Alive** (off; Features → Alive, needs Brain). Kurooto reacts when something happens, not only on a timetable: a
+  deadline moved at its source, work that no longer fits, time to leave, a request that failed. It picks how to bring it
+  up (kept for later, aloud, a message, a call) by how much it matters, how soon, whether you can act on it and where you
+  are. **Quiet, Normal or MAX** sets how much it takes. `/alive` and the Alive page (Alt+V) say why each came that way.
+- **Where you are**, as one answer with its reason, from all the senses: `/where`. Never told to an AI.
+- **It does what it says:** "I'll check that tonight" becomes a task, and the result comes back.
+- **A hello with one thing** when you sit down, not a list (`alive.hello`).
+- **"That file" works anywhere:** the desk, the phone and calls share what you were last on.
+- **Its own character:** opinions, curiosity, dry humour. Feelings show in how it talks, not in messages.
+- **It can think on its own time** (`alive.think`, off): up to five questions, one step at a time, each conclusion checked
+  by another AI. `/thoughts`, or ask what it's been thinking about.
+- A request that failed before doing anything is started again once by itself (`alive.restart`).
+
 ## 0.10.7 (2026-12-22)
 
 - **Fix: Kurooto kept believing old sleeping hours** ("You usually wake around 11:00; set an alarm?" to someone up at 7).

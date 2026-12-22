@@ -1,0 +1,90 @@
+// The Alive page (0.11.0, Alt+V, modules/alive.py): where Kurooto thinks you are and why, how much it speaks up by
+// itself, what it brought up lately and why it did so the way it did, and what it's thinking about on its own.
+// Globals from home.js: api, esc. Everything it shows comes from GET /api/alive.
+window.ALIVE = (() => {
+  "use strict";
+  const LEVELS = [
+    ["quiet", "Quiet", "Speaks up only for what really can't wait. The rest is kept for when you talk."],
+    ["normal", "Normal", "Speaks up for what matters, and calls when it can't wait."],
+    ["max", "MAX", "Brings up everything worth knowing as it happens, and calls sooner."],
+  ];
+  const WAY = { say: "Said aloud", message: "Message", call: "Call", save: "Kept for later", quiet: "Nothing said" };
+  const FROM = { surprise: "from a surprise", project: "from a project", curiosity: "curiosity" };
+  const END = { settled: "Settled", stopped: "Stopped: two steps found nothing new", "open question": "Not settled: a fresh reader broke it twice" };
+  let host = null, open = new Set();
+
+  const when = (t) => {
+    const d = new Date(t * 1000), day = d.toDateString() === new Date().toDateString();
+    return day ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" });
+  };
+  const links = (s) => esc(s).replace(/https?:\/\/[^\s<>"')\]]+/g, (u) => `<a href="${u}" target="_blank" rel="noreferrer">${u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60)}</a>`);
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+
+  function where(d) {
+    if (!d.state) return '<p class="al-now">Where you are: not looked at</p><p class="al-q">Turn on “Know where you are” in Settings, Alive.</p>';
+    const label = d.state.label === "not known" ? "I can't tell where you are" : `You're ${d.state.label}`;
+    return `<p class="al-now">${esc(d.state.state === "just_woke" ? "You just woke up" : label)}</p><p class="al-q">Since ${when(d.state.since)}. ${esc(d.state.why.replace(/^./, (c) => c.toUpperCase()))}.</p>`;
+  }
+  // what that is worked out from: a sense that went quiet is said outright, the rest is behind a fold
+  function senses(d) {
+    const s = d.senses || []; if (!s.length) return "";
+    const bad = s.filter((x) => x.quiet);
+    const row = (x) => `<li>${esc(x.name.replace(/^./, (c) => c.toUpperCase()))}${x.now ? `: ${esc(x.now)}` : ""}${x.settled == null ? "" : `${x.now ? "," : ":"} settled it ${n(x.settled, "time", "times")} in two weeks`}</li>`;
+    return `${bad.length ? `<p class="al-warn">${bad.map((x) => `${esc(x.name.replace(/^./, (c) => c.toUpperCase()))} ${esc(x.now)}`).join(". ")}. Where you are may be off.</p>` : ""}
+      <details data-fold="senses"${open.has("senses") ? " open" : ""}><summary>What it goes by</summary><ul class="al-s">${s.map(row).join("")}</ul></details>`;
+  }
+  function level(d) {
+    const now = LEVELS.find((l) => l[0] === d.level) || LEVELS[1];
+    return `<h3 id="al-lv">How much it speaks up by itself</h3><div class="al-seg" role="radiogroup" aria-labelledby="al-lv">${LEVELS.map(([k, name]) => `<button type="button" role="radio" aria-checked="${k === now[0]}" tabindex="${k === now[0] ? 0 : -1}" data-level="${k}">${name}</button>`).join("")}</div><p class="al-q">${now[2]}</p>`;
+  }
+  function raised(d) {
+    const kept = d.kept.length ? `<h3>Kept for when you next talk</h3><ul class="al-l">${d.kept.map((k) => `<li><p>${esc(k.text)}</p></li>`).join("")}</ul>` : "";
+    const due = d.promised.length ? `<h3>What it said it would do</h3><ul class="al-l">${d.promised.map((p) => `<li><p>${esc(p)}</p></li>`).join("")}</ul>` : "";
+    const rows = d.log.length ? `<ul class="al-l">${d.log.map((r) => `<li><p>${esc(r.text)}</p><p class="al-q"><b>${WAY[r.way] || esc(r.way)}</b>, ${when(r.at)}. ${esc(r.why.replace(/^[^:]*: /, "").replace(/^./, (c) => c.toUpperCase()))}.</p></li>`).join("")}</ul>`
+      : '<p class="al-q">Nothing yet. When a deadline moves, work stops fitting or it\'s time to leave, it shows here with the reason it was a message, a call or nothing.</p>';
+    return `${kept}${due}<h3>What it brought up</h3>${rows}`;
+  }
+  function thought(t, done) {
+    const steps = t.steps || [], meta = done ? `${END[t.state] || esc(t.state)}, ${when(t.ended)}` : steps.length ? n(steps.length, "step", "steps") + (t.conclusion ? ", a fresh reader is checking it" : "") : "Not started yet";
+    return `<li data-id="${esc(t.id)}"><p class="al-t">${esc(t.q)}</p>${t.conclusion ? `<p>${links(t.conclusion)}</p>` : ""}${t.flaw ? `<p>What broke it: ${links(t.flaw)}</p>` : ""}
+      <p class="al-q">${meta}${FROM[t.from] ? `, ${FROM[t.from]}` : ""}<button type="button" class="al-x" data-forget="${esc(t.id)}" aria-label="Delete the thought: ${esc(t.q)}">Delete</button></p>
+      ${steps.length ? `<details${open.has(t.id) ? " open" : ""}><summary>How it got here</summary><ol>${steps.map((s) => `<li>${links(s.found)}</li>`).join("")}</ol></details>` : ""}</li>`;
+  }
+  function thoughts(d) {
+    const t = d.thoughts;
+    if (!d.think && !t.open.length && !t.done.length)
+      return '<h3>What it thinks about</h3><p class="al-q">Off. Turned on, it follows up to five questions of its own with your AIs and the web, day and night, and interrupts you only when one changes something today. It uses your AIs\' limits; your own requests always go first.</p><button type="button" class="al-go" data-think="1">Let it think</button>';
+    return `<h3>What it's thinking about</h3>${t.open.length ? `<ul class="al-l">${t.open.map((x) => thought(x, false)).join("")}</ul>` : '<p class="al-q">No open question right now.</p>'}
+      ${t.idle ? `<p class="al-q">Not thinking this moment: ${esc(t.idle)}.</p>` : ""}
+      ${t.done.length ? `<h3>What came of it</h3><ul class="al-l">${t.done.slice(0, 30).map((x) => thought(x, true)).join("")}</ul>` : ""}`;
+  }
+
+  async function draw(body) {
+    host = body;
+    let d;
+    try { d = await api("alive"); } catch { body.innerHTML = '<div class="al"><p class="al-q">The Alive page could not load. Open it again in a moment.</p></div>'; return; }
+    if (!d.on) { body.innerHTML = '<div class="al"><p class="al-q">Alive is off. Turn it on on the Features page.</p></div>'; return; }
+    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${raised(d)}<p class="al-said" role="status"></p></div><div class="al-b">${thoughts(d)}</div></div>`;
+    body.querySelectorAll("details").forEach((x) => { x.ontoggle = () => { const id = x.dataset.fold || x.closest("[data-id]").dataset.id; if (x.open) open.add(id); else open.delete(id); }; });
+    body.onkeydown = (e) => {
+      const at = LEVELS.findIndex((l) => l[0] === (e.target.dataset || {}).level), by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (at < 0 || !by) return;
+      e.preventDefault(); set(LEVELS[(at + by + 3) % 3][0]);
+    };
+    body.onclick = async (e) => {
+      const b = e.target.closest("[data-level], [data-think], [data-forget]"); if (!b) return;
+      if (b.dataset.level) { set(b.dataset.level); return; }
+      b.disabled = true;
+      const r = b.dataset.think ? await api("settings", { key: "alive.think", value: true }).catch(() => null) : await api("alive/forget", { id: b.dataset.forget }).catch(() => null);
+      if (r && r.ok !== false) draw(body); else { b.disabled = false; say("That didn't work. Try again."); }
+    };
+  }
+  const say = (t) => { const p = host && host.querySelector(".al-said"); if (p) p.textContent = t; };
+  async function set(k) {
+    const r = await api("settings", { key: "alive.level", value: k }).catch(() => null);
+    if (!r || r.ok === false) { say("That didn't save. Try again."); return; }
+    await draw(host);
+    const b = host.querySelector(`[data-level="${k}"]`); if (b) b.focus({ preventScroll: true });
+  }
+  return { draw };
+})();

@@ -51,6 +51,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
+- [Alive](#alive): 12 settings
 
 ## You and how it talks to you
 
@@ -11027,3 +11028,124 @@ only.
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if messages arrive at moments that don't feel like breaks.
 - **Depends on:** Face presence on and enrolled; Brain's mind.workspace.breaks.
+
+## Alive
+
+How Kurooto reacts when something happens: where it thinks you are, what it brings up by itself and how, doing what it
+said it would, the way it talks, and its own thinking. More in [Alive](alive.md).
+
+For every setting in this group, unless its entry says otherwise:
+
+- **Costs and what leaves this computer:** Nothing leaves this computer, except what its thinking asks your AIs and the
+  web (alive.think, off until you turn it on).
+- **Depends on:** The Alive feature, which needs Brain.
+
+### `alive.level`
+
+How much it takes for Kurooto to speak up by itself when something happens.
+
+- **Values:** `quiet` (only what really can't wait), `normal` (what matters; a call when it can't wait), `max`
+  (everything worth knowing as it happens, and calls sooner). Focus, classes, the night and your call rules count at
+  every level. **Default:** `normal`.
+- **When to change it:** Go to `max` when you want it to run your day with you; to `quiet` in a week you want to be left
+  alone. `/alive max` does it from chat.
+
+### `alive.state`
+
+One answer to where you are now (asleep, in class, out, at the desk...), worked out from the senses that are on.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Keep it on: it decides when to say something aloud, message or call. Off, Kurooto treats you as
+  if it can't tell. `/where` shows the answer and its reason.
+- **Costs and what leaves this computer:** Nothing leaves this computer, and it's never told to an AI.
+
+### `alive.events`
+
+Bring things up as they happen: a deadline that was moved, work that no longer fits, time to leave.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Each is kept for later, said aloud, sent or worth a call, by how much it matters, how soon, and
+  whether you can act on it. Turn it off to go back to reminders and digests only. Each thing is raised once, and
+  `/alive` says why it came the way it did.
+
+### `alive.calls`
+
+Let what happens make it call you, when it can't wait and you can do something about it now.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to get a message instead. Your call rules and quiet hours hold these calls like any
+  other.
+- **Depends on:** Phone calls.
+
+### `alive.leave_min`
+
+How long you usually need to get to an event with a place. Kurooto tells you 10 minutes before you have to go.
+
+- **Values:** Minutes; `0` never tells you. Online meetings and events without a place are left out. **Default:** `0`.
+- **When to change it:** Set it to your usual way to work or campus, e.g. 20.
+- **Depends on:** Calendar.
+
+### `alive.restart`
+
+Start a request of yours again, once, when it failed before it had done anything, and tell you so.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to only hear that it failed. A request that already used one of Kurooto's tools is
+  never run twice.
+- **Costs and what leaves this computer:** One more request to your AI.
+
+### `alive.hello`
+
+When you sit down: a short spoken hello with the one thing that matters now, instead of a list.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to get Face presence's own greeting (or none) back. It says nothing when nothing
+  matters, except the first time a day.
+- **Depends on:** Voice; Face presence makes it notice you at once.
+
+### `alive.follow`
+
+When Kurooto says it will do something ("I'll check that tonight"), it does it then and brings you the result.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off and it only owns up to what it didn't do.
+- **Costs and what leaves this computer:** One request to your AI for each such promise.
+- **Depends on:** Brain's promises (mind.promises.on).
+
+### `alive.current`
+
+Remember the last things you dealt with, so "that file" works at the desk, on the phone or on a call.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if it mixes things up. The last five are kept for six hours, as a title or a file's
+  path.
+- **Costs and what leaves this computer:** The titles go to your AI with a message that points at something.
+
+### `alive.character`
+
+Kurooto talks like itself: opinions, curiosity, dry humour, and it says so when you're wrong.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Its feelings then show in how it talks, and it stops sending messages about them. Turn it off
+  for plain answers. What you wrote on your persona card always comes first.
+- **Costs and what leaves this computer:** A few lines more with each request.
+
+### `alive.think`
+
+Let it follow up to five questions of its own, one step at a time, day and night.
+
+- **Values:** On or off. **Default:** off.
+- **When to change it:** They come from what surprised it, your projects, or curiosity; another AI tries to break each
+  conclusion. Turn it on when your AI's limits have room. Your requests always go first, and it interrupts you only when
+  something changes today. The Alive page and `/thoughts` show it all.
+- **Costs and what leaves this computer:** Many requests a day, and web searches, from your AIs' limits. Never your
+  health, money, mood, chat exports or other people's details.
+- **Depends on:** Claude Code or Antigravity for web searches.
+
+### `alive.think_min`
+
+At least this many minutes between two steps of its own thinking.
+
+- **Values:** Minutes, 5 or more. **Default:** `20`.
+- **When to change it:** Raise it when you often reach your AI's limit.
+- **Depends on:** Let it think by itself.

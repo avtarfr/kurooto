@@ -1764,6 +1764,10 @@ class Calls(Module):
             if m and self.app.is_on(mid) and hasattr(m, "call_transcript"):
                 m.call_transcript(r["key"], lines)
         self.app.events.emit("call_transcript", lines=len(lines), layer=str(b.get("layer") or "live")[:10])
+        if purpose:  # (0.11.0, alive.current) "that", said at the desk after a call, may mean what it was about
+            from kurooto.alive import current
+
+            current.note(self.app, "call", purpose, via="voice" if b.get("layer") == "desk" else "call")
         try:  # (0.9.0, mind.promises.answers) what it promised on the call, from its own side only
             from kurooto.mind import promises
 

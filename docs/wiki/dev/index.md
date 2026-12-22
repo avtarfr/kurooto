@@ -38,6 +38,8 @@ Every claim points at code as `path:symbol` (paths under `src/kurooto/` unless t
    look back, pairing, crypto, the Android app.
 8. [concept-graph.md](concept-graph.md): books → segments → candidates → AI batch → checks → safe writes → ledger →
    garden.
+   [alive.md](alive.md): Alive (0.11.0): one state from the senses, how a way to bring something up is chosen, promises
+   as tasks, its own thinking.
    [sorter.md](sorter.md): the notes sorter (0.7.4): a scratch folder's notes move by themselves, never deleting, with Undo.
    [voice.md](voice.md): Voice (0.8.8): speaking and listening on this computer, the gate (noise, chatter, addressed),
    the portal, the `{"t": "voice"}` live messages and `/api/voice`.

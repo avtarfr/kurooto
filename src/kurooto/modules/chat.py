@@ -63,6 +63,8 @@ SESSION_CHARS = 16000  # of them, the latest that fit in this many characters go
 JOBS_KEEP = 200  # which session each recent request was asked in (its answer becomes that session's turn)
 MAIN = "main"
 SHARED_NOTE = "\n\n[Shared from their phone lately"
+KEPT = "[Kept for when you next talk]"  # (0.11.0, alive.events) left out of the chat history like HOW
+ALIVE_MARKS = (KEPT, "[What you two were last on", "[What you've been thinking about")
 HOW = "[How it came] "  # (0.9.0) the context line chat.ask puts last; chat history leaves it out
 WHY_ASKED = re.compile(r"\bwhy\b", re.I)  # (mind.why.to_ai) a turn that asks why gets the records' reasons
 WHY_ROWS = 3  # ...the last this many messages it started by itself
@@ -421,6 +423,8 @@ class Chat(Module):
             line = self._how_line(msg)  # away from the desk; before the register line, which stays last
             if line:
                 prompt = f"{prompt}\n\n{line}"
+        for extra in self._alive_lines(msg):  # (0.11.0) what you two were last on, its thoughts, what it kept for you
+            prompt = f"{prompt}\n\n{extra}"
         why = self._why_line(msg.text)  # (0.9.0, mind.why.to_ai) "why did you...": its own reasons
         if why:
             prompt = f"{prompt}\n\n{why}"
@@ -496,6 +500,38 @@ class Chat(Module):
         except Exception:
             ok = None
         return pics if ok is not False else []
+
+    def _alive_lines(self, msg: Incoming) -> list[str]:
+        """(0.11.0, Alive) The lines a turn gets from it, and what this turn is about noted for the next place."""
+        from kurooto import alive
+
+        if not alive.on(self.app) or msg.via == "setup":
+            return []
+        from kurooto.alive import current, loop, think
+
+        out = []
+        try:
+            here = current.line(self.app, msg.text) if not msg.files else ""
+            kept = loop.kept(self.app, take=True)[:3] if alive.part_on(self.app, "events") else []
+            told = "\n".join(f"- {k['text']}" for k in kept)
+            out = [
+                x
+                for x in (
+                    here,
+                    think.line(self.app, msg.text),
+                    f"{KEPT} Answer them first; then, in one sentence each, say what still matters of this:\n{told}"
+                    if told
+                    else "",
+                )
+                if x
+            ]
+            for f in msg.files or []:
+                current.note(self.app, "file", f.name, str(f), msg.via)
+            if not msg.files and len(msg.text.split()) > 3:
+                current.note(self.app, "request", msg.text, via=msg.via)
+        except Exception as e:
+            self.app.events.emit("alive_failed", error=f"chat: {type(e).__name__}"[:60])
+        return out
 
     def _heard_line(self, msg: Incoming) -> str:
         """(0.8.17) How a spoken turn came: the desk's microphone, Voice ID's verdict, what Face presence sees now."""
@@ -661,6 +697,8 @@ class Chat(Module):
             user_text = prompt.split("Current request:\n", 1)[1].strip()
         user_text = user_text.split(SHARED_NOTE, 1)[0].split("\n\n" + HOW, 1)[0]
         user_text = user_text.split("\n\n[Why it did things lately]", 1)[0]
+        for mark in ALIVE_MARKS:
+            user_text = user_text.split("\n\n" + mark, 1)[0]
         if sid:
             if not self._session_lives(sid):  # deleted while the AI was answering
                 return

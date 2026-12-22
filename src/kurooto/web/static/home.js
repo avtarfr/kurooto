@@ -237,6 +237,7 @@ function loadLook() {
     setChatPage(look.values.chat_page !== false);
     setNewPages(look.values.new_pages !== false);
     setWaitingPage(look.values.being_held_link !== false);
+    seeAlive();
     if (m !== BRAIN_MON) { BRAIN_MON = m; if (B3 && B3.setMonitor) B3.setMonitor(m); }
     const v = cleanHide(look.values.panes);
     if (Object.keys(PANES).filter((p) => v.has(p)).join() !== hideList().join()) { HIDE = v; MAX = null; applyPanes(); }
@@ -814,7 +815,7 @@ function showTab(name) {
   renderNav();
   try { localStorage.setItem("kurooto.dash.tab", name); } catch { /* fine */ }
   // the settings-like tabs get room (the canvases above shrink and redraw by themselves)
-  $(".grid").classList.toggle("tall", ["features", "phone", "research", "about", "settings", "terminals", "console", "chat", "memory", "projects", "plugins"].includes(name));
+  $(".grid").classList.toggle("tall", ["features", "phone", "research", "about", "settings", "terminals", "console", "chat", "memory", "projects", "plugins", "alive"].includes(name));
   renderTab();
 }
 function renderNav() {
@@ -918,6 +919,7 @@ function renderPage(name, body) {
   else if (name === "projects") renderProjects(body);
   else if (name === "memory") renderMemory(body);
   else if (name === "waiting") renderWaiting(body);
+  else if (name === "alive") renderAlive(body);
 }
 // The Waiting page (0.9.1, look.being_held_link, core/waiting.py): what Calm holds, in full, and the "while you were
 // away" card (face.away.summary); the being's held count opens it. Send now sends them (as the evening bundle would).
@@ -927,6 +929,19 @@ function setWaitingPage(on) {
   if (on) { PKEY.waiting = WAITING_PAGE.key; TABS.waiting = WAITING_PAGE.tab; DLABEL.waiting = WAITING_PAGE.label; }
   else { if (PAGE === "waiting") closePage(); delete PKEY.waiting; delete TABS.waiting; delete DLABEL.waiting; }
   renderNav(); renderMenu(); if (PAGE) renderPageNav();
+}
+// The Alive page (0.11.0, modules/alive.py): there while the feature is on; alive.js, loaded the first time it opens
+function setAlivePage(on) {
+  if (on === !!DLABEL.alive) return;
+  if (on) { PKEY.alive = "v"; TABS.alive = "Alive"; DLABEL.alive = "alive"; }
+  else { if (PAGE === "alive") closePage(); delete PKEY.alive; delete TABS.alive; delete DLABEL.alive; }
+  renderNav(); renderMenu(); if (PAGE) renderPageNav();
+}
+const seeAlive = () => api("alive").then((d) => setAlivePage(!!d.on)).catch(() => {});
+async function renderAlive(body) {
+  body.onclick = body.onchange = body.onsubmit = null;
+  try { if (!window.ALIVE) await loadScript("/static/alive.js?v=1"); } catch { body.innerHTML = '<p class="d">The Alive page could not load.</p>'; return; }
+  window.ALIVE.draw(body);
 }
 async function renderWaiting(body) {
   body.onclick = body.onchange = body.onsubmit = null;
@@ -2182,6 +2197,8 @@ function connect() {
     else if (m.t === "event") {
       SEEN.set(m, performance.now() / 1000); feed.unshift(m); feed.length = Math.min(feed.length, 200); body.event(m); if (BEING) BEING.event(m); if (current() === "activity") renderTab();
       if (m.kind === "study_mode") setStudy(!!m.on, false); // /study mode on|off, or the timer's end
+      else if (/^module_(en|dis)abled$/.test(m.kind) && m.module === "alive") seeAlive();
+      else if (current() === "alive" && /^(alive_raised|owner_state|promise_)/.test(m.kind)) renderTab();
       else if (m.kind === "setting_changed" && m.key === "look.design") loadDesign(); // changed somewhere else
       else if (STUDY && /^(study|deadline|quiz|setting_changed)/.test(m.kind)) smSoon();
     }

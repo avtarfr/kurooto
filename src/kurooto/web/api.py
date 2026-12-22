@@ -465,6 +465,9 @@ class Api:
             if p is None:
                 return 404, {"error": "no such proposal"}
             return 200, {"proposal": proposals.public(self.app, p, diff=True)}
+        if path == "alive":  # (0.11.0) where you are, what it brought up and why, its thoughts (modules/alive.py)
+            m = self.app.modules.get("alive")
+            return 200, m.page() if m is not None else {"on": False}
         if path == "tidied":  # duplicates sorted out by itself (core/tidy.py), for the Proposals page
             from kurooto.core import tidy
 
@@ -974,6 +977,10 @@ class Api:
             if act == "pr":  # (0.10.1) a git proposal as a pull request (core/tap.py "proposal.pr")
                 return 200, {"ok": True, "message": proposals.pull_request(self.app, pid, via="dashboard")}
             return 400, {"ok": False, "error": "act: apply, discard, undo, change or pr"}
+        if path == "alive/forget":  # {id}: a thought of its own deleted (alive/think.py)
+            from kurooto.alive import think
+
+            return 200, {"ok": think.forget(self.app, str(b.get("id") or ""))}
         if path == "tidied/undo":  # {id}: your tap on "What I tidied"
             from kurooto.core import tidy
 

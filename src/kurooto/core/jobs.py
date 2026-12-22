@@ -280,6 +280,8 @@ class Jobs:
         # fn(job, result, info) after every finished request, its then-action included; info: "steps" (its tool log:
         # [{"name", "args"}]), "then", "payload". Learns from its own work (modules/learning.py) watches here
         self.watchers: list = []
+        # (0.11.0) fn(job, result, steps) -> True when a failed request was started again: nothing is said about it here
+        self.rescue = None
         self.steps: dict[str, list[dict]] = {}  # a running request's tool log (note_step), dropped when it ends
         self.recalled: dict[str, int] = {}  # a running request's remembered items (core/assembler.py), for its receipt
         # (0.10.0, jobs.inspect) job -> what it was sent (context, its parts, tools, the AIs in order): memory only,
@@ -1300,6 +1302,12 @@ class Jobs:
 
     def _after(self, job: Job, result: Result, used=None, tell: bool = True) -> None:
         """A finished job: the answer to you (unless it's quiet), then its follow-up (then_action)."""
+        if tell and not result.ok and self.rescue is not None:  # (0.11.0, alive.restart) started again once instead
+            try:
+                if self.rescue(job, result, list(self.steps.get(job.id, ()))):
+                    return
+            except Exception as e:
+                self.app.events.emit("job_then_failed", job=job.id, error=str(e)[:300])
         if tell and not job.quiet:
             self._deliver(job, result, used)
         then = self._read("select then_action, then_payload from jobs where id=?", (job.id,))
@@ -1645,6 +1653,20 @@ class Jobs:
                 (until, jid),
             )
         self.app.events.emit("job_deferred", job=jid, until=datetime.datetime.fromtimestamp(until).isoformat())
+
+    def again(self, jid: str) -> bool:
+        """(0.11.0) A request that failed goes back in the queue as it was: its id, words, chat and follow-up."""
+        with self._lock:
+            n = self._db.execute(
+                "update jobs set status='queued', verdict=null, detail=null, finished=null, runner=null, started=null, "
+                "proc=null, deadline=null where id=? and status='failed' and prompt != ''",
+                (jid,),
+            ).rowcount
+        self.steps.pop(jid, None)
+        if n:
+            self.app.events.emit("job_again", job=jid)
+            self.poke()
+        return bool(n)
 
     def _hold(self, jid: str, job: Job) -> None:
         """No internet (core/helper.py): back in the queue, looked at again every RETRY_S and at once when the

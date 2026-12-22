@@ -28,7 +28,7 @@ window.KPages = (() => {
     ["notes", "Notes and books", ["library", "gbrain", "finder", "sorter", "notes_sync", "books", "handwritten", "integrate"]],
     ["work", "Research and projects", ["projects", "research", "research_addon", "drafts"]],
     ["google", "Google", ["google", "google_calendar", "classroom_notes", "mail_digest", "digest_email", "reply_drafts", "agent_plan", "drive_upload"]],
-    ["mind", "How it thinks and learns", ["mind", "remember", "retro", "dreaming", "skills", "learning", "cases", "local_models"]],
+    ["mind", "How it thinks and learns", ["mind", "alive", "remember", "retro", "dreaming", "skills", "learning", "cases", "local_models"]],
     ["run", "Keeping it running", ["awake", "backups", "profile", "space"]],
   ];
   // Where a feature's data goes, in a few words; its own privacy line, whole, is in the panel and the tooltip. "" is
@@ -40,7 +40,7 @@ window.KPages = (() => {
     alarm: "Your call line", lidsafe: "Your call line", exam_season: "", study: "", google: "Google", google_calendar: "Google", classroom_notes: "Google, your AI",
     mail_digest: "Google, your AI", digest_email: "Google", reply_drafts: "Google", agent_plan: "Google", drive_upload: "Google", calendar: "Your calendar",
     notes_sync: "Your GitHub", profile: "Your GitHub", backups: "A folder you pick", research: "Public sources", telegram: "Telegram", classpacks: "You, to forward",
-    finder: "", face: "", library: "", cases: "", mind: "", dreaming: "", overlay: "",
+    finder: "", face: "", library: "", cases: "", mind: "", alive: "your AIs, only for what it thinks about", dreaming: "", overlay: "",
   };
   const goes = (m) => (m.id in GOES ? GOES[m.id] : /^(stays|runs entirely|runs on this)/i.test(m.privacy || "") ? "" : "See details");
   const place = (m) => { const g = goes(m); return '<span class="kp-goes' + (g ? "" : " here") + '">' + ico(g ? "out" : "home") + "<span>" + esc(g || "Stays here") + "</span></span>"; };

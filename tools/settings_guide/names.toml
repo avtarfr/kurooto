@@ -1280,3 +1280,17 @@
 "face.phone_badge" = { name = "Camera state on phone" }
 "face.camera.yaw_offset_deg" = { name = "Where you usually look", unit = "degrees" }
 "face.breaks" = { name = "Camera spots natural breaks" }
+
+# Alive
+"alive.level" = { name = "How much it speaks up", options = [["quiet", "Quiet"], ["normal", "Normal"], ["max", "MAX"]] }
+"alive.state" = { name = "Know where you are" }
+"alive.events" = { name = "Bring up what happens" }
+"alive.calls" = { name = "May call about it" }
+"alive.leave_min" = { name = "Your usual way takes", unit = "minutes" }
+"alive.restart" = { name = "Restart failed requests" }
+"alive.hello" = { name = "Hello at the desk" }
+"alive.follow" = { name = "Do what it promised" }
+"alive.current" = { name = "Remember the current thing" }
+"alive.character" = { name = "Talk like itself" }
+"alive.think" = { name = "Let it think" }
+"alive.think_min" = { name = "Between thinking steps", unit = "minutes" }

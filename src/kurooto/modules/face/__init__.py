@@ -1532,12 +1532,23 @@ class Face(Module):
             threads=self._threads_due(t) if "threads" in (self.setting("greet.say") or []) else (),
             missed=self._waited_checkin() if talk and not others and not nearby.others(self.app) else "",
         )
+        from kurooto.alive import hello
+
+        one = hello.on(self.app)  # (0.11.0, alive.hello) the one thing that matters instead of the list
+        if one:
+            got = hello.compose(self.app, t, bool(others or nearby.others(self.app)))
+            if got is None:
+                self.app.events.emit("face_greet_skipped", **_event_safe(why="nothing that matters now"))
+                return False
+            text, parts = got
         text = persona.template(self.app, text)  # (0.9.0, persona.templates) the avoid line, as punctuation
         v = self.app.modules["voice"]
         spoken, opened = v.greet(text, float(self.setting("greet.listen_s") or 12), talk=talk)
         if not spoken:
             self.app.events.emit("face_greet_skipped", **_event_safe(why=str(opened)))
             return False
+        if one:
+            hello.said(self.app, t)
         day = t.date().isoformat()
         gr = self.greets()
         gr.update({"day": day, "n": (int(gr.get("n") or 0) if gr.get("day") == day else 0) + 1, "last": t.timestamp()})

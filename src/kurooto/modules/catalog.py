@@ -1,6 +1,7 @@
 """Every feature Kurooto has, in the order the wizard and Settings show them."""
 
 from kurooto.modules.alarm import Alarm
+from kurooto.modules.alive import Alive
 from kurooto.modules.awake import Awake
 from kurooto.modules.backups import Backups
 from kurooto.modules.books import Books
@@ -74,6 +75,7 @@ CATALOG = [
     ExamSeason,
     Dreaming,
     Mind,
+    Alive,
     Weekly,
     Quests,
     Files,

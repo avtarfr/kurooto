@@ -98,6 +98,23 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `alarm.snooze_min` | `10` | Snooze length | Minutes a snoozed alarm waits before it rings again. ([guide](wiki/user/settings-guide.md#alarmsnoozemin)) |
 | `alarm.suggest` | `true` | Suggest setting an alarm | Before your usual bedtime with no alarm set, one message offering your usual wake-up time. ([guide](wiki/user/settings-guide.md#alarmsuggest)) |
 
+### `alive`
+
+| Setting | Default | Name | What it does |
+|---|---|---|---|
+| `alive.calls` | `true` | May call about it | Let what happens make it call you, when it can't wait and you can do something about it now. ([guide](wiki/user/settings-guide.md#alivecalls)) |
+| `alive.character` | `true` | Talk like itself | Kurooto talks like itself: opinions, curiosity, dry humour, and it says so when you're wrong. ([guide](wiki/user/settings-guide.md#alivecharacter)) |
+| `alive.current` | `true` | Remember the current thing | Remember the last things you dealt with, so "that file" works at the desk, on the phone or on a call. ([guide](wiki/user/settings-guide.md#alivecurrent)) |
+| `alive.events` | `true` | Bring up what happens | Bring things up as they happen: a deadline that was moved, work that no longer fits, time to leave. ([guide](wiki/user/settings-guide.md#aliveevents)) |
+| `alive.follow` | `true` | Do what it promised | When Kurooto says it will do something ("I'll check that tonight"), it does it then and brings you the result. ([guide](wiki/user/settings-guide.md#alivefollow)) |
+| `alive.hello` | `true` | Hello at the desk | When you sit down: a short spoken hello with the one thing that matters now, instead of a list. ([guide](wiki/user/settings-guide.md#alivehello)) |
+| `alive.leave_min` | `0` | Your usual way takes | How long you usually need to get to an event with a place. Kurooto tells you 10 minutes before you have to go. ([guide](wiki/user/settings-guide.md#aliveleavemin)) |
+| `alive.level` | `"normal"` | How much it speaks up | How much it takes for Kurooto to speak up by itself when something happens. ([guide](wiki/user/settings-guide.md#alivelevel)) |
+| `alive.restart` | `true` | Restart failed requests | Start a request of yours again, once, when it failed before it had done anything, and tell you so. ([guide](wiki/user/settings-guide.md#aliverestart)) |
+| `alive.state` | `true` | Know where you are | One answer to where you are now (asleep, in class, out, at the desk...), worked out from the senses that are on. ([guide](wiki/user/settings-guide.md#alivestate)) |
+| `alive.think` | `false` | Let it think | Let it follow up to five questions of its own, one step at a time, day and night. ([guide](wiki/user/settings-guide.md#alivethink)) |
+| `alive.think_min` | `20` | Between thinking steps | At least this many minutes between two steps of its own thinking. ([guide](wiki/user/settings-guide.md#alivethinkmin)) |
+
 ### `ask`
 
 | Setting | Default | Name | What it does |

@@ -57,6 +57,8 @@ all of them.
   and chats, on top of what Kurooto already tells your AI: `/project new`, `/project use`, the dashboard's Projects page.
 - [Brain](mind.md): Kurooto's mind (0.8.0), off until you turn it on: a log of what it saw and decided that it can't
   quietly change, kept by a separate program the AI can't reach; each part it grows has its own switch.
+- [Alive](alive.md): Kurooto reacts when something happens, does what it said it would, talks like itself and can think
+  on its own time (0.11.0), off until you turn it on.
 - [Google](google.md): Classroom, Gmail digest and reply drafts, Google Calendar, the Agent plan calendar, Drive upload, and setting up your own Google sign-in.
 
 **Kurooto itself**

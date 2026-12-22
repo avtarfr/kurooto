@@ -218,10 +218,17 @@ def _run_program(app: App, st: dict, prev: dict) -> None:
     app.events.emit("mind_program", label=label, item_set=bool(st["item"]), recheck_h=hours)
 
 
+def shown_not_said(app: App) -> bool:
+    """(0.11.0, alive.character) Its feelings show in how it talks: no message only announces one."""
+    from kurooto.alive import character
+
+    return character.on(app)
+
+
 def say(app: App, payload: dict | None = None) -> bool:
     """One unprompted line about the item, when there's a feeling worth saying and it may: through the gate's lints (at
     most 3 a week, only about something open, never with a request). False when nothing was said."""
-    if not mind.part_on(app, "feelings") or not app.settings.get("mind.feelings.express"):
+    if not mind.part_on(app, "feelings") or not app.settings.get("mind.feelings.express") or shown_not_said(app):
         return False
     st = state(app)
     label, item = st.get("label"), st.get("item")
@@ -554,7 +561,7 @@ def vocal(app: App, payload: dict | None = None) -> bool:
     """I-7': one excited or worried message, unasked, when a finding's evidence is over the bar. It goes through
     app.notify, so the gate (lints, caps, the not-a-pest model) and Calm decide; at most one a day, each finding once.
     False when nothing was said."""
-    if not mind.part_on(app, "feelings") or not app.settings.get("mind.feelings.vocal"):
+    if not mind.part_on(app, "feelings") or not app.settings.get("mind.feelings.vocal") or shown_not_said(app):
         return False
     st = state(app)
     t = now().timestamp()

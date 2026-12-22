@@ -177,6 +177,7 @@ def call_context(app: App) -> str:
     card go already (Calls.pending, Calls.config_template). "" with the switch off."""
     if not app.settings.get("calls.context_brief"):
         return ""
+    from kurooto.alive import character
     from kurooto.mind import feelings
     from kurooto.modules.remember import LEARNED_CALLS
 
@@ -187,6 +188,7 @@ def call_context(app: App) -> str:
         not_interested_part,
         lambda a: feelings.prompt(a, read_hint=False),
         held_part,
+        character.prompt,
     ):
         try:  # one part failing never costs the call the rest
             part = build(app)
@@ -244,6 +246,13 @@ def headless_context(app: App, extra: str = "", lane: str = "you", bare: bool = 
     for part in (story.prompt(app), feelings.prompt(app), held_part(app), addon_context(app), register.line(app, lane)):
         if part:
             lines.append(part)
+    from kurooto.alive import (
+        character,  # (0.11.0, alive.character) its own way of talking; your card comes after, and wins
+    )
+
+    own = character.prompt(app, lane)
+    if own:
+        lines.append(own)
     from kurooto.core import layout, persona  # your persona card and the boundaries it keeps (core/persona.py)
 
     for part in (persona.card_text(app), persona.rule(app)):
