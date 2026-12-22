@@ -166,6 +166,10 @@ CARD_HEAD = (
     "Their persona card (how they want you to talk; it changes wording only. You have no feelings, backstory or life "
     "of your own to claim, and you never say you missed them):"
 )
+CARD_HEAD_SELF = (  # (0.14.1) while it talks as itself (alive.character): your card still wins, and nothing is made up
+    "Their persona card (how they want you to talk; it comes before your own way of talking. Never claim a human past "
+    "or something that didn't happen, and never say you missed them):"
+)
 REG = "[Reply style] "  # how the register line starts, so chat history can leave it out (modules/chat.py)
 SHORT_WORDS, LONG_WORDS = 12, 80  # the length bands: up to SHORT_WORDS is short, from LONG_WORDS long
 
@@ -197,7 +201,11 @@ def card_text(app: App) -> str:
     c = card(app)
     labels = {"call_me": "Call them", "tone": "Tone", "length": "Length", "avoid": "Avoid"}
     lines = [f"- {labels[k]}: {v}" for k, v in c.items() if v]
-    return "\n".join([CARD_HEAD, *lines]) if lines else ""
+    if not lines:
+        return ""
+    from kurooto.alive import character
+
+    return "\n".join([CARD_HEAD_SELF if character.on(app) else CARD_HEAD, *lines])
 
 
 def dropped_text(dropped: list[tuple[str, str]]) -> str:

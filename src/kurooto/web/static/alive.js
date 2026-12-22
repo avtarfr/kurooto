@@ -46,14 +46,14 @@ window.ALIVE = (() => {
   }
   function thought(t, done) {
     const steps = t.steps || [], meta = done ? `${END[t.state] || esc(t.state)}, ${when(t.ended)}` : steps.length ? n(steps.length, "step", "steps") + (t.conclusion ? ", a fresh reader is checking it" : "") : "Not started yet";
-    return `<li data-id="${esc(t.id)}"><p class="al-t">${esc(t.q)}</p>${t.conclusion ? `<p>${links(t.conclusion)}</p>` : ""}${t.flaw ? `<p>What broke it: ${links(t.flaw)}</p>` : ""}
+    return `<li data-id="${esc(t.id)}"><p class="al-t">${esc(t.q)}</p>${t.conclusion ? `<p>${links(t.conclusion)}</p>` : ""}${!t.conclusion && t.take ? `<p>${links(t.take)}</p>` : ""}${t.flaw ? `<p>What broke it: ${links(t.flaw)}</p>` : ""}
       <p class="al-q">${meta}${FROM[t.from] ? `, ${FROM[t.from]}` : ""}<button type="button" class="al-x" data-forget="${esc(t.id)}" aria-label="Delete the thought: ${esc(t.q)}">Delete</button></p>
       ${steps.length ? `<details${open.has(t.id) ? " open" : ""}><summary>How it got here</summary><ol>${steps.map((s) => `<li>${links(s.found)}</li>`).join("")}</ol></details>` : ""}</li>`;
   }
   function thoughts(d) {
     const t = d.thoughts;
     if (!d.think && !t.open.length && !t.done.length)
-      return '<h3>What it thinks about</h3><p class="al-q">Off. Turned on, it follows up to five questions of its own with your AIs and the web, day and night, and interrupts you only when one changes something today. It uses your AIs\' limits; your own requests always go first.</p><button type="button" class="al-go" data-think="1">Let it think</button>';
+      return '<h3>What it thinks about</h3><p class="al-q">Off. Turned on, it follows up to five questions of its own, mostly about the world, with your AIs and the web, day and night. What it finds comes up when you talk; it interrupts you only when something changes today. It uses your AIs\' limits; your own requests always go first.</p><button type="button" class="al-go" data-think="1">Let it think</button>';
     return `<h3>What it's thinking about</h3>${t.open.length ? `<ul class="al-l">${t.open.map((x) => thought(x, false)).join("")}</ul>` : '<p class="al-q">No open question right now.</p>'}
       ${t.idle ? `<p class="al-q">Not thinking this moment: ${esc(t.idle)}.</p>` : ""}
       ${t.done.length ? `<h3>What came of it</h3><ul class="al-l">${t.done.slice(0, 30).map((x) => thought(x, true)).join("")}</ul>` : ""}`;

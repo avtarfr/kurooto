@@ -94,8 +94,8 @@ every AI request and every call, so it words things the same way in chat and on 
 
 The lines are `call me`, `tone`, `length` and `avoid`, up to 200 characters each.
 
-**It sets wording only.** Kurooto has no feelings, backstory or life of its own, so a part of a line that asks for
-one is left out, and you're told which: "Left out "say you missed me" (saying it missed you)". That covers feelings
+**It sets wording only.** Kurooto's own character is [Alive](alive.md)'s, from things that really happened to it; the
+card can't give it feelings, a backstory or a life you made up, so a part of a line that asks for one is left out, and you're told which: "Left out "say you missed me" (saying it missed you)". That covers feelings
 ("tell me you love talking to me", "I'm so happy to see you"), a backstory ("you grew up in Pune", "you're 23"), and
 a relationship or being human ("be my girlfriend", "pretend you're human"). A tone like "friendly" or "dry humour"
 is fine. The same rules apply to a card edited by hand in the settings file, and to `calls.persona`.

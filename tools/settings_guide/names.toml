@@ -1312,6 +1312,7 @@
 "alive.character" = { name = "Talk like itself" }
 "alive.think" = { name = "Let it think" }
 "alive.think_min" = { name = "Between thinking steps", unit = "minutes" }
+"alive.share" = { name = "Bring its thoughts along" }
 "compete.a" = { name = "First AI" }
 "compete.b" = { name = "Second AI" }
 "compete.judge" = { name = "The judge" }

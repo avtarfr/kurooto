@@ -27,6 +27,7 @@ register_defaults(
         "character": True,  # opinions, curiosity, dry humour; feelings show in how it talks, not in messages
         "think": False,  # it follows its own questions with your AIs, day and night (this uses their limits)
         "think_min": 20,  # minutes at least between two steps of its thinking
+        "share": True,  # (0.14.1) its latest thoughts go along to every chat and call, so it can bring them up
     },
 )
 
@@ -40,7 +41,8 @@ class Alive(Module):
     )
     privacy = (
         "Where you are is worked out on this computer and never goes to an AI. Its own thinking (off until you turn it "
-        "on) sends questions to your AIs and the web, never your health, money, mood or other people's details."
+        "on) sends questions to your AIs and the web, never your health, money, mood or other people's details. Its "
+        "latest thoughts go along with your chats and calls."
     )
     requires = ("mind",)
     extra = True  # in no preset: on only when you pick it yourself
@@ -96,6 +98,27 @@ class Alive(Module):
     def _promised(self, app, row: dict, text: str) -> None:
         if self._mine(app):
             follow.made(app, row, text)
+
+    # ------------------------------------------------------------------------------------------ on a call
+    def call_tools(self) -> list:
+        """(0.14.1) "What are you thinking about?", on a call and anywhere, from what it really thought."""
+        from kurooto.modules.calls.tools import Tool
+
+        if not think.shares(self.app):
+            return []
+        return [
+            Tool(
+                "my_thoughts",
+                "What you (the assistant) have been thinking about on your own time lately: your open questions, what "
+                "you found, what you made of it.",
+                lambda a: think.told(self.app),
+                offline="brief",
+                writes=False,
+                hint="For 'what are you thinking?', 'what's on your mind?' or 'what have you been up to?', tell one "
+                "thing that's on your mind (above), as yourself, with what you make of it; call my_thoughts for more, "
+                "or when nothing is given above. Never answer that you don't think.",
+            )
+        ]
 
     # ------------------------------------------------------------------------------------------ asking it
     def commands(self):

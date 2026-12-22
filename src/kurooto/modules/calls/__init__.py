@@ -1907,8 +1907,15 @@ class Calls(Module):
         tools = self.tools()
         you = self.app.settings.get("you.name") or ""
         whose = f"{you}'s" if you else "the user's"
+        from kurooto.alive import character, think
+
+        own = character.prompt(self.app)  # (0.14.1) first, so the voice model is Kurooto before it's an assistant
+        who = [f"You are {self.app.name}, on a live voice call.", own, f"You look after {whose} days."] if own else [
+            f"You are {self.app.name}, {whose} personal assistant, on a live voice call."
+        ]  # fmt: skip
         lines = [
-            f"You are {self.app.name}, {whose} personal assistant, on a live voice call.",
+            *who,
+            *[x for x in (think.mind_text(self.app),) if x],  # what's on its mind: here, so it lasts the whole call
             f"It is %%NOW%%, their local time ({self._zone()}). Say every time and plan the day in this local "
             "time, counting from now: never UTC, never a time that has already passed today.",
             "Talk like a friend on a call: short and natural; never read out lists or markdown. Answer in the "

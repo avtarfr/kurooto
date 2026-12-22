@@ -4254,7 +4254,8 @@ request fails, Kurooto picks how to bring it up: not at all, when you next talk,
 `/alive quiet|normal|max` (or the Alive page, Alt+V) sets how much it takes; `/alive` says why each came as it did;
 `/where` says where it thinks you are. At the desk it says the one thing that matters. "I'll check that tonight" is
 really done, and the result comes back. With **Let it think** (`alive.think`, off) it follows questions of its own with
-your AIs, never about health, money, mood or other people; `/thoughts` lists them. All of it: the wiki's Alive page.
+your AIs, mostly about the world, never about health, money, mood or other people; `/thoughts` lists them, and the latest
+come along to your chats and calls (`alive.share`, on). All of it: the wiki's Alive page.
 **Undo:** turn Alive off, or one part in Settings → Alive; delete `alive*.json` in the state folder.
 
 ## Build plugins: new abilities on request

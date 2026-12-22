@@ -52,14 +52,14 @@ when = "Turn it off if it mixes things up. The last five are kept for six hours,
 cost = "The titles go to your AI with a message that points at something."
 
 [s."alive.character"]
-tip = "Kurooto talks like itself: opinions, curiosity, dry humour, and it says so when you're wrong."
+tip = "Kurooto talks like itself, on calls too: calm, dry, warm, a bit curious, and it says so when you're wrong."
 when = "Its feelings then show in how it talks, and it stops sending messages about them. Turn it off for plain answers. What you wrote on your persona card always comes first."
 cost = "A few lines more with each request."
 
 [s."alive.think"]
 tip = "Let it follow up to five questions of its own, one step at a time, day and night."
-when = "They come from what surprised it, your projects, or curiosity; another AI tries to break each conclusion. Turn it on when your AI's limits have room. Your requests always go first, and it interrupts you only when something changes today. The Alive page and `/thoughts` show it all."
-cost = "Many requests a day, and web searches, from your AIs' limits. Never your health, money, mood, chat exports or other people's details."
+when = "Mostly about the world, one at most around your work; another AI tries to break each conclusion. Turn it on when your AI's limits have room. Your requests always go first, and it interrupts you only when something changes today. The Alive page and `/thoughts` show it all."
+cost = "Up to 72 requests a day at 20 minutes, and web searches, from your AIs' limits. Never your health, money, mood, chat exports or other people's details."
 needs = "Claude Code or Antigravity for web searches."
 
 [s."alive.think_min"]
@@ -67,3 +67,9 @@ tip = "At least this many minutes between two steps of its own thinking."
 values = "Minutes, 5 or more."
 when = "Raise it when you often reach your AI's limit."
 needs = "Let it think by itself."
+
+[s."alive.share"]
+tip = "Its latest thoughts go along to your chats and calls, so it can bring one up and answer what it's thinking about."
+when = "Turn it off to keep them on the Alive page and in `/thoughts` only."
+cost = "A few lines more with each request and call. They go to your AI, and on a call to the voice service."
+needs = "Let it think by itself, or thoughts it already had."

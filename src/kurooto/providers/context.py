@@ -173,11 +173,10 @@ def call_context(app: App) -> str:
     """(0.9.0, calls.context_brief) What a phone call and a desk Live talk hear of what every brain is told: who they
     are, how they like to be helped (without "Learned on calls": the call has those as its lessons), the not-interested
     topics, Brain's honesty rule and its own state, and what's on its mind. Never the read, their mood, tone or senses:
-    the tone hint drawn from the read stays out (mind/feelings.py). The story, the register's opener and the persona
-    card go already (Calls.pending, Calls.config_template). "" with the switch off."""
+    the tone hint drawn from the read stays out (mind/feelings.py). The story, the register's opener, its character, its
+    thoughts and the persona card go already (Calls.pending, Calls.config_template). "" with the switch off."""
     if not app.settings.get("calls.context_brief"):
         return ""
-    from kurooto.alive import character
     from kurooto.mind import feelings
     from kurooto.modules.remember import LEARNED_CALLS
 
@@ -188,7 +187,6 @@ def call_context(app: App) -> str:
         not_interested_part,
         lambda a: feelings.prompt(a, read_hint=False),
         held_part,
-        character.prompt,
     ):
         try:  # one part failing never costs the call the rest
             part = build(app)
@@ -248,11 +246,12 @@ def headless_context(app: App, extra: str = "", lane: str = "you", bare: bool = 
             lines.append(part)
     from kurooto.alive import (
         character,  # (0.11.0, alive.character) its own way of talking; your card comes after, and wins
+        think,  # (0.14.1, alive.share) what's on its mind
     )
 
-    own = character.prompt(app, lane)
-    if own:
-        lines.append(own)
+    for part in (character.prompt(app, lane), think.mind_text(app, lane)):
+        if part:
+            lines.append(part)
     from kurooto.core import layout, persona  # your persona card and the boundaries it keeps (core/persona.py)
 
     for part in (persona.card_text(app), persona.rule(app)):

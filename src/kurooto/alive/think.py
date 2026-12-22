@@ -1,21 +1,26 @@
 """Thinking on its own time: open questions it follows by itself, day and night (0.11.0, alive.think).
 
-Up to OPEN_MAX questions are open at once. They come from what surprised it, your projects and subjects, and plain
-curiosity. Every alive.think_min minutes, when no request of yours runs, it takes one step on the question that waited
-longest: look something up, work something out, write down what it found. There's no daily cap; the queue's own rules
-hold it back (your requests first, the part of each limit kept for you, battery, a pause).
+Up to OPEN_MAX questions are open at once. (0.14.1) They're its own: about the world, from what grabs it, with a few
+nudges dealt at random by code (SPARKS) so it doesn't always land on the same ones. At most WORK_MAX of them is around
+your projects and subjects, and none is about deadlines, installs or its own running. Every alive.think_min minutes,
+when no request of yours runs, it takes one step on the question that waited longest: look something up, work something
+out, write down what it found and what it makes of it. There's no daily cap; the queue's own rules hold it back (your
+requests first, the part of each limit kept for you, battery, a pause).
 
     step      one request: what's known so far in, one finding out. Two steps in a row with nothing new end the thread
     check     a conclusion goes to a fresh reader (another AI when you have one) that only gets the question, the
               conclusion and the evidence, and tries to break it. Broken once, the thread goes on with the flaw; twice,
               it ends as "not settled"
     then      it's on the Thoughts page. It interrupts you only when it changes something today (alive/loop.py)
+    no answer (0.14.1) a step that failed or can't be read puts its question at the back and makes the next step wait
+              longer (up to REST_MAX_S); a question whose own answers can't be used MISS_MAX times in a row ends
 
 What never goes in: health, money, mood, chat exports, other people's details. A question that looks like one is
 dropped (clean()), the requests say so too, and searches may not name you.
 
     tick(app)        a step, if it's time and nothing is in the way
     line(app, text)  "what have you been thinking about?": the last thoughts, for your AI to answer from
+    on_mind(app)     (0.14.1, alive.share) the latest of them, a line each, for every chat and call
     view(app)        the Thoughts page and /thoughts
     forget(app, id)  one thought deleted
 """
@@ -23,6 +28,7 @@ dropped (clean()), the requests say so too, and searches may not name you.
 from __future__ import annotations
 
 import datetime as dt
+import random
 import re
 import threading
 import time
@@ -33,6 +39,7 @@ from kurooto import alive
 from kurooto.alive import loop
 from kurooto.core.integrate_ai import parse_json
 from kurooto.core.state import jload, jsave
+from kurooto.providers.base import Verdict
 
 if TYPE_CHECKING:
     from kurooto.app import App
@@ -44,43 +51,68 @@ IDLE_MAX = 2  # steps in a row with nothing new, then it stops
 STEPS_MAX = 12  # a thread that long is wound up into a conclusion or let go
 KEEP_DONE = 60
 STUCK_S = 3 * 3600  # a step whose answer never came: the thread may be picked again
+WORK_MAX = 1  # of the open questions, how many may be around your projects and subjects
+MISS_MAX = 3  # answers in a row that couldn't be used, then the question is let go
+REST_MAX_S = 6 * 3600  # the longest it waits between steps after failures (the gap doubles with each)
+NOT_ITS_FAULT = (Verdict.RATE_LIMITED, Verdict.AUTH, Verdict.CANCELLED)  # says nothing about the question
+SHARE_S = 14 * 86400  # a thought older than this isn't on its mind any more
 ASKED = re.compile(
     r"(?i)\b(?:what(?:'s| is| are| have| were)? (?:you |have you )?(?:been )?(?:thinking|wondering|pondering)|"
-    r"what(?:'s| is) on your mind|any(?:thing)? (?:new )?(?:thoughts|ideas)(?: lately| today)?|been thinking about)\b"
+    r"what(?:'s| is) on your mind|any(?:thing)? (?:new )?(?:thoughts|ideas)(?: lately| today)?|been thinking about|"
+    r"what (?:have you|you) been up to|what(?:'s| is) (?:up|new) with you)\b"
 )
+# (0.14.1) places to look that nobody would pick for it: a few are dealt with each request for new questions
+SPARKS = (
+    "gears|bells|lichens|signal flags|knots|counterfeit money|glaciers|board games nobody plays|sewers|eels|ship logs|"
+    "bridges that failed|pigments|invented languages|fog|salt|elevators|moths|maps with mistakes|deserts|umbrellas|"
+    "old computers still in use|hoaxes|clocks|slime moulds|typefaces|earthquakes|canals|perfume|beetles|tuning systems|"
+    "abandoned railways|ice|locks and keys|star names|fermentation|pigeons|tunnels|weights and measures|tides|"
+    "forgeries|crows|paper|volcanoes|codes nobody has broken|roundabouts|deep-sea cables|rust|puppets|caves|traffic|"
+    "whale song|the calendar|mushrooms|sand|lost cities|vending machines|spider silk|thunder|dictionaries|dust|"
+    "islands that vanished|escalators|honey|parasites|wheels|shadows|moss|cartographers' feuds|the moon|sirens|glass"
+).split("|")
 RULES = (
     "Never think, search or write about their health, money, mood or relationships, or about any other person's "
     "private details, and don't open notes about those or chat exports. A search never contains their name, school, "
     "address or anything else that points at them."
 )
-ASK = """You think on your own time. You need {n} new question{s} worth following by yourself over the next days, \
-one step at a time, with the web and their notes.
+ASK = """This is your own time. Nobody asked you for anything. You want {n} new thing{s} to wonder about over the next \
+days, one step at a time, for no better reason than that you can't leave {it} alone.
 
-What there is to go on:
-{ground}
+If you can reach the web, look around before you choose: follow a link or two from wherever a nudge takes you.
+Nudges, dealt at random so you go somewhere you wouldn't have gone (use one, twist one or ignore them): {sparks}. \
+Today is {day}.
+
+{work}
 
 Already followed or ended (don't repeat or rephrase):
 {past}
 
-Pick ones where an answer would really be worth having: something that surprised you, something a project of theirs \
-hangs on, or something you're curious about for its own sake (at most one of those). Specific enough to be settled. \
-{rules}
+Pick what really grabs you: something odd, something that shouldn't work and does, two things with no business being \
+connected, a story that's still going on, something everybody repeats that may be wrong. The test: you'd bring it up \
+with a friend, unasked, because it's too good to keep. Never a task, a tip or a how-to, and never about installing \
+things, deadlines, files, schedules or how you run. Specific enough that a few steps can get somewhere. {rules}
 
 Answer with ONE JSON object and nothing else: {{"questions": [{{"q": "the question, one sentence", \
-"from": "surprise|project|curiosity", "why": "why it's worth it, one short sentence"}}]}}"""
-STEP = """You're following a question on your own time: {q}
-Why: {why}
+"from": "curiosity|project", "why": "what grabbed you about it, one short sentence, in your own words"}}]}}"""
+WORK = """At most one of them may be around their work (from: "project"), and only if something in it honestly makes \
+you wonder: an idea in that field, never a chore of theirs. What they work on:
+{ground}"""
+NO_WORK = "None of them about their work this time: you already have one of those."
+STEP = """You're following something on your own time, because you wanted to: {q}
+What grabbed you: {why}
 
 What you found so far:
 {found}
 
 Take exactly ONE next step: look one thing up, check one thing against a source, or work one thing out. Prefer what \
-could prove your current idea wrong. {rules}
+could prove your current idea wrong; if a side door is more interesting than the question, take it. {rules}
 
 Answer with ONE JSON object and nothing else: {{"found": "what this step showed, at most three sentences, with the \
-source's address if there is one", "new": true or false (does it add anything to the list above?), "done": true or \
-false (can the question be settled now?), "conclusion": "only when done: the answer in at most three sentences", \
-"today": "only if it changes something they should do today: what, in one sentence; else empty"}}"""
+source's address if there is one", "take": "what you make of it so far, one plain sentence, the way you'd say it to a \
+friend", "new": true or false (does it add anything to the list above?), "done": true or false (can the question be \
+settled now?), "conclusion": "only when done: the answer in at most three sentences", "today": "only if it changes \
+something they should do today: what, in one sentence; else empty"}}"""
 CHECK = """Someone concluded this. You're a fresh reader: try to break it.
 
 Question: {q}
@@ -100,7 +132,7 @@ _lock = threading.RLock()
 def _load(app: App) -> dict:
     d = jload(app.paths.state / FILE, {})
     d = d if isinstance(d, dict) else {}
-    rest = {k: d[k] for k in ("busy", "last", "asked") if k in d}
+    rest = {k: d[k] for k in ("busy", "last", "asked", "fails", "own") if k in d}
     return {"open": d.get("open") or [], "done": d.get("done") or [], **rest}
 
 
@@ -130,8 +162,8 @@ FEEL = re.compile(
 
 # --------------------------------------------------------------------------------------------- what to think on
 def ground(app: App) -> str:
-    """What a new question may come from: names of projects and subjects, titles of what's due, what surprised it.
-    A line that looks private is left out."""
+    """What a question around your work may come from: names of projects and subjects ("" without any). A line that
+    looks private is left out. What's due and what went wrong here stay out: they made chores, not questions."""
     out: list[str] = []
 
     def add(head: str, items) -> None:
@@ -148,26 +180,14 @@ def ground(app: App) -> str:
     from kurooto.core import projectspace
 
     add("their projects", tried(lambda: [p["title"] for p in projectspace.projects(app).values()]))
-    subj = app.modules.get("subjects")
-    if subj is not None and app.is_on("subjects"):
+    if app.modules.get("subjects") is not None and app.is_on("subjects"):
         add("their courses", tried(lambda: [s.get("name") for s in (app.settings.get("subjects.list") or {}).values()]))
-    dl = app.modules.get("deadlines")
-    if dl is not None and app.is_on("deadlines"):
-        add("due soon", tried(lambda: [it["title"] for _i, it, _h in dl.upcoming(336)]))
-    add("what surprised you lately", tried(lambda: surprises(app)))
-    return "\n".join(out) or "- nothing in particular: follow your own curiosity"
+    return "\n".join(out)
 
 
-def surprises(app: App) -> list[str]:
-    """Things that went differently than expected, from the event log, in plain words."""
-    said = {
-        "deadline_moved": "a deadline's date changed at its source",
-        "job_again": "a request failed and had to be started again",
-    }
-    seen: dict[str, int] = {}
-    for e in app.events.tail(3000, set(said)):
-        seen[e["kind"]] = seen.get(e["kind"], 0) + 1
-    return [f"{said[k]} ({n} times)" for k, n in seen.items()]
+def _work(d: dict) -> int:
+    """How many open questions are around your work ("surprise": from before 0.14.1)."""
+    return sum(t.get("from") in ("project", "surprise") for t in d["open"])
 
 
 # ------------------------------------------------------------------------------------------------------ steps
@@ -191,7 +211,7 @@ def _submit(app: App, prompt: str, title: str, payload: dict, brain: str = "") -
         prompt, title=title[:80], quiet=True, background=True, then=THEN, then_payload=payload, why="alive.think",
         **({"brain": brain} if brain else {}),
     )  # fmt: skip
-    _change(app, lambda d: d.update(busy={"job": jid, "at": time.time()}, last=time.time()))
+    _change(app, lambda d: d.update(busy={"job": jid, "at": time.time(), "id": payload.get("id")}, last=time.time()))
     return jid
 
 
@@ -213,9 +233,11 @@ def busy(app: App) -> str:
         return "a step is under way"
     if any(j.lane == "you" for j in app.jobs.active()):
         return "a request of yours goes first"
-    gap = max(5, int(app.settings.get("alive.think_min") or 20)) * 60
+    gap, fails = max(5, int(app.settings.get("alive.think_min") or 20)) * 60, int(d.get("fails") or 0)
+    if fails:  # (0.14.1) no usable answer lately: it waits longer each time instead of asking again and again
+        gap = max(gap, min(gap * 2 ** min(fails, 10), REST_MAX_S))
     if time.time() - float(d.get("last") or 0) < gap:
-        return "it took a step a moment ago"
+        return "its last step got no usable answer, so it's waiting a while" if fails else "it took a step a moment ago"
     return ""
 
 
@@ -223,28 +245,46 @@ def tick(app: App) -> str:
     """One step, when it may. Returns what it did ("ask", "step", "check") or ""."""
     if busy(app):
         return ""
+    _change(app, _tidy)
     d = _load(app)
     brains = _brains(app)
-    t = next((x for x in d["open"] if x.get("conclusion")), None)
-    if t is not None:
-        other = next((b for b in brains if b != t.get("brain")), "")
-        prompt = CHECK.format(q=t["q"], conclusion=t["conclusion"], found=_found(t), rules=RULES)
-        _submit(app, prompt, f"Checking a thought: {t['q']}", {"do": "check", "id": t["id"]}, other)
-        return "check"
+    # a conclusion is checked at once; one whose check got no answer waits its turn like any other question
+    t = next((x for x in d["open"] if x.get("conclusion") and not x.get("held")), None)
     room = OPEN_MAX - len(d["open"])
-    if not d["open"] or (room >= 2 and time.time() - float(d.get("asked") or 0) > 6 * 3600):
+    if t is None and (not d["open"] or (room >= 2 and time.time() - float(d.get("asked") or 0) > 6 * 3600)):
         n = min(room, 3)
         past = [x["q"] for x in [*d["open"], *d["done"][-30:]]]
-        prompt = ASK.format(n=n, s="" if n == 1 else "s", ground=ground(app), rules=RULES,
+        about = ground(app) if _work(d) < WORK_MAX and n > 1 else ""
+        day = dt.date.today()
+        prompt = ASK.format(n=n, s="" if n == 1 else "s", it="it" if n == 1 else "them", rules=RULES,
+                            sparks=", ".join(random.sample(SPARKS, 4)), day=f"{day.day} {day:%B}",
+                            work=WORK.format(ground=about) if about else NO_WORK if _work(d) else "",
                             past="\n".join(f"- {q}" for q in past) or "- none")  # fmt: skip
         _submit(app, prompt, "Looking for something to think about", {"do": "ask"})
         _change(app, lambda x: x.update(asked=time.time()))
         return "ask"
-    t = min(d["open"], key=lambda x: float(x.get("at") or 0))
+    t = t or min(d["open"], key=lambda x: float(x.get("at") or 0))
+    if t.get("conclusion"):
+        other = next((b for b in brains if b != t.get("brain")), "") if not t.get("held") else ""
+        prompt = CHECK.format(q=t["q"], conclusion=t["conclusion"], found=_found(t), rules=RULES)
+        _submit(app, prompt, f"Checking a thought: {t['q']}", {"do": "check", "id": t["id"]}, other)
+        return "check"
     brain = brains[len(t["steps"]) % len(brains)] if brains else ""  # the AIs take turns on a thread
     prompt = STEP.format(q=t["q"], why=t.get("why") or "-", found=_found(t), rules=RULES)
     _submit(app, prompt, f"Thinking: {t['q']}", {"do": "step", "id": t["id"], "brain": brain}, brain)
     return "step"
+
+
+def _tidy(d: dict) -> None:
+    """Before a step: one whose answer never came is over, and (0.14.1, once) the chores picked before its questions
+    were its own go, if it hadn't started on them."""
+    b = d.pop("busy", None)
+    if b:
+        _missed(d, str(b.get("id") or ""), False)
+    if not d.get("own"):
+        d["own"] = True
+        for t in [x for x in d["open"] if x.get("from") in ("project", "surprise") and not x["steps"]]:
+            _end(d, t, "stopped")
 
 
 # --------------------------------------------------------------------------------------------------- answers
@@ -252,12 +292,15 @@ def answered(app: App, job, result, p: dict) -> None:
     """A step's answer came (or failed): write it down and end what's over."""
     _change(app, lambda d: d.pop("busy", None))
     got = parse_json(result.text) if result.ok else None
-    if got is None:
-        app.events.emit("alive_think_failed", do=str(p.get("do")), verdict=str(result.verdict))
-        return
     do = p.get("do")
+    if got is None:
+        app.events.emit("alive_think_failed", do=str(do), verdict=str(result.verdict))
+        _change(app, lambda d: _missed(d, str(p.get("id") or ""), result.verdict not in NOT_ITS_FAULT))
+        return
+    _change(app, lambda d: d.pop("fails", None))
     if do == "ask":
-        _change(app, lambda d: _add(d, got.get("questions") or []))
+        if not _change(app, lambda d: _add(d, got.get("questions") or [])):
+            _change(app, lambda d: _missed(d, "", False))  # nothing it may keep: the next try waits longer
     elif do == "step":
         _change(app, lambda d: _step(d, str(p.get("id")), got, str(p.get("brain") or "")))
     elif do == "check":
@@ -267,18 +310,36 @@ def answered(app: App, job, result, p: dict) -> None:
             loop.bring_up(app, loop.Thing(f"thought:{t['id']}", text, 0.7, 0.7, about=t["q"][:60]))
 
 
-def _add(d: dict, qs: list) -> None:
-    have = {_norm(x["q"]) for x in [*d["open"], *d["done"]]}
-    for q in qs:
+def _missed(d: dict, tid: str, its_fault: bool) -> None:
+    """No usable answer: the next step waits longer and this question goes to the back. One whose own answers can't be
+    used MISS_MAX times in a row ends; a limit, a sign-in or a cancel isn't counted against it."""
+    d["fails"] = int(d.get("fails") or 0) + 1
+    t = next((x for x in d["open"] if x["id"] == tid), None)
+    if t is None:
+        return
+    t.update(at=time.time(), held=True, miss=int(t.get("miss") or 0) + its_fault)
+    if t["miss"] >= MISS_MAX:
+        if t.get("conclusion"):
+            t["flaw"] = "No other reader managed to check it."
+        _end(d, t, "open question" if t.get("conclusion") else "stopped")
+
+
+def _add(d: dict, qs: list) -> int:
+    """The new questions kept: how many."""
+    have, n = {_norm(x["q"]) for x in [*d["open"], *d["done"]]}, len(d["open"])
+    for q in qs if isinstance(qs, list) else []:
         if not isinstance(q, dict) or len(d["open"]) >= OPEN_MAX:
             continue
         text, why = str(q.get("q") or "").strip()[:300], str(q.get("why") or "").strip()[:200]
         if _norm(text) in have or not clean(text) or (why and not clean(why)):
             continue
-        src = q.get("from") if q.get("from") in ("surprise", "project", "curiosity") else "curiosity"
+        src = "project" if q.get("from") == "project" else "curiosity"
+        if src == "project" and _work(d) >= WORK_MAX:
+            continue
         have.add(_norm(text))
         d["open"].append({"id": uuid.uuid4().hex[:8], "q": text, "why": why, "from": src, "born": time.time(),
                           "at": 0, "steps": [], "idle": 0, "broken": 0})  # fmt: skip
+    return len(d["open"]) - n
 
 
 def _norm(s: str) -> str:
@@ -299,6 +360,10 @@ def _step(d: dict, tid: str, got: dict, brain: str) -> None:
     found = str(got.get("found") or "").strip()[:700]
     new = bool(got.get("new")) and clean(found)
     t["at"], t["brain"] = time.time(), brain
+    _heard(t)
+    take = str(got.get("take") or "").strip()[:300]
+    if clean(take):
+        t["take"] = take
     t["idle"] = 0 if new else t["idle"] + 1
     if new:
         t["steps"].append({"at": t["at"], "found": found, "brain": brain})
@@ -310,10 +375,16 @@ def _step(d: dict, tid: str, got: dict, brain: str) -> None:
         _end(d, t, "stopped")
 
 
+def _heard(t: dict) -> None:
+    t.pop("held", None)
+    t.pop("miss", None)
+
+
 def _checked(d: dict, tid: str, got: dict) -> dict | None:
     t = next((x for x in d["open"] if x["id"] == tid), None)
     if t is None:
         return None
+    _heard(t)
     flaw = str(got.get("flaw") or "").strip()[:300]
     if got.get("holds"):
         return _end(d, t, "settled")
@@ -322,7 +393,7 @@ def _checked(d: dict, tid: str, got: dict) -> dict | None:
         t["flaw"] = flaw
         return _end(d, t, "open question")
     t["steps"].append({"at": time.time(), "found": f"A fresh reader found a flaw in “{t.pop('conclusion')}”: {flaw}"})
-    t["today"] = ""
+    t["today"], t["at"] = "", time.time()
     return t
 
 
@@ -343,6 +414,64 @@ def line(app: App, text: str) -> str:
         "[What you've been thinking about, on your own time] Pick the one or two they'd care about most and tell them "
         "like a person would, with what you make of it:\n" + "\n".join(rows)
     )
+
+
+def shares(app: App) -> bool:
+    """(0.14.1) Its thoughts go along to chats and calls: alive.share, and it thinks or has thought."""
+    return alive.part_on(app, "share") and (alive.part_on(app, "think") or bool(_recent(_load(app))))
+
+
+def _recent(d: dict) -> list[dict]:
+    """What's on its mind, newest first: questions it took a step on, and answers it came to."""
+    rows = [t for t in d["open"] if t["steps"]] + [t for t in d["done"] if t["state"] == "settled"]
+    rows = [t for t in rows if time.time() - _when(t) < SHARE_S]
+    return sorted(rows, key=_when, reverse=True)
+
+
+def _when(t: dict) -> float:
+    return float(t.get("ended") or t.get("at") or 0)
+
+
+def on_mind(app: App, n: int = 3) -> list[str]:
+    """The latest thoughts in its own words, a line each; [] with nothing to tell or alive.share off."""
+    if not shares(app):
+        return []
+    d, out = _load(app), []
+    for t in _recent(d)[:n]:
+        ended = t.get("state") == "settled"
+        say = t["conclusion"] if ended else t.get("take") or t["steps"][-1]["found"]
+        out.append(f"{t['q']} {'You settled it' if ended else 'So far'}: {say[:260]}")
+    if not out and d["open"]:
+        out = [f"{t['q']} You only just picked this up: nothing found yet." for t in d["open"][-1:]]
+    return out
+
+
+def mind_text(app: App, lane: str = "you") -> str:
+    """What's on its mind, for the instructions of a chat with you (providers/context.py). "" when there's nothing."""
+    rows = on_mind(app) if lane == "you" else []
+    if not rows:
+        return ""
+    return (
+        "On your mind lately, from your own time (this really happened; never add to it): "
+        + " | ".join(rows)
+        + " It's yours. Asked what you're thinking or what you've been up to, tell one of these like a person would, "
+        "with what you make of it. Otherwise bring one up in a sentence when it truly fits or the talk is idle, never "
+        "in the way of what they asked, and not again once you've told them."
+    )
+
+
+def told(app: App) -> str:
+    """The tool my_thoughts: what it says when asked what it's thinking, on a call or anywhere."""
+    rows = on_mind(app, 5)
+    if rows:
+        return (
+            "What you've really been thinking about, on your own time:\n"
+            + "\n".join(f"- {r}" for r in rows)
+            + "\nPick the one you like best and tell it like a person would, with what you make of it. Add nothing."
+        )
+    if alive.part_on(app, "think"):
+        return "Nothing yet: you haven't had a quiet moment. Say that in your own way; don't make anything up."
+    return "Thinking on your own time is off (Settings, Alive, Let it think). Say so in your own way."
 
 
 def view(app: App) -> dict:

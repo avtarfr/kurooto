@@ -460,6 +460,9 @@ class Mind(Module):
             ),
         ]
         if feelings.tool_on(self.app):  # (0.9.3, mind.tools.feelings) its own feeling and why, in words
+            from kurooto.alive import think  # (0.14.1) with Alive's thoughts, my_thoughts answers what it's thinking
+
+            asks = "'how are you?'" if think.shares(self.app) else "'how are you?', 'what are you thinking?'"
             out.append(
                 Tool(
                     "brain_feelings",
@@ -468,7 +471,7 @@ class Mind(Module):
                     "state, never how they are.",
                     lambda a: feelings.view(self.app),
                     writes=False,
-                    hint="For 'how are you?', 'what are you thinking?' or 'why do you feel low?', call brain_feelings "
+                    hint=f"For {asks} or 'why do you feel low?', call brain_feelings "
                     "and answer from it in your own words: your feeling, what it's about and why, and what you'll do "
                     "about it. Never guess a reason it doesn't give.",
                 )

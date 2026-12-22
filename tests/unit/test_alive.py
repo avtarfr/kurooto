@@ -290,8 +290,12 @@ def test_a_thought_from_question_to_conclusion(thinking):
     assert think.line(a, "what are the exam rules") == "" and "avoid predators" in think.text(a)
 
 
-def _open(a, **kw):
-    think._change(a, lambda d: think._add(d, [{"q": "Does the method converge?", "why": "it matters"}]))
+def _fail(app, payload, verdict=Verdict.OK, text="Sorry, here is some prose."):
+    think.answered(app, NS(id="j", title="t"), Result(verdict, text), payload)
+
+
+def _open(a, q="Does the method converge?", **kw):
+    think._change(a, lambda d: think._add(d, [{"q": q, "why": "it matters"}]))
     think._change(a, lambda d: d["open"][-1].update(**kw))
     return think.view(a)["open"][-1]["id"]
 
@@ -331,6 +335,130 @@ def test_what_keeps_it_from_thinking(thinking, monkeypatch):
     monkeypatch.setattr(a.power, "current", "normal")
     a.settings.set("alive.think", False)
     assert thinking.tick() == "" and not thinking.out
+
+
+def test_an_answer_that_cannot_be_read_goes_to_the_back_and_waits_longer(thinking):
+    """(0.14.1) It used to ask the same question again every slot, forever."""
+    a = thinking.app
+    first, second = _open(a, "One?"), _open(a, "Two?")
+    think._change(a, lambda d: d.update(asked=10**11, own=True))
+    assert thinking.tick() == "step" and thinking.out[-1][1]["then_payload"]["id"] == first
+    _fail(a, thinking.out[-1][1]["then_payload"])
+    think._change(a, lambda d: d.update(last=think.time.time() - 25 * 60))
+    assert think.tick(a) == "" and "waiting a while" in think.busy(a)  # 40 minutes now, not 20
+    assert thinking.tick() == "step" and thinking.out[-1][1]["then_payload"]["id"] == second
+    _answer(a, thinking.out[-1][1]["then_payload"], found="Something.", new=True)
+    assert "fails" not in think._load(a)  # an answer ends the wait
+
+
+def test_a_question_that_never_gets_a_usable_answer_ends_but_a_limit_is_not_its_fault(thinking):
+    a, tid = thinking.app, _open(thinking.app)
+    for _ in range(6):
+        _fail(a, {"do": "step", "id": tid}, Verdict.RATE_LIMITED, "")
+    assert think.view(a)["open"][0]["id"] == tid
+    for _ in range(think.MISS_MAX):
+        _fail(a, {"do": "step", "id": tid})
+    assert not think.view(a)["open"] and think.view(a)["done"][0]["state"] == "stopped"
+
+
+def test_a_check_that_fails_no_longer_blocks_the_rest(thinking):
+    a = thinking.app
+    done = _open(a, "One?", conclusion="Yes.", brain="agy", steps=[{"at": 0, "found": "f"}])
+    other = _open(a, "Two?")
+    think._change(a, lambda d: d.update(asked=10**11, own=True))
+    assert thinking.tick() == "check" and thinking.out[-1][1]["brain"] == "claude"
+    _fail(a, thinking.out[-1][1]["then_payload"], Verdict.TIMEOUT, "")
+    assert thinking.tick() == "step" and thinking.out[-1][1]["then_payload"]["id"] == other
+    _answer(a, thinking.out[-1][1]["then_payload"], found="x", new=True)
+    assert thinking.tick() == "check" and "brain" not in thinking.out[-1][1]  # any AI that answers may do it
+    _fail(a, thinking.out[-1][1]["then_payload"])
+    _fail(a, {"do": "check", "id": done})
+    t = think.view(a)["done"][0]
+    assert t["state"] == "open question" and "managed to check" in t["flaw"]
+
+
+def test_a_step_whose_answer_never_came_does_not_keep_its_turn(thinking):
+    a = thinking.app
+    first, second = _open(a, "One?"), _open(a, "Two?")
+    think._change(a, lambda d: d.update(asked=10**11, own=True, busy={"job": "x", "at": 1, "id": first}))
+    assert thinking.tick() == "step" and thinking.out[-1][1]["then_payload"]["id"] == second
+
+
+def test_its_questions_are_its_own(thinking, monkeypatch):
+    """(0.14.1) The world first; one at most around your work; never what's due or what went wrong here."""
+    from kurooto.core import projectspace
+
+    a = thinking.app
+    monkeypatch.setattr(projectspace, "projects", lambda app: {"a": {"title": "Ring model"}})
+    a.events.emit("deadline_moved", id="d")
+    assert thinking.tick() == "ask"
+    prompt, kw = thinking.out[-1]
+    assert "Ring model" in prompt and "At most one of them may be around their work" in prompt
+    assert "deadline's date" not in prompt and "due soon" not in prompt
+    assert sum(s in prompt for s in think.SPARKS) >= 4  # dealt by code, so it doesn't always pick the same things
+    qs = [{"q": f"Work {i}?", "from": "project"} for i in range(2)] + [{"q": "Who names winds?", "from": "curiosity"}]
+    _answer(a, kw["then_payload"], questions=qs)
+    assert [t["q"] for t in think.view(a)["open"]] == ["Work 0?", "Who names winds?"]
+    think._change(a, lambda d: d.update(asked=0))
+    assert thinking.tick() == "ask" and "Ring model" not in thinking.out[-1][0]  # it has one of those
+
+
+def test_chores_picked_before_0_14_1_go_once(thinking):
+    a = thinking.app
+    base = {"why": "", "born": 0, "at": 0, "idle": 0, "broken": 0}
+    rows = [
+        {**base, "id": "a", "q": "Did the installer change?", "from": "project", "steps": []},
+        {**base, "id": "b", "q": "Why did the date move?", "from": "surprise", "steps": []},
+        {**base, "id": "c", "q": "Begun?", "from": "project", "steps": [{"at": 1, "found": "f"}]},
+    ]
+    think._change(a, lambda d: d.update(open=rows))
+    assert thinking.tick() == "ask" and [t["id"] for t in think.view(a)["open"]] == ["c"]
+
+
+# ----------------------------------------------------------------------------------------- on its mind (0.14.1)
+def _thought(a):
+    tid = _open(a, "Why do bells go out of tune?")
+    _answer(a, {"do": "step", "id": tid}, found="Metal is shaved off.", take="You can't put any back.", new=True)
+    return tid
+
+
+def test_its_thoughts_go_along_to_chats_and_calls(thinking):
+    from kurooto.providers.context import headless_context
+
+    a = thinking.app
+    calls, mod = a.modules["calls"], a.modules["alive"]
+    assert "On your mind" not in headless_context(a) and "Nothing yet" in think.told(a)
+    _thought(a)
+    assert "You can't put any back." in headless_context(a)
+    assert "You can't put any back." not in headless_context(a, lane="bg")
+    assert "You can't put any back." in calls.config_template()["systemInstruction"]  # there for the whole call
+    tool = mod.call_tools()[0]
+    assert tool.name == "my_thoughts" and tool.writes is False and tool.offline == "brief"
+    assert "You can't put any back." in tool.run({})
+    si = calls.config_template()["systemInstruction"]
+    assert "my_thoughts" in si and "'how are you?' or 'why do you feel low?', call brain_feelings" in si
+    a.settings.set("alive.think", False)
+    assert think.on_mind(a)  # it did think it
+    a.settings.set("alive.share", False)
+    assert not think.on_mind(a) and not mod.call_tools() and "On your mind" not in headless_context(a)
+    assert (
+        "'what are you thinking?' or 'why do you feel low?', call brain" in calls.config_template()["systemInstruction"]
+    )
+
+
+def test_a_call_knows_who_it_is_before_anything_else(env, at):
+    a = env.app
+    a.settings.set("you.name", "Sam")
+    a.settings.set("persona.tone", "dry")
+    lines = a.modules["calls"].config_template()["systemInstruction"].split("\n")
+    assert lines[0].endswith("on a live voice call.") and "Calm, dry, and warm" in lines[1]
+    text = "\n".join(lines)
+    assert "Sam's days" in text and "personal assistant" not in lines[0] and "- Tone: dry" in text
+    assert "backstory or life of your own to claim" not in text and "Never claim a human past" in text
+    a.settings.set("alive.character", False)
+    text = a.modules["calls"].config_template()["systemInstruction"]
+    assert "Sam's personal assistant, on a live voice call." in text and "Calm, dry" not in text
+    assert "backstory or life of your own to claim" in text
 
 
 @pytest.mark.parametrize("text", ["my salary", "their mood lately", "is Sam's diet ok", "the WhatsApp export", ""])

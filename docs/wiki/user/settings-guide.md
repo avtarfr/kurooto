@@ -51,7 +51,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Add-ons](#add-ons): 8 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
-- [Alive](#alive): 12 settings
+- [Alive](#alive): 13 settings
 - [Competition and ring mode](#competition-and-ring-mode): 13 settings
 - [Project threads](#project-threads): 17 settings
 
@@ -11761,7 +11761,7 @@ Remember the last things you dealt with, so "that file" works at the desk, on th
 
 ### `alive.character`
 
-Kurooto talks like itself: opinions, curiosity, dry humour, and it says so when you're wrong.
+Kurooto talks like itself, on calls too: calm, dry, warm, a bit curious, and it says so when you're wrong.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Its feelings then show in how it talks, and it stops sending messages about them. Turn it off
@@ -11773,11 +11773,11 @@ Kurooto talks like itself: opinions, curiosity, dry humour, and it says so when 
 Let it follow up to five questions of its own, one step at a time, day and night.
 
 - **Values:** On or off. **Default:** off.
-- **When to change it:** They come from what surprised it, your projects, or curiosity; another AI tries to break each
+- **When to change it:** Mostly about the world, one at most around your work; another AI tries to break each
   conclusion. Turn it on when your AI's limits have room. Your requests always go first, and it interrupts you only when
   something changes today. The Alive page and `/thoughts` show it all.
-- **Costs and what leaves this computer:** Many requests a day, and web searches, from your AIs' limits. Never your
-  health, money, mood, chat exports or other people's details.
+- **Costs and what leaves this computer:** Up to 72 requests a day at 20 minutes, and web searches, from your AIs'
+  limits. Never your health, money, mood, chat exports or other people's details.
 - **Depends on:** Claude Code or Antigravity for web searches.
 
 ### `alive.think_min`
@@ -11788,6 +11788,16 @@ At least this many minutes between two steps of its own thinking.
 - **Format:** A whole number, in minutes, such as `20`.
 - **When to change it:** Raise it when you often reach your AI's limit.
 - **Depends on:** Let it think by itself.
+
+### `alive.share`
+
+Its latest thoughts go along to your chats and calls, so it can bring one up and answer what it's thinking about.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to keep them on the Alive page and in `/thoughts` only.
+- **Costs and what leaves this computer:** A few lines more with each request and call. They go to your AI, and on a
+  call to the voice service.
+- **Depends on:** Let it think by itself, or thoughts it already had.
 
 ## Competition and ring mode
 

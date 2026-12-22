@@ -57,24 +57,34 @@ that file", said at the desk, finds the one you sent from the phone; a call know
 
 ## Its character
 
-It has opinions and gives them with the reason, asks when something really makes it curious, jokes dryly, and says so
-once when you're wrong; then it's your call. Its feelings are the ones [Brain](mind.md) computes from what really
-happened. They show in how it talks, and it no longer sends messages like "I'm uneasy about ...". Your persona card
-comes first.
+Calm, dry, warm underneath, a bit curious and a bit chaotic, and not too much of any of it. It has opinions and gives
+them with the reason, asks when something really makes it curious, and says so once when you're wrong; then it's your
+call. It isn't human and doesn't pretend to be, but it has days of its own and talks about them. Its feelings are the ones
+[Brain](mind.md) computes from what really happened. They show in how it talks, and it no longer sends messages like "I'm
+uneasy about ...". Your persona card comes first.
+
+**On calls too** (0.14.1): who it is comes first in what the voice model is told, on the phone and in a live talk at the
+desk, so "what are you thinking about?" gets a real answer.
 
 ## Thinking on its own
 
 *Off until you turn it on: it uses your AI's limits.*
 
-It follows up to five questions of its own, from what surprised it, your projects, or curiosity. Every 20 minutes at
-most, day and night, it takes one step: looks one thing up, or works one thing out. Your requests always go first, and
-near a limit it waits.
+It follows up to five questions of its own (0.14.1: mostly about the world, whatever grabs it; one at most is around your
+projects and courses, and none is about deadlines or installs). Every 20 minutes at most, day and night, it takes one
+step: looks one thing up, or works one thing out. Your requests always go first.
 
 - Two steps with nothing new end a question.
 - A conclusion goes to a fresh reader (your other AI, if you have two) that tries to break it. Broken twice, it's marked
   as not settled.
 - It interrupts you only when a conclusion changes something today. The rest waits on the Alive page and in `/thoughts`.
-- Ask "what have you been thinking about?" and it answers from what it really thought.
+- **What's on its mind comes along** to your chats and calls (0.14.1, `alive.share`, on), so it can bring something up when
+  it fits. Ask "what have you been thinking about?" and it answers from what it really thought.
+- An answer it can't use makes it wait longer before the next try, up to six hours, and a question that never gets a
+  usable answer ends (0.14.1).
+
+**What it uses.** Up to 72 requests a day at 20 minutes, shared between your AIs. It can't see how close Claude is to its
+limit until Claude says so; then it uses your other AI until the reset. Raise `alive.think_min` to use less.
 
 **Never in these requests or searches:** your health, money, mood, chat exports, or other people's details. A question
 that looks like one is dropped, and searches may not name you.

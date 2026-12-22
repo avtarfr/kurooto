@@ -12,8 +12,8 @@ goes through `app.notify` (Brain's gate and door, Calm), `Calls.place` or `Voice
 | `hello.py` | the one thing at the desk; `Face.greet` uses `compose` when it's on, `arrived` does it without Face |
 | `follow.py` | `promises.MADE` → a scheduled request → `promises.settle` and `bring_up` |
 | `current.py` | the last five things dealt with; a line in a chat turn that points at something, a call's brief |
-| `character.py` | the lines in `headless_context` and `call_context`; `feelings.say/vocal` keep quiet with it on |
-| `think.py` | the open questions: ask, step, check, all background jobs with `then=alive_think` |
+| `character.py` | who it is: the lines in `headless_context`, and first in `Calls.config_template` (0.14.1; `call_context` no longer has them); `feelings.say/vocal` keep quiet with it on, and `persona.card_text` uses `CARD_HEAD_SELF`, which doesn't say it has no life of its own |
+| `think.py` | the open questions: ask, step, check, all background jobs with `then=alive_think`; `on_mind()` gives the latest to chats (`mind_text`), the call's instructions (`Calls.config_template`: a brief is gone after its first turn) and the tool `my_thoughts` (`alive.share`, 0.14.1) |
 
 **To raise something new**, build a `Thing` and call `loop.bring_up(app, thing)`. The id says it's the same thing
 again, so put what would make it new in it (the new date, not the time now). Stake is what's lost if they never hear of
@@ -28,7 +28,12 @@ tools, isn't quiet, and failed by itself (not a limit, a denial or your cancel),
 same row back, so its chat and follow-up stay.
 
 **Thinking** has no daily cap: `busy()` names what holds it (off, battery, a step under way, a request of yours, the
-gap). The queue keeps the reserve. `clean()` drops anything about health, money, mood or people, on what goes in and on
+gap). (0.14.1) An answer that failed or can't be read goes through `_missed()`: its question moves to the back (`held`), the
+gap doubles for each failure in a row (`fails`, up to `REST_MAX_S`), and `MISS_MAX` unusable answers end that question; a
+limit, a sign-in or a cancel isn't counted against it. A check that failed waits its turn, so it can't block the rest.
+Questions: `SPARKS` are dealt at random with each request for new ones, `ground()` gives projects and courses only, and
+`WORK_MAX` open ones at most are around your work. The queue keeps the reserve; a limit Kurooto only learned by counting
+doesn't hold it back (`quota.soft`), so it goes on until that AI says no, then uses the other one. `clean()` drops anything about health, money, mood or people, on what goes in and on
 what comes out.
 
 Tests: `tests/unit/test_alive_state.py`, `tests/unit/test_alive.py`.

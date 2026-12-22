@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.1 (2026-12-22)
+
+- **Fixed: on calls it didn't know who it was.** The voice model was told it had "no life of its own" with a persona card
+  set, its character was buried in the call's data, and "what are you thinking?" went to a readout. Now who it is comes
+  first, on calls and in a live talk at the desk, and it answers from what it really thought.
+- **What's on its mind comes along** to chats and calls (`alive.share`, on), with a tool, `my_thoughts`.
+- **Its questions are its own:** mostly about the world, with a few nudges dealt at random; one at most is around your work,
+  and none is about deadlines or installs. Ones of that kind it hadn't started on are dropped once.
+- **Its character** (`alive.character`): calm, dry, warm, a bit curious and chaotic, not too much of any of it.
+- **Fixed: thinking could get stuck.** An answer that failed or couldn't be read was asked for again every 20 minutes for
+  good, and a failing check stopped everything else. Now that question goes to the back, the wait grows, and it ends
+  after three.
+- The docs said thinking waits near a limit. For Claude it can't know that until Claude says so: corrected.
+
 ## 0.14.0 (2026-12-22)
 
 - **Kurooto Terminal opens on Kurooto itself.** Its first tab is a screen of Kurooto's own, no longer your AI's program:
