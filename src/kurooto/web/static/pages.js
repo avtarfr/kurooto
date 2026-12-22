@@ -301,11 +301,12 @@ window.KPages = (() => {
   // ---------------------------------------------------------------------------------------------------- Plugins
   const P = { q: "", view: "", open: "", said: {}, log: "", busy: "", al: null, card: null };
   async function loadPlugins() { const [st, al, sets] = await Promise.all([api("state"), api("addons").catch(() => ({ linked: [], kept: [], official: [] })), api("settings").catch(() => ({ sections: [] }))]); P.st = F.st = st; P.al = al; F.sets = sets.sections || []; const look = F.sets.find((x) => x.section === "look"); F.hidden = new Set((look && look.values.hidden_features) || []); }
+  const local = (url) => /^(\/|~|[a-z]:[\\/]|file:)/i.test(String(url || "")); // added from a folder of this computer
   const short = (url) => String(url || "").replace(/^https?:\/\//, "").replace(/\.git$/, "");
   function plugList() { // installed: by link (with the official ones you have), then your own folder's
     const off = P.al.official || [], mods = P.st.modules, linked = (P.al.linked || []).map((r) => {
       const o = off.find((x) => x.name === r.name && (x.have === "official" || x.have === "update"));
-      return { id: r.name, title: r.title || r.name, line: (o && o.line) || r.description || "", from: o ? "Official" : short(r.url), kind: "link", rec: r, off: o, mods: mods.filter((m) => m.linked === r.name), problem: r.problem };
+      return { id: r.name, title: r.title || r.name, line: (o && o.line) || r.description || (mods.find((m) => m.linked === r.name) || {}).description || "", from: o ? "Official" : local(r.url) ? "This computer" : short(r.url), kind: "link", rec: r, off: o, mods: mods.filter((m) => m.linked === r.name), problem: r.problem };
     });
     const own = mods.filter((m) => m.addon && !m.linked).map((m) => ({ id: "own:" + m.id, title: m.title, line: m.description, from: "Your folder", kind: "own", mods: [m] }));
     return { installed: [...linked, ...own], official: off.filter((o) => !o.have || o.have === "other").map((o) => ({ id: "off:" + o.name, title: o.title, line: o.line, from: "Official", kind: "offer", off: o, mods: [] })) };
@@ -327,7 +328,7 @@ window.KPages = (() => {
       + (p.kind === "offer" ? '<button type="button" class="kp-b go" data-aloff="' + esc(o.name) + '">Read its card, then add</button>' : p.kind === "link" ? '<button type="button" class="kp-b" data-alcheck="' + esc(p.id) + '">Check for an update</button><button type="button" class="kp-b quiet" data-alremove="' + esc(p.id) + '">Remove</button>' : "") + "</div>"
       + (p.problem ? '<p class="kp-bad">' + ico("warn") + "It didn't load: " + esc(p.problem) + "</p>" : "") + '<div class="kp-log" id="kp-log" aria-live="polite">' + P.log + "</div>"
       + p.mods.map((m) => '<div class="kp-part"><span><b>' + esc(m.title) + "</b>" + (p.mods.length > 1 ? "<br>" + esc(m.description) : "") + "</span>" + (m.on || m.ready ? sw((m.on ? "data-off" : "data-on") + '="' + m.id + '"', m.on, m.title) : m.setup ? '<button type="button" class="kp-b" data-setup="' + m.id + '">Set up</button>' : "") + "</div>" + (m.ready ? "" : '<p class="kp-bad">' + ico("warn") + esc(words(needs(m))) + "</p>") + formHtml(m) + parts(m) + "<h4>What leaves this computer</h4><p>" + esc(m.privacy) + "</p>").join("")
-      + (o ? "<h4>Needs</h4><p>" + esc(o.needs) + "</p>" : "") + (r.url || o ? '<h4>Its code</h4><p><a href="' + esc(r.url || o.url) + '" target="_blank" rel="noopener">' + esc(short(r.url || o.url)) + "</a><br>Pinned to <code>" + esc(String(r.commit || o.commit).slice(0, 12)) + "</code>" + (o ? " (" + esc(o.tag) + ")" : "") + ". It never updates by itself.</p>" : "") + "</div></aside>";
+      + (o ? "<h4>Needs</h4><p>" + esc(o.needs) + "</p>" : "") + (r.url || o ? '<h4>Its code</h4><p>' + (local(r.url) ? "<code>" + esc(r.url) + "</code>" : '<a href="' + esc(r.url || o.url) + '" target="_blank" rel="noopener">' + esc(short(r.url || o.url)) + "</a>") + "<br>Pinned to <code>" + esc(String(r.commit || o.commit).slice(0, 12)) + "</code>" + (o ? " (" + esc(o.tag) + ")" : "") + ". It never updates by itself.</p>" : "") + "</div></aside>";
   }
   function cardPanel(c) { // what it may do, read before anything is added or updated
     return '<aside class="kp-panel" aria-label="Its card"><header><h3>' + (c.kind === "update" ? "What this update brings" : "Read this before adding it") + '</h3></header><div class="kp-pb">' + (c.changes_text ? '<div class="kp-card">' + esc(c.changes_text) + "</div>" : "") + '<div class="kp-card">' + esc(c.text) + "</div>"
