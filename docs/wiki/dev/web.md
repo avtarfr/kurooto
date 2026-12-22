@@ -235,7 +235,8 @@ Long work runs through `Api._background(fn, then_enable=None)`: one slot (`_inst
   lands under "More") and say where their data goes from `GOES`. One tooltip element in the top layer serves every
   `data-tip`/`data-tipb`; its content comes from `TIPS[id]`, and `tests/unit/test_new_pages.py` checks every feature
   and setting has one. Settings take names and controls from `names.toml` through `settings-guide.js`. Use `div`,
-  not `section`, for a page's own top level: `section{display:none}` is global on the dashboard.
+  not `section`, for a page's own top level (`format`, how a value is written, is worked out by `auto_format` in
+  `tools/gen_settings_guide.py` unless its entry says; lists go through `byName`/`inOrder`, `look.sort`): `section{display:none}` is global on the dashboard.
 - Dashboard tabs (`TABS` in `home.js`): today, chat, activity, jobs, schedule, features, plugins, phone, research, about,
   settings, and terminals. Alt+letter shortcuts in `PKEY` (Alt+T Today, Alt+H Chat, Alt+S Settings). Layouts `dense`
   and `roomy` (`look.layout`). Dense sets the grid's areas inline (`paneGrid` in `home.js`); roomy (0.8.16) places every

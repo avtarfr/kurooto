@@ -70,6 +70,7 @@ needs = "The Calendar feature."
 [s."commitments.items"]
 tip = "Your regular commitments (the gym, a shift, a standup), each on its days and hours."
 values = "A list of `{\"name\": \"gym\", \"days\": [\"mon\", \"wed\"], \"start\": \"18:00\", \"end\": \"19:00\", \"calls\": true}`."
+format = "JSON: `[{\"name\": \"gym\", \"days\": [\"mon\", \"wed\"], \"start\": \"18:00\", \"end\": \"19:00\", \"calls\": true}]`. Easier: `/busy add gym mon,wed 18:00-19:00`."
 when = "Easier with `/busy add gym mon,wed 18:00-19:00` or by saying \"every Tuesday at 7pm I go to the gym\". Edit here to fix a time."
 needs = "The Commitments feature."
 
@@ -81,5 +82,6 @@ needs = "The Commitments feature."
 [s."commitments.hooks"]
 tip = "Words of yours that start a hold: \"gym\" alone holds calls for 90 minutes."
 values = "A list of `{\"word\": \"gym\", \"hold\": \"calls\" or \"all\", \"minutes\": 90}`."
+format = "JSON: `[{\"word\": \"gym\", \"hold\": \"calls\", \"minutes\": 90}]`."
 when = "Set by saying \"when I say gym, hold calls 90 min\"; `/hooks drop gym` forgets one. A hook never sets an alarm or sends anything."
 needs = "The Commitments feature."

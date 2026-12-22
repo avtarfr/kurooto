@@ -17,6 +17,7 @@ values = "Any text."
 tip = "Your time zone, for every time Kurooto keeps; empty follows this computer's clock."
 what = "Reminders, check-ins, the alarm, night hours and every schedule are worked out in this zone."
 values = "An IANA zone name such as `Asia/Kolkata` or `Europe/Berlin`, or empty."
+format = "`Area/City`, such as `Asia/Kolkata`."
 when = "When this computer's clock is set to another zone than the one you live in (a server, a travel laptop). The schedule reads it when Kurooto starts, so restart it after a change; times already set keep their wall-clock time in the new zone."
 
 [s."you.workspace"]

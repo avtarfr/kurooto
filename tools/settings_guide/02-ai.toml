@@ -23,6 +23,7 @@ needs = "The program or key for that AI (setup installs and signs in). `brain.fa
 [s."brain.fallback"]
 tip = "Which AI takes over when your main one can't answer, in order."
 values = "One AI's id, a list in order such as `[\"agy\", \"gemini\"]`, or empty for the automatic order: at a limit, the other agent program, then a Gemini key."
+format = "An AI's id, such as `gemini`, or a JSON list in order: `[\"agy\", \"gemini\"]`."
 when = "When you have a second AI you'd rather use as the stand-in, or none you want used. Empty is right for most people."
 cost = "A request that falls back sends the same words to the stand-in's service."
 needs = "`brain.fallback_on` decides what counts as \"can't answer\"."
@@ -41,14 +42,17 @@ cost = "`main` sends each request's text to your AI once more, to rate it; `rule
 
 [s."brain.timeout_min.low"]
 tip = "Minutes a quick request may run before it's stopped."
+values = "Any whole number above 0."
 when = "Raise it if quick requests get cut off on a slow connection; lower it to give up sooner on stuck ones."
 
 [s."brain.timeout_min.medium"]
 tip = "Minutes a normal request may run before it's stopped."
+values = "Any whole number above 0."
 when = "Raise it if ordinary requests (reading a few notes, a short write-up) get cut off."
 
 [s."brain.timeout_min.high"]
 tip = "Minutes a hard request may run before it's stopped."
+values = "Any whole number above 0."
 when = "Raise it for long jobs (a whole chapter, a big project change) that get cut off; a stopped request says so and can be asked again."
 
 [s."brain.models"]
@@ -94,6 +98,7 @@ needs = "Claude Code as one of your AIs."
 [s."brain.claude.ask_wait_min"]
 tip = "How long a Claude Code run waits for your Allow or Deny before taking no answer as Deny."
 what = "Minutes, 10 by default. The question expires then."
+values = "Any whole number above 0. 0 counts as 10, the default."
 when = "Raise it if you often answer late; lower it if a waiting run holds up your queue."
 
 [s."brain.claude.session"]
@@ -196,16 +201,19 @@ tip = "How many AI requests run at once in each lane (1 each by default, 3 for t
 [s."jobs.parallel.you"]
 tip = "How many of your own requests run at once."
 what = "With 2 or 3, compare's AIs, or a long request and a quick question, run side by side instead of one after another."
+values = "1 to 4."
 when = "Raise it when your AIs and their limits allow several at once; agy and a local model on one GPU often don't."
 
 [s."jobs.parallel.bg"]
 tip = "How many automatic background requests (digests, the concept graph) run at once."
 what = "Background work never holds up your own requests: they have their own lane."
+values = "1 to 4."
 when = "Leave it at 1 unless a lot of automatic work queues up."
 
 [s."jobs.parallel.chk"]
 tip = "How many of the second kind of automatic work (checks) run at once."
 what = "A second lane, so two AI programs can each have automatic work running."
+values = "1 to 4."
 when = "Leave it at 1 unless checks queue up."
 
 [s."jobs.parallel.arena"]
@@ -216,11 +224,14 @@ needs = "Competition or Ring mode."
 [s."jobs.per_brain"]
 tip = "At most this many requests at once on one AI, across lanes, e.g. {\"agy\": 1}."
 what = "A request for an AI at its limit waits for one of them to finish. An AI not named has no limit of its own."
+values = "AI ids, each with a whole number from 1 up."
+format = "JSON: `{\"agy\": 1}`."
 when = "When an AI can't run two at once (agy's session, Ollama's one model in memory)."
 
 [s."jobs.compact_tools"]
 tip = "An API AI's long run of tool calls keeps itself within this many characters (0: never trimmed)."
 what = "When the messages of one request grow past this, the oldest tool results (all but the latest 4) are cut to their first 1 000 characters with a line saying so; the AI can call the tool again for the rest. Agent programs (agy, Claude Code) manage their own context."
+values = "Any whole number from 0 up."
 when = "Lower it for a model with a small context window; raise it for one with a big one. 0 keeps every result whole."
 cost = "Nothing leaves: it only sends less."
 
@@ -233,11 +244,14 @@ cost = "A tool's arguments go to that server: a program here (which may go onlin
 [s."mcp.servers"]
 tip = "The MCP servers: name -> {\"command\": [...], \"env\": {...}} or {\"url\": \"https://…\", \"headers\": {...}}, with \"on\" and \"read_only\"."
 what = "Set them with /mcp or `kurooto hub` rather than by hand. A value \"secret:<name>\" in env or headers is read from Kurooto's secrets store. Each server's tool list is kept from the last time it was asked (/mcp test <name>, adding it, and once at start), so a request never waits for a server to start; a program starts the first time one of its tools is used and ends after 30 minutes unused."
+values = "Server names, each with its command or its address."
+format = "JSON: `{\"name\": {\"command\": [\"npx\", \"-y\", \"some-server\"]}}` or `{\"name\": {\"url\": \"https://example.org/mcp\"}}`."
 when = "/mcp add, /mcp remove, /mcp on|off <name>, /mcp read-only <name> on|off."
 needs = "`mcp.on`."
 
 [s."mcp.timeout_s"]
 tip = "A tool call waits this many seconds for its MCP server."
+values = "Any whole number above 0. 0 counts as 60, the default."
 when = "Raise it for a slow server (one that searches or builds)."
 needs = "`mcp.on`."
 
@@ -256,11 +270,14 @@ needs = "Linux with bubblewrap (`bwrap`)."
 
 [s."code.python"]
 tip = "The Python run_python runs; empty: the system's python3. Point it at an environment with numpy and matplotlib."
+values = "A Python program's path, or empty."
+format = "The program's full path, such as `/srv/envs/dev/bin/python`."
 when = "e.g. a conda environment's bin/python."
 needs = "`code.on`."
 
 [s."code.timeout_s"]
 tip = "A run_python run is stopped after this many seconds."
+values = "Any whole number above 0. 0 counts as 60, the default."
 when = "Raise it for a slow simulation; lower it to keep runs short."
 needs = "`code.on`."
 
@@ -273,6 +290,7 @@ needs = "The Gemini key."
 
 [s."images.model"]
 tip = "Which Gemini image model makes your pictures (e.g. gemini-2.5-flash-image)."
+values = "A Gemini model name that makes pictures."
 when = "Change it when Google renames its image models."
 needs = "`images.on`."
 
@@ -283,6 +301,8 @@ when = "Turn it off to stop every hook at once (the list stays)."
 [s."hooks.list"]
 tip = "Hooks: [{\"when\": \"before_tool\" | \"after_tool\" | \"job_end\", \"match\": \"edit_note|write_*\", \"run\": [\"cmd\", ...]}]."
 what = "Each gets one JSON object on standard input: before_tool {tool, args, job}, after_tool the same plus result, job_end {job, title, ok, brain, model, seconds, answer}. A before_tool hook that exits 2 stops the tool, and what it printed is what the AI reads instead. match: tool names (or, for job_end, AI ids), | between choices, * and ? as wildcards. Each has 10 seconds; one that fails is logged and never blocks."
+values = "A list of hooks: when each runs, what it matches and its command."
+format = "JSON: `[{\"when\": \"job_end\", \"match\": \"agy\", \"run\": [\"notify-send\", \"Done\"]}]`."
 when = "Run your formatter after the AI edits a note, refuse writes you don't want, log every request to a file."
 cost = "Your commands run on this computer, as you; nothing leaves unless they send it."
 needs = "`hooks.on`."
@@ -341,12 +361,14 @@ needs = "`jobs.loop`."
 [s."jobs.loop_planner"]
 tip = "Who makes a loop's plan: an AI, with an optional model and effort."
 values = "`<AI>[:<model>][@<effort>]`, e.g. `claude:opus@medium` (default), `agy`, `claude:sonnet@high`. An AI that isn't set up is replaced by your main one."
+format = "`AI`, `AI:model` or `AI:model@effort`, such as `claude:opus@medium`."
 when = "Change it to plan with another AI or model."
 needs = "`jobs.loop`."
 
 [s."jobs.loop_driver"]
 tip = "Who does a loop's work in each round: an AI, with an optional model and effort."
 values = "`<AI>[:<model>][@<effort>]`, e.g. `claude:sonnet@high` (default), `agy`. An AI that isn't set up is replaced by your main one."
+format = "`AI`, `AI:model` or `AI:model@effort`, such as `claude:sonnet@high`."
 when = "Change it to work with another AI or model; the driver is the one that changes files."
 needs = "`jobs.loop`."
 
@@ -354,6 +376,7 @@ needs = "`jobs.loop`."
 tip = "Who checks, after each round, whether a loop's goal is reached."
 what = "It reads the goal, the plan and what the driver said it did, and answers in JSON: done, what's missing, what's next. It changes nothing. A different model from the driver's is the point: it's not the worker marking its own work."
 values = "`<AI>[:<model>][@<effort>]`, e.g. `claude:opus@medium` (default). An AI that isn't set up is replaced by your main one."
+format = "`AI`, `AI:model` or `AI:model@effort`, such as `claude:opus@medium`."
 when = "Use the same as the driver to save limit; a stronger one for harder goals."
 needs = "`jobs.loop`."
 
@@ -406,6 +429,7 @@ cost = "Nothing: worked out from what's known before the request runs."
 
 [s."jobs.stuck_min"]
 tip = "Minutes a request may sit with no AI at work and no program running before the watchdog stops it."
+values = "Any whole number above 0. 0 counts as 10, the default."
 when = "Raise it if long-thinking requests are stopped while they're still fine; lower it to free a stuck queue sooner. A stopped request says so."
 cost = "Nothing."
 
@@ -453,12 +477,14 @@ needs = "`local_helper.on`."
 
 [s."local_helper.timeout_s"]
 tip = "Seconds a quick decision waits for the helper before the rules decide instead."
+values = "Any whole number above 0."
 when = "Raise it on a slow computer if the helper keeps timing out; the rules are always the fallback."
 cost = "Nothing."
 needs = "`local_helper.on`."
 
 [s."local_helper.max_s"]
 tip = "How fast the helper must answer in its speed test (seconds), or it stays off."
+values = "Any number above 0."
 when = "Raise it to let a slower computer use the helper anyway; decisions will feel slower."
 cost = "Nothing."
 needs = "`local_helper.on`."
@@ -471,6 +497,7 @@ cost = "Nothing: nothing extra is pinged to find out the connection is down."
 
 [s."local_helper.hold_h"]
 tip = "Hours a request waits for the internet before it gives up and says so."
+values = "Any whole number above 0."
 when = "Lower it if old requests coming back much later would be useless; raise it for long trips offline."
 cost = "Nothing."
 needs = "`local_helper.offline`."
@@ -541,6 +568,7 @@ cost = "The query goes to Google with your Gemini key and counts against its fre
 
 [s."chat.web_search_model"]
 tip = "The Gemini model that does web_search's searching."
+values = "A Gemini model name."
 when = "Change it when Google renames its models or you want a bigger one."
 needs = "`chat.web_search` and the Gemini key."
 
