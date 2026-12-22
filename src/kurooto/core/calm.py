@@ -535,6 +535,13 @@ REASONS: dict[str, Reason] = {
         R("google.signin", "a Google sign-in ended, so what uses it is paused", stop=None),
         R("kurooto.crash", "Kurooto kept crashing", stop=None),
         R("calls.no_line", "a call that couldn't ring because your call line wasn't connected", stop=None),
+        R(  # (0.10.8) on this computer only (modules/calls/outage.py)
+            "calls.line_down",
+            "your call line is down or back, or a call came while it was down",
+            setting="calls.line_warn_min",
+            exempt="urgent",
+            stop=None,
+        ),
         # ------------------------------------------------------------------------------ deadlines and study
         R(
             "deadlines.reminder",

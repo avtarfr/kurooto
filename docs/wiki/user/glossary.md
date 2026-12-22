@@ -46,9 +46,9 @@ Words this wiki uses, in plain terms. Back to the [wiki's front page](index.md).
 | **Night (night hours)** | 23:30 to 07:00 by default (`availability.night`); no calls then, and messages that can wait wait. With the alarm set, the night runs from your bedtime to the alarm. |
 | **Notes folder (workspace)** | The folder of Markdown notes Kurooto reads and writes, `Documents/Kurooto` by default. Works with Obsidian. |
 | **OAuth client** | Your own registration with Google (a small JSON file) that lets Kurooto sign in to your Google account without anyone else's server. See [Google](google.md). |
-| **Pairing** | Connecting your Telegram chat or your phone to Kurooto with a one-time link or QR code. |
-| **Pause** | Kurooto stops working for a while but Telegram still answers, keeps what you send, and does it all when you `/resume`. |
-| **Preset** | A ready set of features in the setup wizard: Starter (Telegram, Chat, Reminders, Check-ins, Deadlines) or Everything. |
+| **Pairing** | Connecting your phone or your Telegram chat to Kurooto with a one-time link or QR code. |
+| **Pause** | Kurooto stops working for a while but chat still works (Telegram answers, keeps what you send, and does it all when you `/resume`). |
+| **Preset** | A ready set of features in the setup wizard: Starter (Chat, Reminders, Check-ins, Deadlines) or Everything. |
 | **Profile sync** | Your Kurooto setup, encrypted with your passphrase, kept in your private GitHub repository so a new computer is set up in a minute. |
 | **Quiet hours** | Times when Kurooto doesn't call or send messages that can wait: the night, focus, `/hold`, classes and calendar events (for calls). |
 | **Repository (repo)** | A folder kept with its full history on GitHub. Notes sync uses a private one. |

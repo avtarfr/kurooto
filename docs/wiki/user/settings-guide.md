@@ -28,7 +28,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Your AI](#your-ai): 80 settings
 - [Messages and where they reach you](#messages-and-where-they-reach-you): 42 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
-- [Phone calls and the call line](#phone-calls-and-the-call-line): 52 settings
+- [Phone calls and the call line](#phone-calls-and-the-call-line): 54 settings
 - [Morning alarm](#morning-alarm): 13 settings
 - [Reminders, deadlines and start-by dates](#reminders-deadlines-and-start-by-dates): 50 settings
 - [Check-ins, journal and the week](#check-ins-journal-and-the-week): 22 settings
@@ -56,9 +56,9 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 ## You and how it talks to you
 
 Who you are to Kurooto (your name, time zone, notes folder) and how its AI words things for you. The persona card's four
-lines go with every AI request and every call, so the wording is the same on Telegram, in the app and on the phone. They
-set wording only: a line that would give Kurooto feelings, a backstory or a relationship is dropped, and you're told
-why. More in [Teaching Kurooto about you](teaching-kurooto.md).
+lines go with every AI request and every call, so the wording is the same in chat and on the phone. They set wording
+only: a line that would give Kurooto feelings, a backstory or a relationship is dropped, and you're told why. More in
+[Teaching Kurooto about you](teaching-kurooto.md).
 
 For every setting in this group, unless its entry says otherwise:
 
@@ -103,8 +103,8 @@ is.
 The name your assistant goes by in messages, calls and the dashboard.
 
 - **Values:** Any short name. **Default:** `Kurooto`.
-- **When to change it:** When you'd rather call it something else. Your Telegram bot takes the new name at once and says
-  so; messages, calls and the AI use it from the next one.
+- **When to change it:** When you'd rather call it something else. A Telegram bot, if you use one, takes the new name at
+  once and says so; messages, calls and the AI use it from the next one.
 
 ### `you.language`
 
@@ -323,7 +323,7 @@ How Kurooto talks to the agy program: through a pipe, or a pseudo-terminal.
 
 When Claude Code wants to do something its run isn't allowed to, it asks you (Allow / Allow for this run / Deny).
 
-For your own requests only: the question reaches your phone, Telegram, the dashboard and your next call, and the run
+For your own requests only: the question reaches your chat, your phone, the dashboard and your next call, and the run
 waits for it. What its rules forbid outright (key and password files, kurooto itself, the real folders while it works on
 a proposal) is refused without asking; automatic work never asks. Off: anything not allowed is refused, as before.
 
@@ -346,11 +346,11 @@ Minutes, 10 by default. The question expires then.
 
 Keep Claude Code running between turns of a conversation, so each message doesn't start it again.
 
-Your chat with Kurooto (Telegram, the phone app's chats, voice) keeps one Claude Code program running and sends it each
-message, instead of starting it for every request, so its answers start sooner. It gets exactly the permissions, tools,
-folders and model a fresh run would, and a request that needs other ones gets its own; it remembers the conversation
-itself. It closes after `brain.claude.session_idle_min`, when your AI or this switch changes, when the chat starts over
-(`/new`) and when Kurooto stops; if it fails, that message is answered by a fresh run.
+Your chat with Kurooto (in chat or by voice) keeps one Claude Code program running and sends it each message, instead of
+starting it for every request, so its answers start sooner. It gets exactly the permissions, tools, folders and model a
+fresh run would, and a request that needs other ones gets its own; it remembers the conversation itself. It closes after
+`brain.claude.session_idle_min`, when your AI or this switch changes, when the chat starts over (`/new`) and when
+Kurooto stops; if it fails, that message is answered by a fresh run.
 
 - **Values:** `true` (default) or `false`. **Default:** on.
 - **When to change it:** Turn it off if a kept Claude Code misbehaves, or to have every message start Claude Code fresh
@@ -590,7 +590,7 @@ A tool call waits this many seconds for its MCP server.
 
 `kurooto ask --json` (or --brain, --model, --effort, --no-tools, --project, --file): one AI request from a script.
 
-The prompt goes as given (no chat history, no instant requests) to the AI you name, quietly (never on Telegram), and the
+The prompt goes as given (no chat history, no instant requests) to the AI you name, quietly (never in chat), and the
 answer prints, or with --json one object: ok, job, answer, brain, model, effort, seconds, verdict. Exit code 0 answered,
 1 failed, 2 still going.
 
@@ -634,7 +634,7 @@ A run_python run is stopped after this many seconds.
 /image and a make_image tool for every AI: pictures made or changed with your Gemini key.
 
 /image <what to draw> makes one now; the AI can make one, or change a picture of yours (from your notes, files or what
-you sent). Each is saved in your files folder's inbox as made-<time>.png and sent to you on Telegram and the phone app.
+you sent). Each is saved in your files folder's inbox as made-<time>.png and sent to you in chat.
 
 - **Values:** On or off. **Default:** off.
 - **When to change it:** Turn it on if your Gemini key has image generation in its limits.
@@ -962,9 +962,9 @@ Offer the offline helper once if your free limit keeps running short or the inte
 
 Each message carries one line for your AI on how it came: typed where, a call, stepped away from the desk.
 
-Plain words only: typed on Telegram, in the phone app or on this computer; whether you're on a call; and, with Face
-presence noticing when you leave, that you stepped away from the desk and when. Spoken turns have their own line (who
-Kurooto recognised). Never a place unless chat.context_places is on.
+Plain words only: typed in chat or on this computer; whether you're on a call; and, with Face presence noticing when you
+leave, that you stepped away from the desk and when. Spoken turns have their own line (who Kurooto recognised). Never a
+place unless chat.context_places is on.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to send only what you typed.
@@ -975,12 +975,12 @@ Kurooto recognised). Never a place unless chat.context_places is on.
 Pick which AI answers per chat (and how hard it thinks), or per message with @claude, @gemini, @agy, @local.
 
 On the dashboard's Chat page, a chat of your own gets two lists at the top: which AI answers in it (the ones set up on
-this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (Telegram, the phone app, the
-dashboard), a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra
-Claude account by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays
-in your message. Kurooto's own chat is shared with Telegram, so it takes the @name per message only. (0.10.1) With an AI
-picked, a third list picks its model (the ones that AI is set up with, or another typed in). (0.10.4) @opus, @sonnet and
-@haiku send the message to Claude Code with that model; Claude Code's effort list adds xhigh and max.
+this computer, your main AI first) and its effort (low, medium, high, or auto). Anywhere (in chat or on the dashboard),
+a message that starts with @claude, @gemini, @agy or @local (@cc and @antigravity work too, and an extra Claude account
+by its id) goes to that AI for that one message; the @name is taken off. An @word that names no AI stays in your
+message. Kurooto's own chat is shared with Telegram if you use it, so it takes the @name per message only. (0.10.1) With
+an AI picked, a third list picks its model (the ones that AI is set up with, or another typed in). (0.10.4) @opus,
+@sonnet and @haiku send the message to Claude Code with that model; Claude Code's effort list adds xhigh and max.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have every message go to your main AI.
@@ -1080,16 +1080,16 @@ From Brain's phone senses (the places you saved in the phone app): "Their phone 
 
 ## Messages and where they reach you
 
-Where Kurooto's messages go (Telegram, the phone app, this computer's notifications), how many come by themselves in a
-day (Calm), the offline and back-online messages, and questions waiting for your answer. Answers to what you asked are
-never held or counted; the alarm, approvals, your own reminders and deadlines under 12 hours never wait. More in
-[Messages Kurooto sends by itself](messages-it-sends.md).
+Where Kurooto's messages go (the phone app, Telegram if you use it, this computer's notifications), how many come by
+themselves in a day (Calm), the offline and back-online messages, and questions waiting for your answer. Answers to what
+you asked are never held or counted; the alarm, approvals, your own reminders and deadlines under 12 hours never wait.
+More in [Messages Kurooto sends by itself](messages-it-sends.md).
 
 For every setting in this group, unless its entry says otherwise:
 
-- **Costs and what leaves this computer:** Messages go out through Telegram's servers to your chat, or sealed through
-  your call line to the phone app; desktop notifications stay on this computer. Calm's records (state/calm.db, 45 days)
-  stay here.
+- **Costs and what leaves this computer:** Messages go sealed through your call line to the phone app, and through
+  Telegram's servers to your chat if Telegram is on; desktop notifications stay on this computer. Calm's records
+  (state/calm.db, 45 days) stay here.
 - **Depends on:** Nothing: core settings, always there.
 
 ### `notify.calm.on`
@@ -1145,8 +1145,8 @@ Send the evening bundle as one long message instead of one by one.
 
 Off (the default since 0.8.17): the bundle is a short header, then each message that waited, by itself, in order, with
 its own buttons, so replying to one or tapping its buttons works as if it had come at once. On: one message (split only
-where Telegram's length limit makes it), every item numbered and its buttons numbered to match, as before 0.8.17; the
-phone app's chat shows six buttons under a message, and the rest go on in follow-up messages.
+where its length makes it), every item numbered and its buttons numbered to match, as before 0.8.17; the phone app's
+chat shows six buttons under a message, and the rest go on in follow-up messages.
 
 - **Values:** `false` (default) or `true`. **Default:** off.
 - **When to change it:** Turn it on if a busy evening fills your chat with too many separate messages.
@@ -1202,9 +1202,9 @@ A message that waited says what changed meanwhile when it goes out ("done 14:10"
 It applies wherever a message waited: the evening bundle, the end of focus time, the morning after Kurooto slept, the
 network coming back, Brain's door. It reads the deadline list and the day's skipped classes.
 
-- **Values:** `rewrite`: the line is added and the message still comes; `drop`: such a message is left out; `false`: it
-  comes as it was written. **Default:** `rewrite`.
-- **When to change it:** Set `drop` if you'd rather not see reminders about something already done; `false` for messages
+- **Values:** `rewrite`: the line is added and the message still comes; `drop`: such a message is left out; empty (Off):
+  it comes as it was written. **Default:** `rewrite`.
+- **When to change it:** Set `drop` if you'd rather not see reminders about something already done; Off for messages
   exactly as they were.
 - **Depends on:** `notify.calm.on`.
 
@@ -1317,22 +1317,23 @@ Which kinds of message pop up on this computer.
 
 Which kinds of message also reach your phone app.
 
-- **Values:** A list of kinds: `call`, `question`, `approval`, plus `reminder`, `deadline`, `result`, `info` if you want
-  those. **Default:** `["call", "question", "approval"]`.
-- **When to change it:** Add kinds you want on the phone too; remove `question` and `approval` to keep those on Telegram
-  only.
+- **Values:** A list of kinds: `call`, `question`, `approval`, plus `reminder`, `deadline`, `result`, `info`, `update`
+  if you want those. **Default:** `["call", "question", "approval"]`.
+- **When to change it:** Add kinds you want on the phone too; remove `question` and `approval` to keep those off the app
+  (with Telegram on, they still arrive there).
 - **Costs and what leaves this computer:** Each one goes sealed with your phone's key through your call line, which
   can't read it.
 - **Depends on:** A paired phone app.
 
 ### `notify.app_chat`
 
-Kurooto's own messages also show in the phone app's chat, not just on Telegram.
+With Telegram on, Kurooto's own messages also show in the phone app's chat.
 
 Everything not already in `notify.app_kinds`: reminders, results, information.
 
 - **Values:** On or off. **Default:** off.
-- **When to change it:** Turn it on where Telegram is blocked or you'd rather use the app's chat.
+- **When to change it:** Turn it on if you use Telegram and want them in the app too. Without Telegram they always come
+  to the app.
 - **Costs and what leaves this computer:** Sealed with your phone's key through your call line.
 - **Depends on:** A paired phone app.
 
@@ -1340,9 +1341,9 @@ Everything not already in `notify.app_kinds`: reminders, results, information.
 
 Follow me: while Face presence says you've stepped away, messages that pop up on the desktop also go to the phone app.
 
-The desktop pop-up still waits for you when `face.away.hold_desktop` is on, and Telegram gets everything as usual. Kinds
-the app already gets (`notify.app_kinds`) don't come twice. With Face presence off it can't tell where you are, and
-nothing changes.
+The desktop pop-up still waits for you when `face.away.hold_desktop` is on, and Telegram, if on, gets everything as
+usual. Kinds the app already gets (`notify.app_kinds`) don't come twice. With Face presence off it can't tell where you
+are, and nothing changes.
 
 - **Values:** On or off. **Default:** off.
 - **When to change it:** Turn it on if you walk away from the computer with the phone and want the desktop's messages
@@ -1476,7 +1477,7 @@ When you ask for something a feature that's off would do, offer to turn it on.
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have such requests go straight to your AI instead.
 - **Costs and what leaves this computer:** Nothing: rules only.
-- **Depends on:** Telegram or the phone app (where a button can be tapped).
+- **Depends on:** The phone app or Telegram (where a button can be tapped).
 
 ### `repair.on`
 
@@ -1579,7 +1580,7 @@ After this many days with nothing from you, one gentle "all good?" message.
 - **Values:** Days; 0: never. **Default:** `2`.
 - **When to change it:** Set 0 if you often go quiet for days on purpose. It's never repeated, never a call, and Busy
   gives you a quiet week.
-- **Costs and what leaves this computer:** One Telegram message, through Calm.
+- **Costs and what leaves this computer:** One message, through Calm.
 
 ### `availability.focus_keyword`
 
@@ -1651,7 +1652,7 @@ For every setting in this group, unless its entry says otherwise:
 
 How calls listen and speak: Gemini Live, your phone's own speech turn by turn, or Live with the phone as backup.
 
-- **Values:** `auto` (Live, and the phone's speech when Live fails), `live` (Live only; a failed call goes to Telegram),
+- **Values:** `auto` (Live, and the phone's speech when Live fails), `live` (Live only; a failed call goes to chat),
   `phone` (the phone's speech every time). **Default:** `auto`.
 - **When to change it:** Pick `phone` if Live is often down or you're on a weak connection; `live` if you never want the
   walkie-talkie style. Applies from the next call.
@@ -1721,6 +1722,25 @@ Your own words on how calls should sound, such as "be brief and a bit cheeky".
 - **Values:** Text. **Default:** empty.
 - **When to change it:** When calls feel too chatty or too stiff. Your persona card applies to calls too; this adds
   call-only wording.
+
+### `calls.line_warn_min`
+
+Minutes your call line can be down before this computer says your phone can't be reached; 0: never.
+
+One desktop notice and a banner on the dashboard, and one line when it's back with how many waiting messages went out.
+Messages for the phone wait and go out then.
+
+- **Values:** Minutes; 0 turns the notice and the banner off. **Default:** `10`.
+- **When to change it:** Raise it if your network often drops for a while; 0 if you'd rather not be told.
+
+### `calls.line_down_ring`
+
+An alarm or call while the call line is down also pops up and rings on this computer.
+
+A pop-up and two beeps repeated for 20 seconds, when your phone may not get the call.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if this computer shouldn't make noise, for example where you share a room.
 
 ### `calls.ring_s`
 
@@ -1883,7 +1903,7 @@ The version of your call line that's deployed (set by Kurooto).
 Separate chats in the phone app, each its own conversation whose context carries over.
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off to keep one chat, as on Telegram.
+- **When to change it:** Turn it off to keep one chat.
 - **Costs and what leaves this computer:** Messages travel sealed through your call line; each chat's context goes to
   your AI with its requests.
 - **Depends on:** Phone calls and a paired phone.
@@ -2240,7 +2260,7 @@ Before your usual bedtime with no alarm set, one message offering your usual wak
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you don't use an alarm every night. It never sets one by itself.
-- **Costs and what leaves this computer:** At most one Telegram message a day.
+- **Costs and what leaves this computer:** At most one message a day.
 
 ### `alarm.skip_if_up`
 
@@ -2274,8 +2294,8 @@ deadlines](reminders-and-deadlines.md).
 
 For every setting in this group, unless its entry says otherwise:
 
-- **Costs and what leaves this computer:** Nothing leaves this computer beyond the messages and calls themselves
-  (Telegram, the phone app, your call line).
+- **Costs and what leaves this computer:** Nothing leaves this computer beyond the messages and calls themselves (your
+  chat and your call line).
 - **Depends on:** The Deadlines feature.
 
 ### `deadlines.ping_h`
@@ -2721,9 +2741,8 @@ them up. More in [Check-ins and journal](check-ins-and-journal.md).
 
 For every setting in this group, unless its entry says otherwise:
 
-- **Costs and what leaves this computer:** Check-in questions and answers travel over Telegram, the app or a call like
-  any message; your answers are written into your notes on this computer. Where an entry says so, your AI also gets
-  them.
+- **Costs and what leaves this computer:** Check-in questions and answers travel over chat or a call like any message;
+  your answers are written into your notes on this computer. Where an entry says so, your AI also gets them.
 - **Depends on:** The Check-ins feature.
 
 ### `checkins.times.evening`
@@ -2822,7 +2841,7 @@ call never says why.
 
 ### `checkins.by_call`
 
-Check-ins come as a call (a missed call falls back to Telegram).
+Check-ins come as a call (a missed call falls back to a chat message).
 
 - **Values:** On or off. **Default:** off.
 - **When to change it:** Turn it on if you'd rather talk than type at the end of the day.
@@ -4112,7 +4131,7 @@ The program that opens a note from the dashboard; empty uses the system's.
 
 ### `files.to_app`
 
-A file Kurooto sends you also comes to the phone app's chat as a link, not only to Telegram.
+With Telegram on, a file Kurooto sends you also comes to the phone app's chat as a link.
 
 `kurooto send`, a file the AI sends, a long answer as a file, an add-on's picture (a grocery order's screenshot). Only
 while the chat gets Kurooto's messages (`notify.app_chat`); without Telegram files always come to the chat.
@@ -4332,7 +4351,7 @@ The folders Find files indexes and searches (`/find add <folder>` adds one).
 - **Values:** A list of full paths (`~` allowed). **Default:** none.
 - **When to change it:** Add folders you look for files in. Keys, passwords and hidden folders are never read.
 - **Costs and what leaves this computer:** Nothing leaves: the index stays on this computer. A file is sent only when
-  you tap Send (to your own Telegram).
+  you tap Send (to you, in chat).
 - **Depends on:** Find files.
 
 ### `finder.max_files`
@@ -4701,7 +4720,7 @@ One line each morning about what the reading changed.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you don't want the line.
-- **Costs and what leaves this computer:** One Telegram message.
+- **Costs and what leaves this computer:** One message.
 
 ### `integrate.duplicates`
 
@@ -4838,7 +4857,7 @@ Permission for reply drafts in Gmail, sent only when you tap Send.
 Allow `/draft` to save drafts in your Gmail (one more sign-in: Google calls it a restricted permission).
 
 - **Values:** On or off. **Default:** off.
-- **When to change it:** Turn it on if you want to draft mail from Telegram.
+- **When to change it:** Turn it on if you want to draft mail from chat.
 - **Costs and what leaves this computer:** Kurooto may create drafts in your Gmail; it never sends without your tap.
 
 ### `google.digest_email`
@@ -5194,7 +5213,7 @@ each, with Remove.
 
 ### `drive_upload.big_files`
 
-A file too big for Telegram (over 50 MB) comes as a Drive link instead of failing.
+A file over 50 MB comes as a Drive link instead of failing.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have big files refused rather than uploaded.
@@ -5211,7 +5230,7 @@ The Google Drive folder files go to.
 
 ### `drive_upload.temp_days`
 
-Days a too-big-for-Telegram upload is kept in your Drive before it's deleted; 0 keeps them.
+Days an upload of a file over 50 MB is kept in your Drive before it's deleted; 0 keeps them.
 
 - **Values:** A whole number. **Default:** `7`.
 - **When to change it:** Set 0 to keep every upload; raise it if you need the links longer.
@@ -5349,7 +5368,7 @@ After this many days without commits, ask about a project; 0: never.
 
 - **Values:** A whole number. **Default:** `4`.
 - **When to change it:** Raise it for slow projects; 0 if you don't want to be asked.
-- **Costs and what leaves this computer:** One Telegram message, through Calm.
+- **Costs and what leaves this computer:** One message, through Calm.
 
 ### `research.idle_when`
 
@@ -5732,7 +5751,7 @@ A change up to this many lines is shown inside the message; a bigger one comes a
 
 - **Values:** A whole number. **Default:** `30`.
 - **When to change it:** Raise it to read more diffs inline.
-- **Costs and what leaves this computer:** The diff travels with the message (Telegram or the app).
+- **Costs and what leaves this computer:** The diff travels with the message (in chat).
 - **Depends on:** Nothing: core.
 
 ### `proposals.morning`
@@ -6096,11 +6115,11 @@ The same not-understood phrasing twice followed by the same request: it's learne
 
 ### `cases.surfaces`
 
-Where else Wrong works besides Telegram and the terminal: the app's chat, the dashboard's chat, "that's wrong" said
-aloud.
+Where else Wrong works besides the terminal (and Telegram, if on): the app's chat, the dashboard's chat, "that's wrong"
+said aloud.
 
-Requests from there are kept as cases like Telegram's. Said aloud, only your voice counts (Voice ID), and the words
-still go to your AI as before.
+Requests from there are kept as cases like any other. Said aloud, only your voice counts (Voice ID), and the words still
+go to your AI as before.
 
 - **Values:** A list of `app`, `dashboard`, `voice`; `[]`: Telegram and the terminal only, as before 0.9.0. **Default:**
   `["app", "dashboard", "voice"]`.
@@ -6906,7 +6925,7 @@ words.
 "Why this?" under a message Kurooto started says what Brain's gate and door did with it, what it expected, and how many
 it has sent today.
 
-It adds to Calm's Why? on Telegram, and puts a Why this? button on the phone app chat's copy.
+It adds to Calm's Why? answer, and puts a Why this? button on the phone app chat's copy.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to keep Calm's Why? as it was.
@@ -7932,7 +7951,7 @@ nearby likelier hour. Times only, never who; nothing goes into a log or to an AI
 
 Kurooto speaks through this computer's speakers with a voice made here, and, if you turn listening on, hears the room
 through the microphone, all on this computer: noise and people talking to each other are dropped on the spot, and only
-what's said to Kurooto goes on, like a chat message. Voice notes you send on Telegram are written out by Gemini. More in
+what's said to Kurooto goes on, like a chat message. Voice notes you send in chat are written out by Gemini. More in
 [Voice: talk and listen](voice.md).
 
 For every setting in this group, unless its entry says otherwise:
@@ -7946,8 +7965,8 @@ For every setting in this group, unless its entry says otherwise:
 After the greeting's "Want to go through them?", a yes said aloud reads the waiting questions one by one and takes your
 spoken answers.
 
-"skip" or "later" leaves one, "stop" ends it. Approvals are only counted; they still need your tap on the phone or
-Telegram. Only your voice counts (Voice ID), and nothing is read while someone else is here.
+"skip" or "later" leaves one, "stop" ends it. Approvals are only counted; they still need your tap in chat or on the
+phone. Only your voice counts (Voice ID), and nothing is read while someone else is here.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have a yes go to your AI as before.
@@ -8857,9 +8876,9 @@ presence) or a voice that isn't yours lately (Voice ID).
 
 A due reminder or a question for you is also said aloud while you're alone at the desk; your spoken answer closes it.
 
-Only with Face presence seeing you at the desk and nobody else there. The phone and Telegram copies still come. A
-question's answer counts only in your own voice (Voice ID), and then it's answered everywhere; "done" to a reminder
-takes its copies down. Approvals are never said: they wait for your tap. Each kind goes through Calm (Why?, Stop).
+Only with Face presence seeing you at the desk and nobody else there. The copies in chat still come. A question's answer
+counts only in your own voice (Voice ID), and then it's answered everywhere; "done" to a reminder takes its copies down.
+Approvals are never said: they wait for your tap. Each kind goes through Calm (Why?, Stop).
 
 - **Values:** On or off. **Default:** off.
 - **When to change it:** Turn it on if you'd rather hear reminders at the desk than look at the phone.
@@ -9600,8 +9619,8 @@ The features that are on. The Features page changes it.
 
 What Kurooto does on battery: put off heavy work, carry on as usual, or pause.
 
-- **Values:** `saver` (heavy work waits for the charger; Telegram and reminders keep working), `normal` (as if plugged
-  in), `pause` (nothing runs until you plug in; the call line still rings the alarm). **Default:** `saver`.
+- **Values:** `saver` (heavy work waits for the charger; chat and reminders keep working), `normal` (as if plugged in),
+  `pause` (nothing runs until you plug in; the call line still rings the alarm). **Default:** `saver`.
 - **When to change it:** Pick `normal` on a laptop with a big battery; `pause` if you want it quiet whenever you're
   unplugged.
 
@@ -9774,7 +9793,7 @@ A colours file of your own (a kitty theme, or matugen or pywal JSON) instead of 
 
 ### `look.panes`
 
-Panes hidden from the dense board: status, systems, notes, terminal.
+Panes hidden from the dense board: status, systems, brain, notes, terminal.
 
 - **Values:** A list of pane names; empty: none hidden. **Default:** none.
 - **When to change it:** Hide panes you never look at (the panes menu on the board does the same).
@@ -9860,7 +9879,7 @@ not a reading of you.
 A small box over the board to talk to Kurooto in plain English (Alt+K).
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off if you use the terminal or Telegram instead.
+- **When to change it:** Turn it off if you use the terminal or the phone app instead.
 
 ### `look.chat_page`
 
@@ -9872,7 +9891,7 @@ one in the app, so a question settles everywhere and the chat's AI context carri
 pages and its live messages stop.
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off if you only use the chat on your phone or Telegram.
+- **When to change it:** Turn it off if you only use the chat on your phone.
 - **Depends on:** Phone calls on (the chat comes with the phone app).
 
 ### `dashboard.chat_attach`
@@ -9880,16 +9899,16 @@ pages and its live messages stop.
 On the Chat page: paste a picture (Ctrl+V), drop files or pick them with the paperclip to send with a message.
 
 They wait above the box with a small preview and × to take one off, then go with your next message: up to 10 at a time,
-20 MB each. Your AI gets them as a photo or a file sent on Telegram: told where each is, a picture as a picture. A
-picture is told by its bytes, not its name. They're kept in Kurooto's state folder (`chat-files/`), never in your notes,
-until you delete them; your phones see each file's name and size only. Off, the paperclip goes, nothing more can be
-attached, and the AI no longer reads that folder.
+20 MB each. Your AI gets them as a photo or a file sent in chat: told where each is, a picture as a picture. A picture
+is told by its bytes, not its name. They're kept in Kurooto's state folder (`chat-files/`), never in your notes, until
+you delete them; your phones see each file's name and size only. Off, the paperclip goes, nothing more can be attached,
+and the AI no longer reads that folder.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you never send files from the dashboard, or don't want them kept on this
   computer.
 - **Costs and what leaves this computer:** A file you attach goes to the AI you picked with that message, as a file sent
-  on Telegram does.
+  in chat does.
 - **Depends on:** `look.chat_page` on, and Phone calls (the chat comes with the phone app).
 
 ### `dashboard.chat_markdown`
@@ -10093,7 +10112,7 @@ Doubts come from the Doubt queue (with it on). The next concept comes from Brain
 
 ### `look.jobs_source`
 
-The AI jobs page says where each request came from (Telegram, the phone chat, the talk box, voice, by itself).
+The AI jobs page says where each request came from (chat, the talk box, voice, by itself).
 
 A request from one of the phone app's chats links to that chat on the Chat page. Only the kind of place is kept (a word
 per request), never what was asked.

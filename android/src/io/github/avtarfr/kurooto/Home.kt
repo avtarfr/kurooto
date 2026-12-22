@@ -456,7 +456,7 @@ private fun Pairing(a: MainActivity, ui: HomeState) {
                 Text("On your computer", style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary)
                 Dim(
                     "Open Kurooto's dashboard → Phone → Pair a phone. Scan the QR code with this phone's camera " +
-                        "and tap Pair the app. Or send /phone to your Telegram bot and open the link here.",
+                        "and tap Pair the app. If you use Telegram, you can also send /phone to your bot and open the link here.",
                     Modifier.padding(top = 6.dp),
                 )
             }

@@ -599,10 +599,13 @@ depend on it, list it in that check's `events` in `core/health_checks.py`.
   Telegram (unless presence holds it because the network is down), the phone app for `notify.app_kinds`, the app's
   chat (`chat`) for the rest when `notify.app_chat` is on or `App.app_main()` (Telegram off, Phone calls on: Calm's
   `extra` rows come along then), the desktop (`core/desktop.py`) for `notify.desktop_kinds` or when no other channel
-  delivered. A `reply_to` of `"app:<id>"` goes to the chat only. Emits `notified`.
+  delivered. Without Telegram the chat copy's ref (`app:<id>`) is what `send` returns, and `edit(ref, msg)` goes to
+  the channel the ref belongs to. A `local` message (0.10.8: the call line is down) is a desktop pop-up and nothing
+  else. A `reply_to` of `"app:<id>"` goes to the chat only. Emits `notified`.
 - Telegram is optional (0.5.18). `app.py:met(need, on, m)` is the requirement check `App.enable`, `App.disable`,
   `core/turnon.py` and `core/profile.py` use: `"telegram"` in a module's `requires` means somewhere to talk, met by
-  Telegram or by `calls` (the phone app's chat) unless the module sets `telegram_only` (Voice notes, Files into notes).
+  Telegram or by `calls` (the phone app's chat) unless the module sets `telegram_only` (none of Kurooto's own since
+  0.10.8; an add-on may).
   `App.need_title` words it ("Telegram or the phone app (Phone calls)"). `App.basics()` hands Telegram's own commands
   and intents (`/pause`, `/resume`, `/status`, `/hold`, `/calls`, `/focus`) to `App.handle` and `App.help` when
   `app_main()`; `App.start` registers `telegram.focus_end` itself, so `/focus` ends without Telegram.

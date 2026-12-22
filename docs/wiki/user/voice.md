@@ -42,7 +42,7 @@ Kurooto reads its answers aloud, a few sentences at a time (the first piece play
 it starts quickly). Short sentences are spoken together, up to about 200 characters, because a few words read on their
 own sound hurried and flat (0.8.13; `voice.speak.join_sentences` off reads one sentence at a time). Between pieces it
 leaves the short pause Kokoro itself makes between sentences. By default it reads the answers to what you said aloud; `voice.speak.what` = `all` reads every
-answer from your AI (Telegram and the phone app ones too), and `off` keeps it silent unless asked. (0.9.0) Those
+answer from your AI (typed chat ones too), and `off` keeps it silent unless asked. (0.9.0) Those
 other answers follow Calm's rules for spoken words, as the greeting does: Less of this → Stop, a quiet week or exam
 season keep them off the speakers (they're on screen as always), and they never count against the day's limit. Answers
 to what you say aloud or type in the talk box are always read.
@@ -57,12 +57,12 @@ offered the same way (the greeting's `answers` part, `face.greet.say`).
 also appears in the phone app's and the dashboard's Chat as "Said aloud at your desk" (never on Telegram), so with
 someone asleep in the room you can answer by typing; the next thing you type is told what it said. Answers to you are
 in Chat already and aren't repeated.
-answer from your AI (Telegram and the phone app ones too), and `off` keeps it silent unless asked. With
+answer from your AI (typed chat ones too), and `off` keeps it silent unless asked. With
 `voice.speak.guests_private` on (0.9.0, off), such an answer isn't read aloud while someone else is at the desk (two
 faces looking, or a voice that isn't yours): it stays on screen, and a message offers **Read it aloud**.
 
 - **Reminders and questions aloud** (0.9.1, `voice.speak.messages`, off): while Face presence has you alone at the
-  desk, a due reminder or a question for you is also said aloud ("Reminder: call the lab."); the phone and Telegram
+  desk, a due reminder or a question for you is also said aloud ("Reminder: call the lab."); the chat and phone
   copies still come. Answer it aloud: in your own voice (Voice ID) a question is answered everywhere at once, and
   "done" to a reminder takes its copies down. Approvals are never said; they wait for your tap. Each kind goes
   through Calm (`voice.messages.reminder`, `voice.messages.question`: Why? and Stop).
@@ -492,7 +492,7 @@ when the mode ends they're back as they were.
 
 How to set one:
 
-- **Type** `/room night` (Telegram, the phone app's chat, the dashboard's talk box); `/room silent 30m` or
+- **Type** `/room night` (in chat, or the dashboard's talk box); `/room silent 30m` or
   `/room company 5h` for a length of your own; `/room` says the mode now; `/room alone` (or `/room off`) ends it.
 - **The dashboard:** the room button beside MUTE on the board (a click goes to the next mode), or the four buttons in
   the Hearing panel (click the ear).
@@ -654,7 +654,7 @@ against your voice print, on this computer, and gets one of three answers: **you
   sure counts as not you ("I couldn't tell it was you, so I'm only chatting: say it again closer to the microphone,
   or type it.").
 - **`voice.speaker_id.mode: owner_only_at_all`:** others get "I only answer my owner's voice." and nothing else.
-- Typing always works: Telegram, the phone app's chat, the dashboard and the terminal are yours, so they aren't
+- Typing always works: the chat, the dashboard and the terminal are yours, so they aren't
   checked.
 
 ### Turning it on and enrolling

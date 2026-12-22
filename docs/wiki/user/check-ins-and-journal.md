@@ -23,7 +23,7 @@ per day. Once a week you get your week in numbers, and in your first week a smal
 | **night** | off | "Before bed: anything else for your journal? What's first tomorrow, and when should I wake you?" |
 | **midday** | off | "How's the morning been? Anything to re-plan for the afternoon?" |
 
-Reply to the message (Telegram's Reply) and your answer goes into today's journal: "Saved to your journal
+Reply to the message (Reply) and your answer goes into today's journal: "Saved to your journal
 (journal/2026-11-12.md)". In the Android app it's a card under **Waiting for you**: type how it went and tap **Send**,
 or tap its buttons; with the computer asleep the answer waits on your call line
 ([phone-app.md](phone-app.md#check-in-and-quiz-cards)).
@@ -55,7 +55,7 @@ at all, just the question. There's no streak, no score and nothing about what yo
 ends the check-in for the day. Turn the reflection off with `checkins.reflect` (the message is then as before, with
 **Skip today**).
 
-**Turn it on.** Features → Check-ins. It needs Telegram. It's in the ★ Starter set. To turn on the night or midday
+**Turn it on.** Features → Check-ins. It needs the phone app or Telegram. It's in the ★ Starter set. To turn on the night or midday
 one, give it a time: Dashboard → Settings → Check-ins → `times`, e.g. `"night": "23:15"`. Both are off until you do.
 
 **The buttons on a check-in message.**
@@ -67,7 +67,7 @@ one, give it a time: Dashboard → Settings → Check-ins → `times`, e.g. `"ni
 | **Skip today** | no more of that check-in today |
 | **Not tonight** (evening, with the reflection on) | the same as Skip today: the check-in is over for the day |
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -102,7 +102,7 @@ comes an hour later. **Not today** under the morning line puts it back
 ([messages-it-sends.md](messages-it-sends.md#lighter-days-and-when-youve-gone-quiet)).
 
 **On the dashboard.** The [Today page](dashboard.md) lists today's check-ins with their state, **+30 min** (pushes it
-back half an hour, like **In 30 min** on Telegram) and **skip**.
+back half an hour, like **In 30 min** in chat) and **skip**.
 
 **Limits and edge cases.**
 - **The computer was off at check-in time:** if it's back within 2 hours, the check-in comes then. Later than that,
@@ -127,7 +127,7 @@ back half an hour, like **In 30 min** on Telegram) and **skip**.
 | `checkins.join_late` | on | evening and night check-ins within 90 minutes are one call |
 | `checkins.reflect` | on | the evening check-in lists up to three things today's records show you did and asks what's first tomorrow |
 
-**What leaves your computer.** Nothing for message check-ins (your reply travels through Telegram to your own bot).
+**What leaves your computer.** Nothing for message check-ins (your reply travels like any chat message).
 By call, see below.
 
 **Turn it off.** Features → Check-ins → Turn off. One check-in only: empty its time in `checkins.times`. Your journal
@@ -286,7 +286,7 @@ differently, next week's deadlines and your priorities. Afterwards it becomes a 
 by the AI with Chat on, your own words without). If the computer was off all Sunday evening (more than 3 hours past
 the time), you get only the text.
 
-**Turn it on.** Features → Weekly summary. It needs Telegram.
+**Turn it on.** Features → Weekly summary. It needs the phone app or Telegram.
 
 **Settings that matter.**
 
@@ -333,7 +333,7 @@ something real behind. The quests, as your features allow:
 
 **Turn it on.** Features → First-week quests (in the setup page's Features step or the dashboard).
 
-**From Telegram.** `/quests` shows how far they got (and why they stopped, if they did). `/quests stop` ends them.
+**In chat.** `/quests` shows how far they got (and why they stopped, if they did). `/quests stop` ends them.
 
 **Settings.** `quests.when` (`daily 18:00`), `quests.days` (`7`).
 
@@ -344,7 +344,7 @@ reminders) is yours and stays.
 
 ## Messages these features send by themselves
 
-Each has **Why?** and **Less of this** buttons on Telegram ([messages-it-sends.md](messages-it-sends.md)).
+Each has **Why?** and **Less of this** buttons in chat ([messages-it-sends.md](messages-it-sends.md)).
 
 | Message | Why it came | Less of this → Stop does |
 |---|---|---|
@@ -371,6 +371,6 @@ Once a month, Calm may suggest turning off a kind of question you rarely answer,
 | A check-in call came as a message | The message and `/calls` say why: a call limit you set (`/calm calls off` removes it), a class, event or `/hold` that would have held it into the next day, exam season, or you declined it. |
 | "skip Friday's check-in" went to the AI | Kurooto acts by itself only for today, tomorrow, the day after or a weekday name. |
 | "I missed your evening check-in" | The computer was off for more than 2 hours past the time. Reply to that message and it still goes into the journal. |
-| My reply wasn't saved | Reply to the check-in message itself (Telegram's Reply), and check `checkins.journal` is on. |
+| My reply wasn't saved | Reply to the check-in message itself (Reply), and check `checkins.journal` is on. |
 | No Sunday review call | `weekly.call` off, Phone calls not set up, or the computer was off more than 3 hours past the summary's time. |
 | The quests stopped | You tapped Stop, replied "stop", or left a day's quest alone. `/quests` says which. |

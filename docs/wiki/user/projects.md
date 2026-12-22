@@ -52,7 +52,7 @@ up, else from its first heading or line. Never a cloud request just for a summar
 
 ## Using it
 
-**In Telegram or any chat**
+**In chat**
 
 - `/project new <name>`: an empty project.
 - `/project instructions <name> [text]`: no text shows them; with text, replaces them (**Undo** puts the previous
@@ -66,7 +66,7 @@ up, else from its first heading or line. Never a cloud request just for a summar
 - `/project link <name> <folder>`: read a folder in place. Only folders inside the places the AI may read: your notes,
   your files folder, Documents.
 - `/project memory <name>`: what was kept for it, each line with **Forget**.
-- `/project use <name>`: this chat (Telegram, and the app's own chat) works in the project until `/project use none`,
+- `/project use <name>`: this chat (the app's own chat, and Telegram) works in the project until `/project use none`,
   or two hours without a message. Every reply ends with `(project: <name>)`.
 - `/project settings <name>` shows the two switches below; `/project delete <name>` asks first.
 

@@ -25,7 +25,7 @@ minutes before one.
 
 **Turn it on.** Dashboard → Features → Subjects and timetable. It needs nothing else.
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -82,7 +82,7 @@ study tracker, class packs) must be turned off first. Your subjects and timetabl
 **What it does.** Tells Kurooto you're not going to a class. For that class there's no after-class question, it isn't
 in your day's classes on calls and the morning plan, and calls are allowed during it.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -133,7 +133,7 @@ ones.
 calls wait for it the way they wait for a class; a shift that runs past midnight holds them until it ends. Turn it on
 in Features → Commitments, or just say one (below).
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -179,7 +179,7 @@ Features (the lists stay).
 **What it does.** Knows when classes stop. On holidays, in exam periods and after the last day of classes there are
 no classes: no after-class questions, no doubt reminders, and the timetable doesn't hold calls.
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -207,7 +207,7 @@ reads it again whenever it changes (it looks every 10 minutes): its subjects, cl
 day of classes count from then on, and its quizzes, exams and deadlines go onto your
 [deadline list](reminders-and-deadlines.md). Your note itself is never changed.
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -285,7 +285,7 @@ The link lets anyone who has it read that calendar, so Kurooto keeps it in your 
 No such link (some school accounts), or two Google accounts at once? Set up
 [Google Calendar](google.md#google-calendar) instead: it reads your calendars through Google and turns this feature on.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What you get |
 |---|---|
@@ -353,7 +353,7 @@ classes. Its events then count as classes: no calls during them (with the class 
 classes on the morning call, the evening debrief and the dashboard, `/skip` works on them, and an event whose title
 names one of your subjects ("Linear Algebra lecture") gets the [after-class question](#after-class-notes).
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -410,7 +410,7 @@ Setting `calendar.holiday_calendars`. Holidays you list yourself (`subjects.holi
 and has the timetable, term dates, holidays, recurring quizzes and dated exams from day one, after ticking their own
 electives and lab batch.
 
-**Turn it on.** Dashboard → Features → Class packs (needs Telegram and Subjects).
+**Turn it on.** Dashboard → Features → Class packs (needs the phone app or Telegram, and Subjects).
 
 **What a pack carries, and nothing else:** the courses (names, short names, which are electives), the weekly
 timetable (lecture, lab or tutorial, and a lab batch), the term (last day of classes, holidays, exam periods),
@@ -430,7 +430,7 @@ rule is refused whole, with the reason.
 3. Reply to change anything: `title Year 2 section B`, `electives ml, topology`, `la elective` / `la core`,
    `la quiz off`, `la quiz fri 11:00`, `holiday 2026-10-02 off`, `checked 2026-10-18`.
 4. Check it against the official timetable, then tap **Checked today, make it** (or reply `checked 2026-10-18`; a date
-   in the future is refused). The file comes to your Telegram for you to forward; a copy stays in Kurooto's data folder
+   in the future is refused). The file comes to you in chat for you to forward; a copy stays in Kurooto's data folder
    (`classpacks/`).
 
 Example of the extra columns and table in a section's term note:
@@ -452,7 +452,7 @@ Example of the extra columns and table in a section's term note:
 
 Write a lab under its course's name ("Statistics", Type Lab) so it stays one course.
 
-**Importing one.** Send the `.kurooto-course` file to your bot. Nothing counts yet: a review shows when it was checked
+**Importing one.** Send the `.kurooto-course` file in chat. Nothing counts yet: a review shows when it was checked
 (where it and the official timetable differ, the official one is right), what's in it and what it means for you
 ("N classes a week"). Then:
 - tap the electives you take (`[ ]` / `[x]`) and your lab batch (**Batch A**, **Batch B**…; tap again to untick);
@@ -480,13 +480,13 @@ times, exam dates) before anything does, and keeps your electives, batch and cha
 **From a terminal.**
 - `kurooto classpack check FILE`: is this a pack Kurooto can use, and what's in it.
 - `kurooto classpack export --checked today [--from terms/section-b] [--title "Year 2 section B"] [--elective machine-learning] [--out FOLDER]`
-- `kurooto classpack import FILE`: sends its review to your Telegram.
+- `kurooto classpack import FILE`: sends its review to your chat.
 
 **Limits and edge cases.** At most 40 courses, 250 classes, 80 quizzes, 150 exams, 80 holidays and 12 exam periods per
 pack; the review shows up to 12 electives and 8 batches as buttons. A pack whose term ended more than two weeks ago
 shows up in `/health`. Drafts being made or reviewed are kept for a week.
 
-**What leaves your computer.** Nothing. A pack you make goes to your own Telegram; you decide whom to forward it to.
+**What leaves your computer.** Nothing. A pack you make comes to you in chat; you decide whom to forward it to.
 
 **Turn it off / undo.** Features → Class packs → Turn off: the pack stops counting and is kept for when you turn it on
 again. `/classpack remove` takes it out; `/classpack undo` brings it back.
@@ -499,10 +499,10 @@ keeping (a definition, a doubt, homework)?" Your answer goes into that subject's
 (`<subject>/files/`, or your files folder) and linked. With Chat on, the AI also writes a proper lecture note for the
 class (the `/study-log` skill), linked from the day's note.
 
-**Turn it on.** Features → After-class notes (needs Telegram and Subjects with a timetable, a term note, a class pack
+**Turn it on.** Features → After-class notes (needs the phone app or Telegram, and Subjects with a timetable, a term note, a class pack
 or a class calendar).
 
-**Answering.** Reply to the question on Telegram with a line or two, photos of the board or slides, files or a voice
+**Answering.** Reply to the question in chat with a line or two, photos of the board or slides, files or a voice
 note; or answer in the phone app or on a call.
 - **Nothing new** (button, or reply "nothing"): nothing is saved for that class.
 - **Later**: keeps the question open for your evening check-in call.
@@ -547,7 +547,7 @@ asking in class, a tutorial or office hours.
 
 **Turn it on.** Features → Doubt queue (needs Subjects).
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|

@@ -39,6 +39,7 @@ from kurooto.modules.calls import line, review
 from kurooto.modules.calls.chat import PhoneChat
 from kurooto.modules.calls.connector import Connector
 from kurooto.modules.calls.fallback import LiveHealth, TextCall, VoiceTurns, live_profile
+from kurooto.modules.calls.outage import Outage
 from kurooto.modules.calls.phone import PhoneApp
 from kurooto.modules.calls.sessions import MAIN, Sessions
 from kurooto.modules.calls.today import PhoneToday
@@ -68,6 +69,10 @@ register_defaults(
         "persona": "",  # extra words on how to talk on calls, e.g. "be brief and a bit cheeky"
         "ntfy_server": "https://ntfy.sh",
         "ring_s": 60,  # how long a call rings before it counts as missed (a wake-up call rings 5 minutes)
+        # 0.10.8 (outage.py): the call line down this many minutes: a desktop notice and a dashboard banner; 0: never
+        "line_warn_min": 10,
+        # 0.10.8: an alarm or call while the line is down also pops up and rings on this computer
+        "line_down_ring": True,
         "later_min": 30,  # "Later" on a ringing call calls back after this long
         "realert_min": [3, 6],  # a call you didn't answer rings again this many minutes after the first; [] = once
         # 0.9.0: calls Kurooto places by itself wait while the phone says you're walking or in a vehicle (its motion
@@ -218,6 +223,7 @@ class Calls(Module):
         self.sessions = Sessions(self)  # the phone app's separate chats (sessions.py)
         self.chat = PhoneChat(self)  # the phone app as a chat, beside Telegram (chat.py)
         self._unsub_chat = None
+        self.outage = Outage(self)  # (0.10.8) says so when the call line is down (outage.py)
         self.today = PhoneToday(self)  # the app's Today screen and its copy of the alarm (today.py)
         self._unsub_today = None
         self.views = PhoneViews(self)  # Systems and the Notes map on the app (views.py, calls.views)
@@ -331,7 +337,7 @@ class Calls(Module):
             self, job, result, payload
         )
         self.app.notifier.register("app", self.phone.send, self.phone.retract)  # questions etc. (phone.py)
-        self.app.notifier.register("chat", self.chat.send)  # answers to what you typed in the app (chat.py)
+        self.app.notifier.register("chat", self.chat.send, edit=self.chat.edit)  # your chat in the app (chat.py)
         self.app.jobs.then_actions["calls.chat_title"] = self.sessions.titled  # calls.chat_titles = "ai"
         if self._unsub_chat is None:  # an AI request for a chat ended: "idle" (chat.py)
             from kurooto.core.events import subscribe
@@ -614,14 +620,14 @@ class Calls(Module):
             ),
             Tool(
                 "send_message",
-                "Send them a message on their chat (Telegram, or the phone app's): something they asked to have in "
+                "Send them a chat message: something they asked to have in "
                 "writing, a list, a link, a summary of what was decided. Never say you'll send something without "
                 "calling this.",
                 lambda a: self._tool_message(a),
                 {"text": arg("the message, plain text")},
                 ("text",),
                 offline="queue",
-                hint="When they say 'send it on Telegram' or 'tell me on Telegram', call send_message (or send_file "
+                hint="When they say 'send it to me' or 'message me that', call send_message (or send_file "
                 "for a file); never just promise it.",
             ),
             Tool(
@@ -1220,7 +1226,9 @@ class Calls(Module):
             voice=voice,
         )
         if not sent:  # the line's WebSocket is down: handed to it over HTTPS, else ntfy from here
-            self.send_phones(push)
+            reached = self.send_phones(push)
+            if alarm or not reached:  # a call the phone got another way needn't ring here too; an alarm always does
+                self.outage.ring_here(str(reason)[:300], alarm)
         extra = [tuple(b) for b in buttons or []]
         # a label over 10 characters ("Tomorrow morning") is cut off in a row of three: it gets a row of its own (0.7.4)
         answer = [
@@ -1750,7 +1758,7 @@ class Calls(Module):
         while f.exists():  # two calls ending in the same second (a text call and a voice one)
             f = f.with_name(f.stem + "-1.txt")
         purpose = str(b.get("purpose") or "")
-        how = {"turns": "turn by turn", "telegram": "text on Telegram", "desk": "at the desk"}.get(
+        how = {"turns": "turn by turn", "telegram": "text in chat", "desk": "at the desk"}.get(
             str(b.get("layer") or ""), ""
         )  # (0.9.0) "desk": a talk at the desk, from Voice (voice.listen.after_talk)
         head = " ".join(x for x in (purpose, f"({how})" if how else "") if x)
@@ -1870,6 +1878,9 @@ class Calls(Module):
             self.chat.shared(dest, note, fid=fid, session=self.sessions.norm(chat) or MAIN)
             return 200, {"ok": True, "saved": rel, "fid": fid}
         self.chat.shared(dest, note)  # "summarise the PDF I just sent" finds it (chat.py, modules/chat.py)
+        files = self.app.modules.get("files")
+        if files is not None and self.app.is_on("files"):  # (0.10.8) and /file, as after one sent in the chat
+            files._remember([dest])
         from kurooto.modules import photodates  # a photo shared with "dates" as its note: its dates as buttons
 
         if note and photodates.on(self.app) and photodates.WORDS.search(note) and photodates.pictures([dest]):
@@ -1962,8 +1973,9 @@ class Calls(Module):
             "turns": "This call goes turn by turn: their phone turns what they say into text and reads your answers "
             "aloud. Keep each answer to one to three short spoken sentences: no lists, markdown, emojis or stage "
             "directions.",
-            "text_call": "The voice service is down, so this call goes on as text messages on Telegram. Write like a "
-            "friend texting: short messages, no headings or tables. Keep to what the call is for.",
+            "text_call": "The voice service is down, so this call goes on as text messages in "
+            f"{self.app.chat_place()}. Write like a friend texting: short messages, no headings or tables. "
+            "Keep to what the call is for.",
             "needs_computer": "That needs their computer, which is off right now.",
             "no_notes": "Their computer is off, so whole notes can't be read right now.",
         }
@@ -2033,8 +2045,8 @@ class Calls(Module):
             return {"schedule": []}
         tools = self.tools()
         briefs = {t.name: t.name for t in tools if t.offline == "brief"}
-        self.phone.flush()  # messages the line missed while it was down
-        self.chat.flush()
+        # messages the line missed while it was down, in order
+        self.outage.back(self.phone.flush() + self.chat.flush())
         return {
             "schedule": self.schedule_list(),
             "inbox": self.phone.inbox(),

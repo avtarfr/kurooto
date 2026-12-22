@@ -405,6 +405,7 @@ def _shown(app: App, g: Group, on: list[Module], offs: bool) -> bool:
 def find(app: App, word: str) -> str:
     """/help <word>: Kurooto's own commands and every feature, on or off, whose name, commands or requests match."""
     on = app.enabled()
+    on += [m for m in app.basics() if m not in on]  # /focus... answer in the app's chat: not "off"
     hits: list[str] = []
     for names, h in (*CORE, SYNC):
         if any(word in n for n in names) or word in h.lower():

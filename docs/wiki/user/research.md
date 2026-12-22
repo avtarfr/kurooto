@@ -52,9 +52,9 @@ you and says why.
    many) before you **Add** it.
 3. **The digest**: weekly (which day) or daily, at what time, up to how many papers (1 to 30), and whether **the AI
    picks and says why**. **Save** keeps it; **Send a digest now** tries it at once ("Looking now; the digest comes on
-   Telegram in a minute or two").
+   chat in a minute or two").
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -142,9 +142,9 @@ day's commits are logged.
 | Where | How |
 |---|---|
 | Dashboard → Research tab → Projects | type the folder, **Add**; **remove** takes one off |
-| Telegram | `/repos add ~/code/my-model` |
-| Telegram, naming the project | `/repos add ~/code/model_v2 as Climate model` (several repositories can share one project) |
-| Telegram | `/repos remove ~/code/my-model`; `/repos` alone lists them with their project |
+| Chat | `/repos add ~/code/my-model` |
+| Chat, naming the project | `/repos add ~/code/model_v2 as Climate model` (several repositories can share one project) |
+| Chat | `/repos remove ~/code/my-model`; `/repos` alone lists them with their project |
 
 A repository's project is its folder's name unless you name it; the mapping is the setting `research.projects`. The
 folder has to be a Git repository when you add it ("That folder isn't a git repository"). A folder that was added
@@ -165,7 +165,7 @@ concept graph, and its dated milestones as buttons.
 
 | Where | How |
 |---|---|
-| Telegram or the phone app's chat | `/project add github.com/ana-ruiz/glacier-flow` (or `https://...`, or `git@github.com:...` for ssh) |
+| Chat | `/project add github.com/ana-ruiz/glacier-flow` (or `https://...`, or `git@github.com:...` for ssh) |
 | The same, naming the project | `/project add ~/code/glacier-flow as Glacier Flow` |
 | In plain words | "set up my project from github.com/ana-ruiz/glacier-flow", or "add ~/code/glacier as a project": it says what it would do, with **Set it up** / **Not now**; nothing is fetched before your tap |
 | Dashboard → Research tab | **Add a project from a repository**: the address or folder, a name if you like |
@@ -328,7 +328,7 @@ If your AI can't answer, your notes go into that block as you sent them, so noth
 meeting's day.
 
 **Action items.** They're added as `- [ ]` lines in Kurooto's block under `## Next steps` (made if missing; tick or
-edit them there, they're kept as you leave them), and come back as buttons, on Telegram and in the phone app's chat:
+edit them there, they're kept as you leave them), and come back as buttons, in chat:
 
 | Button | What happens |
 |---|---|
@@ -462,7 +462,7 @@ your notes and files stay as they are.
 
 | Where | How |
 |---|---|
-| Telegram or the phone app | `/runs`: the ten most recent runs, numbered |
+| Chat | `/runs`: the ten most recent runs, numbered |
 | | `/runs compare 2 1`: those two (by number in `/runs`, or by id, or a unique piece of an id) |
 | | `/runs compare`: the last two runs of the newest run's project |
 | A terminal | `kurooto runlog diff 20261020-101500-lr-sweep 20261021-090000-lr-sweep` (pieces of the ids work too) |
@@ -569,7 +569,7 @@ sign-in for a private one), and `gh`, if it's signed in, reads its issues and mi
 your AI is shown (README, docs, the file list, manifests, licence, commit messages and authors' names, issues,
 milestones, the names of your courses and projects) goes to the AI you picked, with anything that looks like a key
 taken out and secret files never read. `kurooto watch` messages go through
-Telegram like any message. A paper you tap into Zotero goes to the Zotero app on this computer, or, with your key, to
+your chat like any message. A paper you tap into Zotero goes to the Zotero app on this computer, or, with your key, to
 Zotero's web API (`api.zotero.org`): only its public details. The Research add-on: run comparisons and LaTeX builds
 stay on this computer; Tectonic fetches LaTeX packages it lacks from its public server (nothing of yours is sent); a
 BibTeX suggestion, only when you tap for one, sends the citation key and the sentence it's in to the AI you picked.

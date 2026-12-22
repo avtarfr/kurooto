@@ -61,7 +61,7 @@ cost = "Battery and power overnight."
 [s."alarm.suggest"]
 tip = "Before your usual bedtime with no alarm set, one message offering your usual wake-up time."
 when = "Turn it off if you don't use an alarm every night. It never sets one by itself."
-cost = "At most one Telegram message a day."
+cost = "At most one message a day."
 
 [s."alarm.skip_if_up"]
 tip = "Up before the alarm: one question, skip the ring? It rings as set unless you tap Skip."

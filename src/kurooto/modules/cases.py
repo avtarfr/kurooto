@@ -404,7 +404,7 @@ class Cases(Module):
             self._drafts[d["id"]] = d
             while len(self._drafts) > DRAFTS:
                 self._drafts.popitem(last=False)
-            if msg.via == "telegram":
+            if msg.via == "telegram" or (msg.via in ("app", "dashboard") and self.app.app_main()):
                 self._last = d["id"]
             elif msg.via == "voice":
                 self._last_voice = d["id"]

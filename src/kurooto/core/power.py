@@ -152,6 +152,11 @@ class Power:
             return m.id == "telegram"
         return not (self.current == "saver" and getattr(m, "heavy", False))
 
+    def listens(self, m) -> bool:
+        """May this feature's long-running part run now? As may_run, and (0.10.8) with the phone app as your chat,
+        Phone calls stays connected while paused, or your /resume would never arrive (calls/chat.py keeps the rest)."""
+        return self.may_run(m) or (m.id == "calls" and self.app.app_main())
+
     # ------------------------------------------------------------------------------------- effects
     def hold(self, job: Job) -> float | None:
         """The scheduler asks before running a job: None to run it now, or when to look again. Held jobs are
@@ -195,7 +200,7 @@ class Power:
         for m in app.enabled():
             if not hasattr(m, "background") or m.id == "telegram":
                 continue
-            if not self.may_run(m):
+            if not self.listens(m):
                 app.stop_background(m)
             elif old != "normal":
                 app.start_background(m)
@@ -209,10 +214,13 @@ class Power:
         app.jobs.poke()
         self.release()
         app.scheduler._poke()
-        if old == "paused":  # what you sent on Telegram meanwhile
+        if old == "paused":  # what you sent on Telegram, or (0.10.8) in the app's chat, meanwhile
             tg = app.modules.get("telegram")
             if tg and app.is_on("telegram"):
                 threading.Thread(target=tg.replay_paused, name="replay", daemon=True).start()
+            calls = app.modules.get("calls")
+            if calls and app.is_on("calls"):
+                threading.Thread(target=calls.chat.replay_paused, name="replay-app", daemon=True).start()
         app.events.emit("power_mode", mode=new, was=old)
         return new
 

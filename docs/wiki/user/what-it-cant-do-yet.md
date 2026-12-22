@@ -25,7 +25,7 @@ unusual Linux desktops and phones nobody has tried yet will turn up problems. If
 
 Kurooto runs on your computer, not on a server. While the computer is off or asleep:
 
-- it doesn't answer Telegram (messages wait about a day and are handled when it's back);
+- it doesn't answer (Telegram messages wait about a day and are handled when it's back);
 - AI requests, syncs, digests and check-ins wait;
 - only what lives on your call line keeps working: calls you scheduled, the wake-up alarm, questions in the phone app,
   and, on Android, [reminders with the lid shut](calls.md) and the app's [Today](phone-app.md#today-on-the-phone) as

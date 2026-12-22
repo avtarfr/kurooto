@@ -54,7 +54,7 @@ class ClassPacks(Module):
     )
     requires = ("telegram", "subjects")
     privacy = (
-        "Stays on this computer. A pack you make is sent to your own Telegram for you to forward; it carries no "
+        "Stays on this computer. A pack you make is sent to you in chat for you to forward; it carries no "
         "names, keys or notes."
     )
 
@@ -190,7 +190,10 @@ class ClassPacks(Module):
             self.app.events.emit("classpack_refused", how="file")
             return False, f"{Path(path).name} isn't a class pack I can use: {e}. Nothing was imported."
         said = self.review(pack, Path(path).name)
-        return True, said or "Its review is on your Telegram: tick your electives and lab batch there, then Import."
+        return (
+            True,
+            said or f"Its review is in {self.app.chat_place()}: tick your electives and lab batch there, then Import.",
+        )
 
     def review(self, pack: dict, name: str = "") -> str:
         """Start reviewing a pack before it's imported. "" when the review went out, else what to say instead."""
