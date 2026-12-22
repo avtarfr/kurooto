@@ -65,6 +65,7 @@ MODULE_ORDER = [
     "files",
     "projects",
     "skills",
+    "selfbuild",
     "hints",
     "library",
     "remember",
