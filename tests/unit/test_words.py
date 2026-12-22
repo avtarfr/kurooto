@@ -34,6 +34,8 @@ PAGES = {
     "If you use Telegram, you can also send /phone": "only for someone with a bot",
     "Send /help to your bot in Telegram": "shown only when Telegram is paired",
     "Pick the phone app or connect Telegram": "offers both",
+    'telegram: "Telegram"': "where the Telegram feature's messages go, on the Features page",
+    "the phone app, or Telegram": "what a feature needs: either one",
     '"Telegram", state.telegram.paired': "the summary row of someone who picked Telegram",
 }
 
