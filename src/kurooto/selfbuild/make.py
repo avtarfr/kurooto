@@ -14,8 +14,8 @@ start something new. broke() is for one that keeps failing: it's switched off, w
 
 from __future__ import annotations
 
-import re
 import shutil
+import textwrap
 import threading
 import time
 from pathlib import Path
@@ -149,16 +149,19 @@ def planned(app: App, job, result, payload: dict) -> None:
     if (b.get("sid") or b.get("update")) and old and not wider(old, p) and not p["ask"]:
         _build(app, b)  # nothing new to agree to: the result is the card
         return
-    who = publish.account(app)
-    text = plan.card(p, who["login"] if who else "", update=bool(b.get("update")))
+    text, buttons = _card(b, publish.account(app))
+    _tell(app, b, text, *buttons)
+
+
+def _card(b: dict, who: dict | None) -> tuple[str, list[list[tuple[str, str]]]]:
+    """The plan to agree to and its rows of buttons, in the chat and on the dashboard. who: publish.account()."""
+    text = plan.card(b["plan"], who["login"] if who else "", update=bool(b.get("update")))
     if b.get("update"):
-        _tell(app, b, text, [("Build it", "yes"), ("Change", "change"), ("No", "drop")])
-        return
-    if who:
-        kinds = [("Build it (private)", "private"), ("Build it (public)", "public")]
-        _tell(app, b, text, kinds[::-1] if b.get("public") else kinds, [("Change", "change"), ("No", "drop")])
-    else:
-        _tell(app, b, text, [("Build it", "private"), ("Change", "change"), ("No", "drop")])
+        return text, [[("Build it", "yes"), ("Change", "change"), ("No", "drop")]]
+    if not who:
+        return text, [[("Build it", "private"), ("Change", "change"), ("No", "drop")]]
+    kinds = [("Build it (private)", "private"), ("Build it (public)", "public")]
+    return text, [kinds[::-1] if b.get("public") else kinds, [("Change", "change"), ("No", "drop")]]
 
 
 def _now(app: App, b: dict) -> dict | None:
@@ -634,8 +637,8 @@ def listing(app: App) -> str:
     return "\n".join(out)
 
 
-def rows(app: App) -> list[dict]:
-    """The dashboard's list (Plugins, Build one)."""
+def rows(app: App, who: dict | None = None) -> list[dict]:
+    """The dashboard's list (Plugins, Build one). who: publish.account(), for the cards."""
     out = []
     for b in store.every(app):
         if b["status"] == "dropped":
@@ -647,13 +650,18 @@ def rows(app: App) -> list[dict]:
             except (addons.AddonError, OSError) as e:
                 text = str(e)
         elif b["status"] == "card":
-            text = plan.card(b["plan"], "", update=bool(b.get("update")))
-            buttons = [[("Build it", "yes" if b.get("update") else "private"), ("Change", "change"), ("No", "drop")]]
+            text, buttons = _card(b, who)
         elif b["status"] == "failed":
-            text, buttons = b.get("error") or "", [[("Try again", "again"), ("Change", "change"), ("Drop", "drop")]]
+            err = b.get("error") or ""
+            text, buttons = (
+                err[:1].upper() + err[1:],
+                [[("Try again", "again"), ("Change", "change"), ("Drop", "drop")]],
+            )
         flat = [x for r in buttons for x in r]
+        title = b.get("title") or textwrap.shorten(b["request"], 80, placeholder="…")
+        text = text.removeprefix(f"{title}: ")  # it's the row's heading already
         state = "being checked" if b.get("checking") and b["status"] == "building" else STATUS[b["status"]]
-        out.append({"id": b["id"], "title": b.get("title") or re.sub(r"\s+", " ", b["request"])[:80], "state": state,
+        out.append({"id": b["id"], "name": b.get("name") or "", "title": title, "state": state,
                     "status": b["status"], "text": text, "buttons": flat, "url": b.get("url") or "",
                     "repo": b.get("repo") or "", "public": bool(b.get("public")), "at": b["at"]})  # fmt: skip
     return out[:20]

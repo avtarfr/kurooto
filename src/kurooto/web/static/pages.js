@@ -310,7 +310,7 @@ window.KPages = (() => {
   function buildView(own) {
     const B = P.bl || { on: false }, sb = P.st.modules.find((m) => m.id === "selfbuild"); if (sb) TIPS["f:selfbuild"] = () => featTip(sb);
     const intro = "<h3>Build one</h3><p class=\"kp-intro\">Say what Kurooto should be able to do. Your AI writes it as a plugin of yours. You see what it may reach before it's built, and what it did when it was tried before you add it.</p>";
-    const off = sb ? '<div class="kp-part"><span>Build plugins ' + infoBtn("f:selfbuild", "Build plugins") + "</span>" + sw((sb.on ? "data-off" : "data-on") + '="selfbuild"', sb.on, "Build plugins", !sb.on && !sb.ready) + "</div>" : "";
+    const off = sb ? '<div class="kp-part"><span class="kp-lab">Build plugins ' + infoBtn("f:selfbuild", "Build plugins") + "</span>" + sw((sb.on ? "data-off" : "data-on") + '="selfbuild"', sb.on, "Build plugins", !sb.on && !sb.ready) + "</div>" : "";
     const form = B.on ? '<form class="kp-form wide" data-build><label><span>What should it do?</span><textarea name="what" rows="3" maxlength="2000" required placeholder="Log how much water I drink, and tell me in the evening if it was under two litres"></textarea></label>'
       + (B.github ? '<label class="kp-trust"><input type="checkbox" name="public" value="1"><span>Make its repository public. Otherwise only you can see it.</span></label>' : "")
       + '<button class="kp-b go" type="submit">Plan it</button><p class="kp-foot">' + (B.github ? "Its code goes to a repository on your GitHub (" + esc(B.github) + ") when you add it." : B.wants_github ? "Its code stays on this computer. To keep it on GitHub too, install GitHub's gh and run <code>gh auth login</code> in a terminal." : "Its code stays on this computer (Keep them on GitHub is off).") + "</p></form>" : "";
@@ -322,11 +322,13 @@ window.KPages = (() => {
     await (all ? loadPlugins() : loadBuilds()); const el = host.querySelector(".kp-builds"); if (el) el.innerHTML = P.bl.on ? buildRows() : "";
   }
   async function loadPlugins() { const [st, al, sets] = await Promise.all([api("state"), api("addons").catch(() => ({ linked: [], kept: [], official: [] })), api("settings").catch(() => ({ sections: [] })), loadBuilds()]); P.st = F.st = st; P.al = al; F.sets = sets.sections || []; const look = F.sets.find((x) => x.section === "look"); F.hidden = new Set((look && look.values.hidden_features) || []); }
+  const local = (url) => /^(\/|~|[a-z]:[\\/]|file:)/i.test(String(url || "")); // added from a folder of this computer
+  const mine = (name) => ((P.bl || {}).builds || []).some((b) => b.name === name && b.status === "added");
   const short = (url) => String(url || "").replace(/^https?:\/\//, "").replace(/\.git$/, "");
   function plugList() { // installed: by link (with the official ones you have), then your own folder's
     const off = P.al.official || [], mods = P.st.modules, linked = (P.al.linked || []).map((r) => {
       const o = off.find((x) => x.name === r.name && (x.have === "official" || x.have === "update"));
-      return { id: r.name, title: r.title || r.name, line: (o && o.line) || r.description || "", from: o ? "Official" : short(r.url), kind: "link", rec: r, off: o, mods: mods.filter((m) => m.linked === r.name), problem: r.problem };
+      return { id: r.name, title: r.title || r.name, line: (o && o.line) || r.description || (mods.find((m) => m.linked === r.name) || {}).description || "", from: o ? "Official" : mine(r.name) ? "Built here" : local(r.url) ? "This computer" : short(r.url), kind: "link", rec: r, off: o, mods: mods.filter((m) => m.linked === r.name), problem: r.problem };
     });
     const own = mods.filter((m) => m.addon && !m.linked).map((m) => ({ id: "own:" + m.id, title: m.title, line: m.description, from: "Your folder", kind: "own", mods: [m] }));
     return { installed: [...linked, ...own], official: off.filter((o) => !o.have || o.have === "other").map((o) => ({ id: "off:" + o.name, title: o.title, line: o.line, from: "Official", kind: "offer", off: o, mods: [] })) };
@@ -348,7 +350,7 @@ window.KPages = (() => {
       + (p.kind === "offer" ? '<button type="button" class="kp-b go" data-aloff="' + esc(o.name) + '">Read its card, then add</button>' : p.kind === "link" ? '<button type="button" class="kp-b" data-alcheck="' + esc(p.id) + '">Check for an update</button><button type="button" class="kp-b quiet" data-alremove="' + esc(p.id) + '">Remove</button>' : "") + "</div>"
       + (p.problem ? '<p class="kp-bad">' + ico("warn") + "It didn't load: " + esc(p.problem) + "</p>" : "") + '<div class="kp-log" id="kp-log" aria-live="polite">' + P.log + "</div>"
       + p.mods.map((m) => '<div class="kp-part"><span><b>' + esc(m.title) + "</b>" + (p.mods.length > 1 ? "<br>" + esc(m.description) : "") + "</span>" + (m.on || m.ready ? sw((m.on ? "data-off" : "data-on") + '="' + m.id + '"', m.on, m.title) : m.setup ? '<button type="button" class="kp-b" data-setup="' + m.id + '">Set up</button>' : "") + "</div>" + (m.ready ? "" : '<p class="kp-bad">' + ico("warn") + esc(words(needs(m))) + "</p>") + formHtml(m) + parts(m) + "<h4>What leaves this computer</h4><p>" + esc(m.privacy) + "</p>").join("")
-      + (o ? "<h4>Needs</h4><p>" + esc(o.needs) + "</p>" : "") + (r.url || o ? '<h4>Its code</h4><p><a href="' + esc(r.url || o.url) + '" target="_blank" rel="noopener">' + esc(short(r.url || o.url)) + "</a><br>Pinned to <code>" + esc(String(r.commit || o.commit).slice(0, 12)) + "</code>" + (o ? " (" + esc(o.tag) + ")" : "") + ". It never updates by itself.</p>" : "") + "</div></aside>";
+      + (o ? "<h4>Needs</h4><p>" + esc(o.needs) + "</p>" : "") + (r.url || o ? '<h4>Its code</h4><p>' + (local(r.url) ? "<code>" + esc(r.url) + "</code>" : '<a href="' + esc(r.url || o.url) + '" target="_blank" rel="noopener">' + esc(short(r.url || o.url)) + "</a>") + "<br>Pinned to <code>" + esc(String(r.commit || o.commit).slice(0, 12)) + "</code>" + (o ? " (" + esc(o.tag) + ")" : "") + ". It never updates by itself.</p>" : "") + "</div></aside>";
   }
   function cardPanel(c) { // what it may do, read before anything is added or updated
     return '<aside class="kp-panel" aria-label="Its card"><header><h3>' + (c.kind === "update" ? "What this update brings" : "Read this before adding it") + '</h3></header><div class="kp-pb">' + (c.changes_text ? '<div class="kp-card">' + esc(c.changes_text) + "</div>" : "") + '<div class="kp-card">' + esc(c.text) + "</div>"

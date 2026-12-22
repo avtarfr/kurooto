@@ -480,7 +480,7 @@ class Api:
             ok, why = m.ready()
             return 200, {"on": on, "ready": ok, "why": why, "github": (who or {}).get("login", ""),
                          "wants_github": self.app.settings.get("selfbuild.github") is not False,
-                         "builds": make.rows(self.app) if on else []}  # fmt: skip
+                         "builds": make.rows(self.app, who) if on else []}  # fmt: skip
         if path == "tidied":  # duplicates sorted out by itself (core/tidy.py), for the Proposals page
             from kurooto.core import tidy
 
