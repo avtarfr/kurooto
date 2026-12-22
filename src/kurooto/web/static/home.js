@@ -49,7 +49,7 @@ const denseFits = () => WANT() === "dense" && window.innerWidth >= 1280 && windo
 // browsers. The pages (activity … settings) open over the whole board, Alt and the underlined letter opens one, and
 // Esc goes back. Roomy (narrow windows) shows every pane, with the pages in its tabs.
 const PANES = { status: "#pane-status", systems: "#pane-systems", brain: "#pane-brain", notes: "#pane-vault", terminal: "#pane-tabs" };
-const PKEY = { brain: "b", console: "o", today: "t", chat: "h", activity: "a", jobs: "j", schedule: "c", features: "f", phone: "p", research: "r", about: "y", settings: "s", face: "e", memory: "u", projects: "g" };
+const PKEY = { brain: "b", console: "o", today: "t", chat: "h", activity: "a", jobs: "j", schedule: "c", features: "f", phone: "p", research: "r", about: "y", settings: "s", face: "e", memory: "u", projects: "g", plugins: "l" };
 let HIDE = new Set(), MAX = null, PAGE = null; // hidden panes, the pane filling the board, the page over the board
 let STUDY = false; // Study mode: the NOTES map and the STUDY pane only (look.study_mode); HIDE and MAX wait untouched
 let HIDDEN_F = new Set(); // features taken off the Features page (look.hidden_features; only ones that are off)
@@ -201,13 +201,13 @@ function openPage(name) {
 }
 function closePage() {
   if (!PAGE) return;
-  PAGE = null; ACT_CELL = null;
+  PAGE = null; ACT_CELL = null; KPages.leave();
   const host = $("#ov-body"); host.onclick = host.onchange = host.onsubmit = null; host.innerHTML = "";
   applyPanes();
   if (dtab === "kurooto" && paneShown("terminal") && $("#chat-input")) $("#chat-input").focus({ preventScroll: true });
 }
 function renderPageNav() {
-  const nav = $("#page-nav"), find = PAGE === "features" || PAGE === "settings";
+  const nav = $("#page-nav"), find = !NEWPAGES && (PAGE === "features" || PAGE === "settings");
   nav.innerHTML = `<span class="t" title="back to the board (Esc)">${esc(NEW ? TABS[PAGE] || PAGE : (TABS[PAGE] || PAGE).toUpperCase())}<i class="mx"></i></span><span class="rule">─</span><span class="pages">${pageTabs()}</span><span class="rule">─</span>` +
     `<span class="meta">${find ? "/ or ctrl+f search · " : ""}alt+f features · alt+s settings</span><span class="rule">─</span><button class="tab" data-close="1">esc back</button>`;
   nav.onclick = (e) => {
@@ -235,6 +235,7 @@ function loadLook() {
     BEING_LIVE = look.values.being_live_waveform !== false; if (BEING) BEING.setLive(BEING_LIVE);
     if ((look.values.talk_box !== false) !== TALK.on) { TALK.on = look.values.talk_box !== false; talkShow(); }
     setChatPage(look.values.chat_page !== false);
+    setNewPages(look.values.new_pages !== false);
     setWaitingPage(look.values.being_held_link !== false);
     if (m !== BRAIN_MON) { BRAIN_MON = m; if (B3 && B3.setMonitor) B3.setMonitor(m); }
     const v = cleanHide(look.values.panes);
@@ -801,8 +802,8 @@ function renderBoard(m) {
 
 const feed = [];
 const SEEN = new WeakMap(); // when each live event arrived (fresh ones are bright in SYSTEMS)
-const TABS = { brain: "Brain", console: "Brain console", today: "Today", chat: "Chat", activity: "Activity", jobs: "AI jobs", schedule: "Schedule", features: "Features", phone: "Phone", research: "Research", about: "About you", settings: "Settings", face: "Face", memory: "Memory", projects: "Projects" };
-const DLABEL = { brain: "brain", console: "console", today: "today", chat: "chat", activity: "activity", jobs: "jobs", schedule: "schedule", features: "features", phone: "phone", research: "research", about: "you", settings: "settings", face: "face", memory: "memory", projects: "projects" };
+const TABS = { brain: "Brain", console: "Brain console", today: "Today", chat: "Chat", activity: "Activity", jobs: "AI jobs", schedule: "Schedule", features: "Features", phone: "Phone", research: "Research", about: "About you", settings: "Settings", face: "Face", memory: "Memory", projects: "Projects", plugins: "Plugins" };
+const DLABEL = { brain: "brain", console: "console", today: "today", chat: "chat", activity: "activity", jobs: "jobs", schedule: "schedule", features: "features", phone: "phone", research: "research", about: "you", settings: "settings", face: "face", memory: "memory", projects: "projects", plugins: "plugins" };
 let tab = "activity"; // roomy: the tab below the panes
 let LEFT = null; // what the dense board showed when the window went narrow ({page}; null: a tab was picked since)
 let dtab = "kurooto"; // dense: the terminal pane shows "kurooto" (the chat) or a terminal; the pages open over the board
@@ -813,7 +814,7 @@ function showTab(name) {
   renderNav();
   try { localStorage.setItem("kurooto.dash.tab", name); } catch { /* fine */ }
   // the settings-like tabs get room (the canvases above shrink and redraw by themselves)
-  $(".grid").classList.toggle("tall", ["features", "phone", "research", "about", "settings", "terminals", "console", "chat", "memory", "projects"].includes(name));
+  $(".grid").classList.toggle("tall", ["features", "phone", "research", "about", "settings", "terminals", "console", "chat", "memory", "projects", "plugins"].includes(name));
   renderTab();
 }
 function renderNav() {
@@ -903,11 +904,12 @@ function renderPage(name, body) {
   }
   else if (name === "schedule" && last) body.innerHTML = last.schedule.length ? `<table><tr><th>when</th><th>what</th></tr>${last.schedule.map((s) => `<tr><td>${new Date(s.when * 1000).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}</td><td>${esc(s.what)}</td></tr>`).join("")}</table>` : "Nothing scheduled.";
   else if (name === "today") renderToday(body);
-  else if (name === "features") renderFeatures(body);
+  else if (name === "features") (NEWPAGES ? KPages.features : renderFeatures)(body);
+  else if (name === "plugins") KPages.plugins(body);
   else if (name === "phone") renderPhone(body);
   else if (name === "research") renderResearch(body);
   else if (name === "about") renderAboutTab(body);
-  else if (name === "settings") renderSettings(body);
+  else if (name === "settings") (NEWPAGES ? KPages.settings : renderSettings)(body);
   else if (name === "terminals") renderTerminals(body);
   else if (name === "brain") renderBrain(body);
   else if (name === "console") renderConsole(body);
@@ -1309,6 +1311,16 @@ function denseTerms() {
 // it found and counts what's left. "/" or Ctrl+F goes to it while the page is open (Ctrl+F again: the browser's own);
 // Esc empties it. It only looks through what the page already has: nothing is asked of Kurooto.
 const FIND = { features: "", settings: "" };
+const PLUG_PAGE = { key: PKEY.plugins, tab: TABS.plugins, label: DLABEL.plugins };
+function setNewPages(on) { // the switch, at load and when it's changed: the open page is drawn again
+  if (on === NEWPAGES) return;
+  NEWPAGES = on;
+  if (on) { PKEY.plugins = PLUG_PAGE.key; TABS.plugins = PLUG_PAGE.tab; DLABEL.plugins = PLUG_PAGE.label; }
+  else { if (PAGE === "plugins") closePage(); delete PKEY.plugins; delete TABS.plugins; delete DLABEL.plugins; }
+  renderNav();
+  if (PAGE) { renderPageNav(); if (PAGE === "features" || PAGE === "settings") { const h = $("#ov-body"); h.innerHTML = ""; renderPage(PAGE, h); } }
+}
+let NEWPAGES = true; // (0.10.9, look.new_pages) the Features, Plugins and Settings pages of static/pages.js; off: the ones below
 const findBar = (page, what) => `<div class="find"><input type="search" class="find-in" data-find="${page}" placeholder="search ${what}  (/ or ctrl+f · esc empties it)" spellcheck="false" autocomplete="off" aria-label="search ${what}"><span class="find-n d" aria-live="polite"></span></div><p class="find-none hidden"></p>`;
 const findWords = (q) => q.toLowerCase().split(/\s+/).filter(Boolean);
 function findWire(host, page, refocus) {
@@ -1322,7 +1334,7 @@ function findWire(host, page, refocus) {
 }
 const findInput = () => {
   const page = DENSE ? PAGE : tab;
-  return page === "features" || page === "settings" ? (DENSE ? $("#ov-body") : $("#tab-body")).querySelector(".find-in") : null;
+  return page === "features" || page === "settings" || page === "plugins" ? (DENSE ? $("#ov-body") : $("#tab-body")).querySelector(".find-in") : null;
 };
 function unmark(root) {
   for (const m of [...root.querySelectorAll("mark.hit")]) { const p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
@@ -2188,6 +2200,7 @@ function settingChanged(key, value) {
   if (key === "look.being_theme") { BEING_THEME = value === "theme" ? "theme" : "void"; stopBeing(); applyPanes(); }
   if (key === "look.talk_box") { TALK.on = value !== false; talkShow(); }
   if (key === "look.chat_page") setChatPage(value !== false);
+  if (key === "look.new_pages") setNewPages(value !== false);
   if (key === "look.being_held_link") setWaitingPage(value !== false);
   if (key === "look.being_hints") { BEING_HINTS = value !== false; if (BEING) BEING.setHints(BEING_HINTS); }
   if (key === "look.being_resting_sparks") { BEING_REST = value !== false; if (BEING) BEING.setRest(BEING_REST); }

@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 49 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 50 settings
 - [Add-ons](#add-ons): 4 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
@@ -10046,6 +10046,16 @@ and doesn't read.
 - **When to change it:** Turn it off to only read the answers.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** `dashboard.chat_voice`.
+
+### `look.new_pages`
+
+The new Features, Plugins and Settings pages: a list of sections on the left, short rows, and everything about each
+thing in its tooltip.
+
+Off, the three are as they were before 0.10.9: one long page each, with plugins at the end of Features.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if the new pages get in your way. The old ones stay for one release.
 
 ### `look.settings_guide`
 

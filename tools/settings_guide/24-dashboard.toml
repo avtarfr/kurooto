@@ -183,6 +183,11 @@ when = "Turn it off to only read the answers."
 cost = "Nothing leaves."
 needs = "`dashboard.chat_voice`."
 
+[s."look.new_pages"]
+tip = "The new Features, Plugins and Settings pages: a list of sections on the left, short rows, and everything about each thing in its tooltip."
+what = "Off, the three are as they were before 0.10.9: one long page each, with plugins at the end of Features."
+when = "Turn it off if the new pages get in your way. The old ones stay for one release."
+
 [s."look.settings_guide"]
 tip = "On the Settings page, a line under each setting that says what it does and opens its whole guide entry."
 what = "With it on, the search box also looks through the entries, so \"battery\" finds `power.on_battery`. Off, the page shows only the settings, with what each does when you hover its name."

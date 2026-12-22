@@ -55,6 +55,12 @@ def register_defaults(section: str, defaults: dict) -> None:
     _GEN[0] += 1
 
 
+def defaults(section: str) -> dict:
+    """How a section comes, before anything you changed (the Settings page marks what differs and offers Reset)."""
+    got = merge(_DEFAULTS, _LAYER).get(section) if _LAYER else _DEFAULTS.get(section)
+    return _copy(got) if isinstance(got, dict) else {}
+
+
 class Settings:
     def __init__(self, file: Path):
         self.file = Path(file)

@@ -803,6 +803,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `look.links_in` | `"default"` | Where links to other sites open: this computer's default browser, or the browser showing the dashboard. ([guide](wiki/user/settings-guide.md#looklinksin)) |
 | `look.memory_page` | `true` | The dashboard's Memory page (Alt+U): everything Kurooto keeps about you, side by side. ([guide](wiki/user/settings-guide.md#lookmemorypage)) |
 | `look.motion` | `"drift"` | Void's background: drifting colour fields (`drift`), the same still (`still`), or plain black (`off`). ([guide](wiki/user/settings-guide.md#lookmotion)) |
+| `look.new_pages` | `true` | The new Features, Plugins and Settings pages: a list of sections on the left, short rows, and everything about each thing in its tooltip. ([guide](wiki/user/settings-guide.md#looknewpages)) |
 | `look.notes_mastery` | `true` | The NOTES map rings concept notes by what Brain thinks you know: known well, partly, or ready to learn next. ([guide](wiki/user/settings-guide.md#looknotesmastery)) |
 | `look.palette` | `"kuro"` | The colours of Kurooto's pages and terminals: its own palettes, your desktop's, or a named theme. ([guide](wiki/user/settings-guide.md#lookpalette)) |
 | `look.panes` | `[]` | Panes hidden from the dense board: status, systems, notes, terminal. ([guide](wiki/user/settings-guide.md#lookpanes)) |

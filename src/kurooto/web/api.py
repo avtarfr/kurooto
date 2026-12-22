@@ -12,7 +12,7 @@ from importlib import resources
 from typing import TYPE_CHECKING
 
 from kurooto import __version__, providers
-from kurooto.core import autostart, egress, hardware, opener, setupsteps
+from kurooto.core import autostart, config, egress, hardware, opener, setupsteps
 from kurooto.core.prereqs import Prereqs
 from kurooto.core.state import jload
 from kurooto.modules.telegram.api import TelegramError
@@ -596,6 +596,8 @@ class Api:
 
             return web(self, path, b, post=True)
         if path == "settings":
+            if b.get("reset"):  # (0.10.9) back to how it comes
+                return self._reset(str(b.get("key") or ""))
             return self._set(b.get("key", ""), b.get("value"))
         if path == "modules/card":  # a switch on a feature's card (Module.card_action, e.g. Exam season's parts)
             m = self.app.modules.get(str(b.get("id") or ""))
@@ -1377,6 +1379,7 @@ class Api:
     )
     # the core sections' titles where the section's name alone says little
     TITLES = {
+        "notify": "Notifications",
         "brain": "AI model",  # (0.8.14) the AI that answers; "Brain" is Kurooto's mind (Features → Brain)
         "quota": "AI limits",
         "local_helper": "Offline helper",
@@ -1466,7 +1469,8 @@ class Api:
                 if sec in self.CHOICES:  # one of a few values: a list to pick from, not a box to type a word into
                     extra = {**extra, "choices": {**self.CHOICES[sec](self), **(extra.get("choices") or {})}}
                 tips = {k: t for k in vals if (t := _tips().get(f"{sec}.{k}"))}
-                out.append({"section": sec, "title": title, "values": vals, "tips": tips, **extra})
+                base = {k: v for k, v in config.defaults(sec).items() if k in vals}  # (0.10.9) for "changed" and Reset
+                out.append({"section": sec, "title": title, "values": vals, "defaults": base, "tips": tips, **extra})
         at = next((i + 1 for i, x in enumerate(out) if x["section"] == "power"), len(out))
         out.insert(at, self._autostart_section())  # Settings → Starting, after Power
         out.insert(at + 1, self._quick_ask_section())  # Settings → Quick ask: the command to bind to a key
@@ -1596,6 +1600,16 @@ class Api:
             text += " " + why
         choices = [["login", "at login"], ["boot", "at boot (before login)"]]
         return {**sec, "post": "autostart", "choices": {"when": choices}, "help": {"when": text}}
+
+    def _reset(self, key: str) -> tuple[int, dict]:
+        """(0.10.9) Drop your value of one setting, so its default applies: the same settings _set may change."""
+        sec, _, part = key.partition(".")
+        part = part.split(".")[0]
+        if not part or (sec not in self.EDITABLE and not self.app.is_on(sec)) or part in self.HIDDEN.get(sec, set()):
+            return 400, {"error": "not a setting you can change here"}
+        self.app.settings.reset(key)
+        self.app.events.emit("setting_changed", key=key)
+        return 200, {"ok": True, "value": self.app.settings.get(key)}
 
     def _set(self, key: str, value) -> tuple[int, dict]:
         from kurooto.core.palette import check as look_check

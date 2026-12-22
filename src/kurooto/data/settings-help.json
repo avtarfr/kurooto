@@ -528,6 +528,7 @@
 "look.links_in": "Where links to other sites open: this computer's default browser, or the browser showing the dashboard.",
 "look.memory_page": "The dashboard's Memory page (Alt+U): everything Kurooto keeps about you, side by side.",
 "look.motion": "Void's background: drifting colour fields (`drift`), the same still (`still`), or plain black (`off`).",
+"look.new_pages": "The new Features, Plugins and Settings pages: a list of sections on the left, short rows, and everything about each thing in its tooltip.",
 "look.notes_mastery": "The NOTES map rings concept notes by what Brain thinks you know: known well, partly, or ready to learn next.",
 "look.palette": "The colours of Kurooto's pages and terminals: its own palettes, your desktop's, or a named theme.",
 "look.panes": "Panes hidden from the dense board: status, systems, notes, terminal.",
