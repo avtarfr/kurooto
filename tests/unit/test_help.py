@@ -120,7 +120,7 @@ def test_examples_are_what_each_request_understands(app):
     for m in app.modules.values():
         for it in m.intents():
             assert it.examples, f"{m.id}.{it.name}: add examples for /help"
-            if it.name == "call_when":  # "I didn't wake up at 7": it depends on the time of day
+            if it.name in ("call_when", "selfbuild.also"):  # the time of day; a plugin you've built
                 continue
             for ex in it.examples:
                 assert it.match(tidy(ex)) is not None, f"{it.name}: {ex!r}"
