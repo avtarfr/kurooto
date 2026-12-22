@@ -47,6 +47,9 @@ sealed class ChatPicker {
     class Context(val m: ChatMsg) : ChatPicker()
     class ProjectInfo(val slug: String, val title: String) : ChatPicker()
     class Artifact(val lang: String, val code: String) : ChatPicker()
+    // (0.13.0) ChatThreads.kt; slug "": every project's threads
+    class Threads(val slug: String, val title: String) : ChatPicker()
+    class BringIn(val s: ChatSession) : ChatPicker()
 }
 
 @Composable
@@ -62,6 +65,8 @@ fun ChatPickers(cu: ChatUi) {
             is ChatPicker.Context -> ContextSheet(cu, p.m)
             is ChatPicker.ProjectInfo -> ProjectSheet(cu, p.slug, p.title) { leaving = true }
             is ChatPicker.Artifact -> ArtifactSheet(cu, p.lang, p.code)
+            is ChatPicker.Threads -> ThreadsSheet(cu, p.slug, p.title) { leaving = true }
+            is ChatPicker.BringIn -> BringInSheet(cu, p.s) { leaving = true }
         }
     }
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.13.0 (unreleased)
+
+- **Project threads** (off; Features → Project threads, needs Phone calls). A project gets a **main chat** and
+  **threads**: chats that each work on one thing at the same time. The main chat answers, passes your message on or starts
+  threads, and brings back what they came to. It proposes them first, or starts them right away, per project.
+- **Your projects convert, and back.** Convert on the Projects page or `/project convert <name>` (or `all`) shows what it
+  does first: the chats become threads, and nothing is copied, moved or lost. Back to plain chats any time.
+- **The overview** beside the chat and in the phone app: waiting on you, working, ready to look at, idle, done; the
+  schedule, the latest files, today's limits, and the project's own switches.
+- **Work in the project's files** happens on a copy and comes as a proposal.
+- **The project's agent** (off for each project): a morning briefing when there's something, moves on what's open once a
+  day, reminds you once about what waits.
+- **The Agent chat**, at the top of the chats, for every project at once.
+- `/thread`, threads on a schedule, by voice, and any chat copied into a project as a thread.
+- Every part has its switch, for all projects and most of them for one.
+- The call line keeps up to 200 chats (was 100).
+
 ## 0.12.1 (unreleased)
 
 - **Fresh chat:** an AI that knows nothing about you, for general questions. None of your notes, memory or profile go in,

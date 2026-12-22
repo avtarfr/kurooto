@@ -11404,8 +11404,8 @@ Show Ring mode on the dashboard's Arena page (Alt+X), as it happens.
 ## Project threads
 
 A project with a main chat and threads: separate chats that each work on one thing at the same time. Every part here is
-for all projects; most can also be set for one project, in its overview or with `/project threads`. More in
-[Threads](threads.md).
+for all projects; most can also be set for one project, in its overview or with `/project threads`. More in [Project
+threads](threads.md).
 
 For every setting in this group, unless its entry says otherwise:
 
@@ -11439,7 +11439,7 @@ Let it suggest threads by itself. Off: only when your message says so, like "in 
 Show the overview beside a project's chats: what waits for you, what's at work, what's ready.
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off for more room. `/threads` shows the same in the chat.
+- **When to change it:** Turn it off for more room. `/thread` shows the same in the chat.
 
 ### `threads.new_projects`
 

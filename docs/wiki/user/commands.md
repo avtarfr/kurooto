@@ -272,10 +272,13 @@ More: [Classes and timetable](classes-and-timetable.md), [Quiz and exams](quiz-a
 | `/project`, `/project add github.com/ana-ruiz/glacier-flow`, `/project add ~/papers/thesis as thesis`, `/project update <name>` | your projects, from every source; one set up from its repository: the note, its commit log, its docs in the concept graph, its milestones as buttons; also "set up my project from github.com/…" | [Research](research.md#set-up-a-project-from-a-repository) |
 | `/project new <name>`, `/project instructions <name> [text]`, `/project files <name>`, `/project add <name>` (as a reply to a file), `/project pin\|unpin\|remove <name> <file>`, `/project link\|unlink <name> <folder>`, `/project memory <name>`, `/project settings <name> [inherit on\|off] [memory on\|off]`, `/project delete <name>` | a project with its own context (0.10.0): its instructions (system prompt), files (text in your notes, the rest in your files folder), a folder read in place, the lines kept for it (each with Forget), its two switches; removing asks first and files wait 30 days with Undo | [Projects](projects.md) |
 | `/project use <name>` · `/project use none` | this chat (the app's own chat, or Telegram) works in that project, each reply ending `(project: <name>)`, until `none` or 2 hours without a message | [Projects](projects.md) |
+| `/project convert <name>` · `/project convert all` · `/project back <name>` | (0.13.0) give a project a main chat and threads, after a preview; every project; back to plain chats, with everything in them | [Project threads](threads.md) |
+| `/project agent <name> on\|off` · `/project threads <name> [<switch> on\|off]` | (0.13.0) the project's agent; its switches | [Project threads](threads.md) |
+| `/thread` · `/thread <task>` · `/thread in <project>: <task>` · `/thread every monday 9:00 <task>` · `/thread stop\|done\|open <thread>` · `/thread list <project>` | (0.13.0) a project's threads: see them, start one, one on a schedule, end one or open it again | [Project threads](threads.md) |
 | `/project help on thesis`, `/project help thesis add footnotes to chapter 2 citing refs.bib`, `/project checks thesis latexmk -pdf main.tex` | let the AI help with one; ask it (the change comes as a proposal); a check run in its scratch folder | Help with your project |
 
 More: [Notes and the concept graph](notes-and-concept-graph.md), [Skills and routines](skills-and-routines.md),
-[Research](research.md).
+[Research](research.md), [Project threads](threads.md).
 
 ### Skills you run as commands
 

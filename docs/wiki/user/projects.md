@@ -20,6 +20,9 @@ you make a project (`projects.chat.on` is the switch).
 | **Memory** | Short lines kept for the project: decisions, facts, preferences | the encrypted memory ledger on this computer; never your notes, never synced |
 | **Chats** | Chats in the phone app's chat list (and the dashboard's Chat page) that belong to the project | the same chats as always, with a project tag |
 
+(0.13.0) With [Project threads](threads.md) on, a project can have one main chat, with its other chats as threads that
+work at the same time. `/project convert <name>` does it for one you have, and back.
+
 The project's own note (`index.md`) is left as it is, except for one block Kurooto keeps, listing the files.
 
 ## What a chat in a project tells your AI

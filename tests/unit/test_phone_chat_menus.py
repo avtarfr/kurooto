@@ -33,7 +33,7 @@ def test_the_sessions_message_offers_the_menus_and_their_choices(chat, monkeypat
     m = chat.calls.sessions.message()
     sw = m["switches"]
     assert sw["chat_projects"] and sw["chat_pick_brain"] and sw["chat_archive"] and sw["chat_again"]
-    assert m["projects"] == [{"slug": "ring-model", "title": "Ring Model"}]
+    assert m["projects"] == [{"slug": "ring-model", "title": "Ring Model", "threads": False}]
     assert [b["id"] for b in m["brains"]] == ["main", "claude"] and m["brains"][0]["main"]
     assert m["brains"][1]["models"] == ["fast-1", "deep-2"]
     # the call line hears them with the list (the app reads them from GET /chat?sessions=1)

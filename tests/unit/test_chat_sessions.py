@@ -144,6 +144,7 @@ def test_session_ops(chat):
         "chat_compare": True,
         "chat_inspect": True,
         "chat_handoff": True,
+        "threads": False,
     }  # fmt: skip (0.9.1: what the phone may send; 0.10.2: the app's chat menus)
     # refusals
     no = send(chat, op="session.delete", args={"session": "main"})[1]

@@ -634,6 +634,10 @@ The **call button** at the top of a chat (and of the list) calls Kurooto, as Tod
 (Android 7+), **Mark read** clears it, and a reminder's **Done** or **Snooze** are there as before. Tapping it opens
 that chat.
 
+**Project threads (0.13.0).** With [Project threads](threads.md) on, the list of chats groups a project's main chat and its
+threads, with a dot for how each stands. The project's name opens its overview: start, stop, done, the schedule, its
+switches, Convert and back. A chat's menu has it too, with **Copy into a project…**.
+
 **Projects and the AI per chat (0.10.2).** When your computer has projects (see [Projects](projects.md)), **New chat**
 asks first: on its own, or in one of them. A chat's menu (⋯ at the top) has **Project…** to put it in one or take it out,
 and **AI and model…** for the AI that answers in it, how hard it thinks (Auto, Low, Medium, High) and its model (the

@@ -89,12 +89,16 @@ object ChatDemo {
         m("0000000000000d06", FOURIER, "kurooto", "Q5 is on tonight's list at 21:00.", 77 * 60) { put("buttons", buttons("Done", "Snooze 1h")) }
         m("0000000000000d07", FOURIER, "you", "and Q5 itself? the half-range one", 60)
 
-        fun s(id: String, title: String, ago: Long, pinned: Boolean = false, project: String = "", brain: String = "") =
+        fun s(id: String, title: String, ago: Long, pinned: Boolean = false, project: String = "", brain: String = "", role: String = "", state: String = "") =
             JSONObject().put("id", id).put("title", title).put("created", now - ago - 3600).put("updated", now - ago).put("pinned", pinned).put("last", "")
-                .put("project", project).put("project_title", PROJECTS[project].orEmpty()).put("brain", brain).put("effort", "").put("model", "")
+                .put("project", project).put("project_title", PROJECTS[project].orEmpty()).put("brain", brain).put("effort", "").put("model", "").put("role", role).put("state", state)
         val sessions = JSONArray()
             .put(s("main", "Kurooto", 12 * 60, true))
-            .put(s(thesis, "Thesis outline", 3 * 3600 - 120, project = "thesis", brain = "claude"))
+            .put(s("a11ce00000000001", "Agent", 2 * 3600, role = "agent"))
+            .put(s("a11ce00000000002", "Thesis", 2 * 3600, project = "thesis", role = "main"))
+            .put(s(thesis, "Thesis outline", 3 * 3600 - 120, project = "thesis", brain = "claude", role = "thread", state = "ready"))
+            .put(s("a11ce00000000003", "Check the references", 600, project = "thesis", role = "thread", state = "working"))
+            .put(s("a11ce00000000004", "Which data set?", 5 * 3600, project = "thesis", role = "thread", state = "waiting"))
             .put(s(FOURIER, "Fourier series doubts", 60, project = "fourier-series"))
             .put(s(trip, "Trip budget", 86400 + 1100))
             .put(s(lab, "Lab report figures", 4 * 86400))
@@ -116,7 +120,7 @@ object ChatDemo {
         val brains = JSONArray().put(brain("agy", "Antigravity (agy)", true, "gemini-3.8-flash", "gemini-3.8-pro"))
             .put(brain("claude", "Claude Code", false, "sonnet", "opus")).put(brain("ollama", "Ollama (on this computer)", false, "gemma4:e4b"))
         val switches = JSONObject().put("chat_sessions", true).put("chat_files_inline", true).put("chat_edit", true)
-            .put("chat_projects", true).put("chat_pick_brain", true).put("chat_archive", true).put("chat_again", true)
+            .put("chat_projects", true).put("chat_pick_brain", true).put("chat_archive", true).put("chat_again", true).put("threads", true)
         return JSONObject().put("v", 2).put("ln", ln).put("msgs", msgs).put("sessions", sessions).put("commands", commands)
             .put("read", read).put("archived", JSONArray().put(old1).put(old2))
             .put("projects", projects).put("brains", brains).put("switches", switches)

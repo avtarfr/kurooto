@@ -4260,6 +4260,20 @@ count coffee" changes it. One that keeps failing is switched off with **Fix it**
 **Undo:** Undo under the message, or Remove on the Plugins page; its repository stays in `my-plugins` in the data folder
 until you delete it. One on GitHub is deleted there.
 
+## Project threads
+
+*0.13.0, off; Features.* A project gets a main chat and threads: chats that each work on one thing, several at once. The
+main chat answers, passes a message to a thread or starts new ones (it proposes them first unless you turn that off), and
+brings back what they came to. The overview beside the chat and on the phone shows what waits on you, what's working,
+ready, idle and done. `/thread <task>` starts one, `/thread every monday 9:00 <task>` puts one on a schedule. A thread
+that changes the project's files works on a copy and the change comes as a proposal. The project's agent (off per
+project, `/project agent <name> on`) gives a morning briefing, moves on what's open and reminds you once. The Agent chat
+covers every project. An existing project: `/project convert <name>`, or `all`. All of it, with every switch: the wiki's
+[Project threads](wiki/user/threads.md). *Leaves:* what a chat in that project sends; the overview reaches the phone sealed.
+
+**Undo:** `/project back <name>` (or Back to plain chats): the threads are ordinary chats again, with everything in them.
+All projects: turn the feature off. A single part: its switch, for all in Settings or for one project in its overview.
+
 ## Competition, ring mode and fresh chats
 
 *0.12.1.* **Competition** (off; Features): `/compete <question>` has two AIs answer, Claude's Sonnet and Antigravity out

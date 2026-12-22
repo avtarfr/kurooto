@@ -1,5 +1,5 @@
 """What you can do to threads outside a chat (0.13.0): one door for the dashboard (web/projects_api.py) and the phone
-app (the chat's op "threads", modules/calls/chat.py). Both send {act, project, ...} and get {ok, note, page,
+app (the sealed op "project.threads", modules/calls/chat.py). Both send {act, project, ...} and get {ok, note, page,
 session?}."""
 
 from __future__ import annotations

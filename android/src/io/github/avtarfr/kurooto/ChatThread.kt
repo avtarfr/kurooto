@@ -201,6 +201,16 @@ private fun TopBar(cu: ChatUi, s: ChatSession?) {
                         { menu = false; cu.picker = ChatPicker.ProjectInfo(s.project, s.projectTitle.ifEmpty { s.project }) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_chat_folder), null) },
                     )
+                    if (snap.offered("threads") && (s.project.isNotEmpty() || s.role == "agent")) DropdownMenuItem( // (0.13.0)
+                        { Text(if (s.project.isEmpty()) "Threads everywhere" else "Threads in ${s.projectTitle}") },
+                        { menu = false; cu.picker = ChatPicker.Threads(s.project, s.projectTitle.ifEmpty { s.project }) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_chat_select), null) },
+                    )
+                    if (snap.offered("threads") && s.role != "main" && s.role != "agent" && threadProjects(snap).any { it.slug != s.project }) DropdownMenuItem(
+                        { Text("Copy into a project…") },
+                        { menu = false; cu.picker = ChatPicker.BringIn(s) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_chat_copy), null) },
+                    )
                     if (snap.offered("chat_handoff")) DropdownMenuItem( // (0.10.3) a call that starts from this chat
                         { Text("Call me about this") },
                         { menu = false; cu.callAbout(s) },

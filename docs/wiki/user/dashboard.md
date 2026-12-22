@@ -460,7 +460,8 @@ it the page says so.
   read, and "working" while your AI answers in it. **+ new chat** starts one (named after its first words, as in the
   app); **rename**, **pin** and **delete** are at the top of an open chat. (0.10.0) A chat in a [project](projects.md)
   shows its project's name under its last line and at the top, where a list picks or changes its project; the list
-  next to **+ new chat** picks the project a new chat starts in.
+  next to **+ new chat** picks the project a new chat starts in. (0.13.0) A project with [threads](threads.md) is a group
+  of its own: its main chat, then its threads with a dot for how each stands, and the overview beside the open chat.
 - (0.10.1) **How it looks**: the chats on the left (New chat, the project new chats start in, Search, your chats);
   the open chat in a centred column, your messages in soft bubbles on the right and Kurooto's as plain text beside its
   moss circle, with what it used ("Ollama on this computer · high") above and its run receipt below as quiet lines.

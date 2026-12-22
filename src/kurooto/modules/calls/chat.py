@@ -81,7 +81,7 @@ QUOTE_MAX = 200  # a reply shows this much of the message it answers
 FID = re.compile(r"[\w-]{1,40}")  # a shared file's id (the upload's own)
 SESSION_OPS = (
     "session.new", "session.rename", "session.delete", "session.pin", "session.project", "session.brain",
-    "session.archive", "read", "sync", "threads",
+    "session.archive", "read", "sync",
 )  # fmt: skip
 MSG_OPS = ("msg.edit", "msg.delete", "msg.pin")
 INSPECT_KEYS = ("id", "title", "status", "brain", "model", "effort", "seconds", "receipt", "tools", "parts", "order",
@@ -99,6 +99,7 @@ BEING_OPS = (
     "project.instructions",
     "project.memory.add",
     "project.memory.forget",
+    "project.threads",  # (0.13.0) a project's threads: the overview, or something done to them (crew/acts.py)
 )  # the being on the phone (Views): only sealed, only now
 OFF_NOW = "Your computer was off when you sent that, so it wasn't done. Try again now that it's on."
 # (0.9.0) bedside mode opening or closing on a paired phone reaches this computer as a flag (no sensor): the event
@@ -1126,11 +1127,6 @@ class PhoneChat:
         if op == "sync":
             ss.push()
             return 200, {"ok": True, "op": op, **ss.message()}
-        if op == "threads":  # (0.13.0) a project's threads: the overview, or something done to them (crew/acts.py)
-            from kurooto.crew import acts
-
-            res = acts.act(self.app, a)
-            return (200 if res["ok"] else 400), {"op": op, **res, "sessions": ss.listing()}
         sid = str(a.get("session") or "")
         if op == "read":
             ok, note = ss.read(sid or MAIN, str(a.get("upto") or ""))
@@ -1293,6 +1289,10 @@ class PhoneChat:
         """(0.10.3) The app's project sheet: its instructions, files and memory (project.get), the instructions saved,
         a memory line added or forgotten, through web/projects_api.py, as the dashboard's Projects page does."""
         slug = str(a.get("project") or "")
+        if op == "project.threads":
+            from kurooto.crew import acts
+
+            return acts.act(self.app, a)
         if op == "project.get":
             code, out = api.get("projects/one", {"project": slug})
             if code != 200:

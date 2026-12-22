@@ -18,7 +18,7 @@ from kurooto.modules import projects as pm
 from kurooto.modules.base import Incoming
 from kurooto.providers.base import Result, Task, Verdict
 from kurooto.web.api import Api
-from tests.unit.test_chat_sessions import S1, S2, chat  # noqa: F401 (the shared fixture)
+from tests.unit.test_chat_sessions import S1, S2, chat, opened, send  # noqa: F401 (the shared fixture)
 from tests.unit.test_phone import phone  # noqa: F401 (the chat fixture's own)
 
 
@@ -40,6 +40,7 @@ class AI:
 
 class World:
     def __init__(self, env, ai):
+        self.env = env
         self.app, self.pc, self.ss, self.ai = env.app, env.calls.chat, env.calls.sessions, ai
         self.slug = ps.create(env.app, "Glacier Flow")[0]["slug"]
 
@@ -456,8 +457,12 @@ def test_the_page_and_the_phone_use_the_same_door(w):
     converted(w)
     code, out = Api(w.app).post("projects/threads", {"act": "start", "project": w.slug, "text": "Read the papers"})
     assert code == 200 and out["ok"] and out["session"] in crew.sessions(w.app, w.slug)
-    code, out = w.pc.change("threads", {"act": "stop", "project": w.slug, "thread": out["session"]})
-    assert code == 200 and out["note"] == "Stopped."
+    asked = {"act": "stop", "project": w.slug, "thread": out["session"]}
+    code, out, _ = send(w.env, op="project.threads", args=asked)
+    assert code == 200 and "page" not in out and ("k1" in out or "s1" in out)  # the call line can't read it
+    out = opened(w.env, out)
+    assert out["ok"] and out["note"] == "Stopped."
+    assert send(w.env, sealed=False, op="project.threads", args=asked)[0] == 403  # only the paired phone
     page = out["page"]
     assert [g["id"] for g in page["groups"]] == ["waiting", "working", "ready", "idle", "done"]
     assert {s["key"] for s in page["settings"]} == set(crew.OWN)

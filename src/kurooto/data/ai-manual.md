@@ -173,7 +173,7 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 | `quests` | First-week quests | For your first week: one short message a day with one thing to try, each leaving something real. | /quests |
 | `files` | Files into notes | Send a photo or PDF: the AI reads it and answers; /file files it into your notes. | /file |
 | `projects` | Help with your project | The AI works on a project of yours (a thesis, code, a report) in a scratch folder of its own; what it did comes back as a proposal with the diff, whi… | - |
-| `threads` | Project threads | A project gets a main chat and threads: separate chats that each work on one thing at the same time. | /thread /threads |
+| `threads` | Project threads | A project gets a main chat and threads: separate chats that each work on one thing at the same time. | /thread |
 | `skills` | Skills | Ready-made instructions for the AI, one command each (/journal, /study-log, /pack for a revision PDF, ...); /newskill writes your own, /every runs on… | /skills /newskill /every /routines /pack /studypack |
 | `selfbuild` | Build plugins | Ask for something Kurooto can't do ("build a water log into yourself") and your AI writes it as a plugin of yours: you see what it may reach, it's tr… | /build /built |
 | `compete` | Competition | The same question to two AIs, for example Claude against Antigravity. | /compete |

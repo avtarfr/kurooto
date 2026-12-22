@@ -55,6 +55,7 @@ all of them.
   (notes, a project, a skill) comes as a proposal with the diff, and only your tap applies it. Help with your project.
 - [Projects with their own context](projects.md): a project holds its own instructions (a system prompt), files, memory
   and chats, on top of what Kurooto already tells your AI: `/project new`, `/project use`, the dashboard's Projects page.
+- [Project threads](threads.md): a project's main chat and its threads, several at work at once; the project's agent.
 - [Brain](mind.md): Kurooto's mind (0.8.0), off until you turn it on: a log of what it saw and decided that it can't
   quietly change, kept by a separate program the AI can't reach; each part it grows has its own switch.
 - [Alive](alive.md): Kurooto reacts when something happens, does what it said it would, talks like itself and can think
@@ -120,6 +121,7 @@ its commands with "X is off: Features → X → Turn on". Some features need ano
 | Stay awake on charger | the computer doesn't sleep while plugged in | | [Your computer](your-computer.md) |
 | Calendar | your calendar's events; no calls during them; class calendars others share, by link | | [Classes and timetable](classes-and-timetable.md#calendar), [Google](google.md) |
 | Build plugins | new abilities on request, written by your AI, each in a repository of yours | Claude Code or Antigravity | [Build plugins](selfbuild.md) |
+| Project threads | a project's main chat starts and steers chats that work at the same time | Phone calls | [Project threads](threads.md) |
 | Competition | the same question to two AIs, judged blind by you and a third | two AIs, e.g. Claude Code and Antigravity | [Agents, competition and ring mode](arena.md) |
 | Ring mode | a panel of AIs argues a question out and gives one result | Claude Code or Antigravity | [Agents, competition and ring mode](arena.md) |
 | Notes sync | your notes in your private GitHub repository | | [Notes](notes-and-concept-graph.md) |

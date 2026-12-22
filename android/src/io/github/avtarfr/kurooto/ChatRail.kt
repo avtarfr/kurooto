@@ -174,7 +174,8 @@ fun ChatRail(cu: ChatUi, modifier: Modifier) {
     val current = ChatStore.current
     val density = LocalDensity.current
     val fling = with(density) { 400.dp.toPx() }
-    val shown = snap.sessions.filter { !it.archived && it.id !in cu.deleting }
+    // (0.13.0) a thread is here while something goes on in it (or it's open); the drawer has them all
+    val shown = snap.sessions.filter { !it.archived && it.id !in cu.deleting && (it.role != "thread" || it.id == current || it.state in setOf("waiting", "working", "ready")) }
     Surface(
         shape = RoundedCornerShape(36.dp),
         color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
@@ -340,14 +341,18 @@ private sealed class DrawerRow(val key: String) {
     class Session(val s: ChatSession) : DrawerRow(s.id)
     class Hit(val s: ChatSession, val m: ChatMsg) : DrawerRow("m:" + m.id)
     class Archived(val n: Int) : DrawerRow("archived")
+    /** (0.13.0) A project with threads: its name and the overview (ChatThreads.kt). */
+    class Space(val p: ChatProject) : DrawerRow("p:${p.slug}")
+    class Done(val slug: String, val n: Int) : DrawerRow("d:$slug")
 }
 
 @Composable
 private fun DrawerList(cu: ChatUi, modifier: Modifier) {
     val snap = ChatStore.snap
     var archivedOpen by remember { mutableStateOf(false) }
+    var doneOpen by remember { mutableStateOf(setOf<String>()) }
     val q = cu.search.trim()
-    val rows = remember(snap, q, archivedOpen, cu.deleting.toList()) {
+    val rows = remember(snap, q, archivedOpen, doneOpen, cu.deleting.toList()) {
         val all = snap.sessions.filter { it.id !in cu.deleting }
         val out = ArrayList<DrawerRow>()
         if (q.isNotEmpty()) {
@@ -362,10 +367,24 @@ private fun DrawerList(cu: ChatUi, modifier: Modifier) {
             if (hits.isNotEmpty()) out.add(DrawerRow.Head("Messages"))
             out.addAll(hits)
         } else {
-            val live = all.filter { !it.archived }
+            // (0.13.0) the Agent chat, then each project with threads as a group: its main chat, its threads, the done
+            // ones folded away; every other chat as before
+            val grouped = snap.offered("threads")
+            all.firstOrNull { grouped && it.role == "agent" }?.let { out.add(DrawerRow.Session(it)) }
+            if (grouped) all.filter { it.role == "thread" && it.project.isEmpty() && it.state != "done" }.forEach { out.add(DrawerRow.Session(it)) }
+            if (grouped) threadProjects(snap).forEach { p ->
+                val mine = all.filter { it.project == p.slug && it.role.isNotEmpty() }
+                val done = mine.filter { it.role == "thread" && it.state == "done" }
+                out.add(DrawerRow.Space(p))
+                mine.filter { it.role == "main" }.forEach { out.add(DrawerRow.Session(it)) }
+                mine.filter { it.role == "thread" && it.state != "done" }.sortedByDescending { it.updated }.forEach { out.add(DrawerRow.Session(it)) }
+                if (done.isNotEmpty()) out.add(DrawerRow.Done(p.slug, done.size))
+                if (p.slug in doneOpen) done.forEach { out.add(DrawerRow.Session(it)) }
+            }
+            val live = all.filter { !it.archived && (!grouped || it.role.isEmpty()) }
             val pinned = live.filter { it.pinned }
             val recent = live.filter { !it.pinned }
-            val archived = all.filter { it.archived }
+            val archived = all.filter { it.archived && (!grouped || it.role.isEmpty()) }
             if (pinned.isNotEmpty()) out.add(DrawerRow.Head("Pinned"))
             pinned.forEach { out.add(DrawerRow.Session(it)) }
             if (recent.isNotEmpty()) out.add(DrawerRow.Head("Recent"))
@@ -385,6 +404,19 @@ private fun DrawerList(cu: ChatUi, modifier: Modifier) {
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 6.dp),
                 )
                 is DrawerRow.Session -> SessionRow(cu, r.s)
+                is DrawerRow.Space -> Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp).clip28().clickable { cu.closeDrawer(); cu.picker = ChatPicker.Threads(r.p.slug, r.p.title) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(r.p.title, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text("Overview", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                is DrawerRow.Done -> Text(
+                    "Done · ${r.n}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().clip28().clickable { doneOpen = if (r.slug in doneOpen) doneOpen - r.slug else doneOpen + r.slug }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
                 is DrawerRow.Hit -> HitRow(cu, r.s, r.m, q)
                 is DrawerRow.Archived -> Row(
                     Modifier.fillMaxWidth().clip28().clickable { archivedOpen = !archivedOpen }.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -419,17 +451,18 @@ private fun SessionRow(cu: ChatUi, s: ChatSession) {
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Avatar(s, false, 48.dp)
+            if (s.role == "thread") Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) { ThreadDot(s.state, 14.dp) }
+            else Avatar(s, false, 48.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(s.title, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(when (s.role) { "main" -> "Main chat"; "agent" -> "Agent"; else -> s.title }, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     if (s.pinned && !s.main) Icon(painterResource(R.drawable.ic_chat_pin), null, Modifier.padding(start = 4.dp).size(14.dp), tint = cs.onSurfaceVariant)
                     Spacer(Modifier.weight(1f))
                     if (s.updated > 0) Text(ChatRules.`when`(s.updated, System.currentTimeMillis(), TimeZone.getDefault()), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (s.projectTitle.isNotEmpty()) Surface( // (0.10.2) the project it's in
+                    if (s.projectTitle.isNotEmpty() && s.role.isEmpty()) Surface( // (0.10.2) the project it's in
                         shape = CircleShape, color = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer,
                         modifier = Modifier.padding(end = 6.dp),
                     ) {

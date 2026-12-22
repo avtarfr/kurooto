@@ -36,6 +36,10 @@ data class ChatSession(
     val brain: String = "",
     val effort: String = "",
     val model: String = "",
+    /** (0.13.0) In a project with threads: "main", "thread" or "agent" ("" for any other chat), and how a thread
+     *  stands (ChatThreads.kt THREAD_STATES). */
+    val role: String = "",
+    val state: String = "",
 ) {
     val main get() = id == Chat.MAIN
 }
@@ -202,6 +206,8 @@ object ChatStore {
                     brain = s?.optString("brain").orEmpty(),
                     effort = s?.optString("effort").orEmpty(),
                     model = s?.optString("model").orEmpty(),
+                    role = s?.optString("role").orEmpty(),
+                    state = s?.optString("state").orEmpty(),
                 ),
             )
         }

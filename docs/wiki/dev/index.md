@@ -49,6 +49,8 @@ Every claim points at code as `path:symbol` (paths under `src/kurooto/` unless t
    (centroids and a calibrated threshold), the watcher, the greeting, `core/biometric.py`, the privacy tests.
    [projects.md](projects.md): projects with their own context (0.10.0): the data model, where each thing is stored, the
    request's context order and budgets, the tools, memory and its Undo, the chats' `project` field, the dashboard page.
+   [threads.md](threads.md): Project threads (0.13.0): the main chat, threads, the agent, conversion, the one door for
+   the dashboard and the app.
 9. [testing.md](testing.md): running tests, the real-install guard, scratch `KUROOTO_HOME`, fakes, CI.
 10. [release-and-updates.md](release-and-updates.md): versions, the changelog, building, signing, channels, the updater,
     rollback.

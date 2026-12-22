@@ -648,7 +648,8 @@ a refusal is `{"ok": false, "op", "note"}` with 400 (bad), 403 (not allowed / of
 
 (0.10.3) The app's chat also sends, the same sealed way, `msg.inspect {target}` (chat_api.inspect: `INSPECT_KEYS`,
 prompt and context at most `INSPECT_MAX` each), `project.get {project}`, `project.instructions {project, text}`,
-`project.memory.add {project, text}` and `project.memory.forget {project, id}` (web/projects_api.py). The app's
+`project.memory.add {project, text}` and `project.memory.forget {project, id}` (web/projects_api.py), and (0.13.0)
+`project.threads {act, project, ...}` ([threads.md](threads.md)). The app's
 `BeingRules.OPS` lists them; `ChatSheets.kt` shows them.
 
 **The being's requests** (`settings.set`, `module`, `note.get`): only from the paired Android app (a `k1` body;
@@ -688,7 +689,7 @@ ones only, forgotten after 3 hours). Working is sent when a message started an A
 project's slug and `project_title` its name, both `""` for a chat in none, for a project that's gone and for every chat
 while `projects.chat.on` is off (a project chat is a normal chat then); the call line keeps both (`chatSessionsPut`'s
 `clean`, 60 characters each) and gives them back in `GET /chat?sessions=1`. (0.10.2) Rows also carry `brain`, `effort`,
-`model` and `archived`; the message (with `commands`: `sync` and the push to the line) carries `projects` (`[{slug,
+`model` and `archived`, and (0.13.0) `role` and `state` ([threads.md](threads.md)); the message (with `commands`: `sync` and the push to the line) carries `projects` (`[{slug,
 title}]`, none with projects off) and `brains` (`[{id, label, main, models}]`, the AIs available now, asked at most once
 a minute: `Sessions.pickable`), and `switches` gains `chat_projects`, `chat_pick_brain`, `chat_archive` and
 `chat_again`, which the app reads as off when missing (`ChatSnapshot.offered`). The line keeps `projects` and `brains`
