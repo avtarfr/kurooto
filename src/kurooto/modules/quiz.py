@@ -134,7 +134,7 @@ class Quiz(Module):
     id = "quiz"
     title = "Quiz"
     description = (
-        "Spaced-repetition questions from your notes, on Telegram or by call; offered the evening before quizzes and "
+        "Spaced-repetition questions from your notes, in chat or by call; offered the evening before quizzes and "
         "exams, and more often in exam mode. Link recall cards turn the concept graph's links into questions too."
     )
     requires = ("telegram",)

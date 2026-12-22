@@ -92,7 +92,7 @@
 
   function load() {
     if (!key) {
-      msg('This phone isn\'t paired yet. On your computer: Kurooto → Phone → Pair a phone, or send /phone to your bot.', true);
+      msg('This phone isn\'t paired yet. On your computer: Kurooto → Phone → Pair a phone, or send /phone in chat.', true);
       return;
     }
     call('/pending').then(function (res) {

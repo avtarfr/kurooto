@@ -3,7 +3,7 @@ page = "reminders-and-deadlines.md"
 intro = """The deadline list and how it chases what's due (a message a day before, a call or urgent message six hours
 before, "Overdue?" after), where deadlines come from (your notes, Classroom, the calendar, the term note, photos), and
 start-by dates worked back from your free time. Start-by is local arithmetic: no AI."""
-cost = "Nothing leaves this computer beyond the messages and calls themselves (Telegram, the phone app, your call line)."
+cost = "Nothing leaves this computer beyond the messages and calls themselves (your chat and your call line)."
 needs = "The Deadlines feature."
 
 [parent."startby.sizes"]

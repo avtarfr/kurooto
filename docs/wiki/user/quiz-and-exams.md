@@ -16,10 +16,10 @@ plan before each exam; revision packs as PDFs; and a hint ladder for problems yo
 
 ## Quiz
 
-**What it does.** Turns lists in your notes into questions, asks a few at a time on Telegram or on a call, and
+**What it does.** Turns lists in your notes into questions, asks a few at a time in chat or on a call, and
 reschedules each by how well you knew it (items you know come back less often; ones you forgot come back tomorrow).
 
-**Turn it on.** Dashboard → Features → Quiz (needs Telegram). With Deadlines on it follows your quizzes and exams;
+**Turn it on.** Dashboard → Features → Quiz (needs the phone app or Telegram). With Deadlines on it follows your quizzes and exams;
 with Phone calls on it can quiz you by call; with Chat on your AI grades your answers.
 
 **Where the questions come from.** Any note whose file name contains `exam-prep` or `quiz` (for example
@@ -37,13 +37,13 @@ subject. [Classroom → notes](google.md) keeps such an exam-prep note for each 
 (see [Books and study](books-and-study.md#the-source-mix)) brings one up to date. Edit the note any time; new bullets
 join at the next quiz.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
 | `/quiz` | a session: the exam-mode subject first, else the subject with most questions due |
 | `/quiz la` | a session on Linear Algebra |
-| `/quiz la here` | on Telegram, even when quizzes would ring you |
+| `/quiz la here` | in chat, even when quizzes would ring you |
 | `/quiz la call` | a quiz call now (it waits out classes and other no-call times) |
 | `/quiz at 21:00 la`, `/quiz la tomorrow 8pm` | a quiz check-in later: the first question arrives then (a call instead with `quiz.by_call` on, or `/quiz la call at 21:00`) |
 | `/quizstatus` | items and how many are due, per subject, and any exam mode |
@@ -52,7 +52,7 @@ join at the next quiz.
 | "quiz me at 9 tonight", "quiz me by call at 9" | a check-in later |
 
 With Phone calls on, `/quiz` first asks **Here or by call?** (buttons **Here** / **By call**). With `quiz.by_call` on as
-well, `/quiz` and "quiz me" call you straight away; add "here" to keep it on Telegram.
+well, `/quiz` and "quiz me" call you straight away; add "here" to keep it in chat.
 
 **Answering.** Reply to the question with your answer. In the Android app, quiz questions are cards under **Waiting
 for you** with a box for the answer; self-grading comes as the next card ([phone-app.md](phone-app.md#check-in-and-quiz-cards)).
@@ -140,7 +140,7 @@ note) come before other new ones.
 
 **A card, step by step.**
 1. "Link card (Stochastic Calculus): How is Itô's lemma used in Fokker-Planck? Reply in your own words."
-2. Reply to it on Telegram, or with **Reply** in the phone app.
+2. Reply to it in chat.
 3. You see the link's reason, then **Where to read**: the book pages where the two concepts are met (from the concept
    graph's "Seen in"), and the best match in that subject's own notes and Classroom files.
 4. Grade it: **Forgot** (0), **Hard** (3), **Good** (4), **Easy** (5). After **Forgot**, the first place to read is
@@ -151,7 +151,7 @@ note) come before other new ones.
 a class, focus time, a call or the night: a card that falls then comes 5 minutes after it ends (the same day). A card
 you haven't answered holds back the next one that day. Cards you've seen come before new ones.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -214,7 +214,7 @@ inside an exam period, unless you turn on `exam_season.quizzes`. A season runs f
 the end of its last; exam days up to three days apart are one season. You're told once when one starts, with what it
 will do ("Exam season: Mon 7 Dec to Fri 18 Dec, 5 exams. Until it's over: …").
 
-**Its parts.** Each has its own switch: on the card in the dashboard's Features tab, with `/examseason` on Telegram (tap
+**Its parts.** Each has its own switch: on the card in the dashboard's Features tab, with `/examseason` in chat (tap
 a part to switch it on or off), or in Settings → Exam season. All are on when you turn the feature on.
 
 | Part (setting) | What it does |
@@ -235,7 +235,7 @@ Phone calls on) has a **Quiz call before …** button per exam. Picked, Kurooto 
 (19:00) the evening before, instead of the practice offer, and exam mode's daily practice may call with `quiz.by_call`
 on. For the season's other exams, practice stays a message.
 
-**From Telegram.** `/examseason` or "exam season?" (also "show my exam season", "how's my exam season") shows the
+**In chat.** `/examseason` or "exam season?" (also "show my exam season", "how's my exam season") shows the
 season, its exams with what you told Kurooto, and the parts that are on, with their switches.
 
 **On calls.** On the exam day and the day before, every call's brief has the exam and what you said about it. With
@@ -298,7 +298,7 @@ Algebra) today?" with **Yes**, **Partly** and **No**. The answer counts like a q
 graded (Yes as Good, 4 of 5; Partly 2; No 1, so they come back tomorrow) and the topic keeps the grade too. Tapping
 another answer replaces the first; `/revise undo` takes the last one back.
 
-**From Telegram.** `/revise` shows today's blocks and the next days'; `/revise la` one course's topics, ranked, with
+**In chat.** `/revise` shows today's blocks and the next days'; `/revise la` one course's topics, ranked, with
 why; "what should I revise today?" today's blocks.
 
 **Settings that matter** (Dashboard → Settings → Exam season)
@@ -332,12 +332,12 @@ days after each exam. The revision plan writes nothing in your notes; its days a
 **What it does.** `/pack` reads a subject's notes (course page, exam prep, lecture notes, solutions, and your books'
 pages in the [source mix](books-and-study.md#the-source-mix)) and builds a 2 to 6 page revision pack: what's on it,
 definitions, theorems with their hypotheses, formulas, worked problems, pitfalls and a self-test with answers. It comes
-to Telegram as a PDF and is saved in your notes (`<subject>/revision-pack-<date>.tex` and `.pdf`; `revision-packs/`
+to you in chat as a PDF and is saved in your notes (`<subject>/revision-pack-<date>.tex` and `.pdf`; `revision-packs/`
 when the subject has no folder; your files folder when you set one).
 
 **Turn it on.** It's part of Skills (needs Chat): Features → Skills.
 
-**From Telegram.** `/pack linear algebra`, or say what it's for: `/pack linear algebra midterm friday`. It takes a few
+**In chat.** `/pack linear algebra`, or say what it's for: `/pack linear algebra midterm friday`. It takes a few
 minutes. `/revision-pack` is the same skill. Your AI can also send you a pack you made before ("send me my linear
 algebra pack").
 
@@ -373,7 +373,7 @@ key step**. The full solution comes only when you ask for it. Every step names t
 
 **Turn it on.** Features → Hint ladder (needs Subjects; uses your AI).
 
-**From Telegram.**
+**In chat.**
 - Send a photo of the problem with `/hint la` as the caption, or type it: `/hint la show that the trace is
   basis-free`. The subject's short name goes first (with only one subject, it's used anyway).
 - **Next hint** (or reply "next", "more", "go on") gives the next step.

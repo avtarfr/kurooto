@@ -912,7 +912,7 @@ class Books(Module):
 
     def setup_form(self) -> dict:
         return {
-            "intro": "Your first book: a PDF on this computer, and the subject it's for. More can come from Telegram "
+            "intro": "Your first book: a PDF on this computer, and the subject it's for. More can come from chat "
             '(send the PDF with "book for <subject>") or straight into the books folder.',
             "links": [],
             "fields": [

@@ -75,7 +75,7 @@ Settings → Features → Phone calls → Set up tries again)." This doesn't hap
 
 ## Calling Kurooto
 
-**From Telegram:** `/call` sends a **Call now** button with a link. It works from any phone or browser for 2 hours.
+**In chat:** `/call` sends a **Call now** button with a link. It works from any phone or browser for 2 hours.
 
 **From the phone app:** the Android app and the iPhone Home Screen app have a **Call** button.
 
@@ -100,7 +100,7 @@ Every kind of call Kurooto can place, and where each is explained:
 | Quiet research project | **Remind me tomorrow** on the "what's up with this project?" question | [Research](research.md) |
 | From a script | `kurooto call "the backup finished"` | [below](#calls-from-a-terminal-or-script) |
 
-**Plain English that books or places calls** (these work on Telegram, the dashboard's box and `kurooto ask`):
+**Plain English that books or places calls** (these work in chat, the dashboard's box and `kurooto ask`):
 
 | You say | What happens |
 |---|---|
@@ -111,7 +111,7 @@ Every kind of call Kurooto can place, and where each is explained:
 | "cancel that call", "cancel the 12:00 call", "cancel tomorrow's 9 call" | Cancels the one booked call it can mean. If several fit (or none), it lists your booked calls, each with a **Cancel** button and its key. Check-ins and the alarm aren't in that list: use `/checkins` and `/alarm`. |
 | "call me for a quiz", "quiz me by call" | A quiz call (Quiz's own request). |
 
-**When it rings.** Your paired phones ring for up to 60 seconds (`calls.ring_s`; a wake-up call, 5 minutes). Telegram gets a quiet "Calling
+**When it rings.** Your paired phones ring for up to 60 seconds (`calls.ring_s`; a wake-up call, 5 minutes). With Telegram on, it gets a quiet "Calling
 you: ..." message with an **Answer** link, so you can pick up from any device. That Telegram message is silent when a
 phone app is paired (`telegram.silent_kinds`). If your computer can't reach your call line, Telegram instead gets an
 urgent "I tried to call you, but your call line isn't connected." with the same **Answer** link. It also pops up and
@@ -126,7 +126,7 @@ rings on your computer ([below](#when-your-phone-cant-be-reached)).
 | Decline | Stops ringing. A reminder call ends there (no missed-call message). A declined check-in becomes a message you can answer by text. A declined alarm counts as "you're up". |
 
 **Not answered.** A call you don't answer rings again 3 and 6 minutes after the first (`calls.realert_min`; `[]` rings
-once), unless calls are held by then. After the last ring you get **Missed call: ...** on Telegram with:
+once), unless calls are held by then. After the last ring you get **Missed call: ...** in chat with:
 
 | Button | Does |
 |---|---|
@@ -242,7 +242,7 @@ meanwhile.
   reminder call. On the wake-up call it works like a snooze.
 - **Long jobs:** ask for something that needs real work ("write up a plan for the lab report") and it hands it to the
   AI on your computer (`run_task`, needs Chat). It says it's started and keeps talking; the result is told on the call
-  when it's ready, or sent to Telegram as "From your call: ..." if the call ended.
+  when it's ready, or sent to your chat as "From your call: ..." if the call ended.
 - **It only says what it did.** The call is told never to say it planned, moved, removed, set or sent something
   unless a tool's answer on that call says so; when nothing can do what you asked, it says that instead.
 - **Your persona:** `calls.persona` adds words on how to talk, e.g. "be brief and a bit cheeky".
@@ -314,11 +314,11 @@ one of three ways, tried in order:
    speaks to skip the rest. Same call, same steps, same tools. Your computer answers each turn (your Gemini key, or the
    model on your computer with `calls.turn_brain` = `local`; never agy or Claude Code, which are too slow to start).
    If the computer is off or doesn't answer within 25 seconds, Gemini on your call line answers.
-3. **Text on Telegram.** When your phone can't turn speech into text, or there's no microphone: "Your call couldn't
+3. **Text in chat.** When your phone can't turn speech into text, or there's no microphone: "Your call couldn't
    go on by voice (...), so let's carry on here." The call goes on as messages, about the same thing. Reply or just
    type; what you type is part of the call, not a new request. **End the call** ends it, and so do 20 minutes without
    a message ("Ended the call (no messages for 20 minutes)."). Without Telegram, it goes to the phone app with a Reply
-   box. If it happened while the computer was off, it starts on Telegram when the computer is back, within 2 hours;
+   box. If it happened while the computer was off, it starts in chat when the computer is back, within 2 hours;
    later than that you get "A call couldn't connect by voice while this computer was off ... Tell me here if it still
    matters."
 
@@ -333,7 +333,7 @@ Google says no longer exists.
 | Value | Does |
 |---|---|
 | `auto` (default) | Gemini Live, and your phone's speech when Live fails. |
-| `live` | Live only. When it fails, the call goes to Telegram. |
+| `live` | Live only. When it fails, the call goes to chat. |
 | `phone` | Your phone's speech, turn by turn, every time. Live only when the phone can't. |
 
 `calls.voice_by_kind` sets it per kind of call, e.g. `{"alarm": "phone", "checkins:night": "phone",
@@ -380,7 +380,7 @@ main AI, at high effort) reads the transcript and the tools the call used, and:
 "Learned for next time: ..." with a pointer to `/lessons`. A call where nothing slipped and nothing was learned sends
 nothing.
 
-**From Telegram:**
+**In chat:**
 
 | Command | Does |
 |---|---|
@@ -433,7 +433,7 @@ so it rings even on silent. Your call line places it, so it rings even if your c
 
 **Turn it on.** Dashboard → Features → Morning alarm. Needs Phone calls.
 
-**From Telegram:**
+**In chat:**
 
 | Command | Does |
 |---|---|
@@ -573,9 +573,9 @@ Android phone (open it once after updating so it makes its key). An iPhone can't
 - Whenever your reminders change, every 10 minutes, and as the computer goes to sleep (Linux and Windows say so),
   Kurooto hands your call line what's timed in the next day (up to 40 items), each sealed with a key only your phone
   has. The call line keeps the times, not the text.
-- **Whichever side is awake says it, once.** Computer awake: Telegram as usual. Asleep: the call line sends it to your
+- **Whichever side is awake says it, once.** Computer awake: your chat as usual. Asleep: the call line sends it to your
   phone (through ntfy.sh, still sealed) as a normal notification, and the computer doesn't repeat it when it wakes.
-  Telegram doesn't get reminders while the computer sleeps; they come when it wakes, unless your phone already had
+  With Telegram: it doesn't get reminders while the computer sleeps; they come when it wakes, unless your phone already had
   them.
 - **The morning line** comes with your alarm if one is set that morning, else at `lidsafe.morning` (07:30), never
   later than 30 minutes before the first class. It only comes from the call line: when the computer is awake, the
@@ -584,7 +584,7 @@ Android phone (open it once after updating so it makes its key). An iPhone can't
   says it anyway. If the call line sent it meanwhile, it comes twice.
 - **macOS** doesn't tell programs it's about to sleep: a reminder set in the seconds before you shut a Mac's lid may
   wait until it wakes.
-- A reminder the call line couldn't get to your phone (5 tries, a minute apart) comes on Telegram when the computer is
+- A reminder the call line couldn't get to your phone (5 tries, a minute apart) comes from the computer when it is
   back: "Your call line couldn't get this to your phone: ...".
 
 **Settings that matter** (Dashboard → Settings → lidsafe):
@@ -651,7 +651,7 @@ Dashboard → Settings → calls. The ones you're likely to change:
   to improve its products.
 - Turn by turn: your speech goes to your phone's speech service unless it's recognised on the phone; each turn's text
   goes to Gemini (your key) or the model on your computer.
-- Text on Telegram: the conversation goes through your Telegram bot and your AI, like your other messages.
+- Text in chat: the conversation goes through your chat (call line or Telegram bot) and your AI, like your other messages.
 - Your call line, on your Cloudflare account, keeps: your Gemini key; a short brief (what's due, today's classes and
   check-ins, open questions, the steps for check-in, wake-up and Sunday review calls, your notes' titles); the calls
   booked for the next day; questions and messages waiting for your phones; and, only if you approved it, your bot's
@@ -669,7 +669,7 @@ Turning Phone calls off keeps the calls you booked: they ring when it's back on.
 was off doesn't ring late; Kurooto tells you it was missed instead.
 - Features → Phone calls → Turn off. Morning alarm and Reminders with the lid shut need it, so turn those off first.
 - Just the look back: `calls.review` = `false`.
-- Just turn by turn: `calls.voice_mode` = `live` (failed calls go to Telegram).
+- Just turn by turn: `calls.voice_mode` = `live` (failed calls go to chat).
 - Keep calls from ringing for a while: `/hold 2h`, or `/focus`.
 - The call line stays on your Cloudflare account until you delete it (Cloudflare dashboard → Workers & Pages → the
   `kurooto-…` worker → Settings → Delete), or until `kurooto uninstall --revoke` deletes it for you. See
@@ -677,6 +677,6 @@ was off doesn't ring late; Kurooto tells you it was missed instead.
 
 ## Things a call can send or start
 
-- "Send that on Telegram", "tell me on Telegram": the call sends it to your chat (a summary, a list, a link). A call
+- "Send that to me", "message me that": the call sends it to your chat (a summary, a list, a link). A call
   never just promises it any more.
-- "Sync now", "check Classroom now": the same as `/sync all`; the result comes on Telegram when it's done.
+- "Sync now", "check Classroom now": the same as `/sync all`; the result comes in chat when it's done.

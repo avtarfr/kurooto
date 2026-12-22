@@ -237,7 +237,7 @@ class Google(Module):
     id = "google"
     title = "Google (Classroom, Gmail drafts)"
     description = (
-        "Classroom assignments into Deadlines and new posts on Telegram; email drafts saved in Gmail (never sent)."
+        "Classroom assignments into Deadlines and new posts in chat; email drafts saved in Gmail (never sent)."
     )
     privacy = (
         "Kurooto reads Classroom and writes Gmail drafts with your own Google client and sign-in; nothing is sent from "

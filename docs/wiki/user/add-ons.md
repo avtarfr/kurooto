@@ -50,10 +50,10 @@ The folder can't be inside Kurooto's own folders (updates replace those).
 you wrote or trust. `overlay.code` off keeps the skills, prompts and settings and skips the Python.
 
 **When an add-on breaks.** It never stops Kurooto: a file that fails to load is skipped, and an add-on that fails
-while running is cut off from that one request. Both are logged and shown by `/addons` on Telegram and by
+while running is cut off from that one request. Both are logged and shown by `/addons` in chat and by
 `kurooto doctor`. **Restart Kurooto after editing an add-on's code** (`kurooto stop`, then `kurooto start`).
 
-**From Telegram:** `/addons` lists your add-ons: where they come from, each feature with whether it's on, whether
+**In chat:** `/addons` lists your add-ons: where they come from, each feature with whether it's on, whether
 there are skills, prompts and settings, and the last problems.
 
 **What an add-on feature can do** (for people writing one; details at the top of `src/kurooto/core/overlay.py`):
@@ -159,7 +159,7 @@ Python inside Kurooto like any add-on by link, held to their cards.
 **Add one:**
 
 - Dashboard → Features → **Official add-ons** → **Add**: its card shows, tick "I trust this code", then **Add**.
-- Telegram: `/addons official` (or `/addons`) lists them with an **Add** button under each. Tapping it sends the card
+- In chat: `/addons official` (or `/addons`) lists them with an **Add** button under each. Tapping it sends the card
   as a message, with **Add, I trust its code** and **Don't**. Only the second tap adds it.
 - A terminal: `kurooto addons official` lists them; `kurooto addons add habits` (its name, or its repository's:
   `command-words`) shows the card and asks. `--ref` isn't taken with a name: to pick another commit, give the address
@@ -232,7 +232,7 @@ lines; after that the add-on uses it by itself. The add-on's README has the deta
 
 ## Scripts and programs talking to Kurooto
 
-Scripts and other programs on your computer can reach you through Kurooto: on Telegram, the phone app or the desktop,
+Scripts and other programs on your computer can reach you through Kurooto: in the phone app, on Telegram or on the desktop,
 however you set it up.
 
 ### kurooto notify: send yourself a message
@@ -260,7 +260,7 @@ kurooto send report.pdf --caption "This week's numbers"
 kurooto send lecture.mp4 --to drive
 ```
 
-- Sends a file from this computer to your Telegram. Telegram takes files up to **50 MB**.
+- Sends a file from this computer to you in chat. Files go up to **50 MB**.
 - `--to drive` puts it in the **Kurooto** folder of your Google Drive instead and sends you the link (needs
   [Drive upload](google.md)). Those files stay until you delete them.
 - A file over 50 MB goes to Drive by itself when Drive upload is on (`drive_upload.big_files`, default on), as a
@@ -280,7 +280,7 @@ some-command | kurooto note --title "output"
 ```
 
 Saves the text (or what's piped in) as a new note in your notes' inbox, as written. It works even when Kurooto isn't
-running, and prints where it saved the note. Same as `/note` on Telegram.
+running, and prints where it saved the note. Same as `/note` in chat.
 
 ### kurooto ask: plain English in a terminal
 
@@ -289,8 +289,8 @@ kurooto ask "what's due this week?"
 kurooto ask
 ```
 
-- With text: handled exactly like a Telegram message. Quick things (reminders, holds, what's due, `/commands`) answer
-  at once; anything bigger goes to your AI and its answer prints here, not on Telegram.
+- With text: handled exactly like a chat message. Quick things (reminders, holds, what's due, `/commands`) answer
+  at once; anything bigger goes to your AI and its answer prints here, not in chat.
 - Alone: opens a prompt where you type one request after another (history with ↑ / ↓ where your system supports it).
   Answers to bigger requests print above the prompt when they're ready. `clear` clears the screen; Ctrl+D leaves.
 - In that prompt, `!command` runs a shell command right there, after showing it. A line that looks like a shell
@@ -305,7 +305,7 @@ kurooto ask
 kurooto ask-me "Which folder should the photos go in?" --choices "camera|screenshots"
 ```
 
-The question reaches you like any of Kurooto's [questions](talking-to-kurooto.md): buttons on Telegram, the phone
+The question reaches you like any of Kurooto's [questions](talking-to-kurooto.md): buttons in chat, on the phone
 app, or your next call. The first answer anywhere counts.
 
 | Option | Does |
@@ -330,7 +330,7 @@ kurooto ask-me "Log today's study?" --choices "yes|no" --then "my-logger --answe
 it outlives the terminal) and the id prints now. With `--wait`, it waits here, prints the answer, runs the command and
 exits with its exit code. The command runs as a program with its arguments, never through a shell, so an answer like
 `a; rm -rf ~` is just text in one argument; quotes keep spaces together, or give a JSON list
-(`--then '["my-logger", "{answer}"]'`). Only this terminal command can attach a follow-up: nothing from Telegram, a call
+(`--then '["my-logger", "{answer}"]'`). Only this terminal command can attach a follow-up: nothing from chat, a call
 or the AI can. A follow-up that fails messages you; its output is in `ask-then.log` in the logs folder.
 
 If Kurooto isn't running, `ask-me` exits with 2 and nobody is asked.
@@ -428,7 +428,7 @@ writes them now. AI programs may read this folder, never write to it, and Kuroot
 |---|---|
 | `kurooto ask`, `call`, `send`, `ask-me` or `ask-approval` say Kurooto isn't running | `kurooto on`, then try again. `--timeout` is in minutes. |
 | `kurooto notify` exits with 2 | Kurooto wasn't running: the message only showed on this computer. |
-| `kurooto send`: "Telegram takes files up to 50 MB" | Turn on Drive upload (Features) to get big files as a Drive link, or send something smaller. |
+| `kurooto send`: "… takes files up to 50 MB" | Turn on Drive upload (Features) to get big files as a Drive link, or send something smaller. |
 | A file sent during focus didn't arrive | It comes when focus ends (`/focus off` ends it now). |
 | `kurooto ask` says "that's a shell command" | Run it in a shell, or in the `kurooto ask` prompt start it with `!`. |
 | `kurooto ask-me --then` didn't run my command | The question may have expired unanswered. A failed follow-up messages you; see `ask-then.log` in the logs folder. |

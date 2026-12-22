@@ -64,7 +64,7 @@ class Telegram(Module):
     )
     id = "telegram"
     title = "Telegram"
-    description = "Talk to Kurooto from your own Telegram bot: messages, reminders, questions with buttons."
+    description = "Optional: also talk to Kurooto from your own Telegram bot (messages, reminders, buttons)."
     privacy = "Your messages travel through Telegram's servers to your own bot, then to this computer."
 
     def __init__(self, app):
@@ -476,7 +476,10 @@ class Telegram(Module):
                 out[name] = (short if len(short) >= 3 else text.strip() or name)[:100]
 
         add("help", "what I can do")
-        for m in [*self.app.enabled(), *self.app.basics()]:  # (0.10.8) without Telegram, /pause and co. still list
+        # with the phone app's chat standing in, this is its "/" list too: /pause, /focus... are in it (app.basics)
+        # first, so the 100-command limit never cuts them
+        first = self.app.basics()
+        for m in [*first, *(x for x in self.app.enabled() if x not in first)]:
             try:
                 for c in m.commands():
                     add(c.name, c.help)

@@ -382,7 +382,7 @@ when = "Turn it off to stop recording expectations and outcomes."
 
 [s."mind.why.on"]
 tip = "\"Why this?\" under a message Kurooto started says what Brain's gate and door did with it, what it expected, and how many it has sent today."
-what = "It adds to Calm's Why? on Telegram, and puts a Why this? button on the phone app chat's copy."
+what = "It adds to Calm's Why? answer, and puts a Why this? button on the phone app chat's copy."
 when = "Turn it off to keep Calm's Why? as it was."
 
 [s."mind.why.to_ai"]

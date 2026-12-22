@@ -253,14 +253,14 @@ the evening (`held`, off by default), and (0.9.0, `answers`, on) how many answer
 away: "One answer came while you were away; say yes to hear it.", and a yes reads it. (0.9.1, `missed_call`, add it
 to `face.greet.say` to use it) A check-in call that went unanswered today: "Your evening check-in waited; say yes to do
 it here.", and a yes takes it at the desk, written into your journal as the call would have been. It's made by rules on your computer: no AI request, and it's never sent to
-Telegram or your phone. With "what to call you" on your [persona card](teaching-kurooto.md#your-persona-card)
+your chat or your phone. With "what to call you" on your [persona card](teaching-kurooto.md#your-persona-card)
 (0.9.0, `persona.templates`), it starts "Welcome back, Sam." while you're alone in view; the name never pushes a part
 out of the greeting. When you answer it, your AI is told what it had just said (0.9.0, `face.greet.tell_ai`, on), so
 "yes" goes on from it; that's the only time the greeting's words leave the computer.
 
 (0.9.0, `voice.answers_questions`, on) Answer "yes" (or "sure", "go through them") and it reads the waiting questions
 one by one; what you say answers each, "skip" or "later" leaves one, "stop" ends it. Approvals are only counted: they
-wait for your tap on the phone or Telegram. Only your voice counts, and with someone else here it doesn't read them.
+wait for your tap in chat or on the phone. Only your voice counts, and with someone else here it doesn't read them.
 
 Then the conversation opens for 12 seconds (`face.greet.listen_s`), like after you'd said "Kurooto": "what's next?"
 or "yes" goes to your AI without saying its name. Chatter nearby closes it at once and isn't sent. That needs Voice
@@ -368,7 +368,7 @@ and a **Remove** button; at most 6 looks. Only you start one, typed or tapped: n
 **Privacy.** As with enrolling: the frames are looked at in memory and dropped (a look started from a chat doesn't even
 make the preview picture); only the samples' numbers are added to your template, encrypted with it, and the label is
 kept inside the encrypted template too (the status file only says how many looks there are). Nothing leaves your
-computer, except the result message itself when you started it from Telegram or the phone app.
+computer, except the result message itself when you started it from chat.
 
 **Undo.** **Remove** next to the look takes its samples out and measures the threshold again; **Undo the last training**
 puts back the model from before the last add or remove (until Kurooto restarts). Turning `face.looks.on` off stops any

@@ -37,21 +37,21 @@ do anything.
   ones are deleted.
 
 After a successful update (five minutes in, once the trial is over) you get one line: "Kurooto updated to X." It
-doesn't count against Calm's daily limit, and several in one day fold into one: on Telegram the first line is changed to
+doesn't count against Calm's daily limit, and several in one day fold into one: in Telegram the first line is changed to
 the newest, "Kurooto updated to X (and 2 earlier today)." An update's restart doesn't send a "going offline" message.
 
 **Choose how updates happen** (Dashboard → Settings → updates):
 
 | Setting | Default | What it does |
 |---|---|---|
-| `updates.mode` | `night` | `night`: download when found, switch during the night window. `ask`: Telegram asks you first. `off`: never update by itself (it still notes that a version is available) |
+| `updates.mode` | `night` | `night`: download when found, switch during the night window. `ask`: you're asked in chat first. `off`: never update by itself (it still notes that a version is available) |
 | `updates.window` | `["03:00", "05:00"]` | the hours the night switch may happen |
 | `updates.channel` | `stable` | `stable`, or `beta` for earlier test releases |
 | `updates.staged` | `false` | wait before installing a new version (below) |
 | `updates.wait_hours` | `48` | with `staged` on: how long a new version must have been out first |
 | `updates.exam_hold` | `true` | with `staged` on: nothing installs during an exam period or within a day of a quiz or exam |
 
-**The ask mode's buttons.** With `updates.mode` = `ask`, a Telegram message says "Kurooto X is available" with the
+**The ask mode's buttons.** With `updates.mode` = `ask`, a chat message says "Kurooto X is available" with the
 release notes and three buttons:
 
 | Button | What happens |
@@ -141,7 +141,7 @@ only mean something to the running program. The zip **isn't encrypted**.
 was off), it makes one within the hour once it can. A scheduled run is skipped if a backup succeeded in the last 12
 hours.
 
-**From Telegram:**
+**In chat:**
 
 | Command | What it does |
 |---|---|
@@ -187,7 +187,7 @@ there too.
 
 ## Putting a backup back (restore)
 
-`kurooto restore <zip>` puts a backup back. It is a terminal command; there's no Telegram command for it, since
+`kurooto restore <zip>` puts a backup back. It is a terminal command; there's no chat command for it, since
 Kurooto has to stop.
 
 What it does, in order:
@@ -257,7 +257,7 @@ branch on GitHub (or use another repository) and set up Profile sync again with 
 or off (`profile.after_changes`; a burst of changes makes one save). A profile is small, so it also runs on battery.
 If nothing changed, nothing is sent.
 
-**From Telegram:**
+**In chat:**
 
 | Command | What it does |
 |---|---|
@@ -292,7 +292,7 @@ encrypted with your passphrase. Your notes and AI history aren't in it.
 **With Profile sync on** (on the old computer):
 
 1. On the old computer, if it still works: `/profile save` (or wait for the daily save), then **turn Kurooto off
-   there** with `kurooto off`. Two computers can't share one Telegram bot or one call line: the second one gets
+   there** with `kurooto off`. Two computers can't share one call line (or one Telegram bot): the second one gets
    "Another program is reading this bot's messages".
 2. Install Kurooto on the new computer (see [Getting started](getting-started.md)). On the setup page's first step,
    press **I've used Kurooto before** and give the repository (`owner/name`), a token for it (lost it? make a new
@@ -337,7 +337,7 @@ Otherwise pair them again (see [Phone app](phone-app.md)).
 
 **Turn it on.** Dashboard → Features → Space keeper. It cleans by itself on Sundays at 04:30 (`space.when`).
 
-**From Telegram:**
+**In chat:**
 
 | Command | What it does |
 |---|---|

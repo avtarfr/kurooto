@@ -11,7 +11,7 @@ tip = "Your call line's name, address and version (set by Kurooto when it's depl
 
 [s."calls.voice_mode"]
 tip = "How calls listen and speak: Gemini Live, your phone's own speech turn by turn, or Live with the phone as backup."
-values = "`auto` (Live, and the phone's speech when Live fails), `live` (Live only; a failed call goes to Telegram), `phone` (the phone's speech every time)."
+values = "`auto` (Live, and the phone's speech when Live fails), `live` (Live only; a failed call goes to chat), `phone` (the phone's speech every time)."
 when = "Pick `phone` if Live is often down or you're on a weak connection; `live` if you never want the walkie-talkie style. Applies from the next call."
 
 [s."calls.voice_by_kind"]
@@ -162,7 +162,7 @@ when = "Never by hand: Kurooto updates the call line and writes it here."
 [s."calls.chat_sessions"]
 pending = "chat-core, 0.8.10"
 tip = "Separate chats in the phone app, each its own conversation whose context carries over."
-when = "Turn it off to keep one chat, as on Telegram."
+when = "Turn it off to keep one chat."
 cost = "Messages travel sealed through your call line; each chat's context goes to your AI with its requests."
 needs = "Phone calls and a paired phone."
 

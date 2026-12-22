@@ -89,19 +89,19 @@ needs = "`look.board` = `being`, Brain on."
 
 [s."look.talk_box"]
 tip = "A small box over the board to talk to Kurooto in plain English (Alt+K)."
-when = "Turn it off if you use the terminal or Telegram instead."
+when = "Turn it off if you use the terminal or the phone app instead."
 
 [s."look.chat_page"]
 tip = "The Chat page (Alt+H): the phone app's chat on the dashboard, live, with its buttons, and a box to write in it."
 what = "The same chats and messages as the app: Kurooto's messages and answers with their buttons, files as links, the app's Waiting for you questions, and what you wrote in the app or on this page. A tap or a message here goes the same way as one in the app, so a question settles everywhere and the chat's AI context carries. Off, the page leaves the dashboard's pages and its live messages stop."
-when = "Turn it off if you only use the chat on your phone or Telegram."
+when = "Turn it off if you only use the chat on your phone."
 needs = "Phone calls on (the chat comes with the phone app)."
 
 [s."dashboard.chat_attach"]
 tip = "On the Chat page: paste a picture (Ctrl+V), drop files or pick them with the paperclip to send with a message."
-what = "They wait above the box with a small preview and × to take one off, then go with your next message: up to 10 at a time, 20 MB each. Your AI gets them as a photo or a file sent on Telegram: told where each is, a picture as a picture. A picture is told by its bytes, not its name. They're kept in Kurooto's state folder (`chat-files/`), never in your notes, until you delete them; your phones see each file's name and size only. Off, the paperclip goes, nothing more can be attached, and the AI no longer reads that folder."
+what = "They wait above the box with a small preview and × to take one off, then go with your next message: up to 10 at a time, 20 MB each. Your AI gets them as a photo or a file sent in chat: told where each is, a picture as a picture. A picture is told by its bytes, not its name. They're kept in Kurooto's state folder (`chat-files/`), never in your notes, until you delete them; your phones see each file's name and size only. Off, the paperclip goes, nothing more can be attached, and the AI no longer reads that folder."
 when = "Turn it off if you never send files from the dashboard, or don't want them kept on this computer."
-cost = "A file you attach goes to the AI you picked with that message, as a file sent on Telegram does."
+cost = "A file you attach goes to the AI you picked with that message, as a file sent in chat does."
 needs = "`look.chat_page` on, and Phone calls (the chat comes with the phone app)."
 
 [s."dashboard.chat_markdown"]
@@ -201,7 +201,7 @@ when = "Turn it off for a shorter Study pane."
 cost = "Nothing leaves this computer."
 
 [s."look.jobs_source"]
-tip = "The AI jobs page says where each request came from (Telegram, the phone chat, the talk box, voice, by itself)."
+tip = "The AI jobs page says where each request came from (chat, the talk box, voice, by itself)."
 what = "A request from one of the phone app's chats links to that chat on the Chat page. Only the kind of place is kept (a word per request), never what was asked."
 when = "Turn it off for the shorter table."
 cost = "Nothing leaves this computer."

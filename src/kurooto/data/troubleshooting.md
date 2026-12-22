@@ -3,12 +3,12 @@
 Find what you see in the left column; the right column says what to do. Start with these four, which answer most
 problems:
 
-1. **`/fixme`** on Telegram or the dashboard's terminal prompt, or **`kurooto fixme`** in a terminal: what isn't
+1. **`/fixme`** in chat or the dashboard's terminal prompt, or **`kurooto fixme`** in a terminal: what isn't
    working, each with its row from this page, known issues of your version and a **Fix** button where Kurooto can fix
    it. It works by rules, with no AI, so it answers when the AI is what broke (`kurooto fixme` also with Kurooto
    stopped). `/fixme the phone doesn't ring` finds the rows for what you see; **Ask my AI** (or `/fixme ai`) has your AI
    explain, if it works.
-2. **`/health`** on Telegram (or in the phone app's chat): what isn't working, with **Fix** buttons (`/health now` also checks online services).
+2. **`/health`** in chat: what isn't working, with **Fix** buttons (`/health now` also checks online services).
 3. **`kurooto doctor`** in a terminal: every check, one line each; `kurooto doctor --fix <id>` runs a fix.
 4. **`/why`** when a message surprised you, and **`/calm`** when one didn't come.
 
@@ -16,13 +16,13 @@ Still stuck? `kurooto doctor --bundle` makes a zip for someone helping you, with
 blanked out and none of your messages or notes. Look inside, then send it yourself. See
 [Your computer](your-computer.md).
 
-**Contents:** [Setup and Telegram](#setup-and-telegram) · [The AI](#the-ai) · [Messages](#messages) ·
+**Contents:** [Setup and chat](#setup-and-chat) · [The AI](#the-ai) · [Messages](#messages) ·
 [Reminders, deadlines and check-ins](#reminders-deadlines-and-check-ins) · [Calls and the alarm](#calls-and-the-alarm) ·
 [The phone app](#the-phone-app) · [Classes and study](#classes-and-study) · [Notes, skills and research](#notes-skills-and-research) ·
 [Google](#google) · [Dashboard and terminal](#dashboard-and-terminal) · [Your computer](#your-computer) ·
 [Updates, backups and moving](#updates-backups-and-moving)
 
-## Setup and Telegram
+## Setup and chat
 
 | What you see | What to do |
 |---|---|
@@ -51,9 +51,9 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | "can't read pictures" after a photo with `dates` | The AI you picked can't read photos (an Ollama model without vision). Settings → AI: agy, Claude Code, a Gemini key, or an Ollama model that reads pictures (gemma3) ([Photo to dates](reminders-and-deadlines.md#photo-to-dates)). |
 | `kurooto ask --popup` opens no window | This Python has no Tk (on Linux install `python3-tk` or `tk`), or there's no display; `kurooto ask` works in a terminal. The key that opens it is set in your system's keyboard settings ([Quick ask](talking-to-kurooto.md#quick-ask-a-hotkey)). |
 | "Couldn't get that file" (a big file) | Telegram lets bots fetch files up to 20 MB. Put the file into your notes or files folder yourself. |
-| "… Telegram takes files up to 50 MB" when Kurooto sends you something | Turn on [Drive upload](google.md): bigger files then come as a Google Drive link. |
-| I don't want Telegram | Pick **The Kurooto phone app instead** on the setup page's Chat step (it needs Phone calls), or turn Telegram off in Features once Phone calls is on: everything then comes to the app's chat ([phone-app.md](phone-app.md#using-the-app-instead-of-telegram)). |
-| "X needs Telegram or the phone app (Phone calls) first" | That feature sends you things: connect Telegram, or set up Phone calls and pair the app. |
+| "… takes files up to 50 MB" when Kurooto sends you something | Turn on [Drive upload](google.md): bigger files then come as a Google Drive link. |
+| I don't want Telegram | It's optional: pick **The Kurooto phone app** on the setup page's Chat step (it needs Phone calls), or turn Telegram off in Features once Phone calls is on: everything then comes to the app's chat ([phone-app.md](phone-app.md#using-the-app-instead-of-telegram)). |
+| "X needs the phone app (Phone calls) or Telegram first" | That feature sends you things: set up Phone calls and pair the app, or connect Telegram. |
 | "Voice notes needs Telegram first" with the phone app | Update Kurooto: since 0.10.8 Voice notes and Files into notes work with the app too. |
 | `kurooto doctor` says "talks to you: on this computer only" | Neither Telegram nor Phone calls is on, so messages only pop up on this computer. Set one up (a note, not a problem). |
 
@@ -70,7 +70,7 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | "The AI stopped without an answer" | Rephrase it, or do that part yourself. |
 | "No answer in time" | Start the message with `low:`, or split the request. |
 | "It got stuck" | Send it again. A request with no progress for `jobs.stuck_min` (10) minutes is stopped. |
-| "No internet connection right now: … waits" while you're online | Kurooto saw Telegram, your call line or two other services not answering. It runs once one answers again (within a minute or two); `/helper` says whether it still thinks the internet is down. `local_helper.offline` = `false` turns the waiting off. |
+| "No internet connection right now: … waits" while you're online | Kurooto saw your chat, your call line or two other services not answering. It runs once one answers again (within a minute or two); `/helper` says whether it still thinks the internet is down. `local_helper.offline` = `false` turns the waiting off. |
 | The offline helper "is too slow here" | Its speed test needs a one-word answer within `local_helper.max_s` (1.5 s). Close heavy programs and `/helper test` again, or leave it off: quick decisions stay with the rules. |
 | The AI said it did something but nothing happened | Tell it so; check `/jobs`. A small local model may not support tools and answers without them. |
 | The AI didn't set the alarm or book the call I asked for | Outside a call it asks first: tap **Approve** under "Your OK first" (`/q` lists it). Or say it directly: "wake me at 6:45", "call me at 5". |
@@ -135,7 +135,7 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | A call rang three times | It wasn't answered: repeats at +3 and +6 minutes. Answer, tap **Later**, or set `calls.realert_min` to `[]`. |
 | A call keeps cutting itself off on the loudspeaker | Use the earpiece or earphones, or move the mic gate slider to the right. |
 | A call says "Reconnecting…" and then goes turn by turn | Google's live voice was down (`kurooto doctor`: "Phone calls: voice service"). Nothing to do; next time it tries Live again. |
-| A call went to Telegram instead | Your phone couldn't turn speech into text, or the microphone wasn't allowed. Update the Android app and allow the microphone; in a browser, use Chrome. |
+| A call went to chat instead | Your phone couldn't turn speech into text, or the microphone wasn't allowed. Update the Android app and allow the microphone; in a browser, use Chrome. |
 | Turn by turn stops listening | The screen went off or you switched apps: tap **Talk**. |
 | Turn-by-turn answers are slow | Each turn waits for recognition, the AI and the voice. With `calls.turn_brain` = `local` on a slow computer, use `gemini`. |
 | A call forgot something I told it last time | Look at `/lessons`: lessons are kept from the look back after each call. A wrong one: `/lessons forget N`. |
@@ -160,13 +160,13 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | Android won't install the app | Allow installing unknown apps for your browser when asked; for Play Protect, "More details" → "Install anyway". |
 | iPhone gets no notifications | Open Kurooto from the Home Screen (not Safari), turn notifications on in it, iOS 16.4 or newer, and Settings → Notifications → Kurooto. |
 | Questions don't show on the phone | Is `question` in `notify.app_kinds`? On Android, is the "Questions and approvals" notification category on? Is the computer connected to your call line? |
-| "Not sent: tap to try again" | The phone was offline or the call line didn't answer. Tap to retry, or answer on Telegram. |
+| "Not sent: tap to try again" | The phone was offline or the call line didn't answer. Tap to retry, or answer in the dashboard. |
 | "That answer is too old (or this phone's clock is off)" | Set the phone's clock to automatic, then answer again. |
 | "That's no longer open" | It was answered somewhere else or expired. Nothing to do. |
 | "That answer couldn't be opened here. Pair the phone again." | Pair the phone again (for example after `kurooto rotate`). |
 | A device paired that wasn't me | `/phones`, then `/unpair <id>`. If a phone was lost, run `kurooto rotate`. |
 | "Waiting for your computer" under a chat message, a file or an answer | Your computer is off or not connected to your call line. It goes through by itself once the computer is back; nothing to resend. |
-| "Your call line is holding as much as it can for your computer" | The phone outbox is full (100 things, 20 MB of files). Wait till the computer is back, or use Telegram. |
+| "Your call line is holding as much as it can for your computer" | The phone outbox is full (100 things, 20 MB of files). Wait till the computer is back, or use Telegram, if you have it. |
 | The app's chat says "Your call line doesn't have the chat yet" | Your computer runs an older Kurooto, or its call line wasn't redeployed yet. Update Kurooto; it redeploys the line by itself (or Features → Phone calls → set up again). |
 | No answer in the app's chat, but Telegram works | Answers to what you wrote in the app come back to the app. Is the app's notification category "Messages" on? Open the chat: it catches up from your call line. |
 | A file in the chat says "stays on your computer" | Your call line wasn't connected, or the file is over 10 MB. Turn on [Drive upload](google.md) to get files as a Drive link, or open it on the computer at the path shown. |
@@ -318,7 +318,7 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 |---|---|
 | `kurooto update` says it can't update itself | Run the install line again (see [Getting started](getting-started.md)); it repairs and updates. |
 | "Couldn't prepare Kurooto …" | It tries again later. |
-| Kurooto went back to the previous version | The new one crashed three times in its first five minutes; you were told on Telegram. It won't offer that version again. |
+| Kurooto went back to the previous version | The new one crashed three times in its first five minutes; you were told in chat. It won't offer that version again. |
 | Backups: "the backup folder isn't there" | Plug the drive in or sign in to the cloud app; the next backup comes within the hour. |
 | Backups: "not enough room in the backup folder" | Free space there, lower `backups.keep`, or turn `backups.index` off. |
 | A restore went wrong | `kurooto restore` the zip in `restore-safety/` (in the data folder) puts things back as they were. |

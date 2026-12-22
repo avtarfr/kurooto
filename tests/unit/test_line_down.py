@@ -165,6 +165,19 @@ def test_an_alarm_while_the_line_is_down_shows_and_rings_here(line, monkeypatch)
     assert not [m for m in line.pops if m.why == "calls.line_down"] and rang == [1]
 
 
+def test_a_call_the_phone_got_another_way_does_not_ring_here(line, monkeypatch):
+    """The line's own connection dropped briefly, but the push reached the phone over HTTPS: only an alarm rings."""
+    calls = line.calls
+    rang: list = []
+    monkeypatch.setattr(om, "play", lambda app: rang.append(1))
+    line.down()
+    monkeypatch.setattr(calls, "send_phones", lambda fields: True)
+    calls.ring("A quick question", key="call:x")
+    assert not rang and not [m for m in line.pops if m.why == "calls.line_down"]
+    calls.ring("Wake up", alarm=True, key="alarm:x")
+    assert wait_for(lambda: rang) == [1]
+
+
 def test_a_call_with_the_line_up_does_not_ring_here(line, monkeypatch):
     rang: list = []
     monkeypatch.setattr(om, "play", lambda app: rang.append(1))

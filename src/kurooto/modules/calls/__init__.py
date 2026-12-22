@@ -620,14 +620,14 @@ class Calls(Module):
             ),
             Tool(
                 "send_message",
-                "Send them a message on their chat (Telegram, or the phone app's): something they asked to have in "
+                "Send them a chat message: something they asked to have in "
                 "writing, a list, a link, a summary of what was decided. Never say you'll send something without "
                 "calling this.",
                 lambda a: self._tool_message(a),
                 {"text": arg("the message, plain text")},
                 ("text",),
                 offline="queue",
-                hint="When they say 'send it on Telegram' or 'tell me on Telegram', call send_message (or send_file "
+                hint="When they say 'send it to me' or 'message me that', call send_message (or send_file "
                 "for a file); never just promise it.",
             ),
             Tool(
@@ -1226,8 +1226,9 @@ class Calls(Module):
             voice=voice,
         )
         if not sent:  # the line's WebSocket is down: handed to it over HTTPS, else ntfy from here
-            self.send_phones(push)
-            self.outage.ring_here(str(reason)[:300], alarm)
+            reached = self.send_phones(push)
+            if alarm or not reached:  # a call the phone got another way needn't ring here too; an alarm always does
+                self.outage.ring_here(str(reason)[:300], alarm)
         extra = [tuple(b) for b in buttons or []]
         # a label over 10 characters ("Tomorrow morning") is cut off in a row of three: it gets a row of its own (0.7.4)
         answer = [
@@ -1757,7 +1758,7 @@ class Calls(Module):
         while f.exists():  # two calls ending in the same second (a text call and a voice one)
             f = f.with_name(f.stem + "-1.txt")
         purpose = str(b.get("purpose") or "")
-        how = {"turns": "turn by turn", "telegram": "text on Telegram", "desk": "at the desk"}.get(
+        how = {"turns": "turn by turn", "telegram": "text in chat", "desk": "at the desk"}.get(
             str(b.get("layer") or ""), ""
         )  # (0.9.0) "desk": a talk at the desk, from Voice (voice.listen.after_talk)
         head = " ".join(x for x in (purpose, f"({how})" if how else "") if x)
@@ -1968,8 +1969,9 @@ class Calls(Module):
             "turns": "This call goes turn by turn: their phone turns what they say into text and reads your answers "
             "aloud. Keep each answer to one to three short spoken sentences: no lists, markdown, emojis or stage "
             "directions.",
-            "text_call": "The voice service is down, so this call goes on as text messages on Telegram. Write like a "
-            "friend texting: short messages, no headings or tables. Keep to what the call is for.",
+            "text_call": "The voice service is down, so this call goes on as text messages in "
+            f"{self.app.chat_place()}. Write like a friend texting: short messages, no headings or tables. "
+            "Keep to what the call is for.",
             "needs_computer": "That needs their computer, which is off right now.",
             "no_notes": "Their computer is off, so whole notes can't be read right now.",
         }

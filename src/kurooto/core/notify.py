@@ -61,7 +61,7 @@ register_defaults(
     },
 )
 
-GENERIC = "A message from Kurooto: the full text is on your phone, Telegram and the dashboard."
+GENERIC = "A message from Kurooto: the full text is on your phone and the dashboard."
 DESK_S = 120  # Face presence saw you at this computer this recently: you're at the desk
 
 URGENT_KINDS = ("approval", "call")

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.8 (2026-12-22)
+
+- **Kurooto works fully without Telegram.** New setups start with the phone app; Telegram is under "Other ways", off
+  until you pick it. If you use Telegram, nothing changes until you turn it off in Features.
+- **Voice notes and Files into notes** work from the phone app and the dashboard's Chat page.
+- **Run all and questions you've answered** change in place in the app's chat instead of adding messages.
+- **`/resume` works from the app while Kurooto is paused.** What you send meanwhile is kept and done when it's back.
+- **It tells you when your phone can't be reached.** After 10 minutes with the call line down (`calls.line_warn_min`),
+  the computer and the dashboard say so. Messages wait up to three days and go out in order, and files follow as links.
+- **Alarms ring on the computer too when the line is down,** and so does a call your phone didn't get
+  (`calls.line_down_ring`).
+- Replies, `/help`, the pages and the docs no longer tell you to use Telegram for things the app does.
+- **Fix: the app's "/" list** now has /pause, /resume, /status, /hold, /calls and /focus.
+
 ## 0.10.7 (2026-12-22)
 
 - **Fix: Kurooto kept believing old sleeping hours** ("You usually wake around 11:00; set an alarm?" to someone up at 7).
