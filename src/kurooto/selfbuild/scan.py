@@ -25,7 +25,8 @@ KINDS = (
     ("a phone number", re.compile(r"(?<![\w.+])\+\d{1,3}[ -]?\d{2,5}[ -]?\d{3,5}[ -]?\d{3,5}(?![\w.])")),
     ("an address on your home network", re.compile(
         r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b")),
-    ("a path in someone's home folder", re.compile(r"(?i)(?:/home/|/Users/|[A-Z]:\\Users\\)(?!you\b|me\b|user\b)[\w.-]+")),
+    ("a path in someone's home folder", re.compile(
+        r"(?i)(?:/home/|/Users/|[A-Z]:\\Users\\)(?!you\b|me\b|user\b)[\w.-]+")),
 )  # fmt: skip
 
 

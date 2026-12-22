@@ -55,6 +55,10 @@ files you wrote once more before you finish. Don't make a git commit.
 
 {guide}"""
 
+NOW = """
+The folder holds the plugin as it is now. Change what this needs and keep the rest working, its tests too.
+"""
+
 AGAIN = """The plugin in your scratch folder isn't ready. What Kurooto found when it checked it:
 
 {problems}
@@ -226,8 +230,8 @@ def _build(app: App, b: dict, problems: str = "") -> str:
     if problems:
         text = AGAIN.format(problems=problems, card=card, guide=guide())
     else:
-        now = ("\nThe folder holds the plugin as it is now. Change what this needs and keep the rest working, its tests "
-               "too.\n") if b.get("update") or (sc.work / addons.MANIFEST).exists() else ""  # fmt: skip
+        there = b.get("update") or (sc.work / addons.MANIFEST).exists()
+        now = NOW if there else ""
         version = 'Raise its "version".' if b.get("update") else '"version" is "1.0.0".'
         text = BUILD.format(request=b["request"], card=card, now=now, name=b["name"], version=version, guide=guide())
     jid = app.jobs.submit(
@@ -374,8 +378,9 @@ def change(app: App, bid: str) -> str:
     if b is None or b["status"] not in ("card", "ready", "failed"):
         return "That one isn't waiting any more."
     q = (b.get("plan") or {}).get("ask") if b["status"] == "card" else ""
-    app.ask.ask(q or f"What should be different about {b.get('title') or 'it'}?", hook=CHANGE, hook_payload={"id": bid},
-                source="selfbuild", title="Change the plugin", why="asked", about=str(b.get("title") or "")[:60])  # fmt: skip
+    title = str(b.get("title") or "it")
+    app.ask.ask(q or f"What should be different about {title}?", hook=CHANGE, hook_payload={"id": bid},
+                source="selfbuild", title="Change the plugin", why="asked", about=title[:60])  # fmt: skip
     return "Say what should be different (reply to the question)."
 
 
@@ -393,7 +398,8 @@ def try_it(app: App, bid: str) -> str:
     b = store.get(app, bid)
     if b is None or b["status"] != "ready":
         return "That one isn't waiting any more."
-    app.ask.ask(f"What should I send {b['title']}, as you would? e.g. {b['plan']['example']['say'] or '/help'}", hook=TRY,
+    eg = b["plan"]["example"]["say"] or "/help"
+    app.ask.ask(f"What should I send {b['title']}, as you would? e.g. {eg}", hook=TRY,
                 hook_payload={"id": bid}, source="selfbuild", title="Try the plugin", why="asked",
                 about=b["title"][:60])  # fmt: skip
     return "Say what to try (reply to the question)."
@@ -556,16 +562,17 @@ def broke(app: App, name: str, error: str) -> None:
         app.disable(mid)
     store.change(app, b["id"], error=error[:600], broke=time.time())
     app.events.emit("selfbuild_broke", name=name)
-    app.notify(f"{b['title']} kept failing, so I switched it off. The error: {error[:300]}", kind="info",
-               why="selfbuild.broke", buttons=[[("Fix it", f"bld:{b['id']}:fix"), ("Switch it on", f"bld:{b['id']}:on")]])  # fmt: skip
+    fixes = [[("Fix it", f"bld:{b['id']}:fix"), ("Switch it on", f"bld:{b['id']}:on")]]
+    said = f"{b['title']} kept failing, so I switched it off. The error: {error[:300]}"
+    app.notify(said, kind="info", why="selfbuild.broke", buttons=fixes)
 
 
 def fix(app: App, bid: str) -> str:
     b = store.get(app, bid)
     if b is None or b["status"] != "added":
         return "That plugin isn't there any more."
-    return ask(app, f"It fails while it runs, with this error: {b.get('error')}. Find the cause and fix it, with a test "
-               "that would have caught it.", reply_to=b.get("reply_to"), name=b["name"])  # fmt: skip
+    what = f"It fails while it runs, with this error: {b.get('error')}. Find the cause and fix it, with a test that "
+    return ask(app, what + "would have caught it.", reply_to=b.get("reply_to"), name=b["name"])
 
 
 def switch_on(app: App, bid: str) -> str:
@@ -587,7 +594,9 @@ BUTTON = {
 def button(app: App, ref: str, act: str) -> str:
     if act == "anyway":
         b = store.get(app, ref)
-        return ask(app, b["request"], b.get("reply_to"), public=bool(b.get("public")), force=True) if b else "It's gone."
+        if b is None:
+            return "It's gone."
+        return ask(app, b["request"], b.get("reply_to"), public=bool(b.get("public")), force=True)
     fn = BUTTON.get(act)
     return fn(app, ref) if fn else "unknown button"
 

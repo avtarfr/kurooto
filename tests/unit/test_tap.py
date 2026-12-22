@@ -118,6 +118,7 @@ def test_the_table_names_each_action_and_how_it_is_approved():
         "send.out",
         "repo.attach",
         "addon.install",
+        "repo.publish",  # (0.12.0) a plugin built here on your GitHub: only a button
         "data.delete",
         "proposal.apply",
         "proposal.pr",  # (0.10.1) a git proposal pushed as a branch with a pull request: typed or a button

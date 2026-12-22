@@ -181,6 +181,7 @@ GROUPS: tuple[Group, ...] = (
     Group("projects", "Projects and proposals", "proposals", ("projects",), ("project", "proposals")),
     Group("brain", "Brain", "mind", ("mind", "alive")),
     Group("skills", "Skills and routines", "skills-and-routines", ("skills",)),
+    Group("plugins", "Plugins built here", "selfbuild", ("selfbuild",)),
     Group("research", "Research", "research", ("research", "research_addon")),
     Group(
         "google",

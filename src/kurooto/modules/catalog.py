@@ -47,6 +47,7 @@ from kurooto.modules.reminders import Reminders
 from kurooto.modules.research import Research
 from kurooto.modules.research_addon import ResearchAddon
 from kurooto.modules.retro import Retro
+from kurooto.modules.selfbuild import SelfBuild
 from kurooto.modules.skills import Skills
 from kurooto.modules.sorter import Sorter
 from kurooto.modules.space import Space
@@ -81,6 +82,7 @@ CATALOG = [
     Files,
     Projects,
     Skills,
+    SelfBuild,
     Sorter,
     Finder,
     Hints,

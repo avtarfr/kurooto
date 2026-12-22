@@ -469,6 +469,16 @@ class Api:
         if path == "alive":  # (0.11.0) where you are, what it brought up and why, its thoughts (modules/alive.py)
             m = self.app.modules.get("alive")
             return 200, m.page() if m is not None else {"on": False}
+        if path == "builds":  # (0.12.0) plugins built here (selfbuild/make.py), for the Plugins page
+            from kurooto.selfbuild import make, publish
+
+            on = self.app.is_on("selfbuild")
+            who = publish.account(self.app) if on else None
+            m = self.app.modules["selfbuild"]
+            ok, why = m.ready()
+            return 200, {"on": on, "ready": ok, "why": why, "github": (who or {}).get("login", ""),
+                         "wants_github": self.app.settings.get("selfbuild.github") is not False,
+                         "builds": make.rows(self.app) if on else []}  # fmt: skip
         if path == "tidied":  # duplicates sorted out by itself (core/tidy.py), for the Proposals page
             from kurooto.core import tidy
 
@@ -510,6 +520,17 @@ class Api:
 
         if path in projects_api.POSTS:
             return projects_api.post(self.app, path, b)
+        if path in ("builds/ask", "builds/act"):  # {what, public} or {id, act}: your own words and taps
+            from kurooto.selfbuild import make
+
+            if not self.app.is_on("selfbuild"):
+                return 200, {"ok": False, "message": "Build plugins is off: turn it on first."}
+            if path == "builds/ask":
+                said = make.ask(self.app, str(b.get("what") or ""), name=str(b.get("name") or ""),
+                                public=bool(b.get("public")))  # fmt: skip
+            else:
+                said = make.button(self.app, str(b.get("id") or ""), str(b.get("act") or ""))
+            return 200, {"ok": True, "message": said}
         if path.startswith("addons/"):  # Features → Add-ons by link, `kurooto addons` (core/addons.py)
             return self._addons_post(path[len("addons/") :], b)
         if path == "brain/console":  # (0.9.0) Wrong / Forget on a row of the model of you (mind/tom/prefs.py)

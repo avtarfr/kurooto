@@ -48,7 +48,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
 - [Dashboard and terminal](#dashboard-and-terminal): 50 settings
-- [Add-ons](#add-ons): 4 settings
+- [Add-ons](#add-ons): 7 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
 - [Alive](#alive): 12 settings
@@ -10268,6 +10268,33 @@ Also run the Python add-ons in its modules/ folder (off: only skills, prompts an
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to use an add-ons folder's skills and settings without running its code.
 - **Depends on:** Your add-ons.
+
+### `selfbuild.folder`
+
+Where the plugins you had built keep their code, one git repository each. Empty: Kurooto's own data folder.
+
+- **Values:** A full folder path, or empty. **Default:** empty.
+- **When to change it:** Set it to your projects folder if you want to open and edit them yourself. Ones already built
+  stay where they are.
+- **Depends on:** Build plugins.
+
+### `selfbuild.github`
+
+When you add a plugin that was built for you, also put its code in a repository on your GitHub.
+
+- **Values:** `true` or `false`. Private unless you tapped public on its card. **Default:** on.
+- **When to change it:** Turn it off to keep them on this computer only; Push again under a plugin puts it there later.
+- **Costs and what leaves this computer:** The plugin's code goes to your own GitHub account, after a check for keys and
+  personal details. Your data never does.
+- **Depends on:** Build plugins, and GitHub's gh signed in (`gh auth login` in a terminal).
+
+### `selfbuild.switch_off`
+
+Switch a plugin built here off when it fails three times within an hour, and offer to fix it.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you'd rather keep a plugin on while you look at what's wrong with it.
+- **Depends on:** Build plugins.
 
 ### `addons.on`
 

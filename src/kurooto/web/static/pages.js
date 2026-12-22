@@ -28,7 +28,7 @@ window.KPages = (() => {
     ["notes", "Notes and books", ["library", "gbrain", "finder", "sorter", "notes_sync", "books", "handwritten", "integrate"]],
     ["work", "Research and projects", ["projects", "research", "research_addon", "drafts"]],
     ["google", "Google", ["google", "google_calendar", "classroom_notes", "mail_digest", "digest_email", "reply_drafts", "agent_plan", "drive_upload"]],
-    ["mind", "How it thinks and learns", ["mind", "alive", "remember", "retro", "dreaming", "skills", "learning", "cases", "local_models"]],
+    ["mind", "How it thinks and learns", ["mind", "alive", "remember", "retro", "dreaming", "skills", "selfbuild", "learning", "cases", "local_models"]],
     ["run", "Keeping it running", ["awake", "backups", "profile", "space"]],
   ];
   // Where a feature's data goes, in a few words; its own privacy line, whole, is in the panel and the tooltip. "" is
@@ -40,7 +40,7 @@ window.KPages = (() => {
     alarm: "Your call line", lidsafe: "Your call line", exam_season: "", study: "", google: "Google", google_calendar: "Google", classroom_notes: "Google, your AI",
     mail_digest: "Google, your AI", digest_email: "Google", reply_drafts: "Google", agent_plan: "Google", drive_upload: "Google", calendar: "Your calendar",
     notes_sync: "Your GitHub", profile: "Your GitHub", backups: "A folder you pick", research: "Public sources", telegram: "Telegram", classpacks: "You, to forward",
-    finder: "", face: "", library: "", cases: "", mind: "", alive: "your AIs, only for what it thinks about", dreaming: "", overlay: "",
+    finder: "", face: "", library: "", cases: "", mind: "", alive: "Your AI, if it thinks", selfbuild: "Your AI, your GitHub", dreaming: "", overlay: "",
   };
   const goes = (m) => (m.id in GOES ? GOES[m.id] : /^(stays|runs entirely|runs on this)/i.test(m.privacy || "") ? "" : "See details");
   const place = (m) => { const g = goes(m); return '<span class="kp-goes' + (g ? "" : " here") + '">' + ico(g ? "out" : "home") + "<span>" + esc(g || "Stays here") + "</span></span>"; };
@@ -50,7 +50,7 @@ window.KPages = (() => {
     ["Reaching you", ["messages", "calls", "alarm", "voice", "face", "phone-app"]],
     ["Study", ["deadlines", "classes", "calendar", "quiz-exams", "books-study"]],
     ["What it knows", ["notes", "gbrain", "concept-graph", "google", "research", "teaching"]],
-    ["Kurooto", ["ai", "brain", "privacy", "updates-backups", "computer", "dashboard", "addons"]],
+    ["Kurooto", ["ai", "brain", "alive", "privacy", "updates-backups", "computer", "dashboard", "addons"]],
   ];
 
   // --------------------------------------------------------------------------------------------------- small parts
@@ -244,6 +244,7 @@ window.KPages = (() => {
     host.onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target, values = Object.fromEntries([...f.querySelectorAll("input:not([type=file]), textarea")].map((i) => [i.name, i.value]));
+      if (f.dataset.build !== undefined) { const r = await api("builds/ask", { what: values.what, public: !!(f.elements.public && f.elements.public.checked) }); if (r.ok) f.reset(); say(r.message || r.error || ""); await built(host); return; }
       if (f.dataset.addlink !== undefined) { P.wait = true; say("Reading its card…"); const r = await api("addons/look", { url: (values.url || "").trim(), ref: (values.ref || "").trim() }); say(r.ok ? "" : r.message); if (r.ok) P.card = { ...r, kind: "add" }; drawPlugins(host); return; }
       if (f.dataset.gemini !== undefined) { const r = await api("keys/gemini", { key: values.key }); say(r.ok ? "Key saved. Now press Set up." : r.error); if (r.ok) await again(); return; }
       const r = await api("modules/configure", { id: f.dataset.form, values });
@@ -300,7 +301,27 @@ window.KPages = (() => {
 
   // ---------------------------------------------------------------------------------------------------- Plugins
   const P = { q: "", view: "", open: "", said: {}, log: "", busy: "", al: null, card: null };
-  async function loadPlugins() { const [st, al, sets] = await Promise.all([api("state"), api("addons").catch(() => ({ linked: [], kept: [], official: [] })), api("settings").catch(() => ({ sections: [] }))]); P.st = F.st = st; P.al = al; F.sets = sets.sections || []; const look = F.sets.find((x) => x.section === "look"); F.hidden = new Set((look && look.values.hidden_features) || []); }
+  // Build one (0.12.0): what you asked for, and each step's buttons (selfbuild/make.py rows())
+  async function loadBuilds() { P.bl = await api("builds").catch(() => ({ on: false, builds: [] })); }
+  const buildRow = (b) => '<article class="kp-build"><h4>' + esc(b.title) + ' <span class="' + (b.status === "failed" ? "bad" : b.status === "ready" || b.status === "card" ? "wait" : "") + '">' + esc(b.state) + "</span></h4>"
+    + (b.text ? '<div class="kp-card">' + esc(b.text) + "</div>" : "") + (b.url ? '<p><a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(short(b.url)) + "</a></p>" : b.repo && b.status === "added" ? "<p>Its code: <code>" + esc(b.repo) + "</code></p>" : "")
+    + (b.buttons.length ? '<div class="kp-act">' + b.buttons.map(([l, act], i) => '<button type="button" class="kp-b' + (i ? "" : " go") + '" data-bact="' + esc(act) + '" data-bid="' + esc(b.id) + '">' + esc(l) + "</button>").join("") + "</div>" : "") + "</article>";
+  const buildRows = () => (P.bl.builds || []).map(buildRow).join("");
+  function buildView(own) {
+    const B = P.bl || { on: false }, sb = P.st.modules.find((m) => m.id === "selfbuild"); if (sb) TIPS["f:selfbuild"] = () => featTip(sb);
+    const intro = "<h3>Build one</h3><p class=\"kp-intro\">Say what Kurooto should be able to do. Your AI writes it as a plugin of yours. You see what it may reach before it's built, and what it did when it was tried before you add it.</p>";
+    const off = sb ? '<div class="kp-part"><span>Build plugins ' + infoBtn("f:selfbuild", "Build plugins") + "</span>" + sw((sb.on ? "data-off" : "data-on") + '="selfbuild"', sb.on, "Build plugins", !sb.on && !sb.ready) + "</div>" : "";
+    const form = B.on ? '<form class="kp-form wide" data-build><label><span>What should it do?</span><textarea name="what" rows="3" maxlength="2000" required placeholder="Log how much water I drink, and tell me in the evening if it was under two litres"></textarea></label>'
+      + (B.github ? '<label class="kp-trust"><input type="checkbox" name="public" value="1"><span>Make its repository public. Otherwise only you can see it.</span></label>' : "")
+      + '<button class="kp-b go" type="submit">Plan it</button><p class="kp-foot">' + (B.github ? "Its code goes to a repository on your GitHub (" + esc(B.github) + ") when you add it." : B.wants_github ? "Its code stays on this computer. To keep it on GitHub too, install GitHub's gh and run <code>gh auth login</code> in a terminal." : "Its code stays on this computer (Keep them on GitHub is off).") + "</p></form>" : "";
+    const wait = sb && !sb.on && !sb.ready ? '<p class="kp-bad">' + ico("warn") + esc(sb.why) + "</p>" : "";
+    return intro + off + wait + form + '<div class="kp-log" id="kp-log" aria-live="polite">' + P.log + '</div><div class="kp-builds">' + (B.on ? buildRows() : "") + '</div><h3 class="kp-also">Or write one yourself</h3>' + own;
+  }
+  async function built(host, all) { // a step ended while you look: only the list changes, so what you're typing stays
+    if (P.view !== "build" || !host.querySelector(".kp-builds")) { if (all && host.querySelector(".kp-plugins")) { await loadPlugins(); drawPlugins(host); } return; }
+    await (all ? loadPlugins() : loadBuilds()); const el = host.querySelector(".kp-builds"); if (el) el.innerHTML = P.bl.on ? buildRows() : "";
+  }
+  async function loadPlugins() { const [st, al, sets] = await Promise.all([api("state"), api("addons").catch(() => ({ linked: [], kept: [], official: [] })), api("settings").catch(() => ({ sections: [] })), loadBuilds()]); P.st = F.st = st; P.al = al; F.sets = sets.sections || []; const look = F.sets.find((x) => x.section === "look"); F.hidden = new Set((look && look.values.hidden_features) || []); }
   const short = (url) => String(url || "").replace(/^https?:\/\//, "").replace(/\.git$/, "");
   function plugList() { // installed: by link (with the official ones you have), then your own folder's
     const off = P.al.official || [], mods = P.st.modules, linked = (P.al.linked || []).map((r) => {
@@ -341,8 +362,8 @@ window.KPages = (() => {
     const views = {
       installed: () => "<h3>Installed</h3>" + (installed.length ? rows(installed) : '<p class="kp-none">No plugins yet. The official ones are a good start, or add any from its git address.</p>') + kept,
       official: () => "<h3>Official</h3><p class=\"kp-intro\">Made and checked with Kurooto, each fixed at the version that was checked.</p>" + (official.length ? rows(official) : '<p class="kp-none">You have all of them.</p>'),
-      build: () => "<h3>Build one</h3><p class=\"kp-intro\">A plugin of your own is a folder with a <code>modules</code> folder of Python in it. Point Kurooto at the folder and what's inside shows up under Installed, off until you turn it on.</p>"
-        + (ov ? (ov.ready ? '<div class="kp-part"><span>Load plugins from your folder</span>' + sw((ov.on ? "data-off" : "data-on") + '="overlay"', ov.on, "Load plugins from your folder") + "</div>" : formHtml(ov)) : "") + '<div class="kp-log" id="kp-log" aria-live="polite">' + P.log + '</div><p><a href="https://avtarfr.github.io/kurooto/wiki/dev/addons.html" target="_blank" rel="noopener">How to write a plugin</a></p>',
+      build: () => buildView("<p class=\"kp-intro\">A plugin of your own is a folder with a <code>modules</code> folder of Python in it. Point Kurooto at the folder and what's inside shows up under Installed, off until you turn it on.</p>"
+        + (ov ? (ov.ready ? '<div class="kp-part"><span>Load plugins from your folder</span>' + sw((ov.on ? "data-off" : "data-on") + '="overlay"', ov.on, "Load plugins from your folder") + "</div>" : formHtml(ov)) : "") + '<p><a href="https://avtarfr.github.io/kurooto/wiki/dev/addons.html" target="_blank" rel="noopener">How to write a plugin</a></p>'),
       link: () => "<h3>Add by link</h3><p class=\"kp-intro\">Paste the address of a plugin's git repository. You read what it may do before anything is added, and it stays at that version until you say otherwise.</p>" + '<form class="kp-form wide" data-addlink><label><span>Git address</span><input name="url" placeholder="https://github.com/someone/kurooto-habits" autocomplete="off" spellcheck="false" required></label><label><span>Tag, branch or commit (leave empty for the newest)</span><input name="ref" autocomplete="off" spellcheck="false"></label><button class="kp-b go" type="submit">Look at it</button></form>' + (P.card ? "" : '<div class="kp-log" id="kp-log" aria-live="polite">' + P.log + "</div>") + kept,
     };
     const found = show(all), open = all.find((p) => p.id === P.open);
@@ -360,6 +381,11 @@ window.KPages = (() => {
       const box = host.querySelector("[data-alcode]"); if (box && !box.checked) { say("Tick the box first: its code runs inside Kurooto."); return true; }
       t.disabled = true; const r = await api("addons/" + (P.card.kind === "update" ? "update" : "add"), { token: d.aladd, code: !!box });
       P.log = esc(r.message || ""); if (r.ok) { P.open = (P.card.card || {}).name || ""; P.card = null; P.view = "installed"; } await again(); return true;
+    }
+    if (d.bact) {
+      t.disabled = true; const r = await api("builds/act", { id: d.bid, act: d.bact }); P.log = "";
+      if (d.bact === "add" || d.bact === "undo") { await again(); } else await built(host);
+      say(r.message || r.error || ""); return true;
     }
     if (d.aldrop) { await api("addons/drop", { token: d.aldrop }); P.card = null; P.log = ""; await again(); return true; }
     if (d.alremove || d.alundo) { const r = await api(d.alremove ? "addons/remove" : "addons/undo", { name: d.alremove || d.alundo }); P.log = ""; P.open = ""; P.said.note = r.message; await again(); return true; }
@@ -499,5 +525,5 @@ window.KPages = (() => {
       await save(host, r.key, v);
     };
   }
-  return { features, plugins, settings, tips: TIPS, PURPOSE, GOES, CLUSTER, leave: () => hideTip() };
+  return { features, plugins, settings, built, tips: TIPS, PURPOSE, GOES, CLUSTER, leave: () => hideTip() };
 })();

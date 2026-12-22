@@ -123,6 +123,10 @@ body.dense #ov-body:is(#ov-body):has(> .kp) { inset: calc(var(--hd, 40px) + 1px)
   .kp-form label { display: grid; gap: 5px; margin: 0; color: var(--fg); font-size: 13px; } .kp-form .kp-b { justify-self: start; } .kp-form.wide { max-width: 560px; }
   .kp-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; } .kp-copy span { grid-column: 1 / -1; }
   .kp-part { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 7px 0; color: var(--fg); } .kp-part + .kp-part { border-top: 1px solid var(--row); } .kp-g > .kp-part { max-width: 560px; }
+  .kp-form .kp-trust { display: flex; margin: 0; }
+  .kp-build { max-width: 720px; padding: 16px 0; border-top: 1px solid var(--row); } .kp-build:first-child { margin-top: 22px; }
+  .kp-build h4 { margin: 0; font: 600 14px/1.4 var(--ui, var(--sans)); color: var(--fg); } .kp-build h4 span { margin-left: 8px; font-weight: 400; color: var(--quiet); } .kp-build h4 .bad { color: var(--warn); } .kp-build h4 .wait { color: var(--accent-text); }
+  .kp-build p { color: var(--body); overflow-wrap: anywhere; } .kp-build .kp-card { max-width: 70ch; margin: 8px 0 0; }
   .kp-card { margin: 6px 0 14px; white-space: pre-wrap; color: var(--fg); } .kp-trust { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; color: var(--fg); font-size: 13px; } .kp-trust input { width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
 
   @container kpmain (max-width: 860px) {

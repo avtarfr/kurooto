@@ -1013,6 +1013,12 @@ REASONS: dict[str, Reason] = {
             setting="alive.calls",
             stop=to(False, "What happens never makes it call you any more"),
         ),
+        R(
+            "selfbuild.broke",
+            "a plugin built here kept failing and was switched off",
+            setting="selfbuild.switch_off",
+            stop=None,
+        ),
         R("alive.follow", "the result of something Kurooto said it would do", setting="alive.follow", stop=None),
         R("alive.think", "one step of Kurooto's own thinking", setting="alive.think", stop=None),
         R(

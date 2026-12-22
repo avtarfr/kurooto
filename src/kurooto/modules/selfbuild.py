@@ -16,7 +16,7 @@ register_defaults(
     "selfbuild",
     {
         "folder": "",  # where your plugins' repositories are; "" is my-plugins in Kurooto's data folder
-        "github": True,  # Add also pushes the plugin to your GitHub (private unless you picked public), when gh is signed in
+        "github": True,  # Add also pushes it to your GitHub (private unless you picked public), when gh is signed in
         "switch_off": True,  # a plugin made here that keeps failing is switched off, and you're offered a fix
     },
 )
@@ -25,12 +25,12 @@ FAILS, WINDOW_S = 3, 3600  # this many failures within an hour: it's broken
 ASKED = (
     re.compile(r"(?is)^(?:please\s+|can you\s+|could you\s+)?(?:build|add|put|make)\s+(?P<what>.+?)\s+(?:in)?to\s+"
                r"your\s?self\b(?P<rest>.*)$"),
-    re.compile(r"(?is)^(?:please\s+|can you\s+|could you\s+)?(?:build|make|write)\s+(?:me\s+|yourself\s+)?a\s+(?:new\s+)?"
-               r"plug-?in\s+(?:that\s+|which\s+|to\s+|for\s+)(?P<what>.+?)(?P<rest>)$"),
+    re.compile(r"(?is)^(?:please\s+|can you\s+|could you\s+)?(?:build|make|write)\s+(?:me\s+|yourself\s+)?a\s+"
+               r"(?:new\s+)?plug-?in\s+(?:that\s+|which\s+|to\s+|for\s+)(?P<what>.+?)(?P<rest>)$"),
     re.compile(r"(?is)^(?:please\s+)?teach yourself\s+(?:how\s+)?(?:to\s+)?(?P<what>.+?)(?P<rest>)$"),
 )  # fmt: skip
-REPO = re.compile(r"(?i)[,;]?\s*(?:and\s+)?(?:put it\s+)?(?:in(?:to)?|as|with)\s+a\s+(?P<kind>private|public)\s+repo(?:sitory)?"
-                  r"(?:\s+and\s+add\s+it(?:\s+in)?)?")  # fmt: skip
+REPO = re.compile(r"(?i)[,;]?\s*(?:and\s+)?(?:put it\s+)?(?:in(?:to)?|as|with)\s+a\s+(?P<kind>private|public)\s+"
+                  r"repo(?:sitory)?(?:\s+and\s+add\s+it(?:\s+in)?)?")  # fmt: skip
 ALSO = re.compile(r"(?is)^(?:please\s+)?(?:make|have|let)\s+(?P<name>.+?)\s+(?:also|now)\s+(?P<what>.+)$")
 
 
@@ -121,7 +121,8 @@ class SelfBuild(Module):
         return self._start(msg, got or {"what": "", "public": False})
 
     def _start(self, msg: Incoming, s: dict) -> str:
-        return make.ask(self.app, s["what"], reply_to=msg.message_id, name=s.get("name", ""), public=s.get("public", False))
+        name, public = s.get("name", ""), s.get("public", False)
+        return make.ask(self.app, s["what"], reply_to=msg.message_id, name=name, public=public)
 
     def _also(self, text: str) -> dict | None:
         m = ALSO.match(text.strip())

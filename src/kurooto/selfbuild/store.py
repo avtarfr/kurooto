@@ -66,7 +66,9 @@ def change(app: App, bid: str, fn: Callable[[dict], None] | None = None, **kw) -
             fn(b)
         b["at"] = time.time()
         jsave(app.paths.state / FILE, d)
-        return dict(b)
+    if "status" in kw:
+        app.events.emit("selfbuild_step", id=bid, status=kw["status"])
+    return dict(b)
 
 
 def repos(app: App) -> Path:

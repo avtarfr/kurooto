@@ -76,7 +76,7 @@ const REGIONS = {
   thal: { name: "Thalamus", sub: "what's on its mind now", at: [0, .02, -.08], parts: ["workspace", "attention", "beliefs"], feats: ["subjects", "classpacks", "capture", "termnote"] },
   hippo: { name: "Hippocampus", sub: "memory", at: [.27, -.22, .04], parts: ["log", "journal", "story", "forget", "history"], feats: ["remember", "dreaming", "learning", "gbrain", "consolidate", "fold"] },
   insula: { name: "Insula", sub: "its body", at: [.34, -.02, .12], parts: ["budget", "feelings", "heartbeat", "intero"], feats: [] },
-  cereb: { name: "Cerebellum", sub: "skills, the lab", at: [.22, -.5, -.58], parts: ["lab", "improve", "skills", "finetune", "play"], feats: ["skills", "local_models", "laya", "library", "prompt_harvest", "overlay"] },
+  cereb: { name: "Cerebellum", sub: "skills, the lab", at: [.22, -.5, -.58], parts: ["lab", "improve", "skills", "finetune", "play"], feats: ["skills", "selfbuild", "local_models", "laya", "library", "prompt_harvest", "overlay"] },
 };
 const HEART_PARTS = {
   pacemaker: { name: "Pacemaker", sub: "the scheduler: what runs next", at: [-.3, .4, 0], sections: ["power"], feats: [] },

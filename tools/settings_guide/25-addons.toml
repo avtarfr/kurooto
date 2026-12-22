@@ -17,6 +17,24 @@ tip = "Also run the Python add-ons in its modules/ folder (off: only skills, pro
 when = "Turn it off to use an add-ons folder's skills and settings without running its code."
 needs = "Your add-ons."
 
+[s."selfbuild.folder"]
+tip = "Where the plugins you had built keep their code, one git repository each. Empty: Kurooto's own data folder."
+values = "A full folder path, or empty."
+when = "Set it to your projects folder if you want to open and edit them yourself. Ones already built stay where they are."
+needs = "Build plugins."
+
+[s."selfbuild.github"]
+tip = "When you add a plugin that was built for you, also put its code in a repository on your GitHub."
+values = "`true` or `false`. Private unless you tapped public on its card."
+when = "Turn it off to keep them on this computer only; Push again under a plugin puts it there later."
+cost = "The plugin's code goes to your own GitHub account, after a check for keys and personal details. Your data never does."
+needs = "Build plugins, and GitHub's gh signed in (`gh auth login` in a terminal)."
+
+[s."selfbuild.switch_off"]
+tip = "Switch a plugin built here off when it fails three times within an hour, and offer to fix it."
+when = "Turn it off if you'd rather keep a plugin on while you look at what's wrong with it."
+needs = "Build plugins."
+
 [s."addons.on"]
 tip = "Load the add-ons you added by link (`kurooto addons add`); off, none load from the next start."
 when = "Turn it off to stop all of them at once; they stay where they are."

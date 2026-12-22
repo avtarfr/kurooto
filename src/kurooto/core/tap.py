@@ -80,7 +80,14 @@ GUARDED: dict[str, Guard] = {
         ("typed", "button"),
         "`kurooto addons add|update` after its card (yes typed, or --yes; `add <name>` for an official one), Features "
         "→ Add-ons (Add or Update after the card, with the box for code ticked), /addons's Add and Update buttons "
-        "(the card comes as a message; only its Add / Update button adds); never by the AI, a request or a schedule",
+        "(the card comes as a message; only its Add / Update button adds), and Add / Update under a plugin built here "
+        "(selfbuild/make.py); never by the AI, a request or a schedule",
+    ),
+    "repo.publish": Guard(
+        "put a plugin built here in a repository on your GitHub",
+        ("button",),
+        "Add, Add and publish, Update and Push again under a plugin built here, once nothing private was found in it "
+        "(selfbuild/publish.py); private unless you tapped public; never by the AI, a request or a schedule",
     ),
     "proposal.apply": Guard(
         "apply a change the AI proposed to your files (notes, a project, a skill)",
@@ -140,6 +147,7 @@ GUARDED: dict[str, Guard] = {
 # (tests/unit/test_tap.py). oad: an official add-on's Add / Update (core/official.py)
 BUTTONS: dict[str, str] = {
     "oad": "addon.install",
+    "bld": "addon.install",  # Add / Update under a plugin built here, which also does repo.publish (selfbuild/make.py)
     "mnd": "data.delete",  # Delete Brain's data, offered when Brain is turned off (modules/mind.py)
     "vid": "data.delete",  # Forget my voice under /voice id forget (Voice ID, modules/voice/voiceid.py)
     "fce": "data.delete",  # Forget / Delete my face data (modules/face: /face forget, and when it's turned off)

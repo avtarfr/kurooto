@@ -263,6 +263,8 @@ PROTECTED = (
     "kurooto/core/official.py",
     "kurooto/data/official_addons.json",
     "kurooto/core/overlay.py",  # holds an add-on to its card
+    "kurooto/selfbuild/*",  # (0.12.0) the card, the sandbox, the scan and the push of a plugin it writes
+    "kurooto/modules/selfbuild.py",
     "kurooto/core/fence.py",
     "kurooto/core/hooks.py",  # your own rules on the AI's tools
     "kurooto/core/mcphub.py",  # which tools of an MCP server wait for a tap

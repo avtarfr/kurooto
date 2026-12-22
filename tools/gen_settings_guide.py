@@ -174,6 +174,8 @@ def collect() -> list[tuple[str, object, str]]:
     """Every setting in the code: (name, default, the comment beside it)."""
     found: dict[str, tuple[object, str]] = {}
     for f in sorted(SRC.rglob("*.py")):
+        if "plugin-example" in f.parts:  # the example a plugin's writer reads (0.12.0): not one of Kurooto's features
+            continue
         src = f.read_text(encoding="utf-8")
         try:
             tree = ast.parse(src)
