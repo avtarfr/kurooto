@@ -367,6 +367,7 @@ private fun GroupPage(a: MainActivity, ui: HomeState, room: PaddingValues, g: Se
 
 @Composable
 private fun ColumnScope.Look(a: MainActivity) {
+    @Suppress("UNUSED_VARIABLE") val tick = a.ui.tick // read here too: a skipped group kept its switches as they were
     Heading("Colours")
     val chosen = Prefs.palette(a)
     // (0.10.5) every palette Look knows: Material You, Apricot, Kuro and Void (0.10.4's Void had no way to be picked), two a row
@@ -399,6 +400,7 @@ private fun ColumnScope.Look(a: MainActivity) {
 
 @Composable
 private fun ColumnScope.Notifications(a: MainActivity) {
+    @Suppress("UNUSED_VARIABLE") val tick = a.ui.tick // read here too: a skipped group kept its switches as they were
     val notes = a.checks().firstOrNull { it.what == "Notifications" }
     Heading("This app")
     Group(
@@ -443,6 +445,7 @@ private fun ColumnScope.Notifications(a: MainActivity) {
 
 @Composable
 private fun ColumnScope.Calls(a: MainActivity, ui: HomeState) {
+    @Suppress("UNUSED_VARIABLE") val tick = a.ui.tick // read here too: a skipped group kept its switches as they were
     Heading("Calls")
     Group(
         listOf(
@@ -466,6 +469,7 @@ private fun ColumnScope.Calls(a: MainActivity, ui: HomeState) {
 
 @Composable
 private fun ColumnScope.PlacesGroup(a: MainActivity) {
+    @Suppress("UNUSED_VARIABLE") val tick = a.ui.tick // read here too: a skipped group kept its switches as they were
     Heading("Location reminders")
     Group(
         listOf(
@@ -483,6 +487,7 @@ private fun ColumnScope.PlacesGroup(a: MainActivity) {
 
 @Composable
 private fun ColumnScope.SensesGroup(a: MainActivity) {
+    @Suppress("UNUSED_VARIABLE") val tick = a.ui.tick // read here too: a skipped group kept its switches as they were
     Heading("What the phone tells Kurooto")
     Group(SensesList.map { s -> Item(Senses.label(s), Senses.note(s).ifEmpty { null }, checked = Senses.on(a, s), onClick = { a.toggleSense(s) }, help = "app.senses.$s") })
     Footnote(
@@ -493,6 +498,7 @@ private fun ColumnScope.SensesGroup(a: MainActivity) {
 
 @Composable
 private fun ColumnScope.BedsideGroup(a: MainActivity, ui: HomeState) {
+    @Suppress("UNUSED_VARIABLE") val tick = a.ui.tick // read here too: a skipped group kept its switches as they were
     Heading("Bedside mode")
     Group(
         listOf(
@@ -545,6 +551,7 @@ private fun checkRow(a: MainActivity, c: MainActivity.Check): Item {
 
 @Composable
 private fun ColumnScope.ThisPhone(a: MainActivity, ui: HomeState) {
+    @Suppress("UNUSED_VARIABLE") val tick = a.ui.tick // read here too: a skipped group kept its switches as they were
     val k = LocalKurooto.current
     Heading("Checklist")
     Group(a.checks().map { checkRow(a, it) })
