@@ -107,10 +107,11 @@ def ask(app: App, request: str, reply_to=None, name: str = "", public: bool = Fa
         return NEEDS_AI
     if any(b.get("request") == request and b["status"] in ("planning", "building") for b in store.every(app)):
         return "I'm on that one already; /built shows how far it is."
-    b = store.new(app, request, name=name, update=bool(name), public=public, reply_to=reply_to, force=force)
+    known = store.built(app).get(name) or {}  # a change goes where the plugin already is
+    b = store.new(app, request, name=name, update=bool(name), public=bool(known.get("public")) if known else public,
+                  reply_to=reply_to, force=force)  # fmt: skip
     _plan(app, b)
     if name:
-        known = store.built(app).get(name) or {}
         title = known.get("title") or name
         return f"I'll work out how to change {title}. It keeps working as it is until you've seen the new version."
     return "I'll check whether I can do that already, and plan it if not. The plan comes here."
@@ -147,9 +148,10 @@ def planned(app: App, job, result, payload: dict) -> None:
         _tell(app, b, f"I can do that already. {p['already']}", [("Build it anyway", "anyway")])
         return
     if p.get("change"):  # they meant a plugin they have: plan that instead, on its own code
-        b = store.change(app, b["id"], name=p["change"], update=True) or b
+        known = store.built(app).get(p["change"]) or {}
+        b = store.change(app, b["id"], name=p["change"], update=True, public=bool(known.get("public"))) or b
         _plan(app, b)
-        title = (store.built(app).get(p["change"]) or {}).get("title") or p["change"]
+        title = known.get("title") or p["change"]
         _tell(app, b, f"That changes {title}, so I'm planning it as a new version of it.")
         return
     old = b.get("plan") or _now(app, b)
@@ -469,7 +471,8 @@ def _add(app: App, bid: str) -> None:
     except Exception as e:
         store.change(app, bid, status="ready")
         app.events.emit("selfbuild_add_failed", id=bid, error=f"{type(e).__name__}: {e}"[:200])
-        text, rows = f"{b.get('title')} wasn't added: {e}", [[("Add", "add"), ("Drop", "drop")]]
+        did, label = ("updated", "Update") if b.get("update") else ("added", "Add")
+        text, rows = f"{b.get('title')} wasn't {did}: {e}", [[(label, "add"), ("Drop", "drop")]]
     _tell(app, b, text, *rows)
 
 

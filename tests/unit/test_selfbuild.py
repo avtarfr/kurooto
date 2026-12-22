@@ -194,6 +194,32 @@ def test_public_only_when_you_tap_public(world):
     assert world.pushed == [("water-log", False)] and "github.com/sam/kurooto-water-log" in world.told[-1][0]
 
 
+def test_a_change_goes_where_the_plugin_already_is(world):
+    app = world.app
+    world.who = {"login": "sam", "email": "1+sam@users.noreply.github.com"}
+    make.ask(app, "log how much water I drink")
+    world.planned()
+    world.tap("public")
+    world.written()
+    world.tap("add")
+    assert world.pushed == [("water-log", True)]
+    say(app, "/build make the water log also count coffee")
+    world.planned()
+
+    def coffee(work):
+        man = json.loads((work / "kurooto-addon.json").read_text())
+        (work / "kurooto-addon.json").write_text(json.dumps({**man, "version": "1.1.0"}))
+
+    work = world.written(coffee)
+    assert "(sam, public)" in world.told[-1][0], world.told[-1][0]
+    (work / "notes.txt").write_text("-----BEGIN " + "PRIVATE KEY-----\n")
+    world.tap("add")
+    assert "wasn't updated" in world.told[-1][0] and world.told[-1][1]["buttons"][0][0][0] == "Update"
+    (work / "notes.txt").unlink()
+    world.tap("add")
+    assert world.pushed[-1] == ("water-log", True)
+
+
 def test_you_say_what_its_repository_is_called(world):
     assert publish.called(world.app, "water-log") == "kurooto-water-log"
     for want, got in {
