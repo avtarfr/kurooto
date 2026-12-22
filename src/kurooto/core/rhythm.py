@@ -4,10 +4,12 @@ this computer; each change is said once, with Undo.
 When you're around (availability.learn_night, on): once a day it looks at the last three weeks of what you did (your
 messages, buttons you tapped, calls you answered, "I'm awake") and takes each day's longest quiet stretch of 4 to 16
 hours. With 7 or more of them, the middle of their starts and of their ends (to the half hour) are your usual quiet
-hours; nights that run into the afternoon are fine (08:00 to 16:00). When an end is an hour or more from the night
-hours (availability.night), they move there, with one line and Undo: at most once a week, never night hours you set
-yourself, and left alone for a month after an Undo. A stretch that ends just after Kurooto came back online says
-nothing (it was catching up). Only those two times are kept, as when you're around.
+hours; nights that run into the afternoon are fine (08:00 to 16:00). (0.10.7) With the phone's screen sense on
+(/senses), its last week decides instead (phone_night): when the phone lies unused and still on most days, whether or
+not you wrote to Kurooto. What was learned stands for three weeks at most, then it's no longer used. When an end is an
+hour or more from the night hours (availability.night), they move there, with one line and Undo: at most once a week,
+never night hours you set yourself, and left alone for a month after an Undo. A stretch that ends just after Kurooto
+came back online says nothing (it was catching up). Only those two times are kept, as when you're around.
 
 With availability.learn_morning (on), what assumed a clock morning moves with them in the same line, unless you set it
 yourself: the check-in day turns two hours before you're usually up (checkins.day_starts), Dreaming's morning message
@@ -72,6 +74,13 @@ MORNING_SAID = {
     "startby.when": '"Time to start" comes at {}',
 }
 HEAVY_H = 8  # study hours that make a heavy day
+# (0.10.7) the phone's own readings (screen, motion), kept 7 days by mind/senses/store.py, are better evidence than
+# silence: not writing to Kurooto isn't sleeping
+SLOT_MIN = 15  # the day in slots this long
+PHONE_DAYS, PHONE_NIGHTS = 7, 4  # look back, days with a reading a slot needs
+PHONE_QUIET = 0.65  # a slot is night when the phone was unused in it on at least this share of those days
+PHONE_BRIDGE = 2  # up to this many busier slots inside a night (a usual look at 3 am) don't end it
+HERE = (*ACTIVE, "owner_here")  # you, for the phone's reading: also the dashboard, the app and the desk
 LATER_MIN = 60  # a lighter day's first check-in comes this much later (said as "an hour")
 QUIET_WEEK_DAYS = 7
 WORDS = {1: "a day", 2: "two days", 3: "three days"}
@@ -100,6 +109,56 @@ def middle(mins: list[int]) -> int:
     mean = round(math.atan2(a, b) / (2 * math.pi) * 1440) % 1440
     offs = sorted((m - mean + 720) % 1440 - 720 for m in mins)
     return (mean + offs[len(offs) // 2]) % 1440
+
+
+def phone_night(rows: list[tuple[float, bool]], here: list[float] = ()) -> dict | None:
+    """(0.10.7) The usual night from the phone's readings: rows are (when, in use or being carried about), here is when
+    you were seen some other way. Each slot of the day gets the share of days it was quiet; the longest run of quiet
+    slots around the clock is the night, so one look at 3 am or one long lecture doesn't decide it. None when there's
+    too little, or it isn't a night's length."""
+    n = 1440 // SLOT_MIN
+    seen: dict[int, set[dt.date]] = {}
+    used: dict[int, set[dt.date]] = {}
+
+    def slot(ts: float) -> tuple[int, dt.date]:
+        t = dt.datetime.fromtimestamp(ts)
+        return (t.hour * 60 + t.minute) // SLOT_MIN, t.date()
+
+    for ts, busy in rows:
+        s, d = slot(ts)
+        seen.setdefault(s, set()).add(d)
+        if busy:
+            used.setdefault(s, set()).add(d)
+    for ts in here:
+        s, d = slot(ts)
+        if d in seen.get(s, ()):
+            used.setdefault(s, set()).add(d)
+    quiet = [
+        len(seen.get(s, ())) >= PHONE_NIGHTS and 1 - len(used.get(s, ())) / len(seen[s]) >= PHONE_QUIET
+        for s in range(n)
+    ]
+    raw = list(quiet)
+    for s in range(n):  # bridge the short breaks inside a night, never at its edges (an hour of quiet on both sides)
+        if not raw[s] or raw[(s + 1) % n] or not all(raw[s - i] for i in range(4)):
+            continue
+        gap = next((g for g in range(2, PHONE_BRIDGE + 2) if raw[(s + g) % n]), 0)
+        if gap and all(raw[(s + gap + i) % n] for i in range(4)):
+            for g in range(1, gap):
+                quiet[(s + g) % n] = True
+    if all(quiet) or not any(quiet):
+        return None
+    best = (0, 0)  # (length, first slot)
+    for s in range(n):
+        if quiet[s] and not quiet[s - 1]:
+            k = 1
+            while quiet[(s + k) % n]:
+                k += 1
+            best = max(best, (k, s))
+    k, s = best
+    bed, wake = (round(x * SLOT_MIN / 30) * 30 % 1440 for x in (s, s + k))
+    if not (NIGHT_MIN_H * 60 <= (wake - bed) % 1440 <= NIGHT_MAX_H * 60 and WAKE_FROM <= wake <= WAKE_TO):
+        return None
+    return {"from": _hm(bed), "to": _hm(wake), "nights": max(len(seen[(s + i) % n]) for i in range(k))}
 
 
 class Rhythm:
@@ -140,8 +199,40 @@ class Rhythm:
         return out
 
     # ------------------------------------------------------------------------------- when you're around
+    def _phone_usual(self) -> dict | None:
+        """(0.10.7) From the phone's screen and motion readings (its senses, when you turned them on). {}: it has a week
+        of them and they show no clear night (then nothing is learned: silence here is a worse guess); None: too few."""
+        from kurooto.mind.senses import phone, store
+
+        try:
+            if not phone.enabled(self.app, "screen"):
+                return None
+            since = now().timestamp() - PHONE_DAYS * 86400
+            rows = [(r["t"], r["n"] > 0) for r in store.events(self.app, "phone:screen", since)]
+            if rows and phone.enabled(self.app, "motion"):
+                moving = store.events(self.app, "phone:motion", since)
+                rows += [(r["t"], True) for r in moving if r["target"] in ("walking", "vehicle") and r["n"] > 0]
+            here = []
+            for e in self.app.events.tail(5000, kinds=set(HERE)) if rows else []:
+                if e.get("via") == "terminal":
+                    continue  # `kurooto ask` from a script isn't you being up
+                try:
+                    here.append(dt.datetime.fromisoformat(e["ts"]).timestamp())
+                except (KeyError, ValueError):
+                    continue
+            u = phone_night(rows, [t for t in here if t >= since])
+            days = {dt.date.fromtimestamp(t) for t, _busy in rows}
+            return u or ({} if len(days) > PHONE_NIGHTS else None)
+        except Exception as e:
+            self.app.events.emit("rhythm_failed", part="phone", error=f"{type(e).__name__}: {e}"[:200])
+            return None
+
     def usual(self) -> dict | None:
-        """Your usual quiet hours from the last three weeks: {"from", "to", "nights"}, or None (too few, or odd)."""
+        """Your usual quiet hours: {"from", "to", "nights", "days"}, or None (too few, or odd). From the phone's
+        readings of the last week when there are enough, else from when you did something here in the last three."""
+        u = self._phone_usual()
+        if u is not None:
+            return {**u, "days": PHONE_DAYS} if u else None
         since = now() - dt.timedelta(days=LEARN_DAYS)
         times = []
         for e in self.app.events.tail(50000, kinds=set(ACTIVE)):
@@ -170,12 +261,20 @@ class Rhythm:
         wake = round(middle([b.hour * 60 + b.minute for _h, _a, b in best.values()]) / 30) * 30 % 1440
         if not (NIGHT_MIN_H * 60 <= (wake - bed) % 1440 <= NIGHT_MAX_H * 60 and WAKE_FROM <= wake <= WAKE_TO):
             return None
-        return {"from": _hm(bed), "to": _hm(wake), "nights": len(best)}
+        return {"from": _hm(bed), "to": _hm(wake), "nights": len(best), "days": LEARN_DAYS}
 
     def usual_hours(self) -> dict | None:
-        """The usual quiet hours as last learned (the alarm's suggestion reads them)."""
+        """The usual quiet hours as last learned (the alarm's suggestion reads them), or None once they're older than
+        the three weeks they stand for (0.10.7: they used to stay for good when nothing new could be learned)."""
         u = self.state().get("usual")
-        return u if isinstance(u, dict) and u.get("from") and u.get("to") else None
+        if not (isinstance(u, dict) and u.get("from") and u.get("to")):
+            return None
+        try:
+            if now() - dt.datetime.fromisoformat(u["at"]) > dt.timedelta(days=LEARN_DAYS):
+                return None
+        except (KeyError, ValueError, TypeError):
+            pass
+        return u
 
     def _raw(self, key: str) -> tuple[bool, object]:
         cur: object = self.app.settings.user()
@@ -239,7 +338,7 @@ class Rhythm:
         if "availability.night.from" in new:
             line = (
                 f"Quiet hours at night (no calls) now run from {u['from']} to {u['to']}, not {cur}: that's when "
-                f"you've been quiet on {u['nights']} of the last {LEARN_DAYS} days."
+                f"you've been quiet on {u['nights']} of the last {u['days']} days."
             )
         said = [MORNING_SAID[k].format(v.split(" ")[-1]) for k, v in new.items() if k in MORNING_SAID]
         if said:

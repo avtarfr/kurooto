@@ -33,7 +33,7 @@ when = "Turn it off to keep the night hours as set, whatever the phone's alarm s
 needs = "Brain and the phone's alarm sense (`mind.senses.phone.alarm`)."
 
 [s."availability.learn_night"]
-tip = "Move the night hours to when you're actually quiet, learned from three weeks of your activity, with Undo."
+tip = "Move the night hours to when you're actually quiet, learned from your phone's last week or three weeks of your activity, with Undo."
 what = "At most once a week, never night hours you set yourself, and not for a month after an Undo."
 when = "Turn it off if your hours vary a lot or you want them fixed."
 

@@ -1364,7 +1364,10 @@ with its row. Events `keep_asked`, `keep_answer`, `keep_failed`. Tests: `tests/u
 (`looked` in `<state>/rhythm.json`) and `tell_lighter()`, and `absence()` always (it checks the night itself). Errors go
 to `rhythm_failed` per part. Rules only, no AI.
 
-- **Quiet hours.** `usual()` reads `ACTIVE` events (`message_in`, `button_tapped`, `call_answered`, `alarm_up_now`) of
+- **Quiet hours.** (0.10.7) `usual()` first asks `_phone_usual()`: with `mind.senses.phone.screen` on, `phone_night()` over
+  the store's last `PHONE_DAYS` (7) of `phone:screen` and `phone:motion` rows and `HERE` events (not `via: terminal`): the
+  longest run of 15-minute slots unused on `PHONE_QUIET` (65%) of days, with `PHONE_NIGHTS` (4) readings a slot and breaks
+  of `PHONE_BRIDGE` (2) slots bridged. `usual_hours()` is None once `at` is older than `LEARN_DAYS`. Otherwise it reads `ACTIVE` events (`message_in`, `button_tapped`, `call_answered`, `alarm_up_now`) of
   `LEARN_DAYS = 21`, keeps per wake date the longest gap of `QUIET_MIN_H`–`QUIET_MAX_H` (4–16 h), skipping a gap that
   ends within `BACK_MIN` of Kurooto coming back online (`Presence.offline`), and with `LEARN_NIGHTS = 7` or more takes
   the circular middle (`middle()`) of starts and ends, rounded to 30 min, within `NIGHT_MIN_H`–`NIGHT_MAX_H` and an end

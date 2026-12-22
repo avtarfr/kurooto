@@ -28,7 +28,7 @@
 "availability.absence_days": "After this many days with nothing from you, one gentle \"all good?\" message.",
 "availability.focus_keyword": "A calendar event with this word in its title is focus time: messages and calls wait.",
 "availability.learn_morning": "The check-in day, the morning message and \"Time to start\" follow your learned hours.",
-"availability.learn_night": "Move the night hours to when you're actually quiet, learned from three weeks of your activity, with Undo.",
+"availability.learn_night": "Move the night hours to when you're actually quiet, learned from your phone's last week or three weeks of your activity, with Undo.",
 "availability.night": "The night hours: when calls are held, and whether only a night with an alarm set counts.",
 "availability.night.alarm_only": "Hold calls at night only on nights you've set a wake-up alarm.",
 "availability.night.enabled": "No calls during the night hours.",

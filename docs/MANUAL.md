@@ -4488,7 +4488,9 @@ Rules only, on this computer. Each change is said once, with **Undo**.
   hours. When an end is an hour or more from the night hours (`availability.night`), they move there: "Quiet hours at
   night (no calls) now run from 08:00 to 16:00, not 23:30 to 07:00: that's when you've been quiet on 12 of the last 21
   days." Nights into the afternoon are fine. At most once a week; never night hours you set yourself; after Undo, left
-  alone for a month. Only those two times are kept.
+  alone for a month. Only those two times are kept. (0.10.7) With the phone's screen sense
+  on (`/senses`), your phone's last week decides instead: the hours it lies unused and still on most days, so a week in
+  which you hardly write to Kurooto no longer looks like sleep. Learned hours older than three weeks aren't used.
 - **Mornings follow** (`availability.learn_morning`, on), in the same line, unless you set them yourself: the check-in
   day turns two hours before you're usually up (`checkins.day_starts`), Dreaming's morning message comes half an hour
   after (`dreaming.when`), Start-by's "Time to start" an hour after (`startby.when`).

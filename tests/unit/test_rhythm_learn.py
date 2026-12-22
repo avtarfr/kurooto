@@ -37,7 +37,7 @@ def _nights(app, days, hours=(16.17, 19, 22, 25, 28, 31.83)):
 def test_quiet_hours_move_to_a_night_that_runs_into_the_afternoon_and_undo_puts_them_back(env):
     app = env.app
     _nights(app, 10)
-    assert app.rhythm.usual() == {"from": "08:00", "to": "16:00", "nights": 9}
+    assert app.rhythm.usual() == {"from": "08:00", "to": "16:00", "nights": 9, "days": 21}
     line = app.rhythm.learn()
     assert line.startswith(
         "Quiet hours at night (no calls) now run from 08:00 to 16:00, not 23:30 to 07:00: that's when you've been "
@@ -67,6 +67,64 @@ def test_too_few_nights_or_night_hours_you_set_stay(env):
     assert line.startswith("You're usually around from 16:00, so: the check-in day turns at 14:00")
     assert app.settings.get("availability.night")["from"] == "01:00"
     assert app.settings.get("availability.night")["to"] == "07:00"
+
+
+def _phone_week(app, bed=23, wake=7, look=None):
+    """A week of the phone's 15-minute readings up to now: in use outside bed..wake, and at `look` every night."""
+    from kurooto.mind.senses import store
+
+    end = rhythm_mod.now().replace(minute=0, second=0, microsecond=0)
+    for q in range(1, 7 * 96):
+        t = end - dt.timedelta(minutes=15 * q)
+        h = t.hour + t.minute / 60
+        busy = wake <= h < bed or (look is not None and look <= h < look + 0.5)
+        store.add(app, "phone:screen", "on_min", "", 5 if busy else 0, t=t.timestamp())
+
+
+def test_the_phones_week_decides_not_how_rarely_you_write(env):
+    app = env.app
+    env.on("mind")
+    app.settings.set("mind.senses.phone.screen", True)
+    _nights(app, 10)  # what you did here says 08:00 to 16:00
+    _phone_week(app)
+    u = app.rhythm.usual()
+    assert (u["from"], u["to"], u["days"]) == ("23:00", "07:00", 7)
+    app.settings.set("mind.senses.phone.screen", False)  # the sense off: as before
+    assert app.rhythm.usual()["to"] == "16:00"
+
+
+def test_a_look_at_three_every_night_doesnt_end_the_night(env):
+    app = env.app
+    env.on("mind")
+    app.settings.set("mind.senses.phone.screen", True)
+    _phone_week(app, look=3)
+    u = app.rhythm.usual()
+    assert (u["from"], u["to"]) == ("23:00", "07:00")
+
+
+def test_a_phone_week_with_no_clear_night_teaches_nothing(env):
+    app = env.app
+    env.on("mind")
+    app.settings.set("mind.senses.phone.screen", True)
+    _nights(app, 10)
+    _phone_week(app, bed=24, wake=0)  # in use round the clock
+    assert app.rhythm.usual() is None  # not the 08:00 to 16:00 that silence suggests
+
+
+def test_a_phone_that_says_nothing_isnt_a_night():
+    t0 = TODAY.timestamp()
+    rows = [(t0 - d * 86400 + q * 900, True) for d in range(1, 8) for q in range(36, 80)]  # 09:00 to 20:00 only
+    assert rhythm_mod.phone_night(rows) is None  # no readings at night: nothing known about it
+    assert rhythm_mod.phone_night([]) is None
+
+
+def test_old_learned_hours_stop_counting_after_three_weeks(env):
+    app = env.app
+    u = {"from": "03:00", "to": "11:00", "nights": 7}
+    app.rhythm._put(usual={**u, "at": (rhythm_mod.now() - dt.timedelta(days=5)).isoformat()})
+    assert app.rhythm.usual_hours()["to"] == "11:00"
+    app.rhythm._put(usual={**u, "at": (rhythm_mod.now() - dt.timedelta(days=27)).isoformat()})
+    assert app.rhythm.usual_hours() is None  # no "You usually wake around 11:00" from last month
 
 
 def test_the_alarm_suggests_your_usual_time_once_and_never_sets_it(env, monkeypatch):

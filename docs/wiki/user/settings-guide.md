@@ -1543,7 +1543,8 @@ keep both; neither alarm changes without your tap. The phone's alarm time is use
 
 ### `availability.learn_night`
 
-Move the night hours to when you're actually quiet, learned from three weeks of your activity, with Undo.
+Move the night hours to when you're actually quiet, learned from your phone's last week or three weeks of your activity,
+with Undo.
 
 At most once a week, never night hours you set yourself, and not for a month after an Undo.
 

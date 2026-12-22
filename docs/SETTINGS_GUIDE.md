@@ -118,7 +118,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `availability.absence_days` | `2` | After this many days with nothing from you, one gentle "all good?" message. ([guide](wiki/user/settings-guide.md#availabilityabsencedays)) |
 | `availability.focus_keyword` | `"#focus"` | A calendar event with this word in its title is focus time: messages and calls wait. ([guide](wiki/user/settings-guide.md#availabilityfocuskeyword)) |
 | `availability.learn_morning` | `true` | The check-in day, the morning message and "Time to start" follow your learned hours. ([guide](wiki/user/settings-guide.md#availabilitylearnmorning)) |
-| `availability.learn_night` | `true` | Move the night hours to when you're actually quiet, learned from three weeks of your activity, with Undo. ([guide](wiki/user/settings-guide.md#availabilitylearnnight)) |
+| `availability.learn_night` | `true` | Move the night hours to when you're actually quiet, learned from your phone's last week or three weeks of your activity, with Undo. ([guide](wiki/user/settings-guide.md#availabilitylearnnight)) |
 | `availability.night.alarm_only` | `false` | Hold calls at night only on nights you've set a wake-up alarm. ([guide](wiki/user/settings-guide.md#availabilitynightalarmonly)) |
 | `availability.night.enabled` | `true` | No calls during the night hours. ([guide](wiki/user/settings-guide.md#availabilitynightenabled)) |
 | `availability.night.from` | `"23:30"` | When the night hours start. ([guide](wiki/user/settings-guide.md#availabilitynightfrom)) |

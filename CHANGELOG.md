@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.7 (unreleased)
+
+- **Fix: Kurooto kept believing old sleeping hours** ("You usually wake around 11:00; set an alarm?" to someone up at 7).
+  It learned your night only from when you wrote to it, tapped or answered a call, so a quiet week taught it nothing,
+  and the last thing it had learned stayed for good. With the phone's screen sense on, your phone's last week now
+  decides, and learned hours older than three weeks are dropped. The morning message and "Time to start" move with it,
+  with Undo, as before.
+
 ## 0.10.6 (2026-12-15)
 
 - **Fix: the phone app had no way to pick Void** (or Kuro). Settings → Look → Colours offered only Material You and
