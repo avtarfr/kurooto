@@ -25,6 +25,7 @@ cost = "Kurooto fetches from those services and feeds."
 [s."research.topics"]
 tip = "Old-style keywords searched across all of arXiv; `research.feeds` is the newer way."
 values = "A list of keywords."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"subgrid\", \"ice sheet\"]`."
 when = "Use `research.feeds` instead for anything new; `/topics` edits this list."
 cost = "Searches go to arXiv."
 
@@ -199,6 +200,7 @@ needs = "`repo_projects.refresh`."
 [s."projects.help"]
 tip = "The projects your AI may help with (none until you say so)."
 values = "A list of project names; `/project help on <name>` adds one."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"Thesis\"]`."
 when = "Add a project you want help on; remove it to stop."
 cost = "Help requests send that project's files to your AI; it works in a scratch copy, never in your folder."
 needs = "Help with your project."

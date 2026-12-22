@@ -639,6 +639,7 @@ cost = "Runs on this computer, on the charger, with no network."
 [s."mind.lab.projects"]
 tip = "Folders (or repository projects' names) the lab may run experiments on."
 values = "A list; `/lab add <folder>` adds one."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"/srv/my-model\"]`."
 when = "Add a project with a number you want to move."
 needs = "`mind.lab.on`."
 

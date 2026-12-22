@@ -8,6 +8,7 @@ needs = "Nothing: core settings, always there."
 [s."modules.enabled"]
 tip = "The features that are on. The Features page changes it."
 values = "A list of feature ids."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"chat\", \"reminders\"]`."
 when = "Use the Features page (or `kurooto enable`/`disable`), which sets each feature up properly; editing this list by hand skips that."
 
 [s."power.on_battery"]

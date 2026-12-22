@@ -1234,7 +1234,7 @@ Hours a kind of message may come in; outside them it waits for the evening bundl
 Kinds of message you stopped with Less of this → Stop.
 
 - **Values:** A list of kinds. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["quiz", "research"]`.
 - **When to change it:** Remove a kind to start getting it again (or use Undo on the message that stopped it).
 - **Depends on:** `notify.calm.on`. Used only for kinds whose feature has no switch of its own.
 
@@ -2435,7 +2435,7 @@ Find deadlines in your notes: dated `- [ ]` tasks.
 Notes or folders the deadline scan leaves alone.
 
 - **Values:** A list of note paths or folders inside your notes. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["archive/", "courses/old.md"]`.
 - **When to change it:** Add an ideas list or an archive whose dates aren't due dates.
 - **Depends on:** `deadlines.scan_notes`.
 
@@ -4006,7 +4006,7 @@ Extra words per subject that count a window for it.
 Words or folders whose windows count as Research time.
 
 - **Values:** A list of words or folder names. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["thesis", "climate-model"]`.
 - **When to change it:** Add your project folders so time there isn't lost.
 - **Depends on:** The Study tracker.
 
@@ -4080,7 +4080,7 @@ Arriving at a place you saved in the phone app offers a study session there; lea
 The places (their names in the phone app) where an arrival offers a session; empty: any you saved.
 
 - **Values:** A list of names, e.g. library, lab. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["library", "lab"]`.
 - **When to change it:** Set it so home doesn't offer a session.
 - **Depends on:** study.places.
 
@@ -4247,7 +4247,7 @@ and a "New here" list. Only Kurooto's parts of the new note change.
 Only these courses' handwritten notes are checked for overlap; empty: every course.
 
 - **Values:** A list of courses (slug, name or short name), or empty. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["linear-algebra"]`.
 - **When to change it:** List the courses where a friend's notes repeat yours, so the rest cost nothing.
 - **Depends on:** `handwritten.overlap`; a note's course comes from linking (or `course:` in its header).
 
@@ -5215,7 +5215,7 @@ Which notes folder each course goes into, where Kurooto's own pick is wrong.
 Courses to leave out, by words from their names (`/classnotes skip` fills it).
 
 - **Values:** A list of words. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["orientation", "library"]`.
 - **When to change it:** Add clubs and old courses you don't want in your notes.
 - **Depends on:** Classroom → notes.
 
@@ -5523,7 +5523,7 @@ Where papers come from: arXiv categories with keywords, RSS feeds, and more.
 Old-style keywords searched across all of arXiv; `research.feeds` is the newer way.
 
 - **Values:** A list of keywords. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["subgrid", "ice sheet"]`.
 - **When to change it:** Use `research.feeds` instead for anything new; `/topics` edits this list.
 - **Costs and what leaves this computer:** Searches go to arXiv.
 
@@ -5798,7 +5798,7 @@ When the nightly repository refresh runs.
 The projects your AI may help with (none until you say so).
 
 - **Values:** A list of project names; `/project help on <name>` adds one. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["Thesis"]`.
 - **When to change it:** Add a project you want help on; remove it to stop.
 - **Costs and what leaves this computer:** Help requests send that project's files to your AI; it works in a scratch
   copy, never in your folder.
@@ -7661,7 +7661,7 @@ Overnight pre-registered experiments on the projects you list (Linux and macOS, 
 Folders (or repository projects' names) the lab may run experiments on.
 
 - **Values:** A list; `/lab add <folder>` adds one. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["/srv/my-model"]`.
 - **When to change it:** Add a project with a number you want to move.
 - **Depends on:** `mind.lab.on`.
 
@@ -8441,7 +8441,7 @@ How sure the wake-word model must be (0 to 1).
 More spellings of its name to accept (the common mishearings of Kurooto are built in).
 
 - **Values:** A list of spellings. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["kuroto", "kurota"]`.
 - **When to change it:** Add the way the transcriber writes the name you gave it, if it keeps missing it.
 - **Depends on:** `voice.listen.on`.
 
@@ -10037,7 +10037,7 @@ For every setting in this group, unless its entry says otherwise:
 The features that are on. The Features page changes it.
 
 - **Values:** A list of feature ids. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["chat", "reminders"]`.
 - **When to change it:** Use the Features page (or `kurooto enable`/`disable`), which sets each feature up properly;
   editing this list by hand skips that.
 
@@ -10593,7 +10593,7 @@ Folders of git repositories the PROJECTS box shows; empty uses Research's reposi
 Features hidden from the Features list (they still run if they're on).
 
 - **Values:** A list of feature ids. **Default:** none.
-- **Format:** One entry at a time here. In commands and files, a JSON list: `["one", "two"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["telegram"]`.
 - **When to change it:** Usually set by hiding a card on the Features page; a search there still finds hidden ones.
 
 ### `look.links_in`
