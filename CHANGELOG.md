@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 (unreleased)
+## 0.11.0 (2026-12-22)
 
 - **Alive** (off; Features → Alive, needs Brain). Kurooto reacts when something happens, not only on a timetable: a
   deadline moved at its source, work that no longer fits, time to leave, a request that failed. It picks how to bring it
@@ -16,7 +16,7 @@
 - A request that failed before doing anything is started again once by itself (`alive.restart`).
 - **Fix: `/help <word>`** puts the feature with that name first; a long answer used to be cut before reaching it.
 
-## 0.10.9 (unreleased)
+## 0.10.9 (2026-12-22)
 
 - **New Features, Plugins and Settings pages.** Sections on the left, short rows with a switch, a search box, and
   everything about each thing in its tooltip: what it does, choices, default, when to change it, cost, what leaves your
