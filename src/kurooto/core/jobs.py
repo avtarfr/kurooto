@@ -154,6 +154,7 @@ LANES = (
     "bg",
     "chk",
     "arena",
+    "thread",  # (0.13.0) what the threads of a project work on by themselves (kurooto/crew), threads.at_once of them
 )  # your own requests; work nobody is waiting for; a second kind of that work, so two
 # AI programs (agy and Claude Code) can each have a job running at once
 FRESH_KEEP_S = 120  # (0.12.1) a fresh chat's answer stays here this long, for a terminal waiting for it
@@ -418,6 +419,7 @@ class Jobs:
             if effort == "auto" and opts.get("effort") in ("low", "medium", "high", *DEEP):
                 effort = opts["effort"]
             model = model or str(opts.get("model") or "") or None
+            lane = lane or str(opts.get("lane") or "") or None
             if then is None and opts.get("then"):  # (0.10.0) a follow-up for it, e.g. /deep's note (modules/chat.py)
                 then, then_payload = str(opts["then"]), opts.get("then_payload") or then_payload
         forced, prompt_clean = effort_mod.strip_forced(prompt)
@@ -743,6 +745,10 @@ class Jobs:
 
     def parallel(self, lane: str) -> int:
         """(0.10.1, jobs.parallel) How many jobs this lane may run at once (1 to PARALLEL_MAX)."""
+        if lane == "thread":
+            from kurooto import crew
+
+            return crew.number(self.app, "at_once", 1, 6, 3)
         try:
             n = int((self.app.settings.get("jobs.parallel") or {}).get(lane, LANE_DEFAULT.get(lane, 1)))
         except (TypeError, ValueError, AttributeError):
@@ -873,7 +879,7 @@ class Jobs:
     @contextmanager
     def turn_options(self, **opts):
         """(0.8.16, Voice) Within this, the first request queued on this thread (app.handle -> Chat.ask -> submit)
-        gets: brain (run on that AI), text_only, effort (instead of "auto"; a typed prefix still wins), then and
+        gets: brain (run on that AI), lane, text_only, effort (instead of "auto"; a typed prefix still wins), then and
         then_payload (0.10.0: a follow-up when it's done, as submit's), and the hooks
         on_text(key, text so far) (its answer as it's written, from a brain that can stream: providers/base.py) and
         on_start(brain id). Yields the dict, whose "jid" is set once it's queued. Nothing else changes."""
@@ -1097,7 +1103,11 @@ class Jobs:
                 memory, self.recalled[jid] = assembler.for_request(self.app, job, used_rows)
             doc = selfdoc.for_request(self.app, job.prompt)
             scx = scratch.context(self.app, sc) if sc else ""
-            extra = "\n\n".join(x for x in (proj["block"] if proj is not None else "", memory, doc, scx) if x)
+            from kurooto.crew import threads as crew_threads  # (0.13.0) a main chat's or a thread's part in it
+
+            role = "" if sc else crew_threads.for_request(self.app, job)
+            block = proj["block"] if proj is not None else ""
+            extra = "\n\n".join(x for x in (block, role, memory, doc, scx) if x)
         if text_only:  # just text: no tools (and agent programs no MCP), but the web search when that's allowed
             tools = [t for t in tools if t.name == "web_search"] if web else []
         task = Task(

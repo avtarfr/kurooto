@@ -1320,3 +1320,20 @@
 "ring.ask_first" = { name = "Show the cost first" }
 "ring.knows_you" = { name = "The panel knows you" }
 "ring.page" = { name = "Ring mode on Arena page" }
+"threads.start" = { name = "Main chat starts threads" }
+"threads.ask_first" = { name = "Propose threads first" }
+"threads.suggest" = { name = "Suggest threads by itself" }
+"threads.overview" = { name = "Overview beside the chat" }
+"threads.new_projects" = { name = "Threads in new projects" }
+"threads.everything" = { name = "Agent chat" }
+"threads.agent" = { name = "Agents for projects" }
+"threads.briefing" = { name = "Morning briefing for projects" }
+"threads.brief_at" = { name = "Time of the briefing" }
+"threads.pick_up" = { name = "Pick up what's open" }
+"threads.remind" = { name = "Remind about waiting threads" }
+"threads.remind_h" = { name = "Hours before a reminder" }
+"threads.scheduled" = { name = "Scheduled threads" }
+"threads.voice" = { name = "Threads by voice" }
+"threads.at_once" = { name = "Working at the same time" }
+"threads.a_day" = { name = "New threads per day" }
+"threads.ai_a_day" = { name = "Project AI requests a day" }

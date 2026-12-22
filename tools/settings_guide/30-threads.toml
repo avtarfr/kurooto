@@ -1,0 +1,83 @@
+title = "Project threads"
+page = "threads.md"
+intro = """A project with a main chat and threads: separate chats that each work on one thing at the same time. Every
+part here is for all projects; most can also be set for one project, in its overview or with `/project threads`."""
+cost = "Each thread is at least one request to your AI, and counts toward its limits."
+needs = "Project threads and Phone calls, in Features."
+
+[s."threads.start"]
+tip = "Let a project's main chat start threads when your message is work for one. Off: only you start them."
+when = "Turn it off if you'd rather type `/thread` yourself each time."
+
+[s."threads.ask_first"]
+tip = "Show the threads it wants to start, with a Start button, before any begins. Off: it starts them right away."
+when = "Turn it off once you trust its choices. More threads than run at once are always shown first."
+cost = "Off, threads use your AI without asking, up to the limits below."
+
+[s."threads.suggest"]
+tip = "Let it suggest threads by itself. Off: only when your message says so, like \"in a thread\"."
+when = "Turn it off if it splits up things you wanted answered in the chat."
+
+[s."threads.overview"]
+tip = "Show the overview beside a project's chats: what waits for you, what's at work, what's ready."
+when = "Turn it off for more room. `/thread` shows the same in the chat."
+
+[s."threads.new_projects"]
+tip = "Give every new project a main chat and threads from the start."
+when = "Turn it off if most of your projects are a single chat. `/project convert <name>` adds them later."
+
+[s."threads.everything"]
+tip = "Keep an Agent chat at the top of the Chat page that can start threads in any project."
+when = "Turn it off if you only work inside one project at a time."
+
+[s."threads.agent"]
+tip = "Allow projects to have an agent that looks after them. Each project's own is off until you turn it on."
+when = "Off stops every project's agent at once. One project: `/project agent <name> on`."
+cost = "One request a day for a project where something changed, plus the threads it starts."
+
+[s."threads.briefing"]
+tip = "One message in the morning about your projects that have an agent, only when there's something to say."
+when = "Turn it off if your Home page is enough."
+
+[s."threads.brief_at"]
+tip = "When the morning briefing comes. It's skipped if this computer is off for five hours after."
+values = "A time, such as `08:30`."
+when = "Set it to when you sit down to work."
+
+[s."threads.pick_up"]
+tip = "Once a day, let a project's agent look at what's open and move it on with threads."
+when = "Turn it off for an agent that only reports."
+cost = "One request a day for each project where something changed since the last look."
+
+[s."threads.remind"]
+tip = "Remind you once about a thread that has waited for your answer too long."
+when = "Turn it off if you look at the overview often."
+
+[s."threads.remind_h"]
+tip = "How many hours a thread waits for you before you're reminded."
+values = "1 to 720 hours."
+when = "Lower it for work with a near deadline."
+
+[s."threads.scheduled"]
+tip = "Allow threads that run on a schedule, like every Monday at 9:00."
+when = "Turn it off to pause them all; the schedule is kept."
+cost = "One request each time one runs."
+
+[s."threads.voice"]
+tip = "Start and check threads by voice: \"start a thread in thesis: check the references\"."
+when = "Turn it off if it starts threads when you only talked about one."
+
+[s."threads.at_once"]
+tip = "How many threads work at the same time. The rest wait their turn."
+values = "1 to 6."
+when = "Lower it if your AI's limit runs out quickly, raise it if you have a big plan."
+
+[s."threads.a_day"]
+tip = "How many threads may be started in one project in a day, by you or by Kurooto."
+values = "1 to 200."
+when = "Raise it if you're told the day's threads are used up."
+
+[s."threads.ai_a_day"]
+tip = "How many AI requests a project may make in a day without you typing them."
+values = "1 to 1000. What you write in a chat yourself doesn't count."
+when = "Lower it to keep a project's agent and schedule cheap."

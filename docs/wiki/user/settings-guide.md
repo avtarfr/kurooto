@@ -53,6 +53,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Face presence](#face-presence): 55 settings
 - [Alive](#alive): 12 settings
 - [Competition and ring mode](#competition-and-ring-mode): 13 settings
+- [Project threads](#project-threads): 17 settings
 
 ## You and how it talks to you
 
@@ -11399,3 +11400,140 @@ Show Ring mode on the dashboard's Arena page (Alt+X), as it happens.
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to use it from chat only.
 - **Depends on:** Ring mode.
+
+## Project threads
+
+A project with a main chat and threads: separate chats that each work on one thing at the same time. Every part here is
+for all projects; most can also be set for one project, in its overview or with `/project threads`. More in
+[Threads](threads.md).
+
+For every setting in this group, unless its entry says otherwise:
+
+- **Costs and what leaves this computer:** Each thread is at least one request to your AI, and counts toward its limits.
+- **Depends on:** Project threads and Phone calls, in Features.
+
+### `threads.start`
+
+Let a project's main chat start threads when your message is work for one. Off: only you start them.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you'd rather type `/thread` yourself each time.
+
+### `threads.ask_first`
+
+Show the threads it wants to start, with a Start button, before any begins. Off: it starts them right away.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off once you trust its choices. More threads than run at once are always shown first.
+- **Costs and what leaves this computer:** Off, threads use your AI without asking, up to the limits below.
+
+### `threads.suggest`
+
+Let it suggest threads by itself. Off: only when your message says so, like "in a thread".
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if it splits up things you wanted answered in the chat.
+
+### `threads.overview`
+
+Show the overview beside a project's chats: what waits for you, what's at work, what's ready.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off for more room. `/threads` shows the same in the chat.
+
+### `threads.new_projects`
+
+Give every new project a main chat and threads from the start.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if most of your projects are a single chat. `/project convert <name>` adds them
+  later.
+
+### `threads.everything`
+
+Keep an Agent chat at the top of the Chat page that can start threads in any project.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you only work inside one project at a time.
+
+### `threads.agent`
+
+Allow projects to have an agent that looks after them. Each project's own is off until you turn it on.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Off stops every project's agent at once. One project: `/project agent <name> on`.
+- **Costs and what leaves this computer:** One request a day for a project where something changed, plus the threads it
+  starts.
+
+### `threads.briefing`
+
+One message in the morning about your projects that have an agent, only when there's something to say.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if your Home page is enough.
+
+### `threads.brief_at`
+
+When the morning briefing comes. It's skipped if this computer is off for five hours after.
+
+- **Values:** A time, such as `08:30`. **Default:** `08:30`.
+- **When to change it:** Set it to when you sit down to work.
+
+### `threads.pick_up`
+
+Once a day, let a project's agent look at what's open and move it on with threads.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off for an agent that only reports.
+- **Costs and what leaves this computer:** One request a day for each project where something changed since the last
+  look.
+
+### `threads.remind`
+
+Remind you once about a thread that has waited for your answer too long.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you look at the overview often.
+
+### `threads.remind_h`
+
+How many hours a thread waits for you before you're reminded.
+
+- **Values:** 1 to 720 hours. **Default:** `24`.
+- **When to change it:** Lower it for work with a near deadline.
+
+### `threads.scheduled`
+
+Allow threads that run on a schedule, like every Monday at 9:00.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to pause them all; the schedule is kept.
+- **Costs and what leaves this computer:** One request each time one runs.
+
+### `threads.voice`
+
+Start and check threads by voice: "start a thread in thesis: check the references".
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if it starts threads when you only talked about one.
+
+### `threads.at_once`
+
+How many threads work at the same time. The rest wait their turn.
+
+- **Values:** 1 to 6. **Default:** `3`.
+- **When to change it:** Lower it if your AI's limit runs out quickly, raise it if you have a big plan.
+
+### `threads.a_day`
+
+How many threads may be started in one project in a day, by you or by Kurooto.
+
+- **Values:** 1 to 200. **Default:** `20`.
+- **When to change it:** Raise it if you're told the day's threads are used up.
+
+### `threads.ai_a_day`
+
+How many AI requests a project may make in a day without you typing them.
+
+- **Values:** 1 to 1000. What you write in a chat yourself doesn't count. **Default:** `60`.
+- **When to change it:** Lower it to keep a project's agent and schedule cheap.

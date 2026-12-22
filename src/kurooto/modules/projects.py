@@ -36,6 +36,8 @@ system prompt), files, memory and chats, like the "Projects" of the AI chat apps
     /project settings <name> [inherit on|off] [memory on|off]
                                      whether it also gets everything Kurooto tells your AI (inherit), and whether the
                                      AI may keep lines for it by itself (memory)
+    /project convert <name> | all     (0.13.0, kurooto/crew) a main chat and threads for it; /project back <name>
+    /project threads <name> [<switch> on|off], /project agent <name> on|off
     /project delete <name>           remove the project (a tap: Remove it / Keep it; files wait in the trash, Undo)
 Plain words work too: "in my thesis add footnotes to chapter 2 citing refs.bib", "help with my thesis: fix the
 failing test" (this feature's intent), "set up my project from github.com/owner/name" (App.handle, repoproject's).
@@ -339,10 +341,12 @@ USAGE = (
     "/project checks <name> [<command> | off]. Each project can also hold its own context: /project new <name>, "
     "/project instructions <name> [text], /project files <name>, /project add <name> (reply to a file), /project link "
     "<name> <folder>, /project memory <name>, /project use <name> | none, /project settings <name>, /project pin | "
-    "remove <name> <file>, /project delete <name>"
+    "remove <name> <file>, /project delete <name>. With Project threads on: /project convert <name> | all gives it a "
+    "main chat and threads, /project back <name> puts it back, /project agent <name> on|off, /project threads <name>"
 )
 CONTEXT_WORDS = (
     "new", "instructions", "files", "link", "unlink", "memory", "use", "settings", "pin", "unpin", "remove", "delete",
+    "convert", "back", "threads", "agent",
 )  # fmt: skip
 PATHLIKE = re.compile(r"[/\\]|^~|^[A-Za-z]:|github\.com|^git@|^https?:", re.I)
 OFF = "Projects with their own context are off (projects.chat.on in Settings)."
@@ -450,6 +454,8 @@ def context_cmd(app, first: str, rest: str):
         return said
     if first == "use":
         return _use(app, rest)
+    if first in ("convert", "back", "threads", "agent"):
+        return _threads(app, first, rest)
     rec, tail, none = _need(app, rest)
     if rec is None:
         return none
@@ -492,6 +498,33 @@ def context_cmd(app, first: str, rest: str):
             projectspace.delete_buttons(rec["slug"]),
         )
     return USAGE
+
+
+def _threads(app, first: str, rest: str):
+    """(0.13.0) A project's main chat, threads and agent: kurooto/crew."""
+    from kurooto import crew
+    from kurooto.crew import acts, convert
+
+    if not crew.on(app):
+        return convert.NEEDS
+    if first == "convert" and rest.strip().lower() in ("all", "everything"):
+        return Answer(
+            "Give every project a main chat and threads? /project back <name> puts one back, with everything in it.",
+            [[("Convert all", "ptc:*:go"), ("Not now", "ptc:*:no")]],
+        )
+    rec, tail, none = _need(app, rest)
+    if rec is None:
+        return none
+    if first == "back":
+        return convert.back(app, rec["slug"])
+    if first == "convert":
+        if crew.load(app, rec["slug"])["on"]:
+            return f"{rec['title']} has threads already. /project back {rec['title']} puts it back."
+        return Answer(convert.text(app, rec["slug"]), convert.buttons(rec["slug"]))
+    if first == "agent" and not tail.strip():
+        now_on = crew.opt(app, rec["slug"], "agent")
+        return f"{rec['title']}'s agent is {'on' if now_on else 'off'}. /project agent {rec['title']} on|off."
+    return acts.command(app, rec, tail)
 
 
 def _use(app, rest: str) -> str:

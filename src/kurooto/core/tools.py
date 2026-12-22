@@ -853,6 +853,9 @@ def _tools_for(app: App, job: str | None = None) -> list[Tool]:
         from kurooto.core import plans  # (0.10.3) a plan's own requests: plan_step
 
         base = base + plans.job_tools(app, job)
+        from kurooto.crew import threads  # (0.13.0) a project's main chat: start, steer and read its threads
+
+        base = base + threads.tools(app, job)
     if job and app.settings.get("proposals.notes_edits"):
         return scratch.lazy_tools(app, job, base)
     return base

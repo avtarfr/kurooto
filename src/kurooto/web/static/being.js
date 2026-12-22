@@ -64,7 +64,7 @@ const EV_FEATURE = {
 };
 /* the brain's regions, each with the parts of Brain that live there (core/brainview.py ids) and the features homed there */
 const REGIONS = {
-  reason: { name: "Prefrontal cortex", sub: "reasoning · AI requests", at: [.22, .28, .55], parts: [], feats: ["chat", "doubts", "hints", "drafts", "cases", "projects", "curious", "compete", "ring"] },
+  reason: { name: "Prefrontal cortex", sub: "reasoning · AI requests", at: [.22, .28, .55], parts: [], feats: ["chat", "doubts", "hints", "drafts", "cases", "projects", "threads", "curious", "compete", "ring"] },
   plan: { name: "Dorsolateral prefrontal", sub: "plans, the calendar, forecasts", at: [-.22, .36, .46], parts: ["read", "forecast", "plans", "harness"], feats: ["deadlines", "startby", "commitments", "agent_plan", "calendar", "google_calendar", "google_plan", "exam_season", "weekly", "quests", "recurring", "daily"] },
   conscience: { name: "Orbitofrontal cortex", sub: "the gate · what may reach you", at: [0, -.14, .52], parts: ["promises", "gate", "autonomy", "stops", "precedents"], feats: ["mind", "alive", "retro", "habits", "friends"] },
   act: { name: "Motor strip", sub: "acting", at: [.24, .44, .1], parts: [], feats: ["terminals", "terminal", "desktop", "desktop_helpers", "files", "finder"] },

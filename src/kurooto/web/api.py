@@ -64,6 +64,7 @@ MODULE_ORDER = [
     "quests",
     "files",
     "projects",
+    "threads",
     "skills",
     "selfbuild",
     "compete",

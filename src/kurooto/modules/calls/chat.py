@@ -81,7 +81,7 @@ QUOTE_MAX = 200  # a reply shows this much of the message it answers
 FID = re.compile(r"[\w-]{1,40}")  # a shared file's id (the upload's own)
 SESSION_OPS = (
     "session.new", "session.rename", "session.delete", "session.pin", "session.project", "session.brain",
-    "session.archive", "read", "sync",
+    "session.archive", "read", "sync", "threads",
 )  # fmt: skip
 MSG_OPS = ("msg.edit", "msg.delete", "msg.pin")
 INSPECT_KEYS = ("id", "title", "status", "brain", "model", "effort", "seconds", "receipt", "tools", "parts", "order",
@@ -1126,6 +1126,11 @@ class PhoneChat:
         if op == "sync":
             ss.push()
             return 200, {"ok": True, "op": op, **ss.message()}
+        if op == "threads":  # (0.13.0) a project's threads: the overview, or something done to them (crew/acts.py)
+            from kurooto.crew import acts
+
+            res = acts.act(self.app, a)
+            return (200 if res["ok"] else 400), {"op": op, **res, "sessions": ss.listing()}
         sid = str(a.get("session") or "")
         if op == "read":
             ok, note = ss.read(sid or MAIN, str(a.get("upto") or ""))

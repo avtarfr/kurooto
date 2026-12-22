@@ -63,6 +63,7 @@ def BUTTONS(pid: str, git: bool = False) -> list:  # noqa: N802 (a constant befo
 
 
 HOOK = "proposals.change"  # app.ask.hooks: what you said to change
+YOURS = ("you", "thread")  # lanes whose change you hear of at once (a thread's: kurooto/crew), not in the morning
 THEN = "proposal.make"  # app.jobs.then_actions: a scratch request ended
 # special Apply / Undo for a kind of proposal (a skill Dreaming rewrote goes through Learning, with your test cases)
 APPLY: dict[str, Callable] = {}  # name -> fn(app, p, sc) -> (ok, message, undo info)
@@ -165,7 +166,7 @@ def job_done(app: App, job, result, payload: dict) -> None:
         if p is not None:  # a Change that failed: the proposal as it was is still there
             p["status"] = "waiting"
             save(app, p)
-        if job.lane == "you":  # your request failed: said as any failed answer is; the night's only in the log
+        if job.lane in YOURS:  # your request failed: said as any failed answer is; the night's only in the log
             app.jobs._deliver(job, result, None)
         app.events.emit("proposal_job_failed", job=job.id, verdict=result.verdict.value)
         if p is None:
@@ -180,7 +181,7 @@ def job_done(app: App, job, result, payload: dict) -> None:
         request=str(payload.get("request") or job.prompt),
         source=str(payload.get("source") or "project"),
         job=job.id,
-        night=job.lane != "you",
+        night=job.lane not in YOURS,
         existing=p,
         brain=job.brain or "",
     )
@@ -206,7 +207,7 @@ def watch(app: App, job, result, info: dict) -> None:
         request=job.prompt,
         source="notes",
         job=job.id,
-        night=job.lane != "you",
+        night=job.lane not in YOURS,
         brain=job.brain or "",
     )
     if made is None:
@@ -835,7 +836,7 @@ def change_answer(app: App, q: dict, answer: str) -> str | None:
     return change_with(app, (q.get("hook_payload") or {}).get("pid"), answer)
 
 
-def change_with(app: App, pid: str | None, answer: str) -> str:
+def change_with(app: App, pid: str | None, answer: str, reply_to=None) -> str:
     """Run the AI again in the proposal's scratch folder with what you want different (Change's answer, or the
     dashboard's box)."""
     p = get(app, pid)
@@ -857,7 +858,7 @@ def change_with(app: App, pid: str | None, answer: str) -> str:
     p["status"] = "changing"
     save(app, p)
     jid = submit(app, sc, prompt, f"Change: {p['title']}"[:80], source=p.get("source") or "project", pid=p["id"],
-                 request=p.get("request", ""))  # fmt: skip
+                 reply_to=reply_to, request=p.get("request", ""))  # fmt: skip
     p["job"] = jid
     save(app, p)
     return "Working on it in the same scratch folder; the new version comes as before."

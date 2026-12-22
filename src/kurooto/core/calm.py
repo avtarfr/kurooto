@@ -1019,6 +1019,13 @@ REASONS: dict[str, Reason] = {
             setting="selfbuild.switch_off",
             stop=None,
         ),
+        R(
+            "threads.agent",
+            "a project's agent: the morning briefing, or a thread that still waits for you",
+            many="messages from your projects' agents",
+            setting="threads.agent",
+            stop=to(False, "No project's agent says anything any more; threads go on"),
+        ),
         R("alive.follow", "the result of something Kurooto said it would do", setting="alive.follow", stop=None),
         R("alive.think", "one step of Kurooto's own thinking", setting="alive.think", stop=None),
         R(

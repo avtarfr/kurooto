@@ -38,7 +38,7 @@ SID = re.compile(r"[0-9a-f]{16}")
 # fixed id of the same shape as the phone's own (16 hex), so the call line and the apps take it as any other chat
 DESK = "de5c000000000000"
 DESK_TITLE = "Desk"
-MAX = 100  # sessions at most (main included)
+MAX = 200  # sessions at most (main included; 0.13.0: threads are sessions too)
 TITLE_MAX = 80
 LAST_MAX = 120
 WORDS = 6  # a title from the first message: this many words at most
@@ -140,6 +140,7 @@ class Sessions:
         keys = ("id", "title", "created", "updated", "pinned", "last", "read")
         out = [{k: r.get(k, "" if k in ("title", "last", "read") else 0) for k in keys} for r in rows]
         titles = self._project_titles() if any(r.get("project") for r in rows) else {}
+        roles = self._roles()
         for o, r in zip(out, rows, strict=True):  # (0.10.0) the project a chat belongs to, "" for none
             slug = str(r.get("project") or "")
             o["project"] = slug if slug in titles else ""
@@ -147,8 +148,19 @@ class Sessions:
             o["brain"], o["effort"] = str(r.get("brain") or ""), str(r.get("effort") or "")  # (0.10.0) "" the default
             o["model"] = str(r.get("model") or "")  # (0.10.1) a model of that AI, "" the effort's own
             o["fresh"] = bool(r.get("fresh"))  # (0.12.1) none of your notes or memory in it
+            o.update(roles.get(r["id"]) or {"role": "", "state": ""})  # (0.13.0) a project's main chat, a thread
             o["archived"] = bool(r.get("archived"))  # (0.10.0, dashboard.chat_archive) out of the dashboard's list
         return out
+
+    def _roles(self) -> dict[str, dict]:
+        """(0.13.0) {chat: {role: main | thread | agent, state}} for projects with threads (kurooto/crew)."""
+        from kurooto.crew import view
+
+        try:
+            return view.roles(self.app)
+        except Exception as e:  # the list of chats never waits on them
+            self.app.events.emit("threads_view_failed", error=f"{type(e).__name__}: {e}"[:200])
+            return {}
 
     def _project_titles(self) -> dict[str, str]:
         """slug -> title of the projects chats may be in; {} with projects.chat.on off."""
@@ -183,6 +195,9 @@ class Sessions:
         from kurooto.core import projectspace
 
         out["switches"]["chat_projects"] = projectspace.on(self.app)
+        from kurooto import crew
+
+        out["switches"]["threads"] = crew.on(self.app)  # (0.13.0) the app's Threads sheet
         out["switches"]["chat_pick_brain"] = s.get("chat.pick_brain") is not False
         out["switches"]["chat_archive"] = s.get("dashboard.chat_archive") is not False
         out["switches"]["chat_again"] = s.get("dashboard.chat_again") is not False

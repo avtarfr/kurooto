@@ -22,6 +22,7 @@ from __future__ import annotations
 import uuid
 from typing import TYPE_CHECKING
 
+from kurooto import crew
 from kurooto.core import layout, ledger
 from kurooto.core import projectspace as ps
 from kurooto.web import chat_api
@@ -47,6 +48,7 @@ POSTS = (
     "projects/delete",
     "projects/undelete",
     "projects/chat",
+    "projects/threads",  # (0.13.0) threads: {act, project, ...} (crew/acts.py)
 )
 OFF = "Projects with their own context are off (Settings: projects.chat.on)."
 NO_CHATS = "A chat in a project is the phone app's chat on this computer: turn on Phone calls in Features first."
@@ -84,6 +86,7 @@ def _row(app: App, rec: dict) -> dict:
         "memory": len(ps.memory(app, rec["slug"])) if ps.memory_on(app) else 0,
         "instructions": bool(ps.instructions(app, rec["slug"])),
         "chats": len(_chats(app, rec["slug"])),
+        "threads": crew.active(app, rec["slug"]),  # (0.13.0) a main chat and threads
     }
 
 
@@ -117,8 +120,20 @@ def _one(app: App, rec: dict) -> dict:
         "locked": ledger.locked(app),
         "settings": st["settings"],
         "chats": _chats(app, slug),
+        "threads": _threads(app, slug),
         "trash": [{"id": t["id"], "name": t["entry"]["name"]} for t in st["trash"]],
     }
+
+
+def _threads(app: App, slug: str) -> dict:
+    """(0.13.0) The overview of a project with threads, or what converting it would do; {} with them off."""
+    from kurooto.crew import convert, view
+
+    if not crew.on(app):
+        return {}
+    if crew.active(app, slug):
+        return view.page(app, slug)
+    return {"on": False, "preview": convert.text(app, slug)}
 
 
 def _rec(app: App, b: dict) -> dict | None:
@@ -142,6 +157,10 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         "projects": [_row(app, r) for r in rows],
         "attach": {"on": chat_api.attach_on(app), "max": chat_api.FILE_MAX, "part": chat_api.PART},
         "chats": _sessions(app) is not None,
+        "threads": {
+            "on": crew.on(app),
+            "left": sum(not crew.active(app, r["slug"]) for r in rows) if crew.on(app) else 0,
+        },
     }
 
 
@@ -155,6 +174,10 @@ def post(app: App, path: str, b: dict) -> tuple[int, dict]:
         return chat_api.upload(app, b)
     if path == "projects/undelete":
         return 200, {"ok": True, "note": ps.undelete_project(app, str(b.get("ref") or ""))}
+    if path == "projects/threads":
+        from kurooto.crew import acts
+
+        return 200, acts.act(app, b)
     rec = _rec(app, b)
     if rec is None:
         return 404, {"ok": False, "note": "There's no such project."}

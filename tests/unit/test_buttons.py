@@ -89,5 +89,20 @@ def test_every_button_prefix_has_a_handler(env):
     assert not missing, f"buttons with no handler: {missing}"
 
 
+def test_no_feature_uses_a_core_buttons_prefix_or_a_core_command(env):
+    """App.callback and the core commands answer first, so a feature's own would never be reached (0.13.0: a thread's
+    Start went to "what you're in the middle of")."""
+    from kurooto.core import commands
+
+    core = {c for names, _ in commands.CORE for c in names}
+    seen: dict[str, str] = {}
+    for m in env.app.modules.values():
+        for p in m.callbacks():
+            assert p not in CORE, f"{m.id}: {p} is a core button"
+            assert seen.setdefault(p, m.id) == m.id, f"{p}: {seen[p]} and {m.id}"
+        clash = ({c.name for c in m.commands()} & core) - {"notes"}  # /notes pdf is the core's, the rest gbrain's
+        assert not clash, f"{m.id}: {clash} are core commands"
+
+
 def test_a_button_from_a_feature_thats_off_says_so(env):
     assert env.app.callback("dl:d123:done") == "that button is from a feature that's off now"

@@ -1534,6 +1534,28 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `terminal.tabs` | `["agent", "shell", "chat", "logs"]` | Tabs to open | The Kurooto Terminal's tabs, in order: your AI's program, your shell, Kurooto chat, the log. ([guide](wiki/user/settings-guide.md#terminaltabs)) |
 | `terminal.top` | `"left"` | Where top appears | Where `kurooto top` goes: a column beside the first tab, a tab of its own, or nowhere. ([guide](wiki/user/settings-guide.md#terminaltop)) |
 
+### `threads`
+
+| Setting | Default | Name | What it does |
+|---|---|---|---|
+| `threads.a_day` | `20` | New threads per day | How many threads may be started in one project in a day, by you or by Kurooto. ([guide](wiki/user/settings-guide.md#threadsaday)) |
+| `threads.agent` | `true` | Agents for projects | Allow projects to have an agent that looks after them. Each project's own is off until you turn it on. ([guide](wiki/user/settings-guide.md#threadsagent)) |
+| `threads.ai_a_day` | `60` | Project AI requests a day | How many AI requests a project may make in a day without you typing them. ([guide](wiki/user/settings-guide.md#threadsaiaday)) |
+| `threads.ask_first` | `true` | Propose threads first | Show the threads it wants to start, with a Start button, before any begins. Off: it starts them right away. ([guide](wiki/user/settings-guide.md#threadsaskfirst)) |
+| `threads.at_once` | `3` | Working at the same time | How many threads work at the same time. The rest wait their turn. ([guide](wiki/user/settings-guide.md#threadsatonce)) |
+| `threads.brief_at` | `"08:30"` | Time of the briefing | When the morning briefing comes. It's skipped if this computer is off for five hours after. ([guide](wiki/user/settings-guide.md#threadsbriefat)) |
+| `threads.briefing` | `true` | Morning briefing for projects | One message in the morning about your projects that have an agent, only when there's something to say. ([guide](wiki/user/settings-guide.md#threadsbriefing)) |
+| `threads.everything` | `true` | Agent chat | Keep an Agent chat at the top of the Chat page that can start threads in any project. ([guide](wiki/user/settings-guide.md#threadseverything)) |
+| `threads.new_projects` | `true` | Threads in new projects | Give every new project a main chat and threads from the start. ([guide](wiki/user/settings-guide.md#threadsnewprojects)) |
+| `threads.overview` | `true` | Overview beside the chat | Show the overview beside a project's chats: what waits for you, what's at work, what's ready. ([guide](wiki/user/settings-guide.md#threadsoverview)) |
+| `threads.pick_up` | `true` | Pick up what's open | Once a day, let a project's agent look at what's open and move it on with threads. ([guide](wiki/user/settings-guide.md#threadspickup)) |
+| `threads.remind` | `true` | Remind about waiting threads | Remind you once about a thread that has waited for your answer too long. ([guide](wiki/user/settings-guide.md#threadsremind)) |
+| `threads.remind_h` | `24` | Hours before a reminder | How many hours a thread waits for you before you're reminded. ([guide](wiki/user/settings-guide.md#threadsremindh)) |
+| `threads.scheduled` | `true` | Scheduled threads | Allow threads that run on a schedule, like every Monday at 9:00. ([guide](wiki/user/settings-guide.md#threadsscheduled)) |
+| `threads.start` | `true` | Main chat starts threads | Let a project's main chat start threads when your message is work for one. Off: only you start them. ([guide](wiki/user/settings-guide.md#threadsstart)) |
+| `threads.suggest` | `true` | Suggest threads by itself | Let it suggest threads by itself. Off: only when your message says so, like "in a thread". ([guide](wiki/user/settings-guide.md#threadssuggest)) |
+| `threads.voice` | `true` | Threads by voice | Start and check threads by voice: "start a thread in thesis: check the references". ([guide](wiki/user/settings-guide.md#threadsvoice)) |
+
 ### `tidy`
 
 | Setting | Default | Name | What it does |

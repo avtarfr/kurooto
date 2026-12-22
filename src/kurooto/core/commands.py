@@ -190,7 +190,7 @@ GROUPS: tuple[Group, ...] = (
         ("library", "gbrain", "notes_sync", "integrate", "files", "sorter", "finder"),
         ("sync", "notes", "tidied"),
     ),
-    Group("projects", "Projects and proposals", "proposals", ("projects",), ("project", "proposals")),
+    Group("projects", "Projects and proposals", "proposals", ("projects", "threads"), ("project", "proposals")),
     Group("brain", "Brain", "mind", ("mind", "alive")),
     Group("skills", "Skills and routines", "skills-and-routines", ("skills",)),
     Group("plugins", "Plugins built here", "selfbuild", ("selfbuild",)),

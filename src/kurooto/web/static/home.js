@@ -1036,13 +1036,13 @@ let B3 = null;
 // web/chat_api.py). Its live messages come as {t: "chat"} (connect below). Off: the page leaves the board's pages.
 const CHAT_PAGE = { key: "h", tab: "Chat", label: "chat" };
 async function renderChat(body) {
-  try { if (!window.CHATPAGE) await loadScript("/static/chat.js?v=1"); } catch { body.innerHTML = '<p class="d">The Chat page could not load.</p>'; return; }
+  try { if (!window.THREADS) await loadScript("/static/threads.js?v=1"); if (!window.CHATPAGE) await loadScript("/static/chat.js?v=1"); } catch { body.innerHTML = '<p class="d">The Chat page could not load.</p>'; return; }
   window.CHATPAGE.mount(body, api, { open: openPage, openTerm: (name) => { TERM.shown = name; openPage("terminals"); } });
 }
 // The Projects page (Alt+G, projects.chat.on, 0.10.0): a project's instructions, files, memory and chats (projects.js, loaded
 // the first time it opens; web/projects_api.py). Off: the page says so.
 async function renderProjects(body) {
-  try { if (!window.PROJECTSPAGE) await loadScript("/static/projects.js?v=1"); } catch { body.innerHTML = '<p class="d">The Projects page could not load.</p>'; return; }
+  try { if (!window.THREADS) await loadScript("/static/threads.js?v=1"); if (!window.PROJECTSPAGE) await loadScript("/static/projects.js?v=1"); } catch { body.innerHTML = '<p class="d">The Projects page could not load.</p>'; return; }
   window.PROJECTSPAGE.mount(body, api, { open: openPage });
 }
 function setChatPage(on) {

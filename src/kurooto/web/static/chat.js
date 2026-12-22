@@ -160,7 +160,15 @@
   @keyframes cpin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
   @keyframes cpside{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.cp *{animation:none!important;transition:none!important}}
-  @media (max-width:760px){.cp{grid-template-columns:1fr;height:auto;gap:10px;padding-bottom:72px}.cp .ss{max-height:32vh;border-radius:16px}.cp .log{max-height:62vh;padding:12px 4px 20px}.cp .in{padding:4px 0}.cp .m.you{max-width:90%}.cp .wt{margin:6px 0 0}.cp .pk{left:0;right:0}.cp .in .cbar select{font-size:12px;padding:5px 24px 5px 10px;max-width:34vw}.cp .hd b{font-size:15px}}`;
+  .cp.withov{grid-template-columns:minmax(220px,272px) minmax(0,1fr) minmax(270px,320px)}
+  .cp .ov{overflow:auto;min-height:0;background:var(--tone);border-radius:20px;padding:10px 16px 18px}
+  .cp .ov .oh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.cp .ov .oh b{font-size:15.5px;font-weight:600}.cp .ov .oh .ib{font-size:18px}
+  .cp .ovb{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border:0;border-radius:999px;background:var(--tone2);color:var(--fg);font-size:13px;cursor:pointer}.cp .ovb:hover{background:color-mix(in srgb,var(--fg) 12%,var(--bg))}
+  .cp .ovb .un{background:var(--accent);color:var(--accent-contrast);border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:700}
+  .cp .ss .s.boss .nm{font-weight:650}.cp .ss .s.thr{padding-left:22px}.cp .ss .s.thr .tdot{margin-top:0}
+  .cp .ins .to{display:block;width:100%;margin-top:8px;padding:12px 14px;border:0;border-radius:12px;background:var(--tone2);color:var(--fg);font-size:14.5px;text-align:left;cursor:pointer}.cp .ins .to:hover{background:color-mix(in srgb,var(--fg) 12%,var(--bg))}
+  @media (max-width:1180px){.cp.withov{grid-template-columns:minmax(220px,272px) minmax(0,1fr)}.cp .ov{position:absolute;top:6px;right:6px;bottom:6px;width:min(340px,calc(100% - 12px));z-index:6;background:var(--panel);border:1px solid var(--edge);box-shadow:var(--lift)}}
+  @media (max-width:760px){.cp,.cp.withov{grid-template-columns:1fr;height:auto;gap:10px;padding-bottom:72px}.cp .ss{max-height:32vh;border-radius:16px}.cp .log{max-height:62vh;padding:12px 4px 20px}.cp .in{padding:4px 0}.cp .m.you{max-width:90%}.cp .wt{margin:6px 0 0}.cp .pk{left:0;right:0}.cp .in .cbar select{font-size:12px;padding:5px 24px 5px 10px;max-width:34vw}.cp .hd b{font-size:15px}}`;
 
   // (0.10.1) the page's icons: drawn here in one stroke and weight, nothing fetched
   const ICONS = {
@@ -296,7 +304,7 @@
       S.menuWatch = true;
       document.addEventListener("click", (e) => { for (const m of document.querySelectorAll(".cp details.more[open]")) if (!m.contains(e.target)) m.open = false; });
     }
-    body.onclick = click; body.onsubmit = submit; body.onchange = (e) => { if (!projectPicked(e)) picked(e); };
+    body.onclick = click; body.onsubmit = submit; body.onchange = (e) => { if (e.target.dataset && e.target.dataset.tvSet) window.THREADS.change(e.target, tctx()); else if (!projectPicked(e)) picked(e); };
     body.oninput = finding;
     body.innerHTML = '<p class="d">Loading the chat…</p>';
     load(true);
@@ -307,14 +315,30 @@
     if (!r || r.on === false || r.off || r.ok === false) { S.list = null; S.body.innerHTML = `<div class="cp-off"><p>${esc((r && r.note) || "The chat isn't available.")}</p>${r && r.on === false && S.opts.open ? '<p><a href="#" data-page="features">Features</a></p>' : ""}</div>`; return; }
     S.list = r;
     if (!session()) S.sid = "main";
-    if (thread) await openThread(S.sid, false);
+    if (thread) await openThread(S.sid, false); else await overview();
     render(); markRead();
+  }
+  // (0.13.0, threads.overview) the overview beside a project's main chat and its threads (threads.js; crew/view.py)
+  const spaceOf = () => { const s = session(); return s && s.role ? s.project || "" : null; };
+  async function overview() {
+    const slug = spaceOf();
+    if (slug === null || !window.THREADS) { S.page = null; return; }
+    let r; try { r = await S.api("projects/threads", { act: "page", project: slug }); } catch { r = null; }
+    if (spaceOf() === slug) S.page = (r && r.page) || null;
+  }
+  const ovOpen = () => { if (S.ov === undefined) { try { S.ov = localStorage.getItem("kurooto.chat.overview"); } catch { S.ov = null; } } return S.ov ? S.ov === "1" : window.innerWidth > 1180; };
+  function setOv(on) { S.ov = on ? "1" : "0"; try { localStorage.setItem("kurooto.chat.overview", S.ov); } catch { /* fine */ } }
+  const tctx = () => ({ api: S.api, slug: S.bring ? S.bring.slug : spaceOf() || "", open: (sid) => { if (window.innerWidth <= 1180) setOv(false); openThread(sid); }, got: (r) => { S.tnote = { note: r.note || "", bad: r.ok === false }; if (r.page) S.page = r.page; render(); soon(); } });
+  function overviewHtml() {
+    if (!S.page || !S.page.on || !S.page.overview || !ovOpen()) return "";
+    return `<aside class="ov" aria-label="Threads"><div class="oh"><b>${S.page.slug ? esc(S.page.title) : "Agent"}</b><button class="ib" data-ov="0" title="Hide the overview" aria-label="Hide the overview">×</button></div>${window.THREADS.panel(S.page, { sid: S.sid, ...(S.tnote || {}) })}</aside>`;
   }
   async function openThread(sid, draw = true) {
     S.sid = sid; S.reply = null; S.inspect = null; S.art = null;
     try { localStorage.setItem("kurooto.chat.session", sid); } catch { /* fine */ }
     let r; try { r = await S.api(`chat/thread?session=${encodeURIComponent(sid)}`); } catch { r = null; }
-    S.msgs = (r && r.msgs) || [];
+    S.msgs = (r && r.msgs) || []; S.tnote = null;
+    await overview();
     if (draw) render();
     markRead();
   }
@@ -339,11 +363,26 @@
     }
     const archived = L.sessions.filter((r) => r.archived), shown = L.sessions.filter((r) => !r.archived || S.showArchived || r.id === S.sid);
     const more = tl.archive && archived.length ? `<button class="arch" data-showarch="1">${S.showArchived ? "Hide archived" : `Archived (${archived.length})`}</button>` : "";
-    const rows = shown.map((r) => `<button class="s${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top"><span class="nm">${esc(r.title || "New chat")}</span>${working.has(r.id) ? '<span class="wk" title="working">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.fresh ? "fresh · " : ""}${r.project_title ? `${esc(r.project_title)} · ` : ""}${esc(String(r.last || "").replace(/^\[[^\]]{2,80}\]\s*/, ""))}</span></button>`).join("");
+    // (0.13.0) a project with threads is one group: its main chat, then its threads with a dot for how each stands
+    // (done ones are in the overview); the Agent chat, for everything, comes first
+    const one = (r, cls = "", name = "") => `<button class="s${cls}${r.id === S.sid ? " on" : ""}" data-s="${esc(r.id)}"><span class="top">${r.role === "thread" ? window.THREADS.dot(r.state) : ""}<span class="nm">${esc(name || r.title || "New chat")}</span>${r.role !== "thread" && working.has(r.id) ? '<span class="wk" title="working">working</span>' : ""}${r.unread ? `<span class="un" title="unread">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</span><span class="ln">${r.fresh ? "fresh · " : ""}${r.project_title && !r.role ? `${esc(r.project_title)} · ` : ""}${esc(String(r.last || "").replace(/^\[[^\]]{2,80}\]\s*/, ""))}</span></button>`;
+    const groups = [], inGroup = new Set();
+    if (tl.agent) {
+      const boss = L.sessions.find((r) => r.role === "agent"), its = shown.filter((r) => r.role === "thread" && !r.project && r.state !== "done");
+      for (const r of [boss, ...L.sessions.filter((x) => x.role === "thread" && !x.project)]) if (r) inGroup.add(r.id);
+      groups.push((boss ? one(boss, " boss", "Agent") : '<button class="s boss" data-boss="" title="One chat for everything: it starts threads in any project and knows how they all stand"><span class="top"><span class="nm">Agent</span></span><span class="ln">one chat for all your projects</span></button>') + its.map((r) => one(r, " thr")).join(""));
+    }
+    for (const p of (L.projects || []).filter((x) => x.threads)) {
+      const mine = L.sessions.filter((r) => r.project === p.slug && r.role), boss = mine.find((r) => r.role === "main");
+      for (const r of mine) inGroup.add(r.id);
+      const live = mine.filter((r) => r.role === "thread" && (r.state !== "done" || r.id === S.sid)), most = (S.allOf || {})[p.slug] ? live.length : 8;
+      groups.push(`<div class="lbl">${esc(p.title)}</div>${boss ? one(boss, " boss", "Main chat") : `<button class="s boss" data-boss="${esc(p.slug)}"><span class="top"><span class="nm">Main chat</span></span></button>`}${live.slice(0, most).map((r) => one(r, " thr")).join("")}${live.length > most ? `<button class="arch" data-allof="${esc(p.slug)}">${live.length - most} more</button>` : ""}`);
+    }
+    const rows = shown.filter((r) => !inGroup.has(r.id)).map((r) => one(r)).join("");
     const canNew = L.switches && L.switches.chat_sessions !== false;
     const projs = L.projects || []; // (0.10.0) a new chat can start in a project
     const pick = canNew && projs.length ? `<select class="np" data-newproj="1" aria-label="Project for a new chat" title="Start the new chat in a project (its instructions, memory and files)"><option value="">New chats: no project</option>${projs.map((p) => `<option value="${esc(p.slug)}"${p.slug === S.newProject ? " selected" : ""}>${esc(p.title)}</option>`).join("")}</select>` : "";
-    return `<nav class="ss" aria-label="chats">${canNew ? `<button class="newc" data-new="1">${icon("edit")}New chat</button>${L.fresh ? `<button class="newc fresh" data-new="fresh" title="The AI gets none of your notes, memory or profile, and nothing is learned from what you say there. It can search the web.">${icon("plus")}Fresh chat</button>` : ""}` : ""}${pick}${box}<div class="lbl">Chats</div>${rows}${more}</nav>`;
+    return `<nav class="ss" aria-label="chats">${canNew ? `<button class="newc" data-new="1">${icon("edit")}New chat</button>${L.fresh ? `<button class="newc fresh" data-new="fresh" title="The AI gets none of your notes, memory or profile, and nothing is learned from what you say there. It can search the web.">${icon("plus")}Fresh chat</button>` : ""}` : ""}${pick}${box}${groups.join("")}<div class="lbl">Chats</div>${rows}${more}</nav>`;
   }
   function waitingHtml() {
     const items = (S.list && S.list.waiting) || [];
@@ -448,6 +487,7 @@
       }
     }
     const keepTop = old ? old.scrollTop : 0;
+    const tk = window.THREADS ? window.THREADS.keep(S.body) : null, ovEl = S.body.querySelector(".cp .ov"), ovTop = ovEl ? ovEl.scrollTop : 0, ssEl = S.body.querySelector(".cp .ss"), ssTop = ssEl ? ssEl.scrollTop : 0;
     const ta = S.body.querySelector(".cp textarea"), draft = ta ? ta.value : "", focused = ta && document.activeElement === ta;
     const ae = S.body.querySelector(".cp .art textarea.arte"); // (0.10.1) an artifact being edited survives a redraw
     const edit = ae && S.art ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, f: document.activeElement === ae, i: S.art.i, n: S.art.list.length } : null;
@@ -468,18 +508,21 @@
     ].join("");
     const own2 = own ? [
       mi('data-rename="1"', "edit", "Rename"), mi('data-pin="1"', "pin", s.pinned ? "Unpin" : "Pin"),
+      tl.threads && !s.fresh && projs.some((p) => p.threads && p.slug !== s.project) ? mi('data-bring="1"', "branch", "Copy into a project as a thread") : "",
       tl.archive ? mi('data-arch="1"', "arch", s.archived ? "Unarchive" : "Archive") : "",
       mi('data-del="1"', "trash", "Delete", "bad"),
     ].join("") : "";
     const menu = items || own2 ? `<details class="more"><summary class="ib" title="More" aria-label="More">${icon("more")}</summary><div class="menu" role="menu">${items}${items && own2 ? "<hr>" : ""}${own2}</div></details>` : "";
     const stop = busy && job; // Send turns into Stop while the AI works on this chat
     const re = S.reply ? S.msgs.find((m) => m.id === S.reply) : null;
-    S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}">${sessionsHtml()}<div class="th"><div class="hd" title="The same chat as in the phone app"><b>${esc(s.title || "New chat")}</b>${s.fresh ? '<span class="chip" title="The AI here has none of your notes, memory or profile, and nothing is learned from this chat.">fresh: knows nothing about you</span>' : pj || (s.project_title ? `<span class="chip">${esc(s.project_title)}</span>` : "")}<span class="sp"></span>${menu}</div>${waitingHtml()}
+    S.body.innerHTML = `<div class="cp${(S.list.tools || {}).artifacts ? "" : " noart"}${overviewHtml() ? " withov" : ""}">${sessionsHtml()}<div class="th"><div class="hd" title="The same chat as in the phone app"><b>${esc(s.role === "agent" ? "Agent" : s.role === "main" ? `${s.project_title}: main chat` : s.title || "New chat")}</b>${s.role === "main" || s.role === "agent" ? "" : s.fresh ? '<span class="chip" title="The AI here has none of your notes, memory or profile, and nothing is learned from this chat.">fresh: knows nothing about you</span>' : pj || (s.project_title ? `<span class="chip">${esc(s.project_title)}</span>` : "")}<span class="sp"></span>${S.page && S.page.on && S.page.overview && !ovOpen() ? `<button class="ovb" data-ov="1">Threads${S.page.groups[0].threads.length ? ` <span class="un">${S.page.groups[0].threads.length}</span>` : ""}</button>` : ""}${menu}</div>${waitingHtml()}
       <div class="log" aria-live="polite">${threadHtml()}</div>
       <div class="in">${re ? `<div class="re">${icon("reply")}<span>Replying to: ${esc((re.text || "").slice(0, 120))}</span><button data-noreply="1">cancel</button></div>` : ""}
       <div class="pk" role="listbox" aria-label="Prompts" hidden></div>
       <form class="cmp">${trayHtml()}<textarea rows="1" aria-label="Write to ${esc(S.list.name)}" placeholder="Message ${esc(S.list.name)}"></textarea>
-      <div class="cbar">${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files here)" aria-label="Attach pictures or files">${icon("plus")}</button>` : ""}${bp}<span class="sp"></span>${(S.list.tools || {}).voice ? `<button type="button" class="clip mic${S.rec ? " on" : ""}" data-mic="1" title="${S.rec ? "Stop and send" : "Say it (click, talk, click again)"}" aria-label="${S.rec ? "Stop and send what you said" : "Say a message"}">${icon(S.rec ? "stop" : "mic")}</button>` : ""}${stop ? `<button type="button" class="go stop" data-stopjob="${esc(job)}" title="Stop" aria-label="Stop the AI working on this chat">${icon("stop")}</button>` : `<button class="go" type="submit" title="Send (Enter)" aria-label="Send">${icon("up")}</button>`}</div></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${inspectHtml()}${artHtml()}</div>`;
+      <div class="cbar">${attachOn() ? `<button type="button" class="clip" data-clip="1" title="Attach pictures or files (or paste a picture, or drop files here)" aria-label="Attach pictures or files">${icon("plus")}</button>` : ""}${bp}<span class="sp"></span>${(S.list.tools || {}).voice ? `<button type="button" class="clip mic${S.rec ? " on" : ""}" data-mic="1" title="${S.rec ? "Stop and send" : "Say it (click, talk, click again)"}" aria-label="${S.rec ? "Stop and send what you said" : "Say a message"}">${icon(S.rec ? "stop" : "mic")}</button>` : ""}${stop ? `<button type="button" class="go stop" data-stopjob="${esc(job)}" title="Stop" aria-label="Stop the AI working on this chat">${icon("stop")}</button>` : `<button class="go" type="submit" title="Send (Enter)" aria-label="Send">${icon("up")}</button>`}</div></form>${attachOn() ? '<input type="file" class="pick" multiple hidden>' : ""}<div class="say"></div></div></div>${overviewHtml()}${inspectHtml()}${artHtml()}</div>`;
+    if (tk) window.THREADS.restore(S.body, tk);
+    for (const [sel, y] of [[".cp .ov", ovTop], [".cp .ss", ssTop]]) { const el = y && S.body.querySelector(sel); if (el) el.scrollTop = y; }
     const log = S.body.querySelector(".cp .log");
     S.drawnSid = S.sid;
     if (S.pin) { S.pin.disconnect(); S.pin = null; }
@@ -584,7 +627,13 @@
     }
   }
   // (0.10.0, jobs.inspect) "context": what one answer's request was sent, and what came of it (core/jobs.py inspect)
+  function bringHtml() { // (0.13.0) which project gets a copy of this chat as a thread
+    if (!S.bring) return "";
+    const s = session() || {}, to = (S.list.projects || []).filter((p) => p.threads && p.slug !== s.project);
+    return `<div class="ins" role="dialog" aria-label="Copy into a project"><div class="ih"><b>Copy into which project?</b><button data-bringto="-" aria-label="Close">×</button></div><p class="d">The copy works as a thread there, with that project's instructions and files. This chat stays as it is.</p>${to.map((p) => `<button class="to" data-bringto="${esc(p.slug)}">${esc(p.title)}</button>`).join("")}</div>`;
+  }
   function inspectHtml() {
+    if (S.bring) return bringHtml();
     const r = S.inspect; if (!r) return "";
     const n = (s) => (s || "").length.toLocaleString();
     const sec = (title, text, open) => text ? `<details${open ? " open" : ""}><summary>${esc(title)} <span class="d">${n(text)} characters</span></summary><pre>${esc(text)}</pre></details>` : "";
@@ -685,6 +734,7 @@
   }
   async function submit(e) {
     e.preventDefault();
+    if (e.target.dataset.tvForm) { await window.THREADS.submit(e.target, tctx()); return; }
     const ta = S.body.querySelector(".cp textarea"); const text = ta.value.trim(); if ((!text && !S.files.length) || S.busy) return;
     S.filling = false;
     S.busy = true; say("Sending…");
@@ -871,6 +921,21 @@
     const t = e.target.closest("button, a[data-page]"); if (!t || !S.body.contains(t)) return;
     const d = t.dataset;
     const menu = t.closest("details.more"); if (menu && t.tagName === "BUTTON") menu.open = false; // a choice closes the menu
+    if (window.THREADS && (d.tv || d.tvGo)) { await window.THREADS.click(t, tctx()); return; }
+    if (d.ov) { setOv(d.ov === "1"); render(); return; }
+    if (d.allof) { S.allOf = { ...S.allOf, [d.allof]: 1 }; render(); return; }
+    if (d.boss !== undefined) { // a project's main chat, or the Agent chat, the first time it's opened
+      const r = await S.api("projects/threads", { act: "main", project: d.boss });
+      if (!r.ok || !r.session) { say(r.note || "It can't be opened right now.", true); return; }
+      await load(false); await openThread(r.session); return;
+    }
+    if (d.bring) { S.bring = { sid: S.sid }; render(); return; }
+    if (d.bringto) {
+      const sid = S.bring && S.bring.sid; S.bring = null; if (d.bringto === "-" || !sid) { render(); return; }
+      const r = await S.api("projects/threads", { act: "bring_in", project: d.bringto, session: sid });
+      if (!r.ok || !r.session) { render(); say(r.note || "It couldn't be copied.", true); return; }
+      await load(false); await openThread(r.session); say(r.note || ""); return;
+    }
     if (d.copymsg) { // (0.10.1) a message's words, copied
       const m = S.msgs.find((x) => x.id === d.copymsg);
       try { await navigator.clipboard.writeText((m && m.text) || ""); say("Copied."); } catch { say("Couldn't copy: the browser refused the clipboard.", true); }
@@ -1059,7 +1124,7 @@
     } else if (m.kind === "status" && S.list) {
       const w = new Set(S.list.working || []);
       if (m.state === "working") { w.add(m.session); if (m.job) S.jobs[m.session] = m.job; } else { w.delete(m.session); delete S.jobs[m.session]; delete S.streams[m.session]; }
-      S.list.working = [...w]; render();
+      S.list.working = [...w]; render(); if ((S.list.tools || {}).threads) soon(); // how its thread stands
     } else soon();
   }
   function soon() {

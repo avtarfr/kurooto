@@ -58,6 +58,7 @@ from kurooto.modules.subjects import Subjects
 from kurooto.modules.telegram import Telegram
 from kurooto.modules.terminal import KurootoTerminal
 from kurooto.modules.terminals import Terminals
+from kurooto.modules.threads import Threads
 from kurooto.modules.voice import Voice
 from kurooto.modules.voice_notes import VoiceNotes
 from kurooto.modules.weekly import Weekly
@@ -82,6 +83,7 @@ CATALOG = [
     Quests,
     Files,
     Projects,
+    Threads,
     Skills,
     SelfBuild,
     Compete,

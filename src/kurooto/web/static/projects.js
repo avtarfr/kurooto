@@ -40,6 +40,7 @@
   .pp .ch{display:flex;align-items:center;gap:10px;margin:0 0 4px}.pp .ch .ic{color:var(--accent-text)}
   .pp .pcard h3{color:var(--fg);margin:0;font-size:15.5px;font-weight:600;text-transform:none;letter-spacing:0;font-family:var(--cf)}
   .pp .pcard .help{margin:0 0 12px;color:var(--soft);font-size:13.5px}.pp .pcard .help code{font-family:var(--code,var(--mono));font-size:12px}
+  .pp .pcard .help.pre{white-space:pre-line}.pp .ls .all{margin:10px 8px 4px;align-self:flex-start}
   .pp .d{color:var(--soft)}
   .pp textarea.ins{display:block;width:100%;box-sizing:border-box;min-height:10em;margin:0;padding:12px 14px;border:0;border-radius:14px;background:var(--panel);color:var(--fg);font-size:15px;line-height:1.6;resize:vertical;outline:0}
   .pp textarea.ins:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent-text) 35%,transparent)}
@@ -105,17 +106,17 @@
     try { const r = await S.api(`projects/one?project=${encodeURIComponent(S.slug)}`); S.one = r && r.ok ? r.project : null; } catch { S.one = null; }
   }
   async function open(slug) {
-    S.slug = slug; S.note = "";
+    S.slug = slug; S.note = ""; S.tnote = null;
     try { localStorage.setItem("kurooto.projects.open", slug); } catch { /* fine */ }
     await loadOne(); render();
   }
 
   function listHtml() {
     const rows = S.list.projects.map((p) => {
-      const bits = [p.instructions ? "instructions" : "", p.files ? `${p.files} file${p.files === 1 ? "" : "s"}` : "", p.memory ? `${p.memory} kept` : ""].filter(Boolean).join(" · ");
+      const bits = [p.threads ? "threads" : "", p.instructions ? "instructions" : "", p.files ? `${p.files} file${p.files === 1 ? "" : "s"}` : "", p.memory ? `${p.memory} kept` : ""].filter(Boolean).join(" · ");
       return `<button class="s${p.slug === S.slug ? " on" : ""}" data-open="${esc(p.slug)}"><span class="fo">${icon("folder")}</span><span class="tx"><span class="nm">${esc(p.title)}</span><span class="ln">${esc(bits || (p.folder ? "repository" : "empty"))}</span></span></button>`;
     }).join("");
-    return `<nav class="ls" aria-label="projects"><form data-new="1">${icon("plus")}<input name="name" placeholder="New project" maxlength="60" aria-label="New project's name" autocomplete="off"><button type="submit">Make</button></form>${rows ? `<div class="lbl">Projects</div>${rows}` : '<p class="d" style="padding:8px 12px">No projects yet.</p>'}</nav>`;
+    return `<nav class="ls" aria-label="projects"><form data-new="1">${icon("plus")}<input name="name" placeholder="New project" maxlength="60" aria-label="New project's name" autocomplete="off"><button type="submit">Make</button></form>${rows ? `<div class="lbl">Projects</div>${rows}` : '<p class="d" style="padding:8px 12px">No projects yet.</p>'}${(S.list.threads || {}).left > 1 ? `<button class="pill all" data-th-all="1" title="Each gets a main chat; its chats become threads">Convert all ${S.list.threads.left} to threads</button>` : ""}</nav>`;
   }
   function detailHtml() {
     const p = S.one;
@@ -126,12 +127,19 @@
     const mem = p.memory_on ? (p.locked ? '<p class="d">Its key can\'t be read yet (a keychain still locked).</p>' : p.memory.map((m) => `<div class="prow"><span class="t">${esc(m.text)}<br><span class="d">${m.via === "you" ? "you added it" : "kept by the AI"}, ${ago(m.at)}</span></span><button data-medit="${m.id}">Edit</button><button data-mforget="${m.id}">Forget</button></div>`).join("") || '<p class="d">Nothing kept yet. Lines kept here go with every request in this project.</p>') : '<p class="d">Project memory is off (Settings: projects.memory.on).</p>';
     const chats = p.chats.map((c) => `<div class="prow"><span class="ico">${icon("chat")}</span><span class="t"><a href="#" data-chat="${esc(c.id)}">${esc(c.title)}</a><br><span class="d">${ago(c.updated)}</span></span></div>`).join("");
     const trash = p.trash.map((t) => `<div class="undo d">${esc(t.name)} was removed. <button class="pill" data-restore="${esc(t.id)}">Put it back</button></div>`).join("");
-    const facts = [p.folder ? `repository: ${p.folder}` : "", `${p.files.length} file${p.files.length === 1 ? "" : "s"}`, p.memory_on && !p.locked ? `${p.memory.length} kept` : "", `${p.chats.length} chat${p.chats.length === 1 ? "" : "s"}`].filter(Boolean);
+    const facts = [p.folder ? `repository: ${p.folder}` : "", `${p.files.length} file${p.files.length === 1 ? "" : "s"}`, p.memory_on && !p.locked ? `${p.memory.length} kept` : "", (p.threads || {}).on ? "" : `${p.chats.length} chat${p.chats.length === 1 ? "" : "s"}`].filter(Boolean);
     const card = (cls, ic, title, help, body) => `<div class="pcard${cls ? ` ${cls}` : ""}" role="group" aria-label="${title}"><div class="ch">${icon(ic)}<h3>${title}</h3></div>${help ? `<p class="help">${help}</p>` : ""}${body}</div>`;
+    // (0.13.0) with threads: a main chat that answers or passes work on, and the overview; without: what converting does
+    const T = p.threads || {}, th = S.list.threads || {};
+    const threads = !th.on ? "" : T.on
+      ? card("wide", "sw", "Threads", "Write in the main chat: it answers, passes things to a thread, or starts new ones and brings back what they came to.", `${window.THREADS.panel(T, { wide: true, ...(S.tnote || {}) })}<div class="acts"><button class="pill" data-th="back">Back to plain chats</button></div>`)
+      : card("wide", "sw", "Threads", "", `<p class="help pre">${esc(T.preview || "")}</p><div class="acts"><button class="pill primary" data-th="convert">Convert this project</button></div>`);
+    const main = T.on ? `<button class="start" data-th-main="1"><span class="plus">${icon("chat")}</span>Open the main chat</button>` : "";
     return `<div class="dt"><div class="hero"><h2>${esc(p.title)}</h2><div class="facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</div>
-      ${S.list.chats ? `<button class="start" data-chat-new="1"><span class="plus">${icon("plus")}</span>New chat in ${esc(p.title)}</button>` : '<p class="d">Chats in a project are the phone app\'s chats: turn on Phone calls to use them here.</p>'}</div>
+      ${main || (S.list.chats ? `<button class="start" data-chat-new="1"><span class="plus">${icon("plus")}</span>New chat in ${esc(p.title)}</button>` : '<p class="d">Chats in a project are the phone app\'s chats: turn on Phone calls to use them here.</p>')}</div>
       <div class="pgrid">
-      ${card("wide", "chat", "Chats", "", chats || '<p class="d">No chat in this project yet.</p>')}
+      ${threads}
+      ${T.on ? "" : card("wide", "chat", "Chats", "", chats || '<p class="d">No chat in this project yet.</p>')}
       ${card("", "note", "Instructions", `Its system prompt, kept in <code>${esc(p.instructions_file)}</code> in your notes. The first ${p.instructions_cap.toLocaleString()} characters go with every request here.`, `<textarea class="ins" aria-label="Instructions" placeholder="e.g. Answer in LaTeX. Cite from refs.bib. Be terse.">${esc(p.instructions)}</textarea><div class="acts"><button class="pill primary" data-save="1">Save instructions</button></div>`)}
       ${card("", "file", "Files", "Text files go into your notes; PDFs and big files stay in your files folder, on this computer.", `${files}${trash}${a.on ? `<div class="drop" data-drop="1" tabindex="0" role="button">${icon("up")}<span>Drop files here, or click to pick</span></div><input type="file" class="pick" multiple hidden>` : '<p class="d">Attaching files on the dashboard is off (Settings: dashboard.chat_attach).</p>'}`)}
       ${card("", "mem", "Memory", "What was kept for this project: never in your notes, never synced.", `${mem}${p.memory_on ? '<form class="add" data-madd="1"><input name="text" placeholder="Add a line for this project" maxlength="300" aria-label="A line to keep"><button class="pill" type="submit">Keep</button></form>' : ""}`)}
@@ -143,8 +151,9 @@
   }
   function render() {
     if (!S.body || !S.body.isConnected || !S.list) return;
-    const ta = S.body.querySelector(".pp textarea.ins"), draft = ta ? ta.value : null, scroll = S.body.scrollTop;
+    const ta = S.body.querySelector(".pp textarea.ins"), draft = ta ? ta.value : null, scroll = S.body.scrollTop, tk = window.THREADS ? window.THREADS.keep(S.body) : null;
     S.body.innerHTML = `<div class="pp">${listHtml()}<div>${detailHtml()}<div class="say" aria-live="polite"></div></div></div>`;
+    if (tk) window.THREADS.restore(S.body, tk);
     const nt = S.body.querySelector(".pp textarea.ins");
     if (nt && draft !== null && S.one && draft !== S.one.instructions) nt.value = draft;
     S.body.scrollTop = scroll; say(S.note, S.bad);
@@ -158,8 +167,11 @@
     await loadOne(); render();
     return r;
   }
+  const goChat = (sid) => { try { localStorage.setItem("kurooto.chat.session", sid); } catch { /* fine */ } if (S.opts.open) S.opts.open("chat"); };
+  const tctx = () => ({ api: S.api, slug: S.slug, open: goChat, got: (r) => { S.tnote = { note: r.note || "", bad: r.ok === false }; if (r.page && S.one) S.one.threads = r.page; render(); } }); // (0.13.0) threads.js
   async function submit(e) {
     e.preventDefault();
+    if (e.target.dataset.tvForm) { await window.THREADS.submit(e.target, tctx()); return; }
     const f = e.target, d = new FormData(f);
     if (f.dataset.new) {
       const name = String(d.get("name") || "").trim(); if (!name) return;
@@ -173,6 +185,16 @@
   async function click(e) {
     const t = e.target.closest("button, a[data-chat], [data-drop]"); if (!t || !S.body.contains(t)) return;
     const d = t.dataset;
+    if (d.tv || d.tvGo) { await window.THREADS.click(t, tctx()); return; }
+    if (d.th) { // into threads, or back: nothing is moved or deleted either way
+      t.disabled = true; const r = await S.api("projects/threads", { act: d.th, project: S.slug }).catch(() => ({ ok: false, note: "Kurooto didn't answer. Is it running?" }));
+      S.tnote = null; S.note = r.note || ""; S.bad = r.ok === false; await load(true); return;
+    }
+    if (d.thMain) { const r = await S.api("projects/threads", { act: "main", project: S.slug }); if (r.session) goChat(r.session); else say(r.note || "It can't be opened right now.", true); return; }
+    if (d.thAll) {
+      if (!confirm("Give every project a main chat, with its chats as threads? Nothing is moved or deleted, and each can go back on its own.")) return;
+      const r = await S.api("projects/threads", { act: "convert_all" }); S.note = r.note || ""; S.bad = r.ok === false; await load(true); return;
+    }
     if (d.open) { await open(d.open); return; }
     if (d.drop) { const inp = S.body.querySelector(".pp input.pick"); if (inp) inp.click(); return; }
     if (d.save) { const ta = S.body.querySelector(".pp textarea.ins"); await call("projects/instructions", { text: ta.value }); return; }
@@ -198,6 +220,7 @@
   }
   async function changed(e) {
     const t = e.target;
+    if (t.dataset && t.dataset.tvSet) { await window.THREADS.change(t, tctx()); return; }
     if (t.matches && t.matches(".pp input.pick")) { const list = [...(t.files || [])]; t.value = ""; await addFiles(list); return; }
     if (t.dataset && t.dataset.set) await call("projects/settings", { key: t.dataset.set, value: t.checked });
   }

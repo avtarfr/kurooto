@@ -260,6 +260,11 @@ def create(app: App, name: str) -> tuple[dict | None, str]:
         research.ensure_project(app, name, assistant=app.name)
     except Exception as e:  # the project works without its note; the next file adds it
         app.events.emit("project_note_failed", error=f"{type(e).__name__}: {e}"[:200])
+    from kurooto import crew
+    from kurooto.crew import convert
+
+    if crew.on(app) and app.settings.get("threads.new_projects") is not False:  # (0.13.0) with a main chat and threads
+        convert.do(app, slug)
     return {"slug": slug, "title": name, "folder": ""}, (
         f'Made the project "{name}". Its instructions: /project instructions {name} <text> (or edit '
         f"{layout.shown(app, instructions_file(app, slug))} in your notes); files: reply to one with /project add "
@@ -1369,7 +1374,7 @@ def files_context(app: App, slug: str) -> str:
 def for_job(app: App, job, slug: str) -> dict | None:
     """What Jobs._run needs for a request made in a project: {"block", "inherit", "reads", "title"}; None when the
     feature is off, the project is gone, or it isn't their own request."""
-    if not on(app) or getattr(job, "lane", "you") not in ("you", "arena"):  # arena: sub-agents asked for in its chat
+    if not on(app) or getattr(job, "lane", "you") not in ("you", "arena", "thread", "bg"):  # sub-agents, threads, agent
         return None
     rec = projects(app).get(slug)
     if rec is None:
@@ -1508,6 +1513,9 @@ def delete_project(app: App, rec: dict) -> tuple[str, str]:
     state = read(app, slug)
     jsave(keep, state)
     _file(app, slug).unlink(missing_ok=True)
+    from kurooto import crew
+
+    crew.drop(app, slug)  # (0.13.0) its threads are plain chats again
     app.events.emit("project_deleted", files=moved, memory=n_mem)
     return (
         f"Removed the project {rec['title']}: {moved} file(s) in the files folder wait in a trash for {TRASH_DAYS} "

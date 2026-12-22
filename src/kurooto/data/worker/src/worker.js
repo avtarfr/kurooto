@@ -244,7 +244,7 @@ const OUTBOX_FULL = 'Your call line is holding as much as it can for your comput
 // the chat: messages kept, for how long, longest text kept
 const CHAT_MAX = 50, CHAT_KEEP_S = 3 * 86400, CHAT_TEXT = 6000, DONE_KEEP_MS = 86400e3;
 // the chats (0.8.10): an id, the most kept, how long a "working" status counts without an "idle"
-const SESSION_ID = /^[0-9a-f]{16}$/, SESSIONS_MAX = 100, STATUS_MS = 3 * 3600e3;
+const SESSION_ID = /^[0-9a-f]{16}$/, SESSIONS_MAX = 200, STATUS_MS = 3 * 3600e3;
 const OFF_NOW = "Your computer is off, try again when it's on.";
 // what a plain (iPhone app) chat message may carry, besides its id
 const CHAT_FIELDS = ['text', 'to', 'button', 'msg', 'ts', 'n', 'session', 'reply', 'file', 'voice', 'op', 'args', 'title', 'target', 'on', 'upto', 'key', 'value'];
@@ -1230,6 +1230,7 @@ export class Line {
       project: String(x?.project || '').slice(0, 60), project_title: String(x?.project_title || '').slice(0, 60), // (0.10.0)
       brain: String(x?.brain || '').slice(0, 40), effort: String(x?.effort || '').slice(0, 10), model: String(x?.model || '').slice(0, 80), // (0.10.0) the chat's AI (0.10.1: its model)
       archived: !!x?.archived, // (0.10.2) out of the list until a new message
+      role: String(x?.role || '').slice(0, 10), state: String(x?.state || '').slice(0, 10), // (0.13.0) a project's main chat, a thread and how it stands
     });
     const sessions = (Array.isArray(m.sessions) ? m.sessions : []).map(clean).filter((x) => x.id === 'main' || SESSION_ID.test(x.id)).slice(0, SESSIONS_MAX);
     const commands = (Array.isArray(m.commands) ? m.commands : []).slice(0, 300).map((c) => ({ name: String(c?.name || '').slice(0, 32), help: String(c?.help || '').slice(0, 100) })).filter((c) => c.name);

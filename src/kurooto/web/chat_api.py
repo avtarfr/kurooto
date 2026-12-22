@@ -36,6 +36,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from kurooto import crew
 from kurooto.core.clock import now
 from kurooto.core.places import chat_files
 from kurooto.core.state import owner_only
@@ -88,14 +89,15 @@ def _calls(app: App):
 
 
 def _projects(app: App) -> list[dict]:
-    """(0.10.0) The projects a chat can be in, for the page's pickers: [{slug, title}]; none with projects off."""
+    """(0.10.0) The projects a chat can be in, for the pickers: [{slug, title, threads}]; none with projects off."""
     from kurooto.core import projectspace
 
     if not projectspace.on(app):
         return []
     try:
         rows = sorted(projectspace.projects(app).values(), key=lambda r: r["title"].lower())
-        return [{"slug": r["slug"], "title": r["title"]} for r in rows]
+        # (0.13.0) threads: it has a main chat and threads (kurooto/crew)
+        return [{"slug": r["slug"], "title": r["title"], "threads": crew.active(app, r["slug"])} for r in rows]
     except Exception:
         return []
 
@@ -169,7 +171,9 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
             and app.is_on("voice_notes")
             and attach_on(app)
         }
-        | {"call": app.settings.get("chat.handoff") is not False},
+        | {"call": app.settings.get("chat.handoff") is not False}
+        # (0.13.0) projects with threads (kurooto/crew), and the Agent chat for all of them
+        | {"threads": crew.on(app), "agent": crew.active(app, crew.ALL)},
     }
 
 
