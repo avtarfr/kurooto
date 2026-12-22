@@ -549,7 +549,7 @@ A second lane, so two AI programs can each have automatic work running.
 
 How many requests of Competition and Ring mode run at once. Your own never wait for them.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** 1 to 4. **Default:** `3`.
 - **Format:** A whole number, such as `3`.
 - **When to change it:** Set it to 1 if two seats share an AI that can't run two at once. A panel then takes about three
   times as long.

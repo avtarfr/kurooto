@@ -218,6 +218,7 @@ when = "Leave it at 1 unless checks queue up."
 
 [s."jobs.parallel.arena"]
 tip = "How many requests of Competition and Ring mode run at once. Your own never wait for them."
+values = "1 to 4."
 when = "Set it to 1 if two seats share an AI that can't run two at once. A panel then takes about three times as long."
 needs = "Competition or Ring mode."
 
