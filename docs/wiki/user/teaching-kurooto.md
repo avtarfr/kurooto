@@ -9,7 +9,7 @@ Kurooto gets better at helping you in seven ways, and you can see and change eve
 | [Remember](#remember) | how you like to be helped, in your words | `about-me/how-to-help-me.md` in your notes | every AI request (a short version, up to 1,500 characters) |
 | [Nightly look back](#nightly-look-back) | suggestions you approve: settings, lines for the note above, skill changes, ideas, routines from your records; data fixes it is sure of, with Undo | your settings, that note, your skills, `kurooto/ideas.md`, your commitments, your deadlines | |
 | [Learns from its own work](#learns-from-its-own-work) (optional) | a search of past requests, calls and chats; skills from requests that took many steps; lessons from your corrections; facts you state | Kurooto's state folder (the search index); your skills; that note | requests that search it (the passages found) |
-| [Wrong button and test cases](#wrong-button-and-test-cases) | requests it got wrong, your words for things, the reading you picked | Kurooto's state folder | instant requests on Telegram |
+| [Wrong button and test cases](#wrong-button-and-test-cases) | requests it got wrong, your words for things, the reading you picked | Kurooto's state folder | instant requests in chat |
 | [Call lessons](#call-lessons) | how calls could go better | Kurooto's state folder | every call |
 
 Nothing changes without your say: the look back asks before every change, taught phrasings need your tap, and the
@@ -65,7 +65,7 @@ If you edit it while a new one is being built, yours stays and the new one goes 
 with every request too. They don't count as your edits, building the profile again keeps them, and you can edit or
 delete them like any line. With no profile yet, the first Keep starts one with just that block.
 
-**From Telegram.** `/aboutme` shows the In-brief part and a link to the editor (it opens on your computer).
+**In chat.** `/aboutme` shows the In-brief part and a link to the editor (it opens on your computer).
 
 **What leaves your computer.** Building the profile sends the reports to the AI you picked. After that, the In-brief
 part goes with every AI request. The reports stay in Kurooto's private data folder (not your notes, never synced):
@@ -79,12 +79,12 @@ remove anything you'd rather not keep before adding a report.
 
 **What it does.** Four short lines on how Kurooto talks to you: **what to call you**, **tone**, **length** and
 **things to avoid** ("plain and direct, no pep talk", "short unless I ask for detail", "emojis"). They go along with
-every AI request and every call, so it words things the same way on Telegram, the phone app and calls.
+every AI request and every call, so it words things the same way in chat and on calls.
 
 **It starts empty.** No name, voice or tone is picked for you; empty means plain answers.
 
 **Where to set it.** The dashboard's **About you** tab (Persona card, with a preview of exactly what's sent), Settings
-→ persona, or Telegram:
+→ persona, or in chat:
 
 | You send | What happens |
 |---|---|
@@ -120,9 +120,9 @@ model with each call, like your profile's In brief.
 `about-me/how-to-help-me.md`, under "You told me", with the date. A short version of that note goes along with every
 AI request Kurooto makes, next to your profile's In brief.
 
-**Turn it on.** Features → Remember. It needs Telegram.
+**Turn it on.** Features → Remember. It needs the phone app or Telegram.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -211,7 +211,7 @@ it makes and tells you with **Undo**.
   "Problem set 3" and "Problem set 3 prep" are left alone. Anything that sends, an alarm or a call still waits for
   your tap.
 
-**Turn it on.** Features → Nightly look back. It needs Telegram and Chat.
+**Turn it on.** Features → Nightly look back. It needs the phone app or Telegram, and Chat.
 
 **What it reads.**
 - what happened: the questions Kurooto asked you and your answers (how fast, on which channel), check-ins you moved or
@@ -296,7 +296,7 @@ Nous Research; none of its code is used.)
 lessons need [Skills](skills-and-routines.md) on; picking up facts needs the [Nightly look back](#nightly-look-back)
 on. The card on the Features page has a switch for each part.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -347,7 +347,7 @@ forgets what's older than `space.jobs_days`, 60 days, like finished requests).
 **case**. Reviewed cases become **test cases**, and they can teach Kurooto your own words for things ("whats on my
 plate" taken as "what's due").
 
-**Turn it on.** Features → Wrong button and test cases. It needs Telegram.
+**Turn it on.** Features → Wrong button and test cases. It needs the phone app or Telegram.
 
 **Telling it.**
 - Tap **Wrong** under a reply to a plain-English request (or under the AI's answer to one), or send `/wrong` right
@@ -395,7 +395,7 @@ punctuation aside) and goes before the usual patterns.
   quizzes by call, the alarm, an add-on's "send" or "delete"). They keep needing their usual words; the test case is
   still kept.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -455,7 +455,7 @@ on, "remember that ..." said on a call is kept like a typed one.
 
 ## Messages these features send by themselves
 
-Each has **Why?** and **Less of this** on Telegram ([messages-it-sends.md](messages-it-sends.md)).
+Each has **Why?** and **Less of this** in chat ([messages-it-sends.md](messages-it-sends.md)).
 
 | Message | Why it came | Less of this |
 |---|---|---|

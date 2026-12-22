@@ -29,7 +29,7 @@ typing `/journal` says "Skills is off: Features → Skills → Turn on" instead 
 
 ## Running a skill
 
-**From Telegram.** Type `/<skill>` and what it's about, in one message:
+**In chat.** Type `/<skill>` and what it's about, in one message:
 
 ```
 /journal finished the problem set, stuck on question 4, read two papers for the reading group
@@ -94,7 +94,7 @@ course files with a prompt for another AI ([Books and study](books-and-study.md)
 
 **What it does.** `/pack linear algebra midterm friday` reads that subject's notes (course page, exam prep, lecture
 notes, solutions) and builds a 2 to 6 page pack: what's on it, definitions, theorems with their hypotheses, formulas,
-worked problems, pitfalls, and a self-test with answers. It's sent to you on Telegram and saved:
+worked problems, pitfalls, and a self-test with answers. It's sent to you in chat and saved:
 - `<subject>/revision-pack-<date>.tex` and `.pdf` in your notes (in your files folder when `files.folder` is set);
 - `revision-packs/` when the subject has no folder;
 - linked from today's daily note (under `## Added`) and from the course page (under `## Revision packs`).
@@ -206,7 +206,7 @@ Summarise this paper in 5 bullets for a first-year student: $ARGUMENTS
 
 **What it does.** Runs a skill, a command, or a request for the AI on a schedule.
 
-**From Telegram.**
+**In chat.**
 
 | Example | What runs |
 |---|---|
@@ -225,7 +225,7 @@ be a request (send, remind, tell, give, make, run, plan, summarise, check, quiz,
 
 **In a phone app or dashboard chat** (0.10.3): a request for the AI set up there runs in that chat, as if you had
 typed it there (the chat's project, AI and context apply), under a quiet line saying which routine it is, and the
-answer comes in that chat. Set up on Telegram or in Kurooto's own chat, it comes as Kurooto's own message, as before.
+answer comes in that chat. Set up on Telegram (if you use it) or in Kurooto's own chat, it comes as Kurooto's own message, as before.
 
 **`/routines`** lists them, each as its own message with a **Cancel** button ("Cancelled." or "Already gone.").
 
@@ -261,12 +261,12 @@ Every skill request carries these rules (yours and add-ons' too):
 
 ## Sending you files
 
-With Skills on, the AI can send you files, on Telegram, in Chat and on calls ("send me my linear algebra pack",
+With Skills on, the AI can send you files, in chat and on calls ("send me my linear algebra pack",
 "send me everything about the statistics quiz"):
 - one or two files come as they are; more come as one zip;
 - only files from your notes folder, your files folder, the course files folder and Kurooto's Classroom copies;
   nothing from anywhere else;
-- up to Telegram's **50 MB**. With [Drive upload](google.md) on, anything bigger goes to your Google Drive and you get
+- up to **50 MB**. With [Drive upload](google.md) on, anything bigger goes to your Google Drive and you get
   a link instead (a temporary upload, deleted after `drive_upload.temp_days`, 7, unless you move it out of the
   Kurooto folder). Without it, you're told the file is too big;
 - during focus time, a file waits until focus ends.
@@ -279,7 +279,7 @@ The AI is told always to send files this way and never to answer with file paths
 
 **What it does.** Copies every skill you can run here (Kurooto's, your add-ons', your own, and prompts marked as
 skills) into the skills folder of the agent programs you use, so `/journal my day` typed in agy runs the same
-instructions as on Telegram. Each copy says where your notes folder is and carries the same rules.
+instructions as in chat. Each copy says where your notes folder is and carries the same rules.
 
 **From a terminal.**
 

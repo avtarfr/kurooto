@@ -52,7 +52,7 @@ needs = "Email reply drafts."
 
 [s."google.gmail_drafts"]
 tip = "Allow `/draft` to save drafts in your Gmail (one more sign-in: Google calls it a restricted permission)."
-when = "Turn it on if you want to draft mail from Telegram."
+when = "Turn it on if you want to draft mail from chat."
 cost = "Kurooto may create drafts in your Gmail; it never sends without your tap."
 
 [s."google.digest_email"]
@@ -280,7 +280,7 @@ when = "Turn it on if you'd like time set aside for what you promise in passing.
 needs = "The Agent plan calendar and open threads (`memory.threads`)."
 
 [s."drive_upload.big_files"]
-tip = "A file too big for Telegram (over 50 MB) comes as a Drive link instead of failing."
+tip = "A file over 50 MB comes as a Drive link instead of failing."
 when = "Turn it off to have big files refused rather than uploaded."
 cost = "Those files go to your Google Drive."
 needs = "Drive upload."
@@ -292,6 +292,6 @@ when = "Rename it if you'd like another folder."
 needs = "Drive upload."
 
 [s."drive_upload.temp_days"]
-tip = "Days a too-big-for-Telegram upload is kept in your Drive before it's deleted; 0 keeps them."
+tip = "Days an upload of a file over 50 MB is kept in your Drive before it's deleted; 0 keeps them."
 when = "Set 0 to keep every upload; raise it if you need the links longer."
 needs = "Drive upload."

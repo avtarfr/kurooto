@@ -12,7 +12,7 @@ when = "Use the Features page (or `kurooto enable`/`disable`), which sets each f
 
 [s."power.on_battery"]
 tip = "What Kurooto does on battery: put off heavy work, carry on as usual, or pause."
-values = "`saver` (heavy work waits for the charger; Telegram and reminders keep working), `normal` (as if plugged in), `pause` (nothing runs until you plug in; the call line still rings the alarm)."
+values = "`saver` (heavy work waits for the charger; chat and reminders keep working), `normal` (as if plugged in), `pause` (nothing runs until you plug in; the call line still rings the alarm)."
 when = "Pick `normal` on a laptop with a big battery; `pause` if you want it quiet whenever you're unplugged."
 
 [s."autostart.when"]

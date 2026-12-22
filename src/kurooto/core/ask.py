@@ -593,9 +593,10 @@ class Ask:
         return [
             Tool(
                 "ask_user",
-                "Ask the user a short question you can't answer yourself (it reaches them on Telegram, the phone "
-                "and their next call). Don't wait for it: their answer starts a new request with the `then` "
-                "instructions, where {answer} is replaced by what they said. At most 3 open at a time.",
+                "Ask the user a short question you can't answer yourself (it reaches them in "
+                f"{self.app.chat_place()} and on their next call). Don't wait for it: their answer starts a new "
+                "request with the `then` instructions, where {answer} is replaced by what they said. "
+                "At most 3 open at a time.",
                 self._ai_ask,
                 {
                     "question": arg("the question, short and self-contained"),

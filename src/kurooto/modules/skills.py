@@ -309,9 +309,12 @@ def send_file(app: App, path, caption: str = "", inside: list[Path] | None = Non
         return app.modules["calls"].chat.send_file(p, caption.strip()[:900])
     if size > TELEGRAM_MAX:
         more = " Turn on Drive upload to get bigger files as a Drive link." if drive is not None else ""
-        return False, f"{p.name} is {size / 1024 / 1024:.0f} MB; Telegram takes files up to 50 MB.{more}"
+        limit = "Telegram takes files" if app.is_on("telegram") else "Chat takes files"
+        return False, f"{p.name} is {size / 1024 / 1024:.0f} MB; {limit} up to 50 MB.{more}"
     if "telegram" not in app.notifier.channels:
-        return False, "Telegram isn't set up, so there's nowhere to send it."
+        if app.is_on("telegram"):
+            return False, "Telegram isn't set up, so there's nowhere to send it."
+        return False, "There's no chat to send it to yet: set up the phone app (Phone calls) or Telegram."
     focus = app.availability.focus_until()
     ref = app.notify(caption.strip()[:900] or p.name, kind="result", file=str(p), why="asked")
     app.events.emit("file_sent", bytes=size, queued=ref is None and bool(focus))
@@ -364,7 +367,7 @@ def send_files(
     to_drive = drive is not None and app.is_on("drive_upload") and drive.setting("big_files")
     if total > TELEGRAM_MAX and not to_drive:
         return False, (
-            f"Those files are {total / 1024 / 1024:.0f} MB together; Telegram takes up to 50 MB. Send fewer, or "
+            f"Those files are {total / 1024 / 1024:.0f} MB together; at most 50 MB can be sent at once. Send fewer, or "
             "turn on Drive upload to get them as a Drive link."
         )
     name = re.sub(r"[^A-Za-z0-9._-]+", "-", zip_name or "files").strip("-") or "files"
@@ -583,7 +586,7 @@ def left_out_line(left_out: list[tuple[str, str]]) -> str:
     pages_n = len(left_out) - zip_n - file_n  # a book's pages on the topic past what the other AI can hold
     parts = []
     if zip_n:
-        parts.append(f"{n_of(zip_n, 'file', 'files')} didn't fit in Telegram's 50 MB")
+        parts.append(f"{n_of(zip_n, 'file', 'files')} didn't fit under 50 MB")
     if file_n:
         parts.append(f"{n_of(file_n, 'file is', 'files are')} over 40 MB on {'its' if file_n == 1 else 'their'} own")
     if pages_n:
@@ -1307,7 +1310,7 @@ class Skills(Module):
         if to == "drive" and not ready:
             return (
                 "Drive upload isn't set up: on this computer, dashboard → Features → Drive upload → Set up. "
-                "Without it the pack can only come on Telegram, up to 50 MB."
+                "Without it the pack can only come in chat, up to 50 MB."
             )
         try:  # with Drive upload on nothing is left out: a pack over Telegram's 50 MB comes as a Drive link
             zip_path, info = studypack.build(
@@ -1540,22 +1543,22 @@ class Skills(Module):
         return [
             Tool(
                 "send_file",
-                "Send them a file from their notes folder on Telegram (up to 50 MB), e.g. a PDF you made. With Drive "
+                "Send them a file from their notes folder in chat (up to 50 MB), e.g. a PDF you made. With Drive "
                 "upload on, to=drive (or a bigger file) puts it in their Google Drive and sends the link.",
                 self._tool_send,
                 {
                     "path": arg("the file's path inside the notes folder, e.g. linear-algebra/revision-pack.pdf"),
                     "caption": arg("one line about it, optional"),
-                    "to": arg("telegram (the default) or drive"),
+                    "to": arg("drive for a Google Drive link; empty to send it in chat"),
                 },
                 ("path",),
                 offline="queue",
-                hint="send_file sends them a file from their notes on Telegram. When they ask for files, send them "
+                hint="send_file sends them a file from their notes in chat. When they ask for files, send them "
                 "(send_file, send_files, study_pack): never answer with file paths or file:// links.",
             ),
             Tool(
                 "send_files",
-                "Send them several files on Telegram: up to two as they are, more as one zip. When they ask for "
+                "Send them several files in chat: up to two as they are, more as one zip. When they ask for "
                 "'the files' or 'everything about X', find them (list_files, search_notes) and send them with this.",
                 self._tool_send_many,
                 {
@@ -1569,7 +1572,7 @@ class Skills(Module):
             Tool(
                 "study_pack",
                 "Send them a zip with one subject's notes and course files and a prompt they can give another AI "
-                "(Claude, ChatGPT) to write deeper notes. Use it for 'send me everything for my X quiz'. On Telegram "
+                "(Claude, ChatGPT) to write deeper notes. Use it for 'send me everything for my X quiz'. In chat "
                 "it keeps under 50 MB and leaves the rest out; to=drive leaves nothing out for size and sends it as a "
                 "Google Drive link (use it for 'send it as a Drive link'). The result says where the zip is.",
                 self._tool_study_pack,
@@ -1580,7 +1583,7 @@ class Skills(Module):
                         "optional: the syllabus to narrow it to, comma-separated, e.g. thermodynamics, lapse rate; "
                         "class material is put first and books give only their pages on it"
                     ),
-                    "to": arg("telegram (the default) or drive: the whole pack as a Google Drive link"),
+                    "to": arg("drive for the whole pack as a Google Drive link; empty to send it in chat"),
                 },
                 ("subject",),
                 offline="queue",

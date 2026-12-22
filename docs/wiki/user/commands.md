@@ -1,20 +1,20 @@
 # Commands
 
-Everything you can type, in one place: Telegram commands, the plain-English requests Kurooto understands instantly,
+Everything you can type, in one place: chat commands, the plain-English requests Kurooto understands instantly,
 the `kurooto` terminal commands, and the dashboard's keyboard shortcuts. Each row links to the page that explains it.
 
-- On Telegram, typing `/` shows a menu of the commands of the features you have on, plus your skills. `/help` lists
+- In the phone app's chat and on Telegram, typing `/` shows a menu of the commands of the features you have on, plus your skills. `/help` lists
   the same as an index, one line per group with its commands; `/help <group>` (`/help calls`) shows one group in
   full, with a line each and what you can just say, `/help all` every group.
 - A command of a feature that's off answers "X is off: Features → X → Turn on" and does nothing else.
 - Commands work in any case (`/Remind` is `/remind`), and `/remind@yourbot` works in a group-style chat too.
 - Most commands take the rest of the line as their argument; `/journal` followed by a new line works as well.
 - The same plain words also work in the dashboard's Today box and Ctrl+K, in `kurooto ask`, and many of them on a call.
-- Commands and plain words work in the phone app's chat (Android and iPhone) exactly as on Telegram
+- Commands and plain words work in the phone app's chat (Android and iPhone) exactly as in Telegram
   ([Phone app](phone-app.md#chat-with-kurooto-in-the-app)). Without Telegram, `/pause`, `/resume`, `/status`, `/hold`,
   `/calls` and `/focus` answer there too, and `/help` lists them.
 
-## Telegram commands
+## Chat commands
 
 ### Always there
 
@@ -25,7 +25,7 @@ These belong to Kurooto itself and answer whichever features are on.
 | `/dream` | what Kurooto did since the last morning message, and the loose ends; `/dream policy`: what it tunes while you sleep (when messages reach you, effort, which AI first, Start-by sizes) and what it changed; `/dream proposal`: a fix for a skill, waiting for your OK (a proposal: Apply, Change, Discard); `/dream check`: duplicates and lines that disagree in what it remembers, now (Keep A / Keep B / Both true) | Dreaming |
 | `/inferred` · `/inferred undo <id>` | what was set up from what you said (a project, a meeting, a class, a recurring quiz, a commitment, a short name), and taking one back | Kurooto itself |
 | `/help`, `/start` | everything I can do, as an index: one line per group with its commands and its page in this wiki, then the features that are off. `/help <group>` (talking, voice, face, reminders, classes, study, quiz, calls, checkins, notes, projects, skills, research, google, teaching, privacy, settings) shows one group in full, `/help all` every group, `/help <word>` finds a command or feature, on or off | [Talking to Kurooto](talking-to-kurooto.md) |
-| `/status` | what's going on: calls held or allowed, focus, what's coming up, open questions, today's check-ins, what's due soon, the alarm, recent AI requests, the features that are on (answers even with Telegram off, from a terminal) | [Talking to Kurooto](talking-to-kurooto.md) |
+| `/status` | what's going on: calls held or allowed, focus, what's coming up, open questions, today's check-ins, what's due soon, the alarm, recent AI requests, the features that are on (answers from a terminal too) | [Talking to Kurooto](talking-to-kurooto.md) |
 | `/q` (or `/questions`) | the open questions Kurooto asked you, each with its buttons; reply to one to answer it | [Talking to Kurooto](talking-to-kurooto.md#questions-and-approvals) |
 | `/jobs` | what the AI is working on and what waits, with Cancel buttons, and the last few that finished; `/jobs cancel <id>` or `/jobs cancel all` | [AI models](ai-brains.md) |
 | `/proposals` · `/proposals 2` · `/proposals apply\|discard\|undo <id>` | the AI's changes to your files waiting for your OK (Apply, Change, Discard), and what you applied lately (Undo); a number shows one with its diff | [Projects and proposals](proposals.md) |
@@ -45,7 +45,7 @@ These belong to Kurooto itself and answer whichever features are on.
 | `/tidied` · `/tidied undo <id>` | duplicates Kurooto sorted out by itself in the last 30 days: what, why, when, each with Undo | [Notes](notes-and-concept-graph.md#duplicates-sorted-out-by-themselves) |
 | `/threads` · `/threads done 2` · `/threads drop 2` · `/threads all` | what you're in the middle of (what you said you'd do, in a message or on a call; tasks you started), newest first, with Done and Drop; what closed in the last 48 hours with Undo; `all` shows older closed ones too | [Talking to Kurooto](talking-to-kurooto.md#open-threads-and-that-thing) |
 | `/sync` | with Notes sync off: sync everything that's on (with it on, see Notes sync below) | [Notes](notes-and-concept-graph.md) |
-| `/run all` · `/run all status` · `/run all stop` | every nightly process that's on, now, one after another: read new books, file the inbox (and read the files in it), the concept graph's queue, look-alike notes (clear ones merged with Undo, the rest asked), then the garden; one progress line with an ETA per step (Telegram edits one message), then a summary. Never two at once; `stop` stops the step running at its next safe point. Off: `runall.on` | [Notes](notes-and-concept-graph.md#run-everything-now) |
+| `/run all` · `/run all status` · `/run all stop` | every nightly process that's on, now, one after another: read new books, file the inbox (and read the files in it), the concept graph's queue, look-alike notes (clear ones merged with Undo, the rest asked), then the garden; one progress line with an ETA per step (Telegram edits one message; the app gets a line per step), then a summary. Never two at once; `stop` stops the step running at its next safe point. Off: `runall.on` | [Notes](notes-and-concept-graph.md#run-everything-now) |
 
 ### Telegram feature
 
@@ -66,7 +66,7 @@ More: [Talking to Kurooto](talking-to-kurooto.md).
 | `/new`, `/clear` | start a fresh conversation (forget the recent chat turns) |
 | `/brain` | which AI answers, and whether it's working |
 | `/usage`, `/usage 14` | AI requests per day (7 days by default, up to 60), limits hit, today's limits and when they reset |
-| `/chat`, `/chat use <number>`, `/chat use none` | (0.10.1) your app chats; carry one on here on Telegram (its context, and the turns go into it), or come back to Kurooto's own chat |
+| `/chat`, `/chat use <number>`, `/chat use none` | (0.10.1) your app chats; carry one on here in this chat (Telegram; its context, and the turns go into it), or come back to Kurooto's own chat |
 | `/deep <question>` | (0.10.0) deep research: agy or Claude Code searches the web, cross-checks and writes a report citing its sources; also kept as a note in your inbox |
 
 More: [AI models](ai-brains.md), [Talking to Kurooto](talking-to-kurooto.md#chat-with-your-ai).
@@ -195,7 +195,7 @@ More: [Classes and timetable](classes-and-timetable.md), [Quiz and exams](quiz-a
 | `/latex`, `/latex add ~/papers/thesis [main.tex]`, `/latex build`, `/latex remove …`, `/latex install` | the LaTeX tracker: your documents' last build, attaching one, building now | Research add-on |
 | `/project`, `/project add github.com/ana-ruiz/glacier-flow`, `/project add ~/papers/thesis as thesis`, `/project update <name>` | your projects, from every source; one set up from its repository: the note, its commit log, its docs in the concept graph, its milestones as buttons; also "set up my project from github.com/…" | [Research](research.md#set-up-a-project-from-a-repository) |
 | `/project new <name>`, `/project instructions <name> [text]`, `/project files <name>`, `/project add <name>` (as a reply to a file), `/project pin\|unpin\|remove <name> <file>`, `/project link\|unlink <name> <folder>`, `/project memory <name>`, `/project settings <name> [inherit on\|off] [memory on\|off]`, `/project delete <name>` | a project with its own context (0.10.0): its instructions (system prompt), files (text in your notes, the rest in your files folder), a folder read in place, the lines kept for it (each with Forget), its two switches; removing asks first and files wait 30 days with Undo | [Projects](projects.md) |
-| `/project use <name>` · `/project use none` | this chat (Telegram, the app's own chat) works in that project, each reply ending `(project: <name>)`, until `none` or 2 hours without a message | [Projects](projects.md) |
+| `/project use <name>` · `/project use none` | this chat (the app's own chat, or Telegram) works in that project, each reply ending `(project: <name>)`, until `none` or 2 hours without a message | [Projects](projects.md) |
 | `/project help on thesis`, `/project help thesis add footnotes to chapter 2 citing refs.bib`, `/project checks thesis latexmk -pdf main.tex` | let the AI help with one; ask it (the change comes as a proposal); a check run in its scratch folder | Help with your project |
 
 More: [Notes and the concept graph](notes-and-concept-graph.md), [Skills and routines](skills-and-routines.md),
@@ -308,10 +308,10 @@ the AI. A request that asks a question only matches the requests below that answ
 | "do I have any alarms?", "when is my alarm?" | the alarm that's set | Morning alarm |
 | "reschedule my day", "I just woke up, reschedule my day", "reschedule my day from 19:00", "push my day by 2 hours" | today's blocks not done, moved to start from then (`/blocks undo` puts them back) | Agent plan calendar |
 | "I'm awake", "I just woke up", "I'm up" | the morning call now, planned from the current time (with Morning alarm on) | Morning alarm |
-| "no calls for 2 hours", "don't call me until 6", "hold calls until 18:00" | no calls until then (a named other day goes to the AI) | Telegram |
-| "calls are fine again" | allow calls again | Telegram |
+| "no calls for 2 hours", "don't call me until 6", "hold calls until 18:00" | no calls until then (a named other day goes to the AI) | Chat |
+| "calls are fine again" | allow calls again | Chat |
 | "when I say gym, hold calls 90 min", "when I say lab, hold everything 2 h"; later "gym" on its own | a hook: the word alone starts that hold (everything is focus), with Undo; the word in a sentence does nothing | Commitments |
-| "focus for 2 hours", "do not disturb until 18:00", "focus off" | do-not-disturb on or off | Telegram |
+| "focus for 2 hours", "do not disturb until 18:00", "focus off" | do-not-disturb on or off | Chat |
 | "remember that I like a plan before 9", "keep in mind that …" | a line for your how-to-help-me note | Remember |
 | "observe whether I study better before noon", "keep an eye on ..." | something for the look back to watch | Nightly look back |
 | "every friday at 6pm send me a summary of my week" | a routine | Skills |
@@ -389,7 +389,7 @@ help with setup, repairs and scripts. `kurooto <command> --help` shows each one'
 
 | Command | What it does |
 |---|---|
-| `kurooto ask "what's due this week?"`, `kurooto ask` | plain English as on Telegram; alone, a prompt for one request after another (`!command` runs a shell command there); `--no-wait`, `--job <id>`, `--timeout <minutes>` |
+| `kurooto ask "what's due this week?"`, `kurooto ask` | plain English as in chat; alone, a prompt for one request after another (`!command` runs a shell command there); `--no-wait`, `--job <id>`, `--timeout <minutes>` |
 | `kurooto ask --popup`, `kurooto ask --shortcut` | a small window to type one request in, the answer shown there (bind it to a hotkey in your system: [Quick ask](talking-to-kurooto.md#quick-ask-a-hotkey)); `--shortcut` adds Kurooto Quick ask to your app menu (on Windows its Properties take a shortcut key) |
 | `kurooto note "an idea"`, `… \| kurooto note --title "output"` | a quick note in your inbox (works with Kurooto stopped) |
 | `kurooto voice`, `kurooto voice mute`, `kurooto voice unmute`, `kurooto voice stop`, `kurooto voice say <text>` | Voice, as `/voice` ([Voice](voice.md)) |
@@ -397,7 +397,7 @@ help with setup, repairs and scripts. `kurooto <command> --help` shows each one'
 | `kurooto voice parts add FILE...` | install Voice's parts from files on this computer (a model file checked against its pinned checksum, or a package's `.whl`), for a computer without internet |
 | `kurooto face`, `kurooto face pause 1h`, `kurooto face forget [--yes]`, `kurooto face add-look [label]`, `kurooto face install-from FOLDER`, `kurooto face test-camera` | Face presence ([Face presence](face.md)); forget and install-from work with Kurooto stopped; test-camera prints numbers only; add-look shows the count and the result |
 | `kurooto notify "text"` (`--title`, `--kind`, `--urgent`, `--button "Label=…"`, `--click URL`, `--print-id`, `--reply-to ID`) | send yourself a message |
-| `kurooto send <file>` (`--caption`, `--to drive`) | send yourself a file on Telegram (up to 50 MB), or to your Google Drive |
+| `kurooto send <file>` (`--caption`, `--to drive`) | send yourself a file in chat (up to 50 MB), or to your Google Drive |
 | `kurooto ask-me "question"` (`--choices "a\|b"`, `--wait`, `--timeout`, `--expires`, `--title`, `--then CMD`, `--pending`, `--id`) | ask yourself something, answered anywhere |
 | `kurooto ask-approval "question"` (`--timeout`) | wait for Approve / Deny: exit 0 approved, 1 denied, 2 timeout |
 | `kurooto call "reason"` (`--at 17:30`, `--alarm`, `--force`, `--list`, `--cancel <key>`) | ring your phone now or later |
@@ -457,7 +457,7 @@ The kurooto chat tab also has its own words: `help`, `check`, `jobs` and `clear`
 
 | Type | Does | Example |
 |---|---|---|
-| `ask …`, or anything that isn't a verb | goes to Kurooto as if typed on Telegram | `what's due this week?` |
+| `ask …`, or anything that isn't a verb | goes to Kurooto as if typed in chat | `what's due this week?` |
 | `journal …` or `j …` | a line in today's journal | `j finished the lab report` |
 | `note …` or `. …` | a timed line in today's inbox note (one note per day, unlike `/note`, which makes a new note each time) | `. look up Sylow theorems` |
 | `remind <when> <what>` or `! <when> <what>` | a reminder; the time comes first (`18:30`, `6pm`, `in 20m`, `in 2 hours`, `tomorrow 9am`, `friday 9:00`) | `! 18:30 call mum` |
@@ -481,7 +481,7 @@ The Today box takes the same `j`, `.` and `!` shortcuts. A bare verb is complete
 
 ## How this list was checked
 
-Every Telegram command above comes from the code's command list (each feature's `commands()` and Kurooto's own, in
+Every chat command above comes from the code's command list (each feature's `commands()` and Kurooto's own, in
 `core/commands.py`), every plain-English row from each feature's instant requests (their examples are what `/help`
 shows), and every terminal command from `kurooto --help`. A test fails when a command isn't in `/help`.
 

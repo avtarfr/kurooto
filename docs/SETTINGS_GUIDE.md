@@ -282,7 +282,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `cases.review` | `"weekly sun 19:00"` | When the monthly list of most common not-understood phrasings may come. ([guide](wiki/user/settings-guide.md#casesreview)) |
 | `cases.review_days` | `28` | Days at least between two such lists. ([guide](wiki/user/settings-guide.md#casesreviewdays)) |
 | `cases.review_max` | `5` | Phrasings in one list. ([guide](wiki/user/settings-guide.md#casesreviewmax)) |
-| `cases.surfaces` | `["app", "dashboard", "voice"]` | Where else Wrong works besides Telegram and the terminal: the app's chat, the dashboard's chat, "that's wrong" said aloud. ([guide](wiki/user/settings-guide.md#casessurfaces)) |
+| `cases.surfaces` | `["app", "dashboard", "voice"]` | Where else Wrong works besides the terminal (and Telegram, if on): the app's chat, the dashboard's chat, "that's wrong" said aloud. ([guide](wiki/user/settings-guide.md#casessurfaces)) |
 | `cases.to_dreaming` | `true` | An answer from your notes or the concept graph you mark Wrong is listed in Dreaming's morning message as worth a look. ([guide](wiki/user/settings-guide.md#casestodreaming)) |
 
 ### `chat`
@@ -307,7 +307,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `checkins.ai_notes` | `true` | After a check-in call, your AI writes your journal and study logs from what you said. ([guide](wiki/user/settings-guide.md#checkinsainotes)) |
 | `checkins.asleep_defers` | `true` | With check-ins by call and an alarm set, the night check-in waits for the morning once you've gone to bed. ([guide](wiki/user/settings-guide.md#checkinsasleepdefers)) |
 | `checkins.asleep_follows_brain` | `false` | When Brain's sleep says you're asleep, that counts as the night: check-ins and calls Kurooto places by itself wait. ([guide](wiki/user/settings-guide.md#checkinsasleepfollowsbrain)) |
-| `checkins.by_call` | `false` | Check-ins come as a call (a missed call falls back to Telegram). ([guide](wiki/user/settings-guide.md#checkinsbycall)) |
+| `checkins.by_call` | `false` | Check-ins come as a call (a missed call falls back to a chat message). ([guide](wiki/user/settings-guide.md#checkinsbycall)) |
 | `checkins.day_starts` | `"05:00"` | When a check-in day begins, so a night check-in at 00:30 still counts for the evening before. ([guide](wiki/user/settings-guide.md#checkinsdaystarts)) |
 | `checkins.follow_register` | `false` | On a quiet day (Brain's register), the evening call does how it went and tomorrow first, then asks whether to go on. ([guide](wiki/user/settings-guide.md#checkinsfollowregister)) |
 | `checkins.join_late` | `true` | When the evening and night check-ins are within 90 minutes of each other, one call covers both. ([guide](wiki/user/settings-guide.md#checkinsjoinlate)) |
@@ -442,9 +442,9 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
-| `drive_upload.big_files` | `true` | A file too big for Telegram (over 50 MB) comes as a Drive link instead of failing. ([guide](wiki/user/settings-guide.md#driveuploadbigfiles)) |
+| `drive_upload.big_files` | `true` | A file over 50 MB comes as a Drive link instead of failing. ([guide](wiki/user/settings-guide.md#driveuploadbigfiles)) |
 | `drive_upload.folder` | `"Kurooto"` | The Google Drive folder files go to. ([guide](wiki/user/settings-guide.md#driveuploadfolder)) |
-| `drive_upload.temp_days` | `7` | Days a too-big-for-Telegram upload is kept in your Drive before it's deleted; 0 keeps them. ([guide](wiki/user/settings-guide.md#driveuploadtempdays)) |
+| `drive_upload.temp_days` | `7` | Days an upload of a file over 50 MB is kept in your Drive before it's deleted; 0 keeps them. ([guide](wiki/user/settings-guide.md#driveuploadtempdays)) |
 
 ### `exam_season`
 
@@ -544,7 +544,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `files.folder` | `""` | A folder for files outside your notes (course files, PDFs); empty keeps them inside the notes. ([guide](wiki/user/settings-guide.md#filesfolder)) |
 | `files.links` | `""` | How notes link to files outside the notes folder. ([guide](wiki/user/settings-guide.md#fileslinks)) |
 | `files.recent_minutes` | `120` | How far back /file looks for the file you meant, when you send it with nothing attached. ([guide](wiki/user/settings-guide.md#filesrecentminutes)) |
-| `files.to_app` | `true` | A file Kurooto sends you also comes to the phone app's chat as a link, not only to Telegram. ([guide](wiki/user/settings-guide.md#filestoapp)) |
+| `files.to_app` | `true` | With Telegram on, a file Kurooto sends you also comes to the phone app's chat as a link. ([guide](wiki/user/settings-guide.md#filestoapp)) |
 
 ### `finder`
 
@@ -798,7 +798,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `look.design` | `"new"` | The dashboard's design: new (sans-serif, rounded panes) or classic (the monospace look of 0.5.18). ([guide](wiki/user/settings-guide.md#lookdesign)) |
 | `look.dust` | `true` | Void's background: a few tiny specks that twinkle (about fifty, one pixel each). ([guide](wiki/user/settings-guide.md#lookdust)) |
 | `look.hidden_features` | `[]` | Features hidden from the Features list (they still run if they're on). ([guide](wiki/user/settings-guide.md#lookhiddenfeatures)) |
-| `look.jobs_source` | `true` | The AI jobs page says where each request came from (Telegram, the phone chat, the talk box, voice, by itself). ([guide](wiki/user/settings-guide.md#lookjobssource)) |
+| `look.jobs_source` | `true` | The AI jobs page says where each request came from (chat, the talk box, voice, by itself). ([guide](wiki/user/settings-guide.md#lookjobssource)) |
 | `look.layout` | `"dense"` | Dense (everything on one full-screen board) or roomy (bigger panes and type). ([guide](wiki/user/settings-guide.md#looklayout)) |
 | `look.links_in` | `"default"` | Where links to other sites open: this computer's default browser, or the browser showing the dashboard. ([guide](wiki/user/settings-guide.md#looklinksin)) |
 | `look.memory_page` | `true` | The dashboard's Memory page (Alt+U): everything Kurooto keeps about you, side by side. ([guide](wiki/user/settings-guide.md#lookmemorypage)) |
@@ -1058,7 +1058,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | What it does |
 |---|---|---|
-| `notify.app_chat` | `false` | Kurooto's own messages also show in the phone app's chat, not just on Telegram. ([guide](wiki/user/settings-guide.md#notifyappchat)) |
+| `notify.app_chat` | `false` | With Telegram on, Kurooto's own messages also show in the phone app's chat. ([guide](wiki/user/settings-guide.md#notifyappchat)) |
 | `notify.app_kinds` | `["call", "question", "approval"]` | Which kinds of message also reach your phone app. ([guide](wiki/user/settings-guide.md#notifyappkinds)) |
 | `notify.calm.bundle_one` | `false` | Send the evening bundle as one long message instead of one by one. ([guide](wiki/user/settings-guide.md#notifycalmbundleone)) |
 | `notify.calm.calls` | `null` | A limit on the calls a day that come by themselves; empty (the default): no limit. ([guide](wiki/user/settings-guide.md#notifycalmcalls)) |

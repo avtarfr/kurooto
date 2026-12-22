@@ -24,7 +24,7 @@ let me = 'You', ai = 'Kurooto';
 
 if (purpose) { $('reason').textContent = purpose; $('call').textContent = 'Answer'; }
 if (!secret) {
-  status('This page needs a call link or a paired phone. Ask your bot for /call, or pair this phone from your computer.', 'err');
+  status('This page needs a call link or a paired phone. Send /call in chat, or pair this phone from your computer.', 'err');
   $('call').disabled = true;
 }
 
@@ -572,18 +572,18 @@ async function startText(why) {
   closeLive();
   if (speech) { speech.stop(); speech.hush(); }
   $('talk').hidden = true; $('mode').hidden = true;
-  status('Moving this call to Telegram…');
+  status('Moving this call to chat…');
   const r = await post('/text-call', { purpose, since, why, lines: transcript.slice(-200), announce: !announced });
   if (!r.ok) {
-    status(`Couldn't move the call to Telegram either: ${r.body.error || (r.unreachable ? 'the call line is unreachable' : `HTTP ${r.status}`)}`, 'err');
+    status(`Couldn't move the call to chat either: ${r.body.error || (r.unreachable ? 'the call line is unreachable' : `HTTP ${r.status}`)}`, 'err');
     return hangup(false);
   }
   announced = true;
   live = true;
   transcript.splice(0); // they're on Telegram now, and the call's journal is written from there
   const msg = r.body.queued
-    ? 'Your computer is off, so this call goes on as messages on Telegram as soon as it\'s back.'
-    : 'This call goes on as messages on Telegram. Answer there.';
+    ? 'Your computer is off, so this call goes on as messages in chat as soon as it\'s back.'
+    : 'This call goes on as messages in chat. Answer there.';
   say(msg, 'sys');
   status(msg, 'live');
   if (App && App.speak) { try { App.speak(msg, 'bye'); } catch { /* no voice */ } } else if (window.speechSynthesis) { try { speechSynthesis.speak(new SpeechSynthesisUtterance(msg)); } catch { /* no voice */ } }
@@ -686,7 +686,7 @@ if (secret) {
     if (s.assistant) { ai = s.assistant; $('who').textContent = s.assistant; document.title = s.assistant; }
     if (s.owner) me = s.owner;
     if (!purpose) status(s.computer === 'online' ? 'Ready' : 'Ready (your computer is off: calls still work, some things wait for it)');
-  }).catch((e) => { status(`This link doesn't work: ${e.message}. Ask your bot for /call again.`, 'err'); $('call').disabled = true; });
+  }).catch((e) => { status(`This link doesn't work: ${e.message}. Send /call in chat again.`, 'err'); $('call').disabled = true; });
 }
 if ('serviceWorker' in navigator && !App && store.get('kurootoDevice')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 // A paired phone (not a one-off call link): what's waiting for you (questions, approvals, messages), and the chat.

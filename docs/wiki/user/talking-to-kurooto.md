@@ -1,11 +1,11 @@
 # Talking to Kurooto
 
-You talk to Kurooto through your own Telegram bot: plain sentences, `/commands`, voice messages, photos and files.
+You talk to Kurooto in chat: plain sentences, `/commands`, photos and files.
 Quick requests ("remind me at 9 to call mum") are done at once on your computer; anything else goes to your AI, which
 answers as a reply. The same requests work in the dashboard's Today page and Ctrl+K box ([dashboard.md](dashboard.md)),
 on a phone call ([calls.md](calls.md)), in the phone app's chat ([phone-app.md](phone-app.md#chat-with-kurooto-in-the-app)),
-and in a terminal (`kurooto ask`). Telegram is optional: the phone app's chat can take its place entirely
-([phone-app.md](phone-app.md#using-the-app-instead-of-telegram)).
+and in a terminal (`kurooto ask`). Telegram is optional and off unless you turn it on
+([phone-app.md](phone-app.md#using-the-app-instead-of-telegram)); with it, you can also send voice messages.
 
 - [Your bot](#your-bot)
 - [What happens to a message](#what-happens-to-a-message)
@@ -23,7 +23,9 @@ and in a terminal (`kurooto ask`). Telegram is optional: the phone app's chat ca
 
 ## Your bot
 
-**What it does.** Your own bot, made with @BotFather during setup ([getting-started.md](getting-started.md#7-chat-telegram-or-the-phone-app)).
+Only if you use Telegram.
+
+**What it does.** Your own bot, made with @BotFather during setup ([getting-started.md](getting-started.md#7-chat-the-phone-app-or-telegram)).
 It serves only the Telegram account that tapped the one-time pairing link, and only in a private chat; messages from
 anyone else, and from groups, are ignored.
 
@@ -85,12 +87,12 @@ Kurooto looks at each message in this order and stops at the first match:
    example phrasings), it asks instead of guessing: 'Did you mean "what's due this week" or "what's on today"?' with
    both as buttons and **Neither** (which sends it on as before). Only when the two are about equally close; otherwise
    nothing changes. Pick the same one twice for the same words and it learns them
-   ([teaching-kurooto.md](teaching-kurooto.md#two-readings)). On Telegram and the phone app; `repair.on` off turns it
+   ([teaching-kurooto.md](teaching-kurooto.md#two-readings)). In chat; `repair.on` off turns it
    off.
    **A request a feature that's off would understand** ("remind me in 5 min to stretch" with Reminders off) gets "That's
    for Reminders, which is off. Turn it on and do it?" with **Turn on** (it turns on that feature, and what it needs,
    then does the request) and **Not now** (it stays off; with Chat on, your AI gets the message instead). A feature
-   that needs setting up first says where. On Telegram and the phone app only; `turnon.offer` off goes back to sending
+   that needs setting up first says where. In chat only; `turnon.offer` off goes back to sending
    these to the AI.
 7. **"sync everything"** (or `sync all`, `/sync all`) runs every sync that's on.
 8. **Chat:** everything else goes to your AI.
@@ -121,7 +123,7 @@ with `jobs.plan_line` = `false`. See [ai-brains.md](ai-brains.md#the-plan-line).
 
 **Turn it on.** Features → Chat with your AI (in Starter). Needs a working AI model.
 
-**From Telegram:**
+**In chat:**
 
 | Command | Does |
 |---|---|
@@ -130,7 +132,7 @@ with `jobs.plan_line` = `false`. See [ai-brains.md](ai-brains.md#the-plan-line).
 | `/new` or `/clear` (also just "new" or "clear") | start a fresh conversation: forgets the previous turns |
 | `/brain` | which AI answers (main and fallback), and whether each is ready |
 | `/usage`, `/usage 14` | AI requests per day (last 7 days, or the days you give, up to 60), limits hit, today's limits |
-| `/chat`, `/chat use <number>`, `/chat use none` | (0.10.1, `chat.handoff`) carry one of your app chats on here on Telegram: it remembers that chat, uses its AI and project, and each turn also lands in it (the app and the dashboard show it); answers end with "(in chat: <name>)". It ends with `/chat use none` or after 2 hours without a message |
+| `/chat`, `/chat use <number>`, `/chat use none` | (0.10.1, `chat.handoff`) (Telegram) carry one of your app chats on there: it remembers that chat, uses its AI and project, and each turn also lands in it (the app and the dashboard show it); answers end with "(in chat: <name>)". It ends with `/chat use none` or after 2 hours without a message |
 | `/deep <question>` | (0.10.0, `chat.deep`) a cited research report from agy or Claude Code (they search the web; another AI says it can't), at high effort, kept as a note in your inbox too (`chat.deep_note`); (0.10.1) **Make flashcards** under that note's message turns it into cards `/quiz research-<question>` asks (`chat.deep_cards`, needs Quiz) |
 | `/jobs`, `/jobs cancel <id>`, `/jobs cancel all` | what's running and waiting, with Cancel buttons |
 
@@ -140,7 +142,7 @@ sentences, no lists). It goes only by your message's length, never by the time o
 through a conversation. A length on your [persona card](teaching-kurooto.md#your-persona-card) wins over it.
 
 **How it came** (0.9.0, `chat.context_line`, on). Each message carries one line for your AI on how it came, in plain
-words: typed on Telegram, in the phone app or on this computer; whether you're on a call; and, with Face presence
+words: typed in chat or on this computer; whether you're on a call; and, with Face presence
 noticing when you leave, that you stepped away from the desk and when. So "what now?" from your phone can be answered
 knowing you're out. Said aloud at the desk, the line says so and what Voice ID and Face presence recognised (0.8.17);
 answering the desk greeting, it also says what Kurooto had just said (`face.greet.tell_ai`, on), so "yes" carries on
@@ -167,7 +169,7 @@ daily-note lines. At most about 600 tokens (`memory.budget_tokens`), picked by r
 name, the day you name, how recent), each saying where it's from, so an answer can say "as we said on the call at
 07:56". Never transcripts. The grey line then ends with "used 2 remembered items". `memory.recall` off sends none.
 
-**Limits.** Telegram messages hold about 4,000 characters, so long answers come in parts; past six parts, the first
+**Limits.** In Telegram, messages hold about 4,000 characters, so long answers come in parts; past six parts, the first
 five come and then the whole text as a file (nothing is cut off). Answers over about 7,000 characters also come as a
 file. A request that's stuck for 10 minutes is stopped with a message.
 
@@ -205,7 +207,7 @@ then nothing happens ("That question expired"). Answered and expired questions a
 30 days (`ask.keep_days` gives them their own, `privacy.keep_days` when set applies too), or now with `/forget`
 ([privacy.md](privacy.md#how-long-its-kept)).
 
-**What leaves your computer:** the question goes wherever Kurooto reaches you (Telegram, the phone app, the desktop);
+**What leaves your computer:** the question goes wherever Kurooto reaches you (the phone app, the desktop, Telegram);
 open questions are part of the brief your call line keeps for calls while the computer is off.
 
 ## Never without your tap
@@ -250,7 +252,7 @@ Tapping a button shows a short note at the top of the chat. A button from a feat
 
 ## Status, pause, hold and focus
 
-These come with Telegram, and without it they answer in the phone app's chat (with Phone calls on).
+These answer in the phone app's chat (with Phone calls on) and in Telegram.
 
 **`/status`** (answers even while Telegram's own feature is off, e.g. from a terminal): whether calls are allowed or
 held and until when, focus, the next scheduled things, open questions, today's check-ins, what's due soon, the alarm,
@@ -259,7 +261,7 @@ your last three AI requests, add-ons' own lines, and the features that are on.
 **Pause.** `/pause` (until you resume), `/pause 2h`, `/pause until 18:00`; `/resume` wakes it. Also `kurooto pause 2h`,
 or **Pause 1 h** on the dashboard.
 
-- While paused nothing runs, but Telegram still answers. Anything you send gets "I'm paused until ...; I'll do this when
+- While paused nothing runs. With Telegram, the bot still answers. Anything you send gets "I'm paused until ...; I'll do this when
   I'm back. /resume wakes me now." and is kept; when it resumes, it's handled in order.
 - Only `/resume`, `/pause`, `/status` and `/help` work while paused.
 - Reminders due meanwhile arrive when it resumes. Your call line keeps placing scheduled calls, so the morning alarm
@@ -283,12 +285,12 @@ that hold later; `/hooks` lists them, `/hooks drop gym` forgets one, and each st
 ([classes-and-timetable.md](classes-and-timetable.md#commitments-gym-shifts-standups)).
 
 **The night.** From 23:30 to 07:00 (`availability.night`), or from your bedtime to your alarm, Kurooto doesn't call
-you except for the alarm. Messages still arrive at night; mute the chat in Telegram if you don't want them to sound.
+you except for the alarm. Messages still arrive at night; mute the chat if you don't want them to sound.
 See [calls.md](calls.md).
 
 ## Voice notes
 
-**What it does.** Send your bot a voice message: it's written out ("Heard: ..."), then handled exactly like a typed
+**What it does.** With Telegram, send your bot a voice message: it's written out ("Heard: ..."), then handled exactly like a typed
 message (a reminder, a question for the AI, a note). Mixed languages are kept as spoken. The recording is saved in
 your notes inbox.
 
@@ -311,7 +313,7 @@ send to improve its products, so don't say anything you wouldn't type.
 
 ## Sending files and photos
 
-Send a photo, PDF, document, video or audio file to your bot. It's downloaded into your notes' `inbox/` folder (or your
+Send a photo, PDF, document, video or audio file to your Telegram bot. It's downloaded into your notes' `inbox/` folder (or your
 files folder's inbox, when you set `files.folder`: see [notes-and-concept-graph.md](notes-and-concept-graph.md)), named
 with the date and time. For a photo, the largest size is kept. The caption travels with it. Then:
 
@@ -345,12 +347,12 @@ Kurooto sends you files it made (revision packs, study packs, long answers), and
 notes folder ("send me my linear algebra pack"), on calls too. From a terminal: `kurooto send report.pdf --caption
 "..."`.
 
-- **Up to 50 MB** goes to Telegram (Telegram's limit for bots).
+- **Up to 50 MB** goes to your chat (in Telegram, its limit for bots).
 - **Over 50 MB**, with Drive upload on (`drive_upload.big_files`, default on), it goes to a Kurooto folder in your Google
   Drive and you get a link. These temporary uploads are deleted from Drive after `drive_upload.temp_days` (7) unless you
   move them out of the Kurooto folder. Without Drive upload: "... is N MB; Telegram takes files up to 50 MB. Turn on
   Drive upload to get bigger files as a Drive link." See [google.md](google.md).
-- **Three or more files at once** come as one zip, so Telegram isn't flooded. Over 50 MB together they go to Drive (or
+- **Three or more files at once** come as one zip, so the chat isn't flooded. Over 50 MB together they go to Drive (or
   are refused without Drive upload).
 - **During focus** a file waits until focus ends.
 - The AI can only send files from your notes folder.
@@ -418,12 +420,12 @@ refuses, the message says the name shows in Kurooto's messages, the app and the 
 
 ## From a terminal
 
-`kurooto ask "what's due this week?"` handles plain English as on Telegram: quick things answer at once, bigger ones go
-to your AI and the answer prints in the terminal, not on Telegram, with the run receipt as its last line. `kurooto ask` alone opens a prompt for one request
+`kurooto ask "what's due this week?"` handles plain English as in chat: quick things answer at once, bigger ones go
+to your AI and the answer prints in the terminal, not in chat, with the run receipt as its last line. `kurooto ask` alone opens a prompt for one request
 after another. More, including `kurooto notify` and `kurooto ask-me` for your own scripts: [add-ons.md](add-ons.md).
 
 **For scripts** (0.10.3, `jobs.scripts`, on): `kurooto ask --json --brain claude --effort high "…"` sends one AI request
-exactly as given (no chat history, no instant requests, never on Telegram) and prints one JSON object: `ok`, `job`,
+exactly as given (no chat history, no instant requests, never in chat) and prints one JSON object: `ok`, `job`,
 `answer`, `brain`, `model`, `effort`, `seconds`, `verdict`. `--model`, `--no-tools` (text only), `--project <name>`,
 `--file prompt.md` (or `-` for standard input) and `--no-wait` / `--job <id>` work too. Exit code 0 answered, 1 failed,
 2 still going. Use it as Kurooto's worker from your own scripts:

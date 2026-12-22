@@ -23,12 +23,12 @@ your hardware allows, where its files are, and how to check that it's healthy.
 
 ## On, paused, off: the four states
 
-| State | How you get there | Telegram | Reminders and scheduled work | Calls from your call line |
+| State | How you get there | Chat | Reminders and scheduled work | Calls from your call line |
 |---|---|---|---|---|
 | **Running** (plugged in) | normal | answers | run on time | ring |
 | **Battery saver** | on battery, `power.on_battery` = `saver` | answers | light work runs; heavy work waits for the charger | ring |
 | **Paused** | `/pause`, `kurooto pause`, Pause on the dashboard, or on battery with `power.on_battery` = `pause` | says it's paused and keeps what you send | wait until you resume | still ring (the alarm too) |
-| **Off** | `kurooto off`, or Turn off on the dashboard | doesn't answer; Telegram keeps your messages up to a day | nothing runs | stop, unless you used `--keep-calls` |
+| **Off** | `kurooto off`, or Turn off on the dashboard | doesn't answer; Telegram, if used, keeps your messages up to a day | nothing runs | stop, unless you used `--keep-calls` |
 
 Kurooto checks every 30 seconds whether the computer is plugged in or a pause has ended, and switches by itself.
 
@@ -37,11 +37,11 @@ Kurooto checks every 30 seconds whether the computer is plugged in or a pause ha
 ## On battery
 
 **What it does.** By default Kurooto saves your battery: everything that leans on the laptop waits for the charger,
-and **Telegram keeps working**.
+and **chat keeps working**.
 
 | Keeps working on battery | Waits until it's plugged in |
 |---|---|
-| Telegram: messages, commands, plain-English requests | Local AI models (unloaded, freeing the graphics card) |
+| Chat: messages, commands, plain-English requests | Local AI models (unloaded, freeing the graphics card) |
 | Reminders, check-ins, deadlines, the calendar | The notes brain's indexing and upkeep, Notes sync, Backups |
 | Answers to what you ask the AI | Handwritten notes, Books reading, the concept graph, Research, Classroom → notes, the nightly look back |
 | Phone calls and the morning alarm; Profile sync (it's small) | AI work nobody asked for (the mail and Classroom digests, the papers digest's picks) |
@@ -64,14 +64,14 @@ Nothing is skipped: waiting work runs the moment you plug in. Your own requests 
 
 ## Pausing by hand
 
-**What it does.** Nothing runs while paused, but Telegram still answers: it replies "I'm paused until ...; I'll do
+**What it does.** Nothing runs while paused. With Telegram, the bot still answers: it replies "I'm paused until ...; I'll do
 this when I'm back. /resume wakes me now", keeps what you send, and handles all of it, in order, when you resume.
 Reminders due meanwhile arrive when it resumes. Your call line keeps placing scheduled calls, so the morning alarm
 still rings.
 
 | Where | How |
 |---|---|
-| Telegram | `/pause` (until you resume), `/pause 2h`, `/pause until 18:00`; `/resume` to wake it |
+| Chat | `/pause` (until you resume), `/pause 2h`, `/pause until 18:00`; `/resume` to wake it |
 | Terminal | `kurooto pause`, `kurooto pause 2h`, `kurooto pause 18:00`; `kurooto resume` |
 | Dashboard | **Pause 1 h** in the header |
 
@@ -94,17 +94,17 @@ While paused, only `/resume`, `/pause`, `/status`, `/help` and `/start` are answ
 
 **Edge cases.**
 
-- Telegram keeps messages for about a day. Messages sent while Kurooto is off are handled when it's back, if it's back
+- With Telegram: it keeps messages for about a day. Messages sent while Kurooto is off are handled when it's back, if it's back
   within that day.
 - `kurooto off` while Kurooto isn't running can't tell your call line to stop; it says so.
-- A clean stop sends "Kurooto is going offline" on Telegram; coming back sends "back online". See
+- A clean stop sends "Kurooto is going offline" in chat; coming back sends "back online". See
   [Messages it sends](messages-it-sends.md) for the full rules (`notify.presence.*`).
 
 ---
 
 ## When the computer sleeps or is off
 
-- **Telegram** messages wait until it's back.
+- **Messages you send** wait until it's back.
 - **Reminders** due while it slept arrive when it wakes, marked late. With
   [Reminders with the lid shut](calls.md) on, your Android phone gets them at their time instead.
 - **Calls and the morning alarm** still ring: your call line places them from your Cloudflare account. Anything that
@@ -159,7 +159,7 @@ cursor check, opening a page) finds your session when it asks, also after you lo
 By default Kurooto starts when you sign in (Windows: a Run entry, no window; macOS: a LaunchAgent; Linux: a systemd
 user service, or an autostart entry without systemd). It restarts by itself if it crashes.
 
-**On Linux with systemd it can start when the computer does**, before anyone logs in, so Telegram and calls work after a
+**On Linux with systemd it can start when the computer does**, before anyone logs in, so chat and calls work after a
 power cut or a remote reboot:
 
 | Command | What it does |
@@ -232,7 +232,7 @@ summarise confidential mail on this computer. Private and offline. The main answ
 **Turn it on.** Dashboard → Features → Local AI models. It installs Ollama and the models for your profile. Not offered
 on computers without a usable graphics card or Apple Silicon.
 
-**From Telegram:** `/models` says whether Ollama is running and lists the models with a tick or cross for each, its
+**In chat:** `/models` says whether Ollama is running and lists the models with a tick or cross for each, its
 size and what it's for.
 
 **Limits and edge cases.**
@@ -268,7 +268,7 @@ down, it also answers quick questions itself.
 - Plain-English requests (reminders, deadlines, "what's due") work as always: they never needed the internet.
 - An AI on this computer (Ollama as your main AI) keeps answering as usual.
 
-Kurooto knows the internet is down from its own traffic: Telegram and your call line not answering, or its requests
+Kurooto knows the internet is down from its own traffic: your chat and your call line not answering, or its requests
 to two or more places failing. It doesn't ping anything else to find out. When only Telegram stops answering and
 other services still do, that's Telegram, not the internet: a request waits a couple of minutes at most, then runs.
 
@@ -315,7 +315,7 @@ for, and what uses it now. It also names programs that are here but weren't inst
 removed until it's off. In the chat, **Remove…** under `/installed` asks Remove / Keep.
 
 **Turning a feature off** (or `/helper off`) asks whether to remove what Kurooto installed for it that nothing else
-uses, with the size: **Remove** / **Keep**, in Today → Waiting for you on the dashboard, Telegram or the phone app.
+uses, with the size: **Remove** / **Keep**, in Today → Waiting for you on the dashboard or in chat.
 Changing This computer's setup (Settings → `hardware.force_profile`, `hardware.extra_models`, `kurooto hardware
 --profile`) asks the same about Local AI models' models the new setup doesn't use. Nothing is removed without that tap, and never by
 the AI or a schedule. `uninstall.offer` off: no questions (the commands still work).
@@ -375,7 +375,7 @@ them now. AI programs may read this folder, never write to it, and Kurooto never
 
 | Command | What it does |
 |---|---|
-| `kurooto doctor` | checks Kurooto, your AI, every feature you have on and free space; each line says what's wrong. It also asks Telegram whether your bot answers, asks your call line whether it's up, checks the skills copied into agy and runs your add-ons' own checks. The exit code is the number of problems (lines marked `--` are notes, not problems; a setup step you skipped is one, with the command that opens it: `kurooto setup about`) |
+| `kurooto doctor` | checks Kurooto, your AI, every feature you have on and free space; each line says what's wrong. With Telegram on, it also asks whether your bot answers, asks your call line whether it's up, checks the skills copied into agy and runs your add-ons' own checks. The exit code is the number of problems (lines marked `--` are notes, not problems; a setup step you skipped is one, with the command that opens it: `kurooto setup about`) |
 | `kurooto doctor --fix <id>` | runs the fix a problem offers, inside the running Kurooto (needs it running) |
 | `kurooto doctor --json` | the same checks as JSON, for programs |
 | `kurooto doctor --bundle` | saves a zip to send someone helping you: the checks, the log, your settings, recent events and how long each setup step took (finished or skipped; never what you typed), with secrets, names, email and web addresses and your folders blanked out. Never your messages, notes, journal, transcripts or what you asked the AI. Nothing is sent: look inside, then send it yourself. If Kurooto itself can't start, there's no zip and it says so: send the checks it prints instead |
@@ -384,7 +384,7 @@ them now. AI programs may read this folder, never write to it, and Kurooto never
 | `kurooto selftest` | checks that this version starts |
 | `kurooto --version` | the version you run |
 
-On Telegram, `/status` says what's going on and `/health` what isn't working, with Fix buttons (`/health now` checks
+In chat, `/status` says what's going on and `/health` what isn't working, with Fix buttons (`/health now` checks
 online too). Kurooto also runs its own daily health pass and fixes what it safely can; see
 [Messages it sends](messages-it-sends.md).
 

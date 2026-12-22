@@ -150,7 +150,7 @@ PRESETS: dict[str, dict[str, str]] = {
 # Files (binaries): kind -> folder. With files.folder set they go under it (FILES_OUTSIDE); otherwise inside the notes
 # folder where each layout keeps them (FILES_INSIDE). Classroom's downloads stay in Kurooto's data folder then.
 FILE_KINDS: dict[str, tuple[str, tuple[str, ...]]] = {
-    "inbox": ("photos, PDFs and documents you send (Telegram, the phone app)", ()),
+    "inbox": ("photos, PDFs and documents you send in chat", ()),
     "subject": ("a subject's photos and files (after-class notes)", ("subject",)),
     "pack": ("revision packs (LaTeX and PDF); subject 'revision-packs' when there's none", ("subject",)),
     "latex": ("other LaTeX documents skills make", ()),

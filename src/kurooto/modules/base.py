@@ -153,7 +153,7 @@ class Module:
                 done = bool(self.app.is_on("telegram") or self.app.is_on("calls"))
                 steps.append(
                     {
-                        "what": "Somewhere to talk to you: Telegram or the phone app",
+                        "what": "Somewhere to talk to you: the phone app or Telegram",
                         "done": done,
                         "how": "Features → Chat",
                         "undo": "",

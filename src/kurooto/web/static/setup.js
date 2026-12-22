@@ -450,9 +450,9 @@ async function renderLook() {
 
 // Laptops: what to do on battery. Saved at once; Settings → power.on_battery changes it later.
 const POWER = [
-  ["saver", "★ Save battery", "Telegram keeps working (messages, reminders, answers); local AI models and other heavy work wait until it's plugged in."],
+  ["saver", "★ Save battery", "Messages, reminders and answers keep working; local AI models and other heavy work wait until it's plugged in."],
   ["normal", "Keep everything running", "As if it were plugged in."],
-  ["pause", "Pause everything", "Telegram only says \"paused\" and keeps what you send; it all catches up when you plug in."],
+  ["pause", "Pause everything", "Nothing runs until you plug in; what was waiting catches up then."],
 ];
 function renderPower() {
   const p = state.power, box = $("#power-choice");
@@ -462,7 +462,7 @@ function renderPower() {
     el("button", { class: "card" + (v === cur ? " on" : ""), onclick: async () => {
       await api("settings", { key: "power.on_battery", value: v }); state.power.on_battery = v; renderPower();
     } }, el("h3", {}, label), el("p", {}, why)))),
-    el("p", { class: "note" }, "You can also pause it by hand (/pause on Telegram), or turn it off completely from the dashboard."));
+    el("p", { class: "note" }, "You can also pause it by hand (/pause in chat), or turn it off completely from the dashboard."));
 }
 function chip(k, v) { return el("span", { class: "chip" }, `${k}: `, el("b", {}, v)); }
 
@@ -743,7 +743,7 @@ function tryBox() {
   show();
   return el("div", { class: "tryit-box" },
     el("h3", {}, "Try it now"),
-    el("p", { class: "note" }, `Talk to ${who} here before Telegram is set up: try "remind me in 2 minutes to stretch" (it pops up on this computer), or ask it something. Nothing said here goes to your phone.`),
+    el("p", { class: "note" }, `Talk to ${who} here right away: try "remind me in 2 minutes to stretch" (it pops up on this computer), or ask it something. Nothing said here goes to your phone.`),
     el("div", { class: "row" }, input, send), log);
 }
 
@@ -1012,7 +1012,7 @@ async function pairBox() {
   const qr = el("div", { class: "qr" });
   qr.innerHTML = r.svg; // made by Kurooto from the link below
   box.replaceChildren(el("h3", {}, "Pair your phone"),
-    el("p", {}, "Scan this with your phone. The page that opens has 1) Download the app (Android) or Add to Home Screen (iPhone), then 2) pairing. It works for 15 minutes (or send /phone to your bot and tap the link on your phone)."),
+    el("p", {}, "Scan this with your phone. The page that opens has 1) Download the app (Android) or Add to Home Screen (iPhone), then 2) pairing. It works for 15 minutes. If you use Telegram, you can also send /phone to your bot and tap the link."),
     qr, el("p", { class: "note" }, "Code: ", el("code", {}, r.code), " · ", el("a", { href: r.link, target: "_blank", rel: "noopener" }, "the link")));
   return box;
 }
@@ -1142,7 +1142,7 @@ function renderFinish() {
     back != null && !ok ? el("button", { type: "button", class: "link", onclick: () => go(back) }, "Go back to it") : null);
   $("#summary").replaceChildren(
     row(brain && brain.ready, "Your AI", brain ? brain.label + (brain.ready ? ", working" : ", not working yet (you can finish it later)") : "none picked yet", STEPS.indexOf("brain")),
-    phoneApp() ? row(channelOk(), "The phone app", channelOk() ? "its chat instead of Telegram; pair your phone after Finish if you haven't" : "Phone calls isn't set up yet", STEPS.indexOf("features"))
+    phoneApp() ? row(channelOk(), "The phone app", channelOk() ? "its chat; pair your phone after Finish if you haven't" : "Phone calls isn't set up yet", STEPS.indexOf("features"))
       : row(state.telegram.paired, "Telegram", state.telegram.paired ? "connected" : "not connected yet", STEPS.indexOf("telegram")),
     row(true, "Features", titles.join(", ") || "none: you can turn some on later"),
     row(true, "Your notes folder", el("code", {}, state.workspace)),
@@ -1182,7 +1182,7 @@ async function finish() {
     el("ol", { class: "next" },
       state.telegram.paired ? el("li", {}, "Send /help to your bot in Telegram to see what it can do.")
         : phoneApp() ? el("li", {}, "Pair your phone (below), then open Chat in the Kurooto app (iPhone: the Chat button) and send /help.")
-        : el("li", {}, "Connect Telegram or pick the phone app (step 7), so you can talk to your assistant."),
+        : el("li", {}, "Pick the phone app or connect Telegram (step 7), so you can talk to your assistant."),
       el("li", {}, "Open the dashboard: what's happening, your features and settings, all in one place.")),
     el("p", {}, el("a", { class: "button primary", href: "/" }, "Open the dashboard"))));
   if (chosen.has("calls") && !(res.results.calls && !res.results.calls.ok)) out.append(await pairBox());

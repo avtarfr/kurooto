@@ -786,7 +786,10 @@ class Api:
         if path == "research/run":
             r = self.app.modules["research"]
             threading.Thread(target=r.papers, name="papers", daemon=True).start()
-            return 200, {"ok": True, "message": "Looking now; the digest comes on Telegram in a minute or two."}
+            return 200, {
+                "ok": True,
+                "message": f"Looking now; the digest comes in {self.app.chat_place()} in a minute or two.",
+            }
         if path == "notify":  # other programs on this computer message you through Kurooto (`kurooto notify`)
             from kurooto.web.tools_api import notify_from_program  # (ws5) buttons, --click, --reply-to
 
@@ -1587,7 +1590,7 @@ class Api:
         if not sys.platform.startswith("linux"):
             return {**sec, "fixed": {"when": "when you sign in"}, "help": {"when": why}}
         text = (
-            "At boot, before anyone logs in, Telegram and calls work after a power cut or a remote reboot; Kurooto's "
+            "At boot, before anyone logs in, chat and calls work after a power cut or a remote reboot; Kurooto's "
             "keys then move to its owner-only settings file (the keychain is locked until you log in)."
         )
         if not autostart.status():

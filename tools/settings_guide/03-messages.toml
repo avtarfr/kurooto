@@ -1,10 +1,10 @@
 title = "Messages and where they reach you"
 page = "messages-it-sends.md"
-intro = """Where Kurooto's messages go (Telegram, the phone app, this computer's notifications), how many come by
+intro = """Where Kurooto's messages go (the phone app, Telegram if you use it, this computer's notifications), how many come by
 themselves in a day (Calm), the offline and back-online messages, and questions waiting for your answer. Answers to
 what you asked are never held or counted; the alarm, approvals, your own reminders and deadlines under 12 hours never
 wait."""
-cost = "Messages go out through Telegram's servers to your chat, or sealed through your call line to the phone app; desktop notifications stay on this computer. Calm's records (state/calm.db, 45 days) stay here."
+cost = "Messages go sealed through your call line to the phone app, and through Telegram's servers to your chat if Telegram is on; desktop notifications stay on this computer. Calm's records (state/calm.db, 45 days) stay here."
 needs = "Nothing: core settings, always there."
 
 [parent."notify.calm"]
@@ -44,7 +44,7 @@ needs = "`notify.calm.on`."
 tip = "Send the evening bundle as one long message instead of one by one."
 what = """Off (the default since 0.8.17): the bundle is a short header, then each message that waited, by itself, in
 order, with its own buttons, so replying to one or tapping its buttons works as if it had come at once. On: one
-message (split only where Telegram's length limit makes it), every item numbered and its buttons numbered to match,
+message (split only where its length makes it), every item numbered and its buttons numbered to match,
 as before 0.8.17; the phone app's chat shows six buttons under a message, and the rest go on in follow-up messages."""
 values = "`false` (default) or `true`."
 when = "Turn it on if a busy evening fills your chat with too many separate messages."
@@ -154,20 +154,20 @@ needs = "`notify.desktop`."
 [s."notify.app_kinds"]
 tip = "Which kinds of message also reach your phone app."
 values = "A list of kinds: `call`, `question`, `approval`, plus `reminder`, `deadline`, `result`, `info` if you want those."
-when = "Add kinds you want on the phone too; remove `question` and `approval` to keep those on Telegram only."
+when = "Add kinds you want on the phone too; remove `question` and `approval` to keep those off the app (with Telegram on, they still arrive there)."
 cost = "Each one goes sealed with your phone's key through your call line, which can't read it."
 needs = "A paired phone app."
 
 [s."notify.app_chat"]
-tip = "Kurooto's own messages also show in the phone app's chat, not just on Telegram."
+tip = "With Telegram on, Kurooto's own messages also show in the phone app's chat."
 what = "Everything not already in `notify.app_kinds`: reminders, results, information."
-when = "Turn it on where Telegram is blocked or you'd rather use the app's chat."
+when = "Turn it on if you use Telegram and want them in the app too. Without Telegram they always come to the app."
 cost = "Sealed with your phone's key through your call line."
 needs = "A paired phone app."
 
 [s."notify.follow_me"]
 tip = "Follow me: while Face presence says you've stepped away, messages that pop up on the desktop also go to the phone app."
-what = "The desktop pop-up still waits for you when `face.away.hold_desktop` is on, and Telegram gets everything as usual. Kinds the app already gets (`notify.app_kinds`) don't come twice. With Face presence off it can't tell where you are, and nothing changes."
+what = "The desktop pop-up still waits for you when `face.away.hold_desktop` is on, and Telegram, if on, gets everything as usual. Kinds the app already gets (`notify.app_kinds`) don't come twice. With Face presence off it can't tell where you are, and nothing changes."
 when = "Turn it on if you walk away from the computer with the phone and want the desktop's messages there too."
 needs = "Face presence (`face.away.on`) and a paired phone app."
 
@@ -247,7 +247,7 @@ cost = "Nothing: counted on this computer."
 tip = "When you ask for something a feature that's off would do, offer to turn it on."
 when = "Turn it off to have such requests go straight to your AI instead."
 cost = "Nothing: rules only."
-needs = "Telegram or the phone app (where a button can be tapped)."
+needs = "The phone app or Telegram (where a button can be tapped)."
 
 [s."repair.on"]
 tip = "When a short request could mean either of two things, ask which with both as buttons."

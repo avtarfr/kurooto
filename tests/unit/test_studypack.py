@@ -229,13 +229,13 @@ def test_the_reply_gives_the_real_reasons_and_offers_drive_only_when_its_off(cha
         ("salby", "40 more pages on the topic: the books together keep to 250 pages, what the other AI can hold"),
     ]
     line = sk.left_out_line(left)
-    assert "2 files didn't fit in Telegram's 50 MB" in line and "1 file is over 40 MB on its own" in line
+    assert "2 files didn't fit under 50 MB" in line and "1 file is over 40 MB on its own" in line
     assert "1 book had more pages on the topic than the pack keeps" in line and "4 file" not in line
     assert "50 MB" not in sk.left_out_line(left[3:]) and sk.left_out_line([]) == ""
     real = studypack.build
     monkeypatch.setattr(studypack, "build", lambda *a, **k: (real(*a, **k)[0], {**real(*a, **k)[1], "left_out": left}))
     out = env.say("/studypack deep learning")  # Drive upload off: it's suggested
-    assert "didn't fit in Telegram's 50 MB" in out and "With Drive upload set up" in out
+    assert "didn't fit under 50 MB" in out and "With Drive upload set up" in out
     drive_on(env, monkeypatch)  # on, big files as links: not advertised, nothing asked
     out = env.say("/studypack deep learning")
     assert "Drive upload" not in out and not env.app.ask.pending(source="skills")

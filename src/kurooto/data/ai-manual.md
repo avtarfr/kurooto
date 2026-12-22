@@ -10,7 +10,7 @@ first for any question about Kurooto itself, and answer from it: never guess a v
 
 - A background program on the user's own computer (Windows, macOS or Linux), one per user, plus a local web page
   (the dashboard, `http://127.0.0.1:8770` or the next free port). It starts at sign-in.
-- The user talks to it on Telegram (their own bot), in the phone app's chat, on voice calls (through their own call
+- The user talks to it in the phone app's chat, on Telegram if they turned it on (their own bot), on voice calls (through their own call
   line, a small Cloudflare Worker they own, and the Android app), in the dashboard, and in a terminal
   (`kurooto ask`).
 - Their notes are a folder of Markdown files (the notes folder). Kurooto's own state, settings and logs are in its
@@ -154,7 +154,7 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 
 | Id | Feature | What it does | Commands |
 |---|---|---|---|
-| `telegram` | Telegram | Talk to Kurooto from your own Telegram bot: messages, reminders, questions with buttons. | /pause /resume /status /hold /calls /focus |
+| `telegram` | Telegram | Optional: also talk to Kurooto from your own Telegram bot (messages, reminders, buttons). | /pause /resume /status /hold /calls /focus |
 | `chat` | Chat with your AI | Ask anything in plain words; the AI you picked answers, with your notes at hand. | /new /clear /brain /usage /deep /chat /image |
 | `reminders` | Reminders | Plain English: "remind me at 9 to call mum". | /remind /reminders |
 | `checkins` | Check-ins | Kurooto asks how your day is going at times you choose; your replies go into your journal. | /checkins /checkin |
@@ -164,7 +164,7 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 | `commitments` | Commitments | The regular things in your week that aren't classes (gym, shifts, standups, tuition), so calls wait for them; you can skip one for a day. | /busy /hooks |
 | `classpacks` | Class packs | Your section's timetable, term dates, holidays, recurring quizzes and dated exams in one file to share; import a classmate's and tick your electives … | /classpack |
 | `doubts` | Doubt queue | Doubts from class, kept in each subject's notes and brought back before its next class. | /doubt /doubts |
-| `quiz` | Quiz | Spaced-repetition questions from your notes, on Telegram or by call; offered the evening before quizzes and exams, and more often in exam mode. | /quiz /quizstatus /card /cards |
+| `quiz` | Quiz | Spaced-repetition questions from your notes, in chat or by call; offered the evening before quizzes and exams, and more often in exam mode. | /quiz /quizstatus /card /cards |
 | `exam_season` | Exam season | One card for the whole exam period: updates wait, your alarm is checked every night, the evening before each exam a question about where it is and an… | /examseason /revise |
 | `dreaming` | Dreaming | Everything Kurooto did while you slept (books read into your notes, links tidied, what it learned, notes it linked) in one morning message, with the … | /dream |
 | `mind` | Brain | Kurooto's mind: a tamper-evident log of what it saw and decided, kept by a separate process the AI can't change. | /capabilities /indicators /story /mindjournal /autonomy /budget /wake /promises /mood /precedents /play /plan /model /senses /learned /lab /improve /thinking /beliefs /mind |
@@ -196,14 +196,14 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 | `notes_sync` | Notes sync | Keeps your notes in your own private GitHub repository: history of every change, other devices. | /sync |
 | `backups` | Backups | A zip of Kurooto's settings and data every day (your notes too, if you want) in a folder you pick: an external drive or a cloud-synced folder. | /backup /backups |
 | `profile` | Profile sync | Your setup saved, encrypted, in your private GitHub repository: a new computer is set up again in a minute. | /profile |
-| `google` | Google (Classroom, Gmail drafts) | Classroom assignments into Deadlines and new posts on Telegram; email drafts saved in Gmail (never sent). | /classroom /google |
+| `google` | Google (Classroom, Gmail drafts) | Classroom assignments into Deadlines and new posts in chat; email drafts saved in Gmail (never sent). | /classroom /google |
 | `classroom_notes` | Classroom → notes | Three times a day, new Classroom materials, coursework and announcements (with the files attached) filed into your notes by the AI: a note per lectur… | /classnotes |
 | `mail_digest` | Mail digest | Twice a day, your new mail grouped by what needs you (Needs you, Dates, Courses, Worth knowing); deadlines and exam schedules straight into Deadlines. | /mail |
 | `reply_drafts` | Email reply drafts | When the mail digest finds mail that needs your reply, the AI drafts one into Gmail and asks you: Send, Edit or Discard. | - |
 | `digest_email` | Mail digest by email | Each mail digest also comes to your own inbox, sent from your Gmail to yourself. | - |
 | `agent_plan` | Agent plan calendar | Time blocks Kurooto plans with you (morning plan, calls) go into its own "Agent plan" calendar in your Google Calendar. | /blocks |
 | `google_calendar` | Google Calendar | Calendar reads your Google calendars through Google's API (no iCal link needed), from one account or several. | - |
-| `drive_upload` | Drive upload | Files you send yourself (kurooto send FILE --to drive, or anything over Telegram's 50 MB) go to a Kurooto folder in your Google Drive; you get the li… | - |
+| `drive_upload` | Drive upload | Files you send yourself (kurooto send FILE --to drive, or anything over 50 MB) go to a Kurooto folder in your Google Drive; you get the link. | - |
 | `handwritten` | Handwritten notes | Scans and photos of handwritten pages become Markdown notes (maths in LaTeX), linked to the original. | /handwritten |
 | `books` | Books and PDFs | Reference books and PDFs per subject, read at night on the charger (text, or OCR for scanned pages), indexed in your notes and used, in the mix you c… | /books |
 | `integrate` | Concept graph | When a book has been read (and when Classroom files a lecture's slides or handouts), weaves its concepts into your notes: new concept notes, links wi… | /graph |

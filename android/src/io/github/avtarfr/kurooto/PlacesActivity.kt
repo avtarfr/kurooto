@@ -67,7 +67,7 @@ class PlacesActivity : PageActivity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        page("Places", "Reminders for when you reach a place. Say \"remind me when I reach the library to return the book\" on Telegram or in the chat, or add one here. Your places stay on this phone: your computer only knows their names.") {
+        page("Places", "Reminders for when you reach a place. Say \"remind me when I reach the library to return the book\" in chat, or add one here. Your places stay on this phone: your computer only knows their names.") {
             val s = snap ?: return@page
             if (!s.on) {
                 item(key = "turn-on", contentType = "hero") { TurnOn(this) }

@@ -116,7 +116,7 @@ your last 20 answers, it sets itself aside.
   delete what it kept.
 - **Asking.** At most twice a week, and in this shadow stage only on Sunday evenings (plus one random one a fortnight), it asks
   "has this week felt heavier than usual?" with Yes / No / Not now. The question never names its read: messages travel
-  through Telegram, and a reading of you stays on this computer.
+  through your chat, and a reading of you stays on this computer.
 - **The forecast.** Each evening at 21:00 it says what it expects of tomorrow (when you'll be up, study minutes, deadlines
   moved) and freezes it with a fingerprint in the log; the next evening it measures how surprised it was. A tenth of days are
   marked *holdout* days, so that later, when it plans actions, what they do can be measured and never has to be assumed.
@@ -337,7 +337,7 @@ than 12 hours away and anything urgent, and answers to what you asked.
 **What it expected, and Why this?** (`mind.expect.on`, `mind.why.on`). Each message it starts records what it expects to
 come of it: a reply within 3 hours for a question or check-in, that you act on it within 2 hours for a nudge. Your reply,
 a tap on one of its buttons, Less of this or the time running out closes it, and that's written in Brain's log (ids and
-numbers, never the words). **Why?** under the message on Telegram, and **Why this?** under the phone app chat's copy, now
+numbers, never the words). **Why?** under the message, or **Why this?** under the phone app chat's copy, now
 also say what the gate did, what the door did ("waited 35 min at the door, then went (at a break: you switched windows
 after a long stretch); it won over 2 others"), what it expected and what came of it, and how many it has sent by itself
 today. (0.9.0, `mind.why.console_link`) It ends with a link that opens that decision in the Brain console on this
@@ -616,7 +616,7 @@ nothing there claims more than what's measured. Switches: `mind.harness.on`, `mi
 ## Its life story
 
 Kurooto is meant to be one agent, not a new stranger in every chat, call and background job. So everything that asks an AI for something
-(Telegram, the app's chat, a job running at night) and every call starts from the same short **life story**: first its fixed core, then what it has
+(your chat, a job running at night) and every call starts from the same short **life story**: first its fixed core, then what it has
 lived lately.
 
 - **The fixed core** says what it won't change about itself: it serves you and you control it; stopping, updating or changing it is fine and it never

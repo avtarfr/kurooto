@@ -40,7 +40,7 @@ Checks passed in 41 s.
 Apply makes one commit on your current branch (never a push); Undo reverts it.
 ```
 
-On Telegram and in the phone app's chat the diff comes inside the message when it's short (`proposals.inline_lines`,
+In chat the diff comes inside the message when it's short (`proposals.inline_lines`,
 30 lines) and as a file when it's longer. The dashboard's **Proposals** page (`/proposals` in the browser, or the
 dashboard's link) shows every waiting proposal with the whole diff, coloured.
 

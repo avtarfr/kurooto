@@ -268,10 +268,7 @@ def saved_place(said: str, names: list[str]) -> str | None:
 class Reminders(Module):
     id = "reminders"
     title = "Reminders"
-    description = (
-        'Plain English: "remind me at 9 to call mum". They arrive on Telegram (or the phone app), even after the '
-        "laptop slept."
-    )
+    description = 'Plain English: "remind me at 9 to call mum". They arrive in chat, even after the laptop slept.'
     requires = ("telegram",)
 
     def __init__(self, app):

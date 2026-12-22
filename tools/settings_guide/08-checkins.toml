@@ -3,7 +3,7 @@ page = "check-ins-and-journal.md"
 intro = """The evening, night and midday check-ins that ask how the day went and write your answer into your journal,
 the Sunday summary of the week, and the first week's small quests. Your answers stay in your notes; with Chat on,
 your AI may write them up."""
-cost = "Check-in questions and answers travel over Telegram, the app or a call like any message; your answers are written into your notes on this computer. Where an entry says so, your AI also gets them."
+cost = "Check-in questions and answers travel over chat or a call like any message; your answers are written into your notes on this computer. Where an entry says so, your AI also gets them."
 needs = "The Check-ins feature."
 
 [parent."checkins.times"]
@@ -71,7 +71,7 @@ when = "Turn it on for a shorter call on a quiet day."
 needs = "Brain with `mind.register.on`."
 
 [s."checkins.by_call"]
-tip = "Check-ins come as a call (a missed call falls back to Telegram)."
+tip = "Check-ins come as a call (a missed call falls back to a chat message)."
 when = "Turn it on if you'd rather talk than type at the end of the day."
 cost = "A call like any other: through your call line and Gemini Live."
 needs = "Phone calls."

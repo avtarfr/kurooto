@@ -88,7 +88,7 @@ cost = "Nothing leaves."
 [s."research.idle_days"]
 tip = "After this many days without commits, ask about a project; 0: never."
 when = "Raise it for slow projects; 0 if you don't want to be asked."
-cost = "One Telegram message, through Calm."
+cost = "One message, through Calm."
 
 [s."research.idle_when"]
 tip = "When the quiet-project check runs."
@@ -327,7 +327,7 @@ needs = "Nothing: core."
 [s."proposals.inline_lines"]
 tip = "A change up to this many lines is shown inside the message; a bigger one comes as a file."
 when = "Raise it to read more diffs inline."
-cost = "The diff travels with the message (Telegram or the app)."
+cost = "The diff travels with the message (in chat)."
 needs = "Nothing: core."
 
 [s."proposals.morning"]
