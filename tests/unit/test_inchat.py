@@ -125,6 +125,22 @@ def test_nothing_starts_before_go_and_a_part_waits_for_those_it_needs(w):
     }
 
 
+def test_in_a_projects_chat_the_sub_agents_get_the_project(w, monkeypatch):
+    from types import SimpleNamespace
+
+    from kurooto.core import projectspace
+
+    rec, _ = projectspace.create(w.app, "Glacier Flow")
+    monkeypatch.setattr(
+        w.app.modules["chat"], "_project_of", lambda msg, sid: (rec["slug"] if sid == CHAT else "", False)
+    )
+    team_of(w, ("One", "first", []), ("Two", "second", []))
+    w.tap("go")
+    assert all(kw["project"] == rec["slug"] for _, kw in w.asked[1:])
+    got = projectspace.for_job(w.app, SimpleNamespace(lane="arena", prompt="x"), rec["slug"])
+    assert got and "Glacier Flow" in got["block"]
+
+
 def test_a_part_that_fails_is_named_and_the_rest_is_put_together(w):
     team_of(w, ("One", "first", []), ("Two", "second", []))
     w.tap("go")

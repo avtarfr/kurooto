@@ -1369,7 +1369,7 @@ def files_context(app: App, slug: str) -> str:
 def for_job(app: App, job, slug: str) -> dict | None:
     """What Jobs._run needs for a request made in a project: {"block", "inherit", "reads", "title"}; None when the
     feature is off, the project is gone, or it isn't their own request."""
-    if not on(app) or getattr(job, "lane", "you") != "you":
+    if not on(app) or getattr(job, "lane", "you") not in ("you", "arena"):  # arena: sub-agents asked for in its chat
         return None
     rec = projects(app).get(slug)
     if rec is None:
