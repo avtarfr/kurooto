@@ -295,6 +295,8 @@ def test_switching_it_off_stops_the_session_and_the_looks_stop_counting(app, tra
     f.look_start("hair up")
     sess = f.session
     sess.clock = Clock()
+    # else they hold the real clock's start: "time up" on a computer that's been on for under 3 hours
+    sess.started = sess.last_fetch = sess._tick_at = sess._last_frame_at = sess.clock.t
     f.cam.frames = [hair_frames(r)(0)]
     sess.step()
     app.settings.set("face.looks.on", False)

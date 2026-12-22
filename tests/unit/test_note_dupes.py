@@ -200,7 +200,7 @@ def test_sorter_switch_and_non_copies(app):
 
 
 def test_a_merged_copy_keeps_its_header_first(app):
-    """(0.10.7) The marker went above the header, so the note lost it (and its tags moved into the kept note as text)."""
+    """(0.10.7) The marker went above the header, which broke it, and its lines went into the kept note as text."""
     head = "---\ntitle: Entropy copy\ntrust_tier: agent_written\ntags: [physics]\n---\n"
     extra = "\n\nA line only the copy has: entropy never decreases in an isolated system overall."
     keep, gone = notedupes.merge_texts(

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.7 (unreleased)
+## 0.10.7 (2026-12-22)
 
 - **Fix: Kurooto kept believing old sleeping hours** ("You usually wake around 11:00; set an alarm?" to someone up at 7).
   It learned your night only from when you wrote to it, tapped or answered a call, so a quiet week taught it nothing,
