@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build plugins: new abilities on request · User wiki · Kurooto</title>
+<meta name="description" content="What Kurooto sends where: every feature is off until you turn it on, and nothing goes to its author.">
+<script>
+  // same theme switch (and stored choice) as avtarfr.github.io
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* The palette of avtarfr.github.io, taken deeper: 玄 (kuro) is the dark, nearly black green. */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0F0A;
+  --bg-alt: #10150E;
+  --surface: #151B12;
+  --surface-raised: #1B2317;
+  --inset-bg: #070A06;
+  --border: #26311F;
+  --border-soft: #1C2518;
+  --border-focus: #7E9A52;
+  --text-bright: #F2EEE8;
+  --text: #DAD3C8;
+  --text-muted: #95A682;
+  --accent: #6B8A42;
+  --accent-text: #A6C07A;
+  --accent-contrast: #0A0E08;
+  --accent-hover: #7E9E52;
+  --accent-light: rgba(107, 138, 66, 0.14);
+  --accent-badge-border: rgba(107, 138, 66, 0.5);
+  --glow: rgba(107, 138, 66, 0.12);
+  --header-bg: rgba(11, 15, 10, 0.82);
+  --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F2EC;
+  --bg-alt: #EAE6DD;
+  --surface: #FFFFFF;
+  --surface-raised: #EFEBE3;
+  --inset-bg: #ECE7DE;
+  --border: #D4CCBE;
+  --border-soft: #E2DBCF;
+  --border-focus: #3F5626;
+  --text-bright: #172012;
+  --text: #2F3A26;
+  --text-muted: #52624A;
+  --accent: #3F5626;
+  --accent-text: #3A4F22;
+  --accent-contrast: #F6F3EC;
+  --accent-hover: #4C672E;
+  --accent-light: rgba(63, 86, 38, 0.08);
+  --accent-badge-border: rgba(63, 86, 38, 0.4);
+  --glow: rgba(63, 86, 38, 0.08);
+  --header-bg: rgba(244, 242, 236, 0.85);
+  --shadow-md: 0 10px 30px -14px rgba(23, 32, 18, 0.25);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.68;
+  -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip;
+}
+main { flex: 1; }
+a { color: var(--accent-text); text-decoration: none; }
+a:hover { color: var(--text-bright); }
+h1, h2, h3 { color: var(--text-bright); font-weight: 700; }
+.container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 1rem; top: 1rem; z-index: 200; background: var(--surface); padding: 0.4rem 0.8rem; border-radius: var(--radius-md); }
+
+.site-header {
+  position: sticky; top: 0; z-index: 100; background: var(--header-bg);
+  backdrop-filter: saturate(140%) blur(12px); -webkit-backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.nav-container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1rem; color: var(--text-bright); }
+.brand-mark {
+  width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-contrast); font-size: 0.78rem; font-weight: 700;
+}
+.nav-right { display: flex; align-items: center; gap: 0.5rem; }
+.nav-links { display: flex; list-style: none; gap: 0.15rem; }
+.nav-links a { display: block; font-size: 0.86rem; font-weight: 500; color: var(--text-muted); padding: 0.3rem 0.65rem; border-radius: var(--radius-md); }
+.nav-links a:hover { color: var(--text-bright); background: var(--accent-light); }
+.theme-toggle-btn {
+  width: 34px; height: 34px; display: inline-grid; place-items: center; background: var(--surface-raised);
+  border: 1px solid var(--border); color: var(--text-bright); border-radius: var(--radius-md); cursor: pointer;
+}
+.theme-toggle-btn:hover { border-color: var(--border-focus); }
+.theme-toggle-btn svg { width: 16px; height: 16px; }
+[data-theme="light"] .icon-sun, :root:not([data-theme="light"]) .icon-moon { display: none; }
+
+.site-footer { border-top: 1px solid var(--border-soft); padding: 1.8rem 0; color: var(--text-muted); font-size: 0.84rem; }
+.site-footer .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; }
+
+
+/* the privacy page: docs/PRIVACY.md, made into HTML when the site is built (tools/release.py) */
+.prose { max-width: 860px; padding-top: 3rem; padding-bottom: 4rem; }
+.prose h1 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1rem; }
+.prose h2 { font-size: 1.3rem; letter-spacing: -0.01em; margin: 2.4rem 0 0.7rem; }
+.prose h3 { font-size: 1.05rem; margin: 1.8rem 0 0.5rem; }
+.prose p, .prose ul, .prose ol { margin-bottom: 0.9rem; }
+.prose ul, .prose ol { padding-left: 1.3rem; }
+.prose li { margin-bottom: 0.3rem; }
+.prose strong { color: var(--text-bright); font-weight: 600; }
+.prose code { font-family: var(--font-mono); font-size: 0.82em; background: var(--inset-bg); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 0.05rem 0.3rem; }
+.prose a { text-decoration: underline; text-decoration-color: var(--accent-badge-border); text-underline-offset: 2px; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border-soft); }
+.prose th { color: var(--text-bright); font-weight: 600; background: var(--surface-raised); }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td:first-child { color: var(--text-bright); font-weight: 500; min-width: 9rem; }
+.updated { color: var(--text-muted); font-size: 0.84rem; }
+.prose pre { margin: 0 0 1.1rem; padding: 0.8rem 1rem; overflow-x: auto; background: var(--inset-bg); border: 1px solid var(--border-soft); border-radius: var(--radius-md); }
+.prose pre code { background: none; border: 0; padding: 0; font-size: 0.8rem; line-height: 1.55; }
+.prose blockquote { margin: 0 0 1rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 3px solid var(--accent-badge-border); color: var(--text-muted); }
+.prose hr { border: 0; border-top: 1px solid var(--border-soft); margin: 2rem 0; }
+.prose h4 { font-size: 0.95rem; margin: 1.4rem 0 0.4rem; }
+.wiki-nav { font-size: 0.84rem; line-height: 1.9; margin: 0 0 1.8rem; padding: 0.7rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text-muted); }
+.wiki-nav a { text-decoration: none; margin-right: 0.55rem; white-space: nowrap; }
+.wiki-nav a:hover { text-decoration: underline; }
+.wiki-nav a[aria-current="page"] { color: var(--text-bright); font-weight: 600; }
+@media (max-width: 560px) { .nav-links { display: none; } .container { padding: 0 1rem; } .prose th, .prose td { padding: 0.5rem; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container nav-container">
+    <a class="brand" href="../.././"><span class="brand-mark">K</span><span class="brand-name">Kurooto</span></a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="../.././#install">Install</a></li>
+        <li><a href="../.././#features">Features</a></li>
+        <li><a href="../../wiki/index.html">Wiki</a></li>
+        <li><a href="../../changelog.html">Changelog</a></li>
+        <li><a href="../../ongoing.html">In progress</a></li>
+        <li><a href="https://github.com/avtarfr/kurooto">GitHub</a></li>
+      </ul>
+      <button class="theme-toggle-btn" type="button" aria-label="Switch light or dark theme" onclick="toggleTheme()">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <article class="container prose">
+<nav class="wiki-nav" aria-label="User wiki"><a class="wiki-home" href="../index.html">Wikis</a> · <strong>User wiki</strong>: <a href="index.html">Start</a> <a href="commands.html">Commands</a> <a href="voice.html">Voice: talk and listen</a> <a href="getting-started.html">Getting started</a> <a href="what-it-cant-do-yet.html">What it can&#x27;t do yet</a> <a href="ai-brains.html">AI models</a> <a href="talking-to-kurooto.html">Talking to Kurooto</a> <a href="face.html">Face presence: greet you at your desk</a> <a href="messages-it-sends.html">Messages Kurooto sends by itself</a> <a href="reminders-and-deadlines.html">Reminders and deadlines</a> <a href="check-ins-and-journal.html">Check-ins and journal</a> <a href="calls.html">Phone calls and the morning alarm</a> <a href="phone-app.html">Your phone</a> <a href="classes-and-timetable.html">Classes, timetable and calendar</a> <a href="quiz-and-exams.html">Quiz and exams</a> <a href="books-and-study.html">Books and study</a> <a href="notes-and-concept-graph.html">Notes and the concept graph</a> <a href="skills-and-routines.html">Skills and routines</a> <a href="research.html">Research</a> <a href="proposals.html">Projects and proposals</a> <a href="projects.html">Projects with their own context</a> <a href="threads.html">Project threads</a> <a href="mind.html">Brain</a> <a href="alive.html">Alive</a> <a href="selfbuild.html" aria-current="page">Build plugins: new abilities on request</a> <a href="arena.html">Agents, competition and ring mode</a> <a href="google.html">Google: Classroom, Gmail, Calendar and Drive</a> <a href="teaching-kurooto.html">Teaching Kurooto about you</a> <a href="dashboard.html">The dashboard</a> <a href="your-computer.html">Your computer</a> <a href="updates-and-backups.html">Updates, backups and moving</a> <a href="privacy.html">Privacy: what stays and what leaves</a> <a href="add-ons.html">Add-ons, scripts and other programs</a> <a href="settings-guide.html">Settings guide</a> <a href="faq.html">FAQ</a> <a href="troubleshooting.html">Troubleshooting</a> <a href="glossary.html">Glossary</a> · <a href="../dev/index.html">Developer wiki</a></nav>
+<h1 id="build-plugins-new-abilities-on-request">Build plugins: new abilities on request</h1>
+<p>*0.12.0, off until you turn it on (Features → Build plugins). It needs Claude Code or Antigravity set up, because the AI writes and runs code.*</p>
+<p>Ask for something Kurooto can't do, and your AI writes it as a plugin of yours:</p>
+<blockquote><p>build a log of how much water I drink into yourself</p></blockquote>
+<ul><li><a href="#how-it-goes">How it goes</a></li><li><a href="#private-public-or-only-here">Private, public or only here</a></li><li><a href="#changing-one">Changing one</a></li><li><a href="#when-one-breaks">When one breaks</a></li><li><a href="#what-keeps-it-safe-and-what-doesnt">What keeps it safe, and what doesn't</a></li><li><a href="#commands-and-settings">Commands and settings</a></li><li><a href="#when-something-looks-wrong">When something looks wrong</a></li></ul>
+<h2 id="how-it-goes">How it goes</h2>
+<ol><li><strong>You say it,</strong> in chat, on a call, with <code>/build &lt;what it should do&gt;</code>, or on the dashboard: Plugins (Alt+L) → <strong>Build one</strong>.</li><li><strong>It checks that it can't do it already.</strong> If it can, it says how. <strong>Build it anyway</strong> if you still want your own.</li><li><strong>You get a card:</strong> what the plugin will do, its commands, which sites it may reach, which programs it may start, the example it will be tried on, and where its code will be kept. Tap <strong>Build it</strong>, <strong>Change</strong> (say what should be different) or <strong>No</strong>. Nothing is written before your tap.</li><li><strong>Your AI writes it</strong> in a folder of its own, with tests. This takes some minutes. You can go on using Kurooto.</li><li><strong>Kurooto checks it:</strong> it reaches nothing beyond the card, it loads, its tests pass, your example gets an answer, and there are no keys or personal details in it. What's wrong goes back to the AI, up to three tries.</li><li><strong>You see the result:</strong> what your example answered, and the card once more. <strong>Try it</strong> sends it something else. <strong>Add</strong> switches it on. <strong>Change</strong> and <strong>Drop</strong> do what they say.</li></ol>
+<p>*Undo* under the message that says it's added takes the plugin out again. Its code stays in its repository.</p>
+<h2 id="private-public-or-only-here">Private, public or only here</h2>
+<p>Each plugin has a git repository of its own, in <code>my-plugins</code> in Kurooto's data folder (<code>selfbuild.folder</code> moves it).</p>
+<p>With GitHub's <code>gh</code> signed in on this computer (<code>gh auth login</code> in a terminal), <strong>Add</strong> also puts the code on your GitHub as <code>kurooto-&lt;name&gt;</code> (<code>selfbuild.repo_name</code> changes the pattern, 0.14.0):</p>
+<ul><li><strong>Build it (private)</strong>: only you can see it. This is the first button unless you asked for a public one.</li><li><strong>Build it (public)</strong>, or "... into a public repo" in what you ask: anyone can read it and add it by its link.</li></ul>
+<p>Without <code>gh</code>, or with <code>selfbuild.github</code> off, it stays on this computer. <strong>Push again</strong> puts it on GitHub later.</p>
+<p>Nothing is pushed while there's anything in it that looks like a key, a password, an email address, a phone number, your name or your home folder. Your data (the water log's numbers) is never part of the code, so it's never pushed.</p>
+<h2 id="changing-one">Changing one</h2>
+<blockquote><p>make the water log also count coffee</p></blockquote>
+<p>Your AI changes the same repository and you see what's new, then <strong>Update</strong>. The plugin you have keeps working until then. If the change needs a new site or program, its card comes first.</p>
+<h2 id="when-one-breaks">When one breaks</h2>
+<p>A plugin built here that fails three times within an hour is switched off, and you get the error with <strong>Fix it</strong> and <strong>Switch it on</strong>. <code>selfbuild.switch_off</code> off leaves it on.</p>
+<h2 id="what-keeps-it-safe-and-what-doesnt">What keeps it safe, and what doesn't</h2>
+<ul><li>It's tried in a sandbox that can't see your files, settings or keys, and has no network unless its card names sites. On Linux that's bubblewrap; without a sandbox it isn't tried, and the card says so.</li><li>Once added, it reaches only the sites and starts only the programs on its card, as any <a href="../../wiki/user/add-ons.html">plugin</a>.</li><li>The AI can only make a plan. Building, adding and pushing each need your tap.</li><li><strong>It still runs inside Kurooto, as you.</strong> The card stops mistakes, not code written to do harm. Read the code if anything about it surprises you.</li><li>It can't change Kurooto itself. That takes a signed release.</li></ul>
+<h2 id="commands-and-settings">Commands and settings</h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>/build &lt;what&gt;</code></td><td>plan something new</td></tr><tr><td><code>/built</code></td><td>the plugins built here, and how far each is</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody><tr><td><code>selfbuild.folder</code></td><td>where the repositories are</td></tr><tr><td><code>selfbuild.github</code></td><td>keep them on your GitHub too (on)</td></tr><tr><td><code>selfbuild.repo_name</code></td><td>what its repository there is called (<code>kurooto-{name}</code>)</td></tr><tr><td><code>selfbuild.switch_off</code></td><td>switch one off that keeps failing (on)</td></tr></tbody></table></div>
+<h2 id="when-something-looks-wrong">When something looks wrong</h2>
+<div class="table-wrap"><table><thead><tr><th>What you see</th><th>What to do</th></tr></thead><tbody><tr><td>"Building a plugin needs Claude Code or Antigravity set up here"</td><td>Set one up in Settings → AI. A key alone can't write and run code.</td></tr><tr><td>"I couldn't build ...: it still doesn't work after 3 tries"</td><td>The message says what was wrong. <strong>Change</strong> with a smaller or clearer wish often helps; <strong>Try again</strong> starts from what's there.</td></tr><tr><td>"It hasn't been tried: this computer has no sandbox"</td><td>Install bubblewrap (<code>bwrap</code>) on Linux and build it again, or read its code before you tap Add.</td></tr><tr><td>"It works here, but pushing it failed"</td><td>Check <code>gh auth status</code> in a terminal, then <strong>Push again</strong>.</td></tr><tr><td>"its repository changed while this was being built"</td><td>You (or a program) committed to it meanwhile. Ask for the change again; it starts from what's there now.</td></tr></tbody></table></div>
+
+    <p class="updated">Made from <a href="https://github.com/avtarfr/kurooto/blob/main/docs/wiki/user/selfbuild.md">docs/wiki/user/selfbuild.md</a> when the site is built. Something wrong or missing? <a href="https://github.com/avtarfr/kurooto/issues">Open an issue</a>.</p>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>Kurooto · Apache-2.0 · © Sumangalam Avtar Sharma</span>
+    <span><a href="../../wiki/user/index.html">User wiki</a> · <a href="../../wiki/dev/index.html">Developer wiki</a> · <a href="../../changelog.html">Changelog</a> · <a href="../../ongoing.html">In progress &amp; beta</a> · <a href="../../privacy.html">Privacy</a> · <a href="https://github.com/avtarfr/kurooto">Source</a></span>
+  </div>
+</footer>
+
+<script>
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    var next = cur === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  }
+</script>
+</body>
+</html>
