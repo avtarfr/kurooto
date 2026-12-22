@@ -412,12 +412,15 @@ Google**, even with `voice.speaker_id.guest_brain` `local`. Nothing is written t
   once. Only turns judged said to Kurooto are ever sent. The mouth reading is rough: five points of your face, a few
   times a second.
 - `voice.listen.live_prewarm`: the connection is opened ahead when Face presence recognises you looking at it, or hears
-  your wake word in your voice; never on anyone else's face. Unused, it closes after 30 seconds. Your session's setup
-  goes to Google when it opens, even if you then say nothing.
+  your wake word in your voice; never on anyone else's face. (0.15.0) It also opens the moment you start to speak, while
+  you look at it or within 10 minutes of your last turn, so it's ready when you stop. Unused, it closes after 100 seconds
+  (Google itself ends a silent one after 120), and just looking at the screen doesn't open another for 10 minutes. Your
+  session's setup goes to Google when it opens, even if you then say nothing.
 - `voice.live.breaker.on`: after two failed connections in 10 minutes Live rests ("Live resting" in `/voice`) and your
   turns go the usual way at once; it tries again every minute with an empty setup.
 - `voice.live.ack` plays the heard-you sound when Live is slow to start; `voice.live.resume` keeps your conversation's
-  context for 10 minutes (your session only, never a guest's); `voice.live.spoken_max_s` stops it at a sentence end past
+  context for 10 minutes (your session only, never a guest's), and with `live_prewarm` the connection itself, silent, for
+  100 seconds after a talk, so the next one starts at once; `voice.live.spoken_max_s` stops it at a sentence end past
   that many seconds, the rest on screen.
 
 **How long your turns take (0.9.2, `voice.listen.trace`, on).** `/voice turns` shows the last 20 stretches it heard:
@@ -465,7 +468,8 @@ cutting in works there by your voice (Voice ID) or by being clearly louder than 
 ## When it doesn't listen
 
 - **Muted:** `/voice mute`, `kurooto voice mute`, or the dashboard's mute. It stays muted (across restarts) until
-  `/voice unmute`. Muting also stops it speaking.
+  `/voice unmute`. Muting also stops it speaking. (0.15.0) An add-on can mute it too, during a call, say; that lasts only
+  while Kurooto runs and never undoes yours, and one that mutes it every few seconds is ignored for 10 minutes.
 - **On a call:** while a phone call is on (`voice.listen.calls` to keep listening).
 - **At night:** it keeps listening by default; turn `voice.listen.night` off and it stops during your night hours
   (`availability.night`).

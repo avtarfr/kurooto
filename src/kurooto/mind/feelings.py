@@ -53,6 +53,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kurooto import mind
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -510,10 +511,12 @@ def _body(app: App) -> dict:
 # ------------------------------------------------------------------------------------------------- vocal (I-7')
 EXCITE_MIN = 0.8  # the evidence it needs to speak up unasked (confidence or replication rate)
 VOCAL_GAP_S = 24 * 3600
+SAY_AGAIN_S = None  # each finding once, for good; at MAX one that's still true may come back (core/limits.py)
 
 
 def threshold(app: App) -> float:
-    return {"high": EXCITE_MIN - 0.1, "low": EXCITE_MIN + 0.1}.get(mood_band(app), EXCITE_MIN)
+    bar = limits.of(app, "mind.feelings:EXCITE_MIN")
+    return {"high": bar - 0.1, "low": bar + 0.1}.get(mood_band(app), bar)
 
 
 def findings(app: App, bar: float) -> list[dict]:
@@ -559,15 +562,19 @@ def findings(app: App, bar: float) -> list[dict]:
 
 def vocal(app: App, payload: dict | None = None) -> bool:
     """I-7': one excited or worried message, unasked, when a finding's evidence is over the bar. It goes through
-    app.notify, so the gate (lints, caps, the not-a-pest model) and Calm decide; at most one a day, each finding once.
-    False when nothing was said."""
+    app.notify, so the gate (lints, caps, the not-a-pest model) and Calm decide; at most one a day, each finding once
+    (at MAX neither, core/limits.py). One the gate threw away wasn't said: it doesn't use up the day, and may come back
+    (0.15.0). False when nothing was said."""
     if not mind.part_on(app, "feelings") or not app.settings.get("mind.feelings.vocal") or shown_not_said(app):
         return False
     st = state(app)
     t = now().timestamp()
-    if st.get("vocal_at") and t - float(st["vocal_at"]) < VOCAL_GAP_S:
+    if st.get("vocal_at") and t - float(st["vocal_at"]) < limits.of(app, "mind.feelings:VOCAL_GAP_S"):
         return False
-    said = list(st.get("vocal_said") or [])
+    said, when = list(st.get("vocal_said") or []), dict(st.get("vocal_when") or {})
+    again = limits.of(app, "mind.feelings:SAY_AGAIN_S")
+    if again is not None:
+        said = [i for i in said if t - float(when.get(i) or 0) < again]
     fresh = [f for f in findings(app, threshold(app)) if f["id"] not in said]
     if not fresh:
         return False
@@ -577,9 +584,15 @@ def vocal(app: App, payload: dict | None = None) -> bool:
         st = state(app)
         st["vocal_at"] = t
         st["vocal_item"] = str(f["item"])[:80]
+        was = {k: st.get(k) for k in ("vocal_said", "vocal_when")}
         st["vocal_said"] = [*said, f["id"]][-50:]
+        st["vocal_when"] = {k: v for k, v in {**when, f["id"]: t}.items() if k in st["vocal_said"]}
         jsave(app.paths.state / FILE, st)
     sent = app.notify(text, kind="info", why=f"mind.{f['label']}")
+    if sent is None and app.notifier.blocked():
+        with Lock(app.paths.state, "mind-feelings"):
+            st = {**state(app), "vocal_at": 0, **was}
+            jsave(app.paths.state / FILE, {k: v for k, v in st.items() if v is not None})
     app.events.emit("mind_vocal", label=f["label"], sent=sent is not None, confidence=round(f["confidence"], 2))
     return sent is not None
 

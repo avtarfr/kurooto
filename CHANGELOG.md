@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.15.0 (2026-12-22)
+
+- **MAX has no more small limits** (`alive.no_limits`, on). Three nudges a day, one worry a day, two duplicates a morning:
+  about 80 caps that only kept it quiet or small go away or get much bigger at Alive's level MAX, and come back at once
+  on Normal or Quiet. `/alive limits` and the Alive page list each. A value you set yourself stays yours. The night,
+  class, focus, deep work, declined calls and spending limits hold at every level.
+- At MAX a message you just don't answer no longer counts against its kind; only "Less of this" does.
+- **Your requests can run side by side** at MAX, and one chat always stays in order.
+- **Fixed: a worry nobody saw counted as said.** One that Kurooto's own gate threw away used up the day.
+- Ring mode seats up to 8 (was 5), Compare takes up to 5 AIs (was 3), "quiz me" links up to 20 questions.
+- **The voice is there sooner.** Live's connection opens the moment you start to speak and stays, silent, for a while after
+  a talk. It was opened when your face came into view, closed after 30 seconds, and was mostly gone when you spoke.
+- **Fixed: your words waited for the local model** that judges whether you meant Kurooto, up to six seconds.
+- **Fixed: an add-on could leave the voice muted for good.** Its mute now lasts only while Kurooto runs and never undoes
+  yours; one that mutes every few seconds is ignored for a while; and Kurooto's own recorder says whose it is, so it's no
+  longer taken for a call. A mute from before is asked about once.
+- **Fixed: an add-on's slow classifier cost every message two seconds.** After three in a row it rests for 10 minutes.
+
 ## 0.14.1 (2026-12-22)
 
 - **Fixed: on calls it didn't know who it was.** The voice model was told it had "no life of its own" with a persona card

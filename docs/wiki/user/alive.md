@@ -14,10 +14,109 @@ One control, on the Alive page (Alt+V), in Settings or by `/alive max`:
 |---|---|
 | **Quiet** | only what really can't wait; the rest is kept for when you talk |
 | **Normal** | what matters, and a call when it can't wait |
-| **MAX** | everything worth knowing as it happens, and calls sooner |
+| **MAX** | everything worth knowing as it happens, calls sooner, and (0.15.0) no more limits that only keep it quiet or small |
 
 Focus, classes, the night and your call rules hold at every level: it never rings in class, and it wakes you only for
 something that matters a great deal and can't wait until morning.
+
+### What MAX lifts
+
+*New in 0.15.0, on (`alive.no_limits`).* Kurooto had many small caps: three nudges a day, one worry a day, two duplicates
+a morning. At MAX they go away or get much bigger; on Normal or Quiet they're back at once. `/alive limits` and the Alive
+page show each with its normal value and the one that holds now. A value you set yourself always stays yours, and
+`/alive limits off` keeps the limits at MAX too.
+
+| Limit | Normal | MAX | Setting |
+|---|---|---|---|
+| Small human touches a day: a worry, a find, a feeling | 3 | no limit | `mind.gate.touches_per_day` |
+| Sentences a week about how it feels | 3 | no limit | `mind.gate.feelings_per_week` |
+| Messages a day by itself (Brain) | 12 | no limit | `mind.gate.max_per_day` |
+| Messages an hour by itself (Brain) | 3 | no limit | `mind.gate.max_per_hour` |
+| Messages a day by itself (Calm) | 6 | no limit | `notify.calm.messages` |
+| Things that can win its attention at once | 3 | 6 | `mind.workspace.capacity` |
+| Longest a message waits for a good moment | 90 min | 20 min | `mind.workspace.max_hold_min` |
+| Hours before a waiting message goes to the evening bundle | 6 | no limit | `mind.workspace.fold_h` |
+| Greetings at the desk a day | 3 | no limit | `face.greet.per_day` |
+| Time between two greetings | 60 min | 20 min | `face.greet.gap_min` |
+| How long you must be away for a greeting | 20 min | 10 min | `face.greet.after_absent_min` |
+| Days of silence before it asks how you are | 2 | 1 | `availability.absence_days` |
+| A call you miss rings again after | 3, 6 min | 3, 6, 15 min | `calls.realert_min` |
+| Time between two steps of its thinking | 20 min | 10 min | `alive.think_min` |
+| How much of an AI's daily limit its own work may use | 70% | 90% | `quota.background_pct` |
+| Exploring its own questions, a night | 20 min | 90 min | `mind.play.minutes_per_night` |
+| Dream cards a night | 3 | 10 | `mind.dream.cards_max` |
+| Duplicates to settle in one morning message | 3 | 8 | `dreaming.consolidate_max` |
+| Lines about you to settle in one morning message | 3 | 8 | `dreaming.fold_max` |
+| Guesses about you in one morning message | 1 | 4 | `dreaming.fold_inferred_max` |
+| Facts it keeps a night | 3 | 10 | `learning.remember_max` |
+| Ideas from the nightly look back | 3 | 6 | `retro.max_proposals` |
+| Lessons it takes into a call | 12 | 30 | `calls.lessons_max` |
+| Longest spoken answer at the desk, in characters | 800 | 2000 | `voice.speak.max_chars` |
+| Quiet seconds before a desk conversation closes | 8 | 15 | `voice.listen.close_s` |
+| Requests at once: yours, its own, its checks | 1, 1, 1 | 3, 2, 2 | `jobs.parallel` |
+| Agents in a team | 4 | 6 | `jobs.agents_max` |
+| Rounds in a loop | 4 | 10 | `jobs.loop_rounds` |
+| Longest loop | 30 min | 120 min | `jobs.loop_minutes` |
+| Project threads at once | 3 | 6 | `threads.at_once` |
+| Project threads a day | 20 | 100 | `threads.a_day` |
+| AI requests a project makes a day | 60 | 300 | `threads.ai_a_day` |
+| Longest request: usual, hard | 15 min, 30 min | 30 min, 60 min | `brain.timeout_min` |
+| Share of your AI's window for reading at night | 60% | 80% | `integrate.share_pct` |
+| Notes linked a day | 40 | 120 | `integrate.garden_per_day` |
+| Copies sorted out a day | 3 | 10 | `integrate.duplicates_per_day` |
+| Notes sorted a night | 20 | 60 | `sorter.per_night` |
+| Papers in a digest | 8 | 15 | `research.max_papers` |
+| Reply drafts a day | 5 | 15 | `reply_drafts.per_day` |
+| Looking at Classroom | every 3h | every 1h | `google.classroom_every` |
+| A message you leave unanswered counts against its kind | yes | no |  |
+| A kind you mostly leave unanswered goes quiet for two weeks | yes | no |  |
+| One thing at a time after you wake, for | 15 minutes | 5 minutes |  |
+| Between two worries or excitements | 1 day | none |  |
+| How sure it must be to say one | 80% | 60% |  |
+| The same worry again after | never | 3 days |  |
+| Mentions a day before a subject is worn out | 3 | 8 |  |
+| Days before the same event may come up again | 14 | 2 |  |
+| Things kept for when you next talk | 8 | 30 |  |
+| Hours they're kept | 36 | 96 |  |
+| Between two hellos at the desk | 45 minutes | 15 minutes |  |
+| Length of a hello, in characters | 200 | 350 |  |
+| Things in a hello | 1 | 2 |  |
+| Questions it follows at once | 5 | 12 |  |
+| Steps on one question | 12 | 30 |  |
+| Steps with nothing new before it lets go | 2 | 4 |  |
+| How long a thought stays on its mind | 14 days | 60 days |  |
+| It tells you when it settles a question of its own | no | yes |  |
+| Questions it explores a night | 3 | 20 |  |
+| Days before it explores the same one again | 14 | 3 |  |
+| Lessons from a day | 3 | 8 |  |
+| Times you ask about something before it wonders about a note | 3 | 2 |  |
+| Days before a subject comes back in the morning | 30 | 7 |  |
+| Curious lines, and lines from the past, a morning | 1 | 3 |  |
+| How old something from the past may be, in days | 10 to 30 | 3 to 365 |  |
+| Between two warnings that the plan is at risk | 6.5 days | 1.9 days |  |
+| Requests looked at as possible skills a day | 5 | 20 |  |
+| Skills written a night | 2 | 5 |  |
+| Between two looks at a project with news | 1 day | 4 hours |  |
+| Threads it may start in one look | 2 | 4 |  |
+| Questions from its AI requests waiting for you | 3 | 8 |  |
+| Rounds of tools in one request with an API key | 16 | 40 |  |
+| Tries at a plugin before it gives up | 3 | 6 |  |
+| Start-by nudges a day | 3 | no limit |  |
+| The same “start a session here?” again after | 1 day | 3 hours |  |
+| Unsure notes your AI settles a night | 8 | 20 |  |
+| Clear copies of notes merged a day | 6 | 20 |  |
+| Second opinions on duplicates a night | 8 | 20 |  |
+| Second looks at lines about you a night | 8 | 20 |  |
+| Lines your AI looks at in one pass | 10 | 20 |  |
+
+**What stays, at every level,** because it protects something: the night, sleep, class, focus time and deep work; a call
+you declined isn't repeated; one change to its own settings a night, so you can tell which one helped; the trial it goes
+through before it may act alone; what a night may cost with an API key; the hours of your graphics card; giving up after
+the same failure three times; ten minutes for a quick request; and everything about health, money and other people.
+
+Two more things change at MAX: a message you just don't answer no longer counts against its kind (only "Less of this" does),
+and your requests can run side by side, though one chat always stays in order. Looking at Classroom every hour starts with
+the next start of Kurooto.
 
 ## What it reacts to
 
@@ -70,8 +169,8 @@ desk, so "what are you thinking about?" gets a real answer.
 
 *Off until you turn it on: it uses your AI's limits.*
 
-It follows up to five questions of its own (0.14.1: mostly about the world, whatever grabs it; one at most is around your
-projects and courses, and none is about deadlines or installs). Every 20 minutes at most, day and night, it takes one
+It follows up to five questions of its own, twelve at MAX (0.14.1: mostly about the world, whatever grabs it; one at most is around your
+projects and courses, and none is about deadlines or installs). Every 20 minutes at most (10 at MAX), day and night, it takes one
 step: looks one thing up, or works one thing out. Your requests always go first.
 
 - Two steps with nothing new end a question.

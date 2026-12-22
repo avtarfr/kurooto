@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING
 
 from kurooto import alive
 from kurooto.alive import choose, state
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.state import jload, jsave
 
@@ -81,10 +82,10 @@ def bring_up(app: App, thing: Thing) -> str:
     """Raise it once, the way it deserves. Returns the way taken ("" when it was raised before or the part is off)."""
     if not alive.part_on(app, "events"):
         return ""
-    t = time.time()
+    t, days = time.time(), limits.of(app, "alive.loop:SEEN_D")
 
     def first(d: dict) -> bool:
-        seen = {k: v for k, v in (d.get("seen") or {}).items() if t - float(v) < SEEN_D * 86400}
+        seen = {k: v for k, v in (d.get("seen") or {}).items() if t - float(v) < days * 86400}
         new = thing.id not in seen
         seen[thing.id] = t if new else seen[thing.id]
         d["seen"] = seen
@@ -124,7 +125,7 @@ def _do(app: App, thing: Thing, way: str, why: str) -> str:
         if took == "save":
             keep = [k for k in d.get("kept") or [] if k.get("id") != thing.id]
             keep.append({**vars(thing), "at": row["at"]})
-            d["kept"] = keep[-KEEP_MAX:]
+            d["kept"] = keep[-limits.of(app, "alive.loop:KEEP_MAX") :]
 
     _change(app, put)
     app.events.emit("alive_raised", id=thing.id.split(":")[0], way=took)
@@ -170,10 +171,10 @@ def _call(app: App, thing: Thing) -> bool:
 # ------------------------------------------------------------------------------------------- kept for later
 def kept(app: App, take: bool = False) -> list[dict]:
     """What waits for when you next talk, weightiest first; take=True also clears it (it's being said now)."""
-    t = time.time()
+    t, keep_s = time.time(), limits.of(app, "alive.loop:KEEP_H") * 3600
 
     def read(d: dict) -> list[dict]:
-        rows = [k for k in d.get("kept") or [] if t - float(k.get("at") or 0) < KEEP_H * 3600 and not _over(k)]
+        rows = [k for k in d.get("kept") or [] if t - float(k.get("at") or 0) < keep_s and not _over(k)]
         d["kept"] = [] if take else rows
         return sorted(rows, key=lambda k: -choose.weight(k["stake"], k["urgency"], k["act_now"]))
 

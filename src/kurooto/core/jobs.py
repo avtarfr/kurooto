@@ -49,6 +49,7 @@ from typing import TYPE_CHECKING
 import psutil
 
 from kurooto import providers
+from kurooto.core import limits as caps
 from kurooto.core import proc
 from kurooto.core.config import register_defaults
 from kurooto.core.mcp import ENV_JOB, command, run_env
@@ -672,8 +673,11 @@ class Jobs:
                 )
             rows = [r[:6] for r in rows]
             full = self._brains_full()  # (0.10.1, jobs.per_brain) AIs already running as many as they may
+            talking = self._talking() if self.parallel("you") > 1 else set()
             row = None
             for r in rows:
+                if talking and (r[1] or "you") == "you" and self._chat(r[0], r[5]) in talking:
+                    continue  # (0.15.0) one chat stays in order: its next message waits for this one's answer
                 if full and (r[4] or self.app.settings.get("brain.main") or "") in full:
                     continue
                 until = self._gated(r)
@@ -758,6 +762,24 @@ class Jobs:
     def _busy(self, lane: str) -> bool:
         """Is this lane running as many jobs as it may (jobs.parallel)?"""
         return len(self._running(lane)) >= self.parallel(lane)
+
+    def _chat(self, jid: str, reply_to: str | None) -> str:
+        """(0.15.0) The chat a request of yours was made in (its session), "main", or "" for one from no chat."""
+        chat, calls = self.app.modules.get("chat"), self.app.modules.get("calls")
+        try:
+            sid = chat._job_session(jid) if chat is not None else ""  # noqa: SLF001
+            if not sid and str(reply_to or "").startswith("app:") and calls is not None:
+                sid = calls.chat._session_of(str(reply_to)[4:])  # noqa: SLF001
+        except Exception:
+            sid = ""
+        return sid or ("main" if reply_to is not None else "")
+
+    def _talking(self) -> set[str]:
+        """The chats a request of yours is being answered in right now."""
+        rows = self._db.execute(
+            "select id, reply_to from jobs where status='running' and coalesce(lane, 'you')='you'"
+        ).fetchall()
+        return {c for c in (self._chat(*r) for r in rows) if c}
 
     def _brains_full(self) -> set[str]:
         """(0.10.1, jobs.per_brain) The AIs running as many requests as their limit allows."""
@@ -1149,6 +1171,7 @@ class Jobs:
             stop=stop,
             session="" if guest or fresh or sc is not None else self._conversation(jid),
             compact_chars=_int(s.get("jobs.compact_tools"), 120000),
+            rounds=caps.of(self.app, "providers.openai_compat:MAX_ROUNDS"),
         )
         if s.get("jobs.inspect") is not False and not fresh:
             parts = {"project": proj["block"] if proj is not None else "", "memory": memory, "selfdoc": doc,

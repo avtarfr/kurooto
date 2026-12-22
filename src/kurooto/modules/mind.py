@@ -25,7 +25,7 @@ import time
 from pathlib import Path
 
 from kurooto import mind
-from kurooto.core import here
+from kurooto.core import here, limits
 from kurooto.core.config import register_defaults
 from kurooto.core.events import subscribe
 from kurooto.core.state import jload, jsave
@@ -190,6 +190,9 @@ class Mind(Module):
         # stage 15: week-scale plans, remade each morning; one line on Sunday evening at most
         self.every("plans", "daily 06:10", lambda p: self._heavy("plans", "cpu", mind_plans.run), thread=True)
         self.every("plans_weekly", "weekly sun 19:20", lambda p: mind_plans.weekly(self.app) and None, thread=True)
+        # (0.15.0) at MAX a plan at risk doesn't wait for Sunday (core/limits.py)
+        self.every("plans_daily", "daily 19:20", lambda p: limits.on(self.app) and mind_plans.weekly(self.app) and None,
+                   thread=True)  # fmt: skip
         # stage 14: the model of their mind (what they know, believe, want, prefer, attend to) and false-belief checks
         self.every(
             "tom_sync", "hourly", lambda p: self._heavy("tom_sync", "light", lambda a: self._tom_sync()), thread=True

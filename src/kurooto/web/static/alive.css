@@ -19,6 +19,8 @@
   :is(.al-seg button, .al-go):active { transform: scale(.97); }
   .al-x { margin: 0 0 0 10px; padding: 2px 4px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   details { margin-top: 6px; font-size: 13px; } summary { width: fit-content; cursor: pointer; color: var(--quiet); }
+  .al-lim { max-height: 352px; margin-top: 8px; overflow: auto; } .al-lim table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .al-lim :is(th, td) { padding: 6px 12px 6px 0; text-align: left; vertical-align: top; } .al-lim th { position: sticky; top: 0; background: var(--panel); font-weight: 600; } .al-lim td + td { white-space: nowrap; }
   .al-warn { margin-top: 6px; font-size: 13px; color: var(--warn); }
   .al-s { margin: 6px 0 0; padding-left: 18px; } .al-s li { max-width: 68ch; padding: 2px 0; }
   ol { margin: 6px 0 0; padding-left: 20px; } ol li { max-width: 68ch; padding: 3px 0; overflow-wrap: anywhere; }

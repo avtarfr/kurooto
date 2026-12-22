@@ -1313,6 +1313,7 @@
 "alive.think" = { name = "Let it think" }
 "alive.think_min" = { name = "Between thinking steps", unit = "minutes" }
 "alive.share" = { name = "Bring its thoughts along" }
+"alive.no_limits" = { name = "No limits at MAX" }
 "compete.a" = { name = "First AI" }
 "compete.b" = { name = "Second AI" }
 "compete.judge" = { name = "The judge" }

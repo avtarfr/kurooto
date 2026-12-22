@@ -48,6 +48,7 @@ import time
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -73,6 +74,7 @@ register_defaults(
 
 FILE = "mind-gate.json"  # in the state folder (not state/mind: that's the scorekeeper's)
 WAKE_S = 15 * 60
+MUTE_BY_ITSELF = True  # not at MAX (core/limits.py): there only "Less of this" quiets a kind
 MUTE_DAYS = 14
 MUTE_RATIO = 0.6  # left unanswered more than this share of the time...
 MUTE_MIN = 5  # ...over at least this many of the kind
@@ -394,6 +396,8 @@ def woke_at(app: App) -> float | None:
 
 def muted(app: App, st: dict, kind: str) -> bool:
     m = st["mutes"].get(kind)
+    if not limits.of(app, "mind.gate:MUTE_BY_ITSELF"):
+        return False
     return bool(m) and float(m.get("until", 0)) > time.time()
 
 
@@ -401,7 +405,7 @@ def mute_check(app: App, st: dict) -> list[str]:
     """Kinds left unanswered more than 60% of the time over 14 days (Calm's record of answers) mute for 14 days; a
     mute that ended lets one through, then is looked at again. Returns the kinds newly muted."""
     calm = getattr(app, "calm", None)
-    if calm is None:
+    if calm is None or not limits.of(app, "mind.gate:MUTE_BY_ITSELF"):
         return []
     try:
         rates = calm.answer_rates(MUTE_DAYS)
@@ -521,9 +525,9 @@ def check(app: App, msg: Message) -> tuple[str, Message, dict | None]:
             delay = float((getattr(msg, "state_read", None) or {}).get("delay_s") or 0)
             if delay:
                 return _hold(app, st, msg, t + delay, "quieter: later", receipt=True)
-            woke = woke_at(app)
-            if woke and t - woke < WAKE_S and int(st.get("since_wake", {}).get(str(woke), 0)) >= 1:
-                return _hold(app, st, msg, woke + WAKE_S, "just woke: one thing at a time")
+            woke, wake_s = woke_at(app), limits.of(app, "mind.gate:WAKE_S")
+            if woke and t - woke < wake_s and int(st.get("since_wake", {}).get(str(woke), 0)) >= 1:
+                return _hold(app, st, msg, woke + wake_s, "just woke: one thing at a time")
             recent = [x for x in st["hour"] if x > t - 3600]  # (_save prunes too; this is right even if time jumped)
             if len(recent) >= _num(app, "max_per_hour", 3):
                 return _hold(app, st, msg, min(recent) + 3600, "the hour's limit")
@@ -583,7 +587,7 @@ def sent(app: App, msg: Message) -> None:
         today = now().date().isoformat()
         st["days"][today] = int(st["days"].get(today, 0)) + 1
         woke = woke_at(app)
-        if woke and t - woke < WAKE_S:
+        if woke and t - woke < WAKE_S:  # counted for the whole time, however long MAX makes it
             st["since_wake"] = {str(woke): int(st.get("since_wake", {}).get(str(woke), 0)) + 1}
         kind = TOUCH_KINDS.get(msg.why or "")
         if kind:
@@ -637,7 +641,11 @@ def check_call(app: App, reason: str, asked: bool = False, alarm: bool = False) 
             kind = TOUCH_KINDS.get(reason)
             if kind and muted(app, st, kind):
                 verdict = "no"
-            elif woke and t - woke < WAKE_S and int(st.get("since_wake", {}).get(str(woke), 0)) >= 1:
+            elif (
+                woke
+                and t - woke < limits.of(app, "mind.gate:WAKE_S")
+                and int(st.get("since_wake", {}).get(str(woke), 0)) >= 1
+            ):
                 verdict = "later"
             elif len([x for x in st["hour"] if x > t - 3600]) >= _num(app, "max_per_hour", 3):
                 verdict = "later"
@@ -676,10 +684,10 @@ def status(app: App) -> tuple[str, list]:
     st = _load(app)
     today = now().date().isoformat()
     lines = [
-        f"Today: {int(st['days'].get(today, 0))} of {day_cap(app)} messages that came by themselves "
-        f"({len(st['hour'])} in the last hour, at most {_num(app, 'max_per_hour', 3)}); "
-        f"{sum(st['touches'].get(today, {}).values())} of {_num(app, 'touches_per_day', 3)} touches; "
-        f"{len(st['feelings'])} of {_num(app, 'feelings_per_week', 3)} feelings this week.",
+        f"Today: {limits.count(int(st['days'].get(today, 0)), day_cap(app))} messages that came by themselves "
+        f"({limits.count(len(st['hour']), _num(app, 'max_per_hour', 3))} in the last hour); "
+        f"{limits.count(sum(st['touches'].get(today, {}).values()), _num(app, 'touches_per_day', 3))} touches; "
+        f"{limits.count(len(st['feelings']), _num(app, 'feelings_per_week', 3))} feelings this week.",
     ]
     if st["held"]:
         soon = dt.datetime.fromtimestamp(min(h["until"] for h in st["held"])).strftime("%a %H:%M")

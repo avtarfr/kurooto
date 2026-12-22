@@ -26,7 +26,7 @@ register_defaults(
 register_defaults(
     "ring",
     {
-        "seats": ["claude:sonnet@medium", "agy@medium", "claude:opus@medium"],  # 2 to 5 AIs, in the order they sit
+        "seats": ["claude:sonnet@medium", "agy@medium", "claude:opus@medium"],  # 2 to 8 AIs, in the order they sit
         "chair": "claude:opus@medium",  # the one that writes the result
         "rounds": 3,  # 2 ideas and answers, 3 picks as well, 4 a second round of answers
         "ask_first": True,  # who sits and what it costs, with Go, before anything runs

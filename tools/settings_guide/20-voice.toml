@@ -887,9 +887,10 @@ tip = "Open Gemini Live's connection ahead when Face presence recognises you loo
 what = """A turn that goes to Gemini Live first waits for the connection and its setup (often most of a second). With
 this on, the connection to your own Live session is opened ahead, with no sound, when Face presence recognises your
 face looking at the camera, or hears your wake word in your voice (Voice ID); never for anyone else's face and never
-the guest session. Nothing you say is sent until the gate has judged a turn said to Kurooto. An unused connection
-closes after 30 seconds; it opens at most 6 times in 10 minutes; one idle for a few seconds is checked (a ping) before
-your turn uses it. **Privacy:** your session's setup (the instructions a call's setup carries: your name, the tools,
+the guest session. Nothing you say is sent until the gate has judged a turn said to Kurooto. (0.15.0) It also
+opens the moment you start to speak, while you look at it or within 10 minutes of your last turn, so it's ready when you
+stop. An unused connection closes after 100 seconds (Google ends a silent one after 120); after one you only looked at,
+looking alone doesn't open another for 10 minutes; one idle for a few seconds is checked (a ping) before your turn uses it. **Privacy:** your session's setup (the instructions a call's setup carries: your name, the tools,
 the lessons from earlier calls) goes to Google when it opens, even if you then say nothing."""
 values = "`false` (default) or `true`."
 when = "Turn it on when Live answers but the first word takes long to come."
@@ -935,7 +936,8 @@ needs = "`voice.listen.live`."
 tip = "Live keeps your conversation's context for 10 minutes after it closes (your own session only)."
 what = """Your Live session asks Google for a resumption handle, kept in memory only; when your session opens again
 within 10 minutes (a new conversation, or Google ending the connection), it continues the old one, so "and the one
-after that?" still makes sense. Never for the guest session; a handle Google no longer takes is dropped."""
+after that?" still makes sense. (0.15.0) With "Open Live connection early", the connection itself stays open, silent, for
+100 seconds after a talk. Never for the guest session; a handle Google no longer takes is dropped."""
 values = "`false` (default) or `true`."
 when = "Turn it on if Live forgets what you just talked about when you come back to it."
 cost = "Google keeps your session's context for the resumption window."

@@ -60,6 +60,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave, owner_only
@@ -391,6 +392,12 @@ REASONS: dict[str, Reason] = {
         R("mood.off", "you turned Brain's read off: whether to delete what it kept", exempt="own", stop=None),
         R("face.off", "you turned Face presence off: whether to delete your face model", exempt="own", stop=None),
         R("face.look", "how Add this look went, which you started with /face add-look", exempt="own", stop=None),
+        R(
+            "voice.muted",
+            "Voice was muted since before 0.15.0 and an add-on may have done it (asked once)",
+            stop=None,
+            feature="voice",
+        ),
         R(  # (0.9.2) a fix, said once per microphone
             "voice.id_mic",
             "Voice ID was unsure of most of your turns since it began listening through a microphone it wasn't "
@@ -1343,7 +1350,11 @@ class Calm:
         if cap is not None and self._count(t.date().isoformat(), why=why) >= int(cap):
             return "fewer"
         n = (self.s("habituate") or {}).get(why)
-        if n and self.ignored(why, t) >= int(n):
+        # (0.15.0) at MAX what it says as itself isn't put off for going unanswered (core/limits.py)
+        from kurooto.mind import gate
+
+        own = why in gate.TOUCH_KINDS or str(why or "").startswith("alive.")
+        if n and not (own and limits.on(self.app)) and self.ignored(why, t) >= int(n):
             return "habit"
         window = (self.s("windows") or {}).get(why)
         if window and not inside(window, t):

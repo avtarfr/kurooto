@@ -1033,6 +1033,7 @@ def memory(app: App, act: dict | None = None) -> dict:
     )
     limits: list[list[str]] = []
     try:
+        from kurooto.core import limits as caps
         from kurooto.mind import gate
 
         g = jload(s / "mind-gate.json", {}) or {}
@@ -1041,10 +1042,10 @@ def memory(app: App, act: dict | None = None) -> dict:
         touches = sum(((g.get("touches") or {}).get(today) or {}).values())
         muted = sum(1 for m in (g.get("mutes") or {}).values() if float(m.get("until", 0)) > time.time())
         limits += [
-            ["Unasked messages today", f"{int((g.get('days') or {}).get(today, 0))} of {gate.day_cap(app)}"],
-            ["In the last hour", f"{len(g.get('hour') or [])} of {num('max_per_hour', 3)}"],
-            ["Touches today", f"{touches} of {num('touches_per_day', 3)}"],
-            ["Feelings this week", f"{len(g.get('feelings') or [])} of {num('feelings_per_week', 3)}"],
+            ["Unasked messages today", caps.count(int((g.get("days") or {}).get(today, 0)), gate.day_cap(app))],
+            ["In the last hour", caps.count(len(g.get("hour") or []), num("max_per_hour", 3))],
+            ["Touches today", caps.count(touches, num("touches_per_day", 3))],
+            ["Feelings this week", caps.count(len(g.get("feelings") or []), num("feelings_per_week", 3))],
             ["Held back, waiting", str(len(g.get("held") or []))],
             ["Kinds muted", str(muted)],
         ]  # fmt: skip

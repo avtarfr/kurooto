@@ -30,6 +30,7 @@
 "alive.hello": "When you sit down: a short spoken hello with the one thing that matters now, instead of a list.",
 "alive.leave_min": "How long you usually need to get to an event with a place. Kurooto tells you 10 minutes before you have to go.",
 "alive.level": "How much it takes for Kurooto to speak up by itself when something happens.",
+"alive.no_limits": "At MAX, the limits that only kept Kurooto quiet or small are lifted. On Normal or Quiet they're back at once.",
 "alive.restart": "Start a request of yours again, once, when it failed before it had done anything, and tell you so.",
 "alive.share": "Its latest thoughts go along to your chats and calls, so it can bring one up and answer what it's thinking about.",
 "alive.state": "One answer to where you are now (asleep, in class, out, at the desk...), worked out from the senses that are on.",

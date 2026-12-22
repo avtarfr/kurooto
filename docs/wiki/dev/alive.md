@@ -36,4 +36,23 @@ Questions: `SPARKS` are dealt at random with each request for new ones, `ground(
 doesn't hold it back (`quota.soft`), so it goes on until that AI says no, then uses the other one. `clean()` drops anything about health, money, mood or people, on what goes in and on
 what comes out.
 
-Tests: `tests/unit/test_alive_state.py`, `tests/unit/test_alive.py`.
+## What MAX lifts (`core/limits.py`, 0.15.0)
+
+Every limit that only kept Kurooto quiet or small is a row in one of two tables, with its value at MAX, what it is in
+words, and its unit. `on(app)` is true at level `max` with Alive and `alive.no_limits` on.
+
+- `SETTINGS`: a setting's default at MAX. `Settings._merged()` lays `lift(tree)` between the defaults and the user's own
+  values, so a value they set always wins and nothing is written to their file. `Settings.defaults(section)` has the lift
+  (for "changed" and Reset); `Settings.plain(key)` is the normal default.
+- `FIXED`: a number in the code, `"module:NAME"`. Keep the constant where it is (that's the normal value) and read it
+  with `limits.of(app, "module:NAME")`.
+
+**A new limit:** ask first whether it protects something (the night, money, their data, their attention in class, a loop
+that can't end). If it does, leave it out and say so in the docstring's list. If it only keeps Kurooto quiet or small, add
+a row, or don't add the limit. Show a count with `limits.count(n, cap)`: `NONE` (1000) reads "no limit".
+
+Side effects to know: with `jobs.parallel` above 1 for `you`, `JobQueue._claim` skips a request whose chat (`_chat()`) is
+being answered. `feelings.vocal` asks `Notifier.blocked()` whether the gate threw a message away: a worry nobody saw
+doesn't count as said (at every level).
+
+Tests: `tests/unit/test_alive_state.py`, `tests/unit/test_alive.py`, `tests/unit/test_limits.py`.

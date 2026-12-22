@@ -50,6 +50,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -771,7 +772,8 @@ def _restate(app: App, misses: list[str]) -> list[str]:
     """The lines the rules couldn't read but that look like something to set up, restated by the AI in a form the
     rules read (infer.sweep_ai); a restatement that brings in anything the line doesn't say is dropped."""
     how = str(app.settings.get("infer.sweep_ai") or "off").strip().lower()
-    hits = [s for s in misses if FIRST.search(s) and HINT.search(s) and not NOT.search(s)][:SWEEP_AI_MAX]
+    hits = [s for s in misses if FIRST.search(s) and HINT.search(s) and not NOT.search(s)]
+    hits = hits[: limits.of(app, "core.infer:SWEEP_AI_MAX")]
     if how not in ("local", "main") or not hits:
         return []
     from kurooto.modules.consolidate import _brain

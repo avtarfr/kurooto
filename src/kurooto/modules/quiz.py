@@ -92,7 +92,7 @@ register_defaults(
         "by_call": False,  # /quiz, "quiz me" and quiz check-ins ring you (with Phone calls on); "here" keeps text
         "call_min": 10,  # how long a quiz call is meant to take
         "links": False,  # link recall cards from the concept graph's links come by themselves (/card works anyway)
-        "links_per_day": 3,  # the most link cards a day (at most 5)
+        "links_per_day": 3,  # the most link cards a day (at most 20)
         "links_at": "daily 11:00,16:00,20:00",  # when one may come (never in a class, focus time or the night)
         "links_check": False,  # a local model (Local AI models) says how close your answer came; never a cloud AI
         "links_frontier": False,  # of the link cards due the same day, those on concepts you're ready for come first

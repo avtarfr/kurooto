@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kurooto import mind
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -52,7 +53,7 @@ register_defaults(
         "dream": {
             "on": True,  # Brain goes over the day at night, for the morning message (each piece has its switch too)
             "cards": True,  # nightly quiz cards for what you studied that's on your frontier, kept by a tap
-            "cards_max": 3,  # at most this many a night (1 to 3)
+            "cards_max": 3,  # at most this many a night (1 to 10)
             "lessons": True,  # nightly how-to-help-me lines from the day's outcomes, written only when you tap Keep
             "voice": True,  # one morning line on what the nightly voice learning saw (counts only)
             # 0.9.0: the lessons also learn from what the look back after calls flagged and from proposals you
@@ -133,7 +134,7 @@ def voice_on(app: App) -> bool:
 
 def cards_max(app: App) -> int:
     v = app.settings.get("mind.dream.cards_max")
-    return max(1, min(3, int(v))) if isinstance(v, (int, float)) else 3
+    return max(1, min(10, int(v))) if isinstance(v, (int, float)) else 3
 
 
 # ------------------------------------------------------------------------------------------------------- state
@@ -417,8 +418,8 @@ def outcomes(app: App, day: dt.date) -> dict:
             "cases": cases, "calls": calls, "proposals": dropped}  # fmt: skip
 
 
-def distil(out: dict) -> list[dict]:
-    """Rules: the clear patterns in the day's outcomes as how-to-help-me lines, strongest first, at most LESSONS_MAX."""
+def distil(out: dict, most: int = LESSONS_MAX) -> list[dict]:
+    """Rules: the clear patterns in the day's outcomes as how-to-help-me lines, strongest first, at most `most`."""
     found: list[tuple[int, dict]] = []
     for (kind, band), n in out["pest"].items():
         if n >= 2:
@@ -452,7 +453,7 @@ def distil(out: dict) -> list[dict]:
             found.append((n, {"kind": "proposal", "line": f"Fewer proposals from {source.replace('_', ' ')}",
                               "why": f"you discarded {n}"}))  # fmt: skip
     found.sort(key=lambda x: -x[0])
-    return [x[1] for x in found[:LESSONS_MAX]]
+    return [x[1] for x in found[:most]]
 
 
 def propose_lessons(app: App, day: dt.date) -> int:
@@ -465,7 +466,7 @@ def propose_lessons(app: App, day: dt.date) -> int:
         note = f.read_text(encoding="utf-8", errors="replace") if f.exists() else ""
     except Exception:
         note = ""
-    found = distil(outcomes(app, day))
+    found = distil(outcomes(app, day), limits.of(app, "mind.dream:LESSONS_MAX"))
     n = 0
     with Lock(app.paths.state, "mind-dream"):
         st = _load(app)

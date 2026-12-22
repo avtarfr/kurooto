@@ -16,7 +16,7 @@ import time
 from typing import TYPE_CHECKING
 
 from kurooto import crew
-from kurooto.core import inchat
+from kurooto.core import inchat, limits
 from kurooto.core.clock import now
 
 if TYPE_CHECKING:
@@ -24,11 +24,13 @@ if TYPE_CHECKING:
 
 LOOKED = "threads.looked"
 WHY = "threads.agent"
+LOOK_S = 86400  # between two looks at a project with news (sooner at MAX: core/limits.py)
+LOOK_THREADS = 2  # threads it may start in one look
 LATE_H = 5  # a briefing missed by more than this isn't made that day
 LOOK = (
     "You look after this project for them. Nobody is waiting for this answer. Look at the threads and what was said "
     "here last, and find what is still open that you can move on without them. Pass it to its thread, or start at most "
-    "two threads for it. Don't repeat what a thread did already and don't make up work. Then write at most two "
+    "{n} threads for it. Don't repeat what a thread did already and don't make up work. Then write at most two "
     "sentences on what you did. If there's nothing worth doing, answer with the one word NOTHING."
 )
 
@@ -103,7 +105,7 @@ def look(app: App, slug: str) -> str:
     jid = inchat.submit(
         app,
         chat,
-        inchat.context(app, chat) + LOOK,
+        inchat.context(app, chat) + LOOK.replace("{n}", str(limits.of(app, "crew.agent:LOOK_THREADS"))),
         turn=False,
         title=f"Looking after {crew.title(app, slug)}",
         lane="bg",
@@ -170,4 +172,9 @@ def tick(app: App) -> None:
             for slug in slugs:
                 if on(app, slug, "pick_up"):
                     look(app, slug)
+    elif limits.of(app, "crew.agent:LOOK_S") < LOOK_S:  # (0.15.0) at MAX not only in the morning
+        for slug in slugs:
+            looked_at = float(crew.load(app, slug)["agent"].get("looked") or 0)
+            if on(app, slug, "pick_up") and time.time() - looked_at >= limits.of(app, "crew.agent:LOOK_S"):
+                look(app, slug)
     remind(app)

@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 
 from kurooto import alive
 from kurooto.alive import loop
-from kurooto.core import persona
+from kurooto.core import limits, persona
 from kurooto.core.clock import now
 from kurooto.core.state import jload, jsave
 
@@ -25,7 +25,9 @@ if TYPE_CHECKING:
     from kurooto.app import App
 
 FILE = "alive-hello.json"
+# at MAX more, longer and more often (core/limits.py)
 GAP_S = 45 * 60  # between two hellos
+PARTS = 1  # the one thing that matters, not a list
 MAX_CHARS = 200
 SOON_MIN = 45  # a class or event this close is the thing that matters
 BACK_FROM = ("away", "out", "walking", "in_class", "on_phone", "asleep")
@@ -62,10 +64,10 @@ def _deadline(app: App, t: dt.datetime) -> tuple[float, str] | None:
     return None
 
 
-def pick(app: App, t: dt.datetime) -> tuple[str, str, str] | None:
-    """(the part, its words, the kept thing's id) of what matters most now."""
+def pick(app: App, t: dt.datetime, n: int = 1) -> list[tuple[str, str, str]]:
+    """[(the part, its words, the kept thing's id)] of what matters most now, at most n."""
     found: list[tuple[float, str, str, str]] = []
-    for k in loop.kept(app)[:1]:
+    for k in loop.kept(app)[:n]:
         found.append((0.35 + loop.choose.weight(k["stake"], k["urgency"], k["act_now"]), "kept", k["text"], k["id"]))
     for name, fn in (("next", _next), ("deadline", _deadline)):
         try:
@@ -74,7 +76,7 @@ def pick(app: App, t: dt.datetime) -> tuple[str, str, str] | None:
             got = None
         if got:
             found.append((got[0], name, got[1], ""))
-    return max(found)[1:] if found else None
+    return [f[1:] for f in sorted(found, reverse=True)[:n]]
 
 
 def _shorten(text: str, n: int) -> str:
@@ -94,16 +96,18 @@ def compose(app: App, t: dt.datetime | None = None, others: bool = False) -> tup
     first = (jload(app.paths.state / FILE, {}) or {}).get("day") != t.date().isoformat()
     if others:  # nothing of yours in front of someone else
         return ("Morning." if first and t.hour < 12 else "Welcome back."), []
-    got = pick(app, t)
-    if got is None and not first:
+    got = pick(app, t, limits.of(app, "alive.hello:PARTS"))
+    if not got and not first:
         return None
     name = persona.address(app)
     hi = "Morning" if t.hour < 12 else "Afternoon" if t.hour < 17 else "Evening"
     opening = f"{hi}{f', {name}' if name else ''}." if first else ""
-    text = f"{opening} {_shorten(got[1], MAX_CHARS)}".strip() if got else opening
-    if got and got[2]:
-        loop.drop(app, got[2])
-    return persona.template(app, text), [got[0]] if got else []
+    words = " ".join(g[1] for g in got)
+    text = f"{opening} {_shorten(words, limits.of(app, 'alive.hello:MAX_CHARS'))}".strip()
+    for g in got:
+        if g[2] and _shorten(g[1], 40).rstrip("…") in text:  # one that didn't fit keeps waiting
+            loop.drop(app, g[2])
+    return persona.template(app, text), [g[0] for g in got]
 
 
 def said(app: App, t: dt.datetime | None = None) -> None:
@@ -117,7 +121,8 @@ def arrived(app: App, state_now: str, was: str) -> None:
     face = app.modules.get("face")
     if face is not None and app.is_on("face") and face.setting("greet.on"):
         return
-    if time.time() - float((jload(app.paths.state / FILE, {}) or {}).get("at") or 0) < GAP_S or not loop.can_say(app):
+    gap = limits.of(app, "alive.hello:GAP_S")
+    if time.time() - float((jload(app.paths.state / FILE, {}) or {}).get("at") or 0) < gap or not loop.can_say(app):
         return
     got = compose(app)
     if got is None:

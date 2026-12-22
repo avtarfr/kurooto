@@ -432,7 +432,7 @@
     if (m.edited && !gone) marks.push("edited");
     if (m.pinned) marks.push("pinned");
     const againable = !gone && (S.list.tools || {}).again && (you ? !(m.file || m.files) && (m.text || "").trim() : m.re);
-    if (S.cmpFor === m.id) { // (0.10.0) which AIs to compare: two or three of those set up here
+    if (S.cmpFor === m.id) { // (0.10.0) which AIs to compare: two to five of those set up here
       h += `<div class="cmpk">${(S.list.brains || []).map((b) => `<label><input type="checkbox" data-cmpb="${esc(b.id)}"${(S.cmpPick || []).includes(b.id) ? " checked" : ""}> ${esc(b.label)}</label>`).join("")}<button data-cmpgo="${esc(m.id)}">ask these</button><button data-cmpfor="">cancel</button></div>`;
     }
     const T = S.list.tools || {}, ib = (data, ic, label) => `<button class="ib" ${data} title="${esc(label)}" aria-label="${esc(label)}">${icon(ic)}</button>`;
@@ -441,7 +441,7 @@
       ib(`data-reply="${esc(m.id)}"`, "reply", "Reply to this"),
       againable ? ib(`data-again="${esc(m.id)}"`, "again", you ? "Ask this once more" : "Ask again (with this chat's AI as set now)") : "",
       againable && you ? ib(`data-editagain="${esc(m.id)}"`, "edit", "Change this message and ask again") : "",
-      againable && you && T.compare && (S.list.brains || []).length > 1 ? ib(`data-cmpfor="${esc(m.id)}"`, "compare", "Ask two or three AIs, side by side") : "",
+      againable && you && T.compare && (S.list.brains || []).length > 1 ? ib(`data-cmpfor="${esc(m.id)}"`, "compare", "Ask two to five AIs, side by side") : "",
       !you && m.re && T.inspect ? ib(`data-inspect="${esc(m.id)}"`, "info", "What the AI was sent, and which AI answered") : "",
       T.branch ? ib(`data-branch="${esc(m.id)}"`, "branch", "Branch: a new chat from here") : "",
     ].join("");
@@ -970,7 +970,7 @@
     }
     if (d.cmpgo) {
       const picked = [...S.body.querySelectorAll(".cmpk input[data-cmpb]:checked")].map((x) => x.dataset.cmpb);
-      if (picked.length < 2 || picked.length > 3) { say("Pick two or three AIs.", true); return; }
+      if (picked.length < 2 || picked.length > 5) { say("Pick two to five AIs.", true); return; }
       S.cmpPick = picked; S.cmpFor = null;
       const r = await S.api("chat/op", { op: "msg.compare", target: d.cmpgo, brains: picked });
       say(r.ok ? `Asking ${picked.length} AIs…` : (r.note || "Couldn't compare."), !r.ok);

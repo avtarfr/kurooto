@@ -29,6 +29,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -259,9 +260,9 @@ def second_look(app: App, items: list[dict]) -> list[dict]:
     brain = _brain(app, how)
     if brain is None:
         return items
-    out = []
+    out, most = [], limits.of(app, "modules.fold:AI_MAX")
     for i, it in enumerate(items):
-        if i >= AI_MAX:
+        if i >= most:
             out.append(it)
             continue
         try:
@@ -272,7 +273,7 @@ def second_look(app: App, items: list[dict]) -> list[dict]:
         word = (getattr(r, "text", "") or "").strip().upper() if getattr(r, "ok", False) else "KEEP"
         if not word.startswith("SKIP"):
             out.append(it)
-    app.events.emit("dreaming_second_look", asked=min(len(items), AI_MAX), kept=len(out), how=how)
+    app.events.emit("dreaming_second_look", asked=min(len(items), most), kept=len(out), how=how)
     return out
 
 

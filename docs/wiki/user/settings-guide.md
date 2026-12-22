@@ -51,7 +51,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Add-ons](#add-ons): 8 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
-- [Alive](#alive): 13 settings
+- [Alive](#alive): 14 settings
 - [Competition and ring mode](#competition-and-ring-mode): 13 settings
 - [Project threads](#project-threads): 17 settings
 
@@ -9663,10 +9663,12 @@ Open Gemini Live's connection ahead when Face presence recognises you looking at
 A turn that goes to Gemini Live first waits for the connection and its setup (often most of a second). With this on, the
 connection to your own Live session is opened ahead, with no sound, when Face presence recognises your face looking at
 the camera, or hears your wake word in your voice (Voice ID); never for anyone else's face and never the guest session.
-Nothing you say is sent until the gate has judged a turn said to Kurooto. An unused connection closes after 30 seconds;
-it opens at most 6 times in 10 minutes; one idle for a few seconds is checked (a ping) before your turn uses it.
-**Privacy:** your session's setup (the instructions a call's setup carries: your name, the tools, the lessons from
-earlier calls) goes to Google when it opens, even if you then say nothing.
+Nothing you say is sent until the gate has judged a turn said to Kurooto. (0.15.0) It also opens the moment you start to
+speak, while you look at it or within 10 minutes of your last turn, so it's ready when you stop. An unused connection
+closes after 100 seconds (Google ends a silent one after 120); after one you only looked at, looking alone doesn't open
+another for 10 minutes; one idle for a few seconds is checked (a ping) before your turn uses it. **Privacy:** your
+session's setup (the instructions a call's setup carries: your name, the tools, the lessons from earlier calls) goes to
+Google when it opens, even if you then say nothing.
 
 - **Values:** `false` (default) or `true`. **Default:** off.
 - **When to change it:** Turn it on when Live answers but the first word takes long to come.
@@ -9726,7 +9728,8 @@ Live keeps your conversation's context for 10 minutes after it closes (your own 
 
 Your Live session asks Google for a resumption handle, kept in memory only; when your session opens again within 10
 minutes (a new conversation, or Google ending the connection), it continues the old one, so "and the one after that?"
-still makes sense. Never for the guest session; a handle Google no longer takes is dropped.
+still makes sense. (0.15.0) With "Open Live connection early", the connection itself stays open, silent, for 100 seconds
+after a talk. Never for the guest session; a handle Google no longer takes is dropped.
 
 - **Values:** `false` (default) or `true`. **Default:** off.
 - **When to change it:** Turn it on if Live forgets what you just talked about when you come back to it.
@@ -11682,8 +11685,8 @@ For every setting in this group, unless its entry says otherwise:
 How much it takes for Kurooto to speak up by itself when something happens.
 
 - **Values:** `quiet` (only what really can't wait), `normal` (what matters; a call when it can't wait), `max`
-  (everything worth knowing as it happens, and calls sooner). Focus, classes, the night and your call rules count at
-  every level. **Default:** `normal`.
+  (everything worth knowing as it happens, calls sooner, and the limits that only kept it quiet are lifted). Focus,
+  classes, the night and your call rules count at every level. **Default:** `normal`.
 - **When to change it:** Go to `max` when you want it to run your day with you; to `quiet` in a week you want to be left
   alone. `/alive max` does it from chat.
 
@@ -11788,6 +11791,18 @@ At least this many minutes between two steps of its own thinking.
 - **Format:** A whole number, in minutes, such as `20`.
 - **When to change it:** Raise it when you often reach your AI's limit.
 - **Depends on:** Let it think by itself.
+
+### `alive.no_limits`
+
+At MAX, the limits that only kept Kurooto quiet or small are lifted. On Normal or Quiet they're back at once.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to have MAX's way of speaking up with the usual limits. `/alive limits` lists each
+  with its normal value and the one that holds now. A value you set yourself always stays yours. The night, class, focus
+  time, deep work, declined calls and spending limits hold at every level.
+- **Costs and what leaves this computer:** More messages, and more requests from your AIs' limits: its own work may use
+  up to 90% of a day's limit instead of 70%.
+- **Depends on:** How much it speaks up: MAX.
 
 ### `alive.share`
 

@@ -29,6 +29,7 @@ import time
 from typing import TYPE_CHECKING
 
 from kurooto import mind
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -78,6 +79,7 @@ HALF_LIFE_S = 14 * 86400.0
 KIND_WEIGHT = 0.25
 THRESHOLD = 0.5
 PENDING_MAX = 40
+IGNORED_COUNTS = True  # leaving one unanswered is a rejection; at MAX only "Less of this" is (core/limits.py)
 
 
 def on(app: App) -> bool:
@@ -136,36 +138,38 @@ def _save(app: App, d: dict) -> None:
     jsave(app.paths.state / FILE, d)
 
 
-def _faded(cell: dict | None, t: float) -> tuple[float, float]:
-    """A cell's (welcome, rejection) counts, faded toward nothing since they were last touched."""
+def _faded(cell: dict | None, t: float, bad: str = "b") -> tuple[float, float]:
+    """A cell's (welcome, rejection) counts, faded toward nothing since they were last touched. bad="no": only what you
+    said no to yourself (0.15.0), not what you left unanswered."""
     if not cell:
         return 0.0, 0.0
     k = 0.5 ** (max(0.0, t - float(cell.get("at", t))) / HALF_LIFE_S)
-    return float(cell.get("a", 0.0)) * k, float(cell.get("b", 0.0)) * k
+    return float(cell.get("a", 0.0)) * k, float(cell.get(bad, 0.0)) * k
 
 
-def expected(d: dict, kind: str, bnd: str, state: str, t: float | None = None) -> float:
+def expected(d: dict, kind: str, bnd: str, state: str, t: float | None = None, bad: str = "b") -> float:
     """The expected welcome of one cell, with its kind's other cells lending a quarter of their weight."""
     t = time.time() if t is None else t
     key = f"{kind}|{bnd}|{state}"
-    a, b = _faded(d["cells"].get(key), t)
+    a, b = _faded(d["cells"].get(key), t, bad)
     ka = kb = 0.0
     for k, c in d["cells"].items():
         if k.startswith(kind + "|") and k != key:
-            x, y = _faded(c, t)
+            x, y = _faded(c, t, bad)
             ka, kb = ka + x, kb + y
     pa, pb = PRIOR
     num = pa + a + KIND_WEIGHT * ka
     return num / (num + pb + b + KIND_WEIGHT * kb)
 
 
-def _count(d: dict, key: str, good: bool, t: float) -> None:
-    a, b = _faded(d["cells"].get(key), t)
+def _count(d: dict, key: str, good: bool, t: float, said: bool = False) -> None:
+    (a, b), (_, no) = _faded(d["cells"].get(key), t), _faded(d["cells"].get(key), t, "no")
     if good:
         a += 1.0
     else:
         b += REJECT_W
-    d["cells"][key] = {"a": round(a, 4), "b": round(b, 4), "at": round(t, 1)}
+        no += REJECT_W if said else 0.0
+    d["cells"][key] = {"a": round(a, 4), "b": round(b, 4), "at": round(t, 1), **({"no": round(no, 4)} if no else {})}
 
 
 def _outcome(app: App, d: dict, rec: dict, good: bool, how: str) -> None:
@@ -176,7 +180,7 @@ def _outcome(app: App, d: dict, rec: dict, good: bool, how: str) -> None:
         # a welcome later rejected (Less of this after a reply): the rejection counts too
     rec["done"] = "welcome" if good else how
     t = time.time()
-    _count(d, rec["cell"], good, t)
+    _count(d, rec["cell"], good, t, said=how == "less")
     if not good and talk_on(app):
         mind.connect(app).report("talk_rejected", {"how": how[:12]})
 
@@ -190,7 +194,8 @@ def welcome(app: App, msg: Message) -> tuple[bool, float]:
     with Lock(app.paths.state, "mind-pest"):
         d = _load(app)
         _sweep(app, d)
-        p = expected(d, kind, band(now().hour), his_state(app))
+        bad = "b" if limits.of(app, "mind.pest:IGNORED_COUNTS") else "no"
+        p = expected(d, kind, band(now().hour), his_state(app), bad=bad)
         if p <= THRESHOLD:
             d["blocked"][kind] = int(d["blocked"].get(kind, 0)) + 1
         _save(app, d)
@@ -284,11 +289,11 @@ def muted(app: App, why: str) -> None:
 
 def _sweep(app: App, d: dict) -> None:
     """Pending messages unanswered for an hour are rejections ("ignored"); settled ones older than a day go."""
-    t = time.time()
+    t, counts = time.time(), limits.of(app, "mind.pest:IGNORED_COUNTS")
     for r in d["pending"]:
-        if not r.get("done") and t - float(r["at"]) > IGNORED_S:
+        if counts and not r.get("done") and t - float(r["at"]) > IGNORED_S:
             _outcome(app, d, r, False, "ignored")
-    d["pending"] = [r for r in d["pending"] if not r.get("done") or t - float(r["at"]) < 86400]
+    d["pending"] = [r for r in d["pending"] if (counts and not r.get("done")) or t - float(r["at"]) < 86400]
 
 
 def sweep(app: App) -> int:

@@ -37,7 +37,7 @@ if TYPE_CHECKING:
     from kurooto.modules.quiz import Quiz
 
 SUBJECT = "_links"  # the quiz file the cards live in (no subject's slug can start with "_")
-MOST = 5  # cards a day, whatever quiz.links_per_day says
+MOST = 20  # cards a day, whatever quiz.links_per_day says
 LINK = r"(\[\[[^\]]+\]\]|\[[^\]\n]*\]\([^)\n]+\))"  # a [[wikilink]] or a [markdown](link.md) (notes.links)
 LINE = re.compile(r"^\s*[-*] (" + "|".join(RELATIONS) + r"):: " + LINK + r"\s*[—–-]+\s*(.+?)\s*$")
 PLAIN = re.compile(r"^\s*[-*] " + LINK + r"\s*(?::|[—–]|-)\s*(.+?)\s*$")  # "- [[b]]: reason"

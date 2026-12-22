@@ -26,6 +26,7 @@ the gate and the door did).
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
@@ -123,6 +124,7 @@ class Notifier:
         self.retractors: dict[str, Retractor] = {}
         self.editors: dict[str, Editor] = {}
         self.queue_file = app.paths.state / "focus-queue.jsonl"
+        self._last = threading.local()  # what the gate said to this thread's last message (blocked())
         self.shown: list[tuple] = []  # (0.9.0) desktop pop-ups that can be closed: (map_kind, map_ref, data, id)
         # (0.9.1) told after each message went out, with it: Voice says some aloud at the desk (voice.speak.messages)
         self.on_deliver: list[Callable[[Message], None]] = []
@@ -204,6 +206,7 @@ class Notifier:
         except Exception as e:  # never loses a message: it goes as before
             self.app.events.emit("mind_sleep_failed", error=f"hold: {type(e).__name__}"[:60])
         verdict, msg, _receipt = self.gate(msg)  # Brain's gate, when it's on (mind/gate.py): only ever quieter
+        self._last.verdict = verdict
         if verdict != "send":
             return None
         msg = self.temperament(msg)  # (Brain, 0.8.16) its temperament sets how long its own words are
@@ -233,6 +236,10 @@ class Notifier:
             did = records.decide(self.app, f"message:{msg.kind}", scored_reason=msg.why, source="rules", expect=expect)
             records.track(self.app, did, msg, expect, door)
         return self.release(msg)
+
+    def blocked(self) -> bool:
+        """(0.15.0) The gate threw away what this thread sent last: it wasn't said and won't be (held isn't that)."""
+        return getattr(self._last, "verdict", "") == "block"
 
     def temperament(self, msg: Message) -> Message:
         """(Brain, 0.8.16: mind.register.templates) a message that came by itself, not exempt and not an answer,

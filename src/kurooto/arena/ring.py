@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 POSTED, SUMMED = "ring.posted", "ring.summed"
 STORE = arena.Store("ring.json")
 POST_MAX = 3500
-SEATS_MAX = 5
+SEATS_MAX = 8
 # who they are: the angle matters more than the model, and three of one mind would only agree
 ANGLES = (
     ("Maker", "you'd have to build or do it: what works in practice, with what's at hand"),
@@ -35,6 +35,9 @@ ANGLES = (
     ("Outsider", "you come from another field: what the others take for granted, and what is done elsewhere"),
     ("Reader", "you're the one it's for: what they'd really want, use and understand"),
     ("Researcher", "you go by what is known: look things up, say how sure it is and where it's from"),
+    ("Planner", "you think about order and time: what comes first, what it depends on, what it really takes"),
+    ("Dreamer", "you ask what it could be if nothing were in the way, then name the one thing that is"),
+    ("Newcomer", "you know nothing about it: ask the simple questions the others skip"),
 )
 RULES = """You are {name} on a panel of {n} that works on one question. Your angle: {angle}.
 The others: {others}.

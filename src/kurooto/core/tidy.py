@@ -21,7 +21,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kurooto.core import places
+from kurooto.core import limits, places
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -330,7 +330,7 @@ def flush(ig: Integrate) -> int:
     parts: list[str] = []
     for src, (mod, host) in feats.items():
         for pid, a, b in mod.queued(host):
-            if len(items) >= AI_MAX:
+            if len(items) >= limits.of(app, "core.tidy:AI_MAX"):
                 break
             try:
                 ta, tb = a.read_text(encoding="utf-8"), b.read_text(encoding="utf-8")

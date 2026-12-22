@@ -68,7 +68,7 @@ health check), plus:
   running the cell says "idle", not grey.
 - `classify_intent(text, intents)`: picks which plain-English request a message is, before Kurooto's own patterns
   (for example a small local model that knows how you talk). Kurooto only uses an answer that names a request that's
-  on, is at least 60% sure, and comes within 2 seconds (`classify_timeout` on the class, up to 10). Anything else falls
+  on, is at least 60% sure, and comes within 2 seconds (`classify_timeout` on the class, up to 10; too slow three times in a row and it isn't asked for 10 minutes). Anything else falls
   through to the usual patterns. Long messages and several requests in one still go to the AI.
 - `status_lines()`: extra lines at the end of `/status`.
 - `doctor_checks()`: extra lines for `kurooto doctor`, each `(name, ok, detail)`; a failing one counts as a problem.

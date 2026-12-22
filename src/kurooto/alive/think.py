@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING
 
 from kurooto import alive
 from kurooto.alive import loop
+from kurooto.core import limits
 from kurooto.core.integrate_ai import parse_json
 from kurooto.core.state import jload, jsave
 from kurooto.providers.base import Verdict
@@ -46,6 +47,7 @@ if TYPE_CHECKING:
 
 FILE = "alive-thoughts.json"
 THEN = "alive_think"
+# at MAX these are higher (core/limits.py)
 OPEN_MAX = 5
 IDLE_MAX = 2  # steps in a row with nothing new, then it stops
 STEPS_MAX = 12  # a thread that long is wound up into a conclusion or let go
@@ -56,6 +58,7 @@ MISS_MAX = 3  # answers in a row that couldn't be used, then the question is let
 REST_MAX_S = 6 * 3600  # the longest it waits between steps after failures (the gap doubles with each)
 NOT_ITS_FAULT = (Verdict.RATE_LIMITED, Verdict.AUTH, Verdict.CANCELLED)  # says nothing about the question
 SHARE_S = 14 * 86400  # a thought older than this isn't on its mind any more
+TELLS = False  # it tells you when it settles a question that changes nothing today
 ASKED = re.compile(
     r"(?i)\b(?:what(?:'s| is| are| have| were)? (?:you |have you )?(?:been )?(?:thinking|wondering|pondering)|"
     r"what(?:'s| is) on your mind|any(?:thing)? (?:new )?(?:thoughts|ideas)(?: lately| today)?|been thinking about|"
@@ -250,7 +253,7 @@ def tick(app: App) -> str:
     brains = _brains(app)
     # a conclusion is checked at once; one whose check got no answer waits its turn like any other question
     t = next((x for x in d["open"] if x.get("conclusion") and not x.get("held")), None)
-    room = OPEN_MAX - len(d["open"])
+    room = limits.of(app, "alive.think:OPEN_MAX") - len(d["open"])
     if t is None and (not d["open"] or (room >= 2 and time.time() - float(d.get("asked") or 0) > 6 * 3600)):
         n = min(room, 3)
         past = [x["q"] for x in [*d["open"], *d["done"][-30:]]]
@@ -299,15 +302,20 @@ def answered(app: App, job, result, p: dict) -> None:
         return
     _change(app, lambda d: d.pop("fails", None))
     if do == "ask":
-        if not _change(app, lambda d: _add(d, got.get("questions") or [])):
+        most = limits.of(app, "alive.think:OPEN_MAX")
+        if not _change(app, lambda d: _add(d, got.get("questions") or [], most)):
             _change(app, lambda d: _missed(d, "", False))  # nothing it may keep: the next try waits longer
     elif do == "step":
-        _change(app, lambda d: _step(d, str(p.get("id")), got, str(p.get("brain") or "")))
+        most = limits.of(app, "alive.think:STEPS_MAX"), limits.of(app, "alive.think:IDLE_MAX")
+        _change(app, lambda d: _step(d, str(p.get("id")), got, str(p.get("brain") or ""), *most))
     elif do == "check":
         t = _change(app, lambda d: _checked(d, str(p.get("id")), got))
-        if t is not None and t.get("state") == "settled" and t.get("today"):
-            text = f"I've been thinking about this: {t['q']} {t['conclusion']} {t['today']}"
-            loop.bring_up(app, loop.Thing(f"thought:{t['id']}", text, 0.7, 0.7, about=t["q"][:60]))
+        if t is not None and t.get("state") == "settled":
+            text = f"I've been thinking about this: {t['q']} {t['conclusion']} {t.get('today') or ''}".strip()
+            if t.get("today"):
+                loop.bring_up(app, loop.Thing(f"thought:{t['id']}", text, 0.7, 0.7, about=t["q"][:60]))
+            elif limits.of(app, "alive.think:TELLS"):  # (0.15.0) at MAX one it settled is worth telling by itself
+                loop.bring_up(app, loop.Thing(f"thought:{t['id']}", text, 0.5, 0.45, about=t["q"][:60]))
 
 
 def _missed(d: dict, tid: str, its_fault: bool) -> None:
@@ -324,11 +332,11 @@ def _missed(d: dict, tid: str, its_fault: bool) -> None:
         _end(d, t, "open question" if t.get("conclusion") else "stopped")
 
 
-def _add(d: dict, qs: list) -> int:
+def _add(d: dict, qs: list, most: int = OPEN_MAX) -> int:
     """The new questions kept: how many."""
     have, n = {_norm(x["q"]) for x in [*d["open"], *d["done"]]}, len(d["open"])
     for q in qs if isinstance(qs, list) else []:
-        if not isinstance(q, dict) or len(d["open"]) >= OPEN_MAX:
+        if not isinstance(q, dict) or len(d["open"]) >= most:
             continue
         text, why = str(q.get("q") or "").strip()[:300], str(q.get("why") or "").strip()[:200]
         if _norm(text) in have or not clean(text) or (why and not clean(why)):
@@ -353,7 +361,7 @@ def _end(d: dict, t: dict, state: str) -> dict:
     return t
 
 
-def _step(d: dict, tid: str, got: dict, brain: str) -> None:
+def _step(d: dict, tid: str, got: dict, brain: str, steps: int = STEPS_MAX, idle: int = IDLE_MAX) -> None:
     t = next((x for x in d["open"] if x["id"] == tid), None)
     if t is None:
         return
@@ -371,7 +379,7 @@ def _step(d: dict, tid: str, got: dict, brain: str) -> None:
     if got.get("done") and clean(end) and t["steps"]:
         today = str(got.get("today") or "").strip()[:200]
         t.update(conclusion=end, today=today if clean(today) else "")
-    elif t["idle"] >= IDLE_MAX or len(t["steps"]) >= STEPS_MAX:
+    elif t["idle"] >= idle or len(t["steps"]) >= steps:
         _end(d, t, "stopped")
 
 
@@ -418,13 +426,14 @@ def line(app: App, text: str) -> str:
 
 def shares(app: App) -> bool:
     """(0.14.1) Its thoughts go along to chats and calls: alive.share, and it thinks or has thought."""
-    return alive.part_on(app, "share") and (alive.part_on(app, "think") or bool(_recent(_load(app))))
+    return alive.part_on(app, "share") and (alive.part_on(app, "think") or bool(_recent(app, _load(app))))
 
 
-def _recent(d: dict) -> list[dict]:
+def _recent(app: App, d: dict) -> list[dict]:
     """What's on its mind, newest first: questions it took a step on, and answers it came to."""
     rows = [t for t in d["open"] if t["steps"]] + [t for t in d["done"] if t["state"] == "settled"]
-    rows = [t for t in rows if time.time() - _when(t) < SHARE_S]
+    share_s = limits.of(app, "alive.think:SHARE_S")
+    rows = [t for t in rows if time.time() - _when(t) < share_s]
     return sorted(rows, key=_when, reverse=True)
 
 
@@ -437,7 +446,7 @@ def on_mind(app: App, n: int = 3) -> list[str]:
     if not shares(app):
         return []
     d, out = _load(app), []
-    for t in _recent(d)[:n]:
+    for t in _recent(app, d)[:n]:
         ended = t.get("state") == "settled"
         say = t["conclusion"] if ended else t.get("take") or t["steps"][-1]["found"]
         out.append(f"{t['q']} {'You settled it' if ended else 'So far'}: {say[:260]}")

@@ -16,7 +16,7 @@ import re
 import time
 from typing import TYPE_CHECKING
 
-from kurooto.core import proposals
+from kurooto.core import limits, proposals
 from kurooto.core.state import jload, jsave
 from kurooto.mind.skills import library
 
@@ -104,7 +104,7 @@ def nightly(app: App, payload: dict | None = None) -> list[str]:
     if not library.on(app):
         return []
     out = []
-    for p in verified(app)[:PER_NIGHT]:
+    for p in verified(app)[: limits.of(app, "mind.skills.distill:PER_NIGHT")]:
         slug, _ = distill_one(app, p)
         if slug:
             out.append(slug)

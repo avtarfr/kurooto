@@ -36,6 +36,7 @@ import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave, owner_only
@@ -492,7 +493,7 @@ class Learning(Module):
             st = self._state()
             day = f"{now():%Y-%m-%d}"
             checks = st.get("checks") if (st.get("checks") or {}).get("day") == day else {"day": day, "n": 0}
-            if checks["n"] >= CHECKS_A_DAY:
+            if checks["n"] >= limits.of(self.app, "modules.learning:CHECKS_A_DAY"):
                 return
             checks["n"] += 1
             st["checks"] = checks

@@ -375,7 +375,7 @@ user's folder over Kurooto:
   `health`, `start`, `stop`, `take_files`, so an exception is logged (`addon_failed`, shown by `/addons` and
   `kurooto doctor`) and the call returns a safe default.
 - Extra hooks only add-ons get: `classify_intent(text, intents)` (runs before the built-in patterns, with
-  `classify_timeout` seconds, default 2, at most 10; answers under `MIN_CONFIDENCE = 0.6` fall through).
+  `classify_timeout` seconds, default 2, at most 10; `CLASSIFY_FAILS` slow ones in a row rest it for `CLASSIFY_REST_S`; answers under `MIN_CONFIDENCE = 0.6` fall through).
 - What other features offer add-ons (0.8.12), each behind its own switch and never past a pause or a mute:
 
   | Feature | Call | What an add-on can do |

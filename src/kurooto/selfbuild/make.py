@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kurooto.core import addons, scratch
+from kurooto.core import addons, limits, scratch
 from kurooto.selfbuild import plan, publish, scan, store, tryout
 
 if TYPE_CHECKING:
@@ -323,7 +323,7 @@ def check(app: App, bid: str) -> None:
         _failed(app, b, f"checking it failed: {e}")
         return
     app.events.emit("selfbuild_checked", id=bid, problems=len(problems), tries=b.get("tries"))
-    if problems and int(b.get("tries") or 0) < TRIES:
+    if problems and int(b.get("tries") or 0) < limits.of(app, "selfbuild.make:TRIES"):
         _build(app, b, "\n".join(f"- {x}" for x in problems))
         return
     if problems:

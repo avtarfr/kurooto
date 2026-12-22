@@ -69,6 +69,8 @@ class Task:
     # (0.10.3, jobs.compact_tools) an API brain's tool loop keeps its messages within about this many characters by
     # shortening the oldest tool results (the latest few stay whole); 0 leaves them all
     compact_chars: int = 0
+    # (0.15.0) an API brain's rounds of tool calls in this request, at most; 0: its own number (core/limits.py)
+    rounds: int = 0
 
 
 @dataclass

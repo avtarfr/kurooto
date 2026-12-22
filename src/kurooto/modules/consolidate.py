@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kurooto.core import tidy
+from kurooto.core import limits, tidy
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -454,8 +454,8 @@ def second_opinion(app: App, near: list[tuple[Side, Side]]) -> list[Found]:
     brain = _brain(app, how)
     if brain is None:
         return []
-    out = []
-    for a, b in near[:AI_MAX]:
+    out, most = [], limits.of(app, "modules.consolidate:AI_MAX")
+    for a, b in near[:most]:
         if "gist" in (a.t, b.t):
             continue  # gists never leave the ledger for an AI
         try:
@@ -468,7 +468,7 @@ def second_opinion(app: App, near: list[tuple[Side, Side]]) -> list[Found]:
             out.append(Found("dup", a, b, "the same thing twice (a second opinion)"))
         elif word.startswith("CLASH"):
             out.append(Found("clash", a, b, "they disagree (a second opinion)"))
-    app.events.emit("dreaming_second_opinion", asked=min(len(near), AI_MAX), found=len(out), how=how)
+    app.events.emit("dreaming_second_opinion", asked=min(len(near), most), found=len(out), how=how)
     return out
 
 

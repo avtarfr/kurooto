@@ -20,6 +20,7 @@ import time
 from typing import TYPE_CHECKING
 
 from kurooto import mind
+from kurooto.core import limits
 from kurooto.core.state import jsave
 from kurooto.mind import workspace
 from kurooto.mind.plans import pace, rollout, score, tree
@@ -158,12 +159,13 @@ def line(app: App) -> str:
 
 
 def weekly(app: App, payload: dict | None = None, now: float | None = None) -> bool:
-    """Sunday: at most one plan line a week, and only when something is at risk. Through the gate (reason mind.plan)."""
+    """Sunday: at most one plan line a week (at MAX every other day), and only when something is at risk. Through the
+    gate (reason mind.plan)."""
     if not on(app):
         return False
     st = tree._state(app)  # noqa: SLF001
     t = now or time.time()
-    if t - float(st.get("last_sent") or 0) < SEND_GAP_S:
+    if t - float(st.get("last_sent") or 0) < limits.of(app, "mind.plans:SEND_GAP_S"):
         return False
     line = digest_line(app)
     if not line:

@@ -89,6 +89,21 @@ def test_not_interested_and_a_stub_note(dream, monkeypatch):
     assert "You've asked about Martingale 3 times this week and its note is only a stub" in line
 
 
+def test_at_max_several_come_up_each_with_its_own_button(dream):
+    env, d, asked = dream
+    asked += ["what's Itô's lemma", "Itô's lemma proof", "use Itô's lemma here"]
+    asked += ["the Fokker-Planck equation", "solve the Fokker-Planck equation", "Fokker-Planck equation again"]
+    assert d.report(send=False).count("times this week") == 1
+    env.on("mind", "alive")
+    env.app.settings.set("alive.level", "max")
+    seen = d.report(send=False)
+    text = d.morning()
+    assert text.count("times this week") == seen.count("times this week") == 2
+    labels = [b[0] for row in d.buttons for b in row]
+    assert labels[0] == "Make a stub" and any(x.startswith("Make a stub: ") for x in labels[2:])
+    assert d.report(send=False).count("times this week") == 2  # still today's, the same two
+
+
 def test_a_note_from_twelve_days_ago_comes_back_once(dream, monkeypatch):
     env, d, asked = dream
     root = env.app.workspace / "stochastic-calculus"

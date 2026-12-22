@@ -318,6 +318,7 @@ ONCE_MAX_S = 60.0  # listen_once waits at most this long for speech to start
 ONCE_WORK_S = 30.0  # and this long more for a stretch it took to be written out
 HOLD_MAX_S = 12.0  # (barge-in) held this long without release() or stop(): it stops
 # voice.listen.need_face: who's in front of it
+FLAPS, FLAP_REST_S = 4, 600.0  # (0.15.0, mute) muted this often in a minute by an add-on: ignored for this long
 FACE_HOLD = "voice: who's talking"  # the camera hold's reason, shown on Face presence's card
 FACE_HOLD_S = 30.0  # each hold lasts this long (a crash can't keep the camera), renewed every FACE_RENEW_S
 FACE_RENEW_S = 10.0
@@ -678,6 +679,9 @@ class Voice(Module):
         super().__init__(app)
         self.parts = Parts(app.paths.app / "voice", app.paths.app)
         self.file = app.paths.state / "voice.json"
+        self._hushed = False  # (0.15.0) muted by something else than you (an add-on): memory only
+        self._hushes: deque = deque(maxlen=FLAPS)  # when it was (monotonic)
+        self._hush_deaf = 0.0  # it isn't listened to until then
         self.speaker = Speaker(self)
         self.portal = Portal(
             send=self.ask_brain,
@@ -1059,7 +1063,7 @@ class Voice(Module):
         if not is_open:
             self.voiceid.portal_closed()  # (voice id) a guest's turns of this conversation are dropped
             self._guest_hi = False
-            self.live.close()  # (voice.listen.live) its Live session ends with the conversation
+            self.live.rest()  # (voice.listen.live) its Live session ends with the conversation, or is kept a while
             if self.portal.opened_why == "greeting":  # (0.9.0, face.greet.records) how the greeting went
                 face = self.app.modules.get("face")
                 if face is not None and hasattr(face, "greet_closed"):
@@ -1223,20 +1227,52 @@ class Voice(Module):
 
     # ----------------------------------------------------------------------------------------- the switches
     def muted(self) -> bool:
-        return bool((jload(self.file, {}) or {}).get("muted"))
+        return self._hushed or bool((jload(self.file, {}) or {}).get("muted"))
 
-    def mute(self, on: bool | None = None) -> str:
-        """Mute (stop listening, stop speaking) or unmute; None flips it."""
+    def mute(self, on: bool | None = None, by: str = "") -> str:
+        """Mute (stop listening, stop speaking) or unmute; None flips it. by: "you" (/voice mute, the page): kept until
+        you unmute, also over a restart. (0.15.0, a fix) Anyone else's (an add-on's, during a call, say) is held in
+        memory only and never undoes yours: one left behind by a restart kept Voice muted for days. One that flips it
+        FLAPS times within a minute isn't listened to for FLAP_REST_S: each flip closes the microphone."""
         on = (not self.muted()) if on is None else bool(on)
-        data = jload(self.file, {}) or {}
-        data["muted"] = on
-        jsave(self.file, data)
+        if by == "you":
+            data = jload(self.file, {}) or {}
+            data["muted"], data["by"] = on, "you"
+            jsave(self.file, data)
+            self._hushed = self._hushed and on
+        else:
+            t = time.monotonic()
+            if on:
+                self._hushes.append(t)
+                if t < self._hush_deaf or len(self._hushes) == FLAPS and t - self._hushes[0] < 60:
+                    if t >= self._hush_deaf:
+                        self._hush_deaf = t + FLAP_REST_S
+                        self.app.events.emit("voice_mute_flapping", times=FLAPS)
+                    self._hushed = False
+                    return "Something keeps muting me every few seconds, so I'm not listening to it for now."
+            self._hushed = on
         if on:
             self.speaker.stop()
             self.portal.close("muted")
             self._stop_listening("muted")
-        self.app.events.emit("voice_mute", on=on)
+        self.app.events.emit("voice_mute", on=on, by=by or "add-on")
         return "Muted: not listening or speaking until /voice unmute." if on else "Unmuted."
+
+    def _old_mute(self) -> None:
+        """(0.15.0) A mute saved before 0.15.0 may be an add-on's, left behind by a restart (it looked like yours):
+        asked about once, never undone by itself."""
+        data = jload(self.file, {}) or {}
+        if not data.get("muted") or data.get("by") or not self.setting("listen.on"):
+            return
+        data["by"] = "asked"
+        jsave(self.file, data)
+        self.app.notify(
+            "My voice is muted, so I can't hear you at the desk. If that wasn't you, an add-on may have left it so.",
+            kind="info",
+            why="voice.muted",
+            about="Voice is muted",
+            buttons=[[("Unmute", "vrd:0:unmute"), ("Leave it", "vrd:0:leave")]],
+        )
 
     def blocked(self) -> str:
         """Why it may not listen now ("" when it may)."""
@@ -1393,10 +1429,9 @@ class Voice(Module):
         return self._write_out(pcm)
 
     # ------------------------------------------------------------------- 0.9.2: the fast way to Gemini Live
-    def _fast_pause(self, job: dict, pcm: bytes, text: str | None) -> None:
+    def _fast_look(self, job: dict) -> None:
         """(voice.listen.fast_live, on Early's thread at the first pause) His face looked at the camera and his mouth
-        moved during this stretch: Live's session is opened now (no sound: Live.prewarm), and the gate judges the words
-        so far, so the local model's answer is ready (judge's cache) when the stretch ends. Nothing is sent here."""
+        moved during this stretch: Live's session is opened now (no sound: Live.prewarm), before the words are in."""
         if not self.setting("listen.fast_live") or not self.live.on():
             return
         try:
@@ -1405,6 +1440,15 @@ class Voice(Module):
             job["fast"] = bool(looking and talking)
             if job["fast"]:
                 self.live.prewarm("fast", switch="listen.fast_live")
+        except Exception as e:
+            self.app.events.emit("voice_failed", part="fast live", error=f"{type(e).__name__}"[:100])
+
+    def _fast_pause(self, job: dict, pcm: bytes, text: str | None) -> None:
+        """(voice.listen.fast_live, after _fast_look and the words) The gate judges the words so far, so the local
+        model's answer is ready (judge's cache) when the stretch ends. Nothing is sent here."""
+        if not self.setting("listen.fast_live") or not self.live.on():
+            return
+        try:
             if text and text.strip():
                 h = Heard(speech=True, text=text, seconds=len(pcm) / 32000)
                 ctx = self.portal.context()
@@ -2821,6 +2865,7 @@ class Voice(Module):
 
     # ---------------------------------------------------------------------------------------- running
     def start(self) -> None:
+        self._old_mute()
         self.every("learn", NIGHT_AT, lambda p: _gated(self.app, lambda: self.learn_nightly(p)), thread=True)
         if not self._watching:
             self.app.jobs.watchers.append(self._job_done)
@@ -2835,6 +2880,7 @@ class Voice(Module):
         if hooks is not None and self.spoken_message in hooks:
             hooks.remove(self.spoken_message)
         self.portal.close("turned off")
+        self.live.close()
         self.speaker.stop()
         self._stop_listening("turned off")
         self._tts = self._stt = None
@@ -2852,6 +2898,7 @@ class Voice(Module):
                     self.app.events.emit("voice_listening", on=not why, why=why)
                 if why:
                     self.portal.close(why)
+                    self.live.close()  # (0.15.0) a session kept after a conversation too
                     self._stop_listening(why)
                 elif self.listener is None or not self.listener.running():
                     self._start_listening()
@@ -3021,6 +3068,7 @@ class Voice(Module):
         self._stretch_at = time.monotonic()  # (0.9.2, fast_live) the face's window starts here
         if self.early is not None:
             self.early.reset()
+        self.live.ahead()  # (0.15.0) Live's connection opens while you speak, not after
         self.portal.state("hearing")
 
     def _new_gain(self):
@@ -3255,6 +3303,8 @@ class Voice(Module):
         return out
 
     def _read_it(self, ref: str, act: str) -> str:
+        if act in ("unmute", "leave"):  # (0.15.0) under _old_mute's message
+            return self.mute(False, by="you") if act == "unmute" else "OK, I'll stay muted until /voice unmute."
         text = getattr(self, "_unread", "")
         if not text or not self.app.is_on(self.id):
             return "Nothing to read."
@@ -3385,9 +3435,9 @@ class Voice(Module):
                 return NO_VOICE
             return self._cmd_id(msg, rest) if word == "id" else self._cmd_enrol(rest)
         if word == "mute":
-            return self.mute(True)
+            return self.mute(True, by="you")
         if word == "unmute":
-            return self.mute(False)
+            return self.mute(False, by="you")
         if word == "stop":
             self.speaker.stop()
             return "Stopped speaking."

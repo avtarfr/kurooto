@@ -404,12 +404,16 @@ class Mic:
                 "1",
                 "--latency",
                 "32ms",
+                # (0.15.0, a fix) whose it is: without it an add-on that mutes Voice during your calls took this for one
+                "-P",
+                f'{{ application.name = "Kurooto" application.process.id = "{os.getpid()}" }}',
             ]
             if target:
                 args += ["--target", target]
             return args + ["-"]
         if shutil.which("parec"):
             args = ["parec", "--raw", "--format=s16le", f"--rate={RATE}", "--channels=1", "--latency-msec=32"]
+            args.append(f"--property=application.process.id={os.getpid()}")
             if target:
                 args.append(f"--device={target}")
             return args

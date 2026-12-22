@@ -25,6 +25,7 @@ import uuid
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from kurooto.core import limits
 from kurooto.core.clock import now, parse_when
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -45,6 +46,7 @@ register_defaults(
 KINDS = ("question", "approval")
 OPEN = ("open", "later")
 APPROVE, DENY = "Approve", "Deny"
+AI_OPEN = 3  # questions from its own AI requests that may wait for you at once (more at MAX: core/limits.py)
 NOTHING = "Nothing new"
 _LATER = re.compile(r"^(l|later|ask (me )?later|(ask me )?on the next call|not now)$")
 _NOTHING = re.compile(r"^(nothing( new| to add)?( today)?|skip|nothing new to add)$")
@@ -618,8 +620,9 @@ class Ask:
         ]
 
     def _ai_ask(self, a: dict) -> str:
-        if len(self.pending(source="ai")) >= 3:
-            return "There are already 3 questions from AI requests waiting for an answer; don't ask more now."
+        most = limits.of(self.app, "core.ask:AI_OPEN")
+        if len(self.pending(source="ai")) >= most:
+            return f"There are already {most} questions from AI requests waiting for an answer; don't ask more now."
         then = str(a.get("then") or "").strip()
         if not then:
             return "Say what to do with the answer (then)."

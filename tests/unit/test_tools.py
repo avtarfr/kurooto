@@ -146,6 +146,18 @@ def test_max_rounds_then_it_must_answer(monkeypatch):
     assert all("tool_choice" not in q for q in fake.requests[:-1])
 
 
+def test_a_request_may_say_its_own_number_of_rounds(monkeypatch):
+    monkeypatch.setattr(openai_compat, "MAX_ROUNDS", 1)
+    log = []
+    fake = ScriptedOpenAI([{"tool_calls": [call("weekly_summary", {}, "x")]}] * 3 + [{"content": "Done."}])
+    try:
+        task = task_with(echo_tools(log), log)
+        task.rounds = 3  # core/jobs.py: more at MAX
+        assert brain(fake).run(task).text == "Done." and len(log) == 3
+    finally:
+        fake.close()
+
+
 def test_max_rounds_with_no_answer_is_an_error(monkeypatch):
     monkeypatch.setattr(openai_compat, "MAX_ROUNDS", 2)
     log = []

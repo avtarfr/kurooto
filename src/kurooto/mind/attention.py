@@ -43,7 +43,7 @@ def predict(app: App) -> list[str]:
     """Persistence, minus what is worn out: the winners now that you haven't heard about three times today."""
     st = workspace._state(app)  # noqa: SLF001
     now = time.time()
-    return [w["item_id"] for w in st["winners"] if workspace.fatigue(st, w["item_id"], now) < 1.0]
+    return [w["item_id"] for w in st["winners"] if workspace.fatigue(st, w["item_id"], now, app) < 1.0]
 
 
 def model(app: App) -> dict:

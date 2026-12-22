@@ -36,8 +36,9 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
-from kurooto.core import session_env, studyedit
+from kurooto.core import limits, session_env, studyedit
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.idle import IdleProbe
@@ -78,6 +79,7 @@ register_defaults(
 # "turn on study mode", "leave study mode", "study mode off": the dashboard's Study mode (core/actions.py)
 MODE_ON = ("turn on", "switch on", "switch to", "go into", "start", "enter", "open")
 MODE_OFF = ("turn off", "switch off", "leave", "exit", "end", "stop", "close", "quit")
+PLACE_AGAIN_S = 86400  # the offer to start a session at a place: once a day there (sooner at MAX: core/limits.py)
 RESEARCH = "research"  # the key research time is kept under (a subject called "research" shares it)
 HOW = {  # how the tracker tells you're away (core/idle.py), for the health line
     "windows": "Windows' last input",
@@ -341,7 +343,8 @@ class Study(Module):
         return self.app.paths.state / "study" / "places.json"
 
     def place_event(self, label: str, event: str, t: dt.datetime | None = None) -> None:
-        """(study.places) Arriving at a place you saved: one offer a day per place to start a session, for the subjects
+        """(study.places) Arriving at a place you saved: one offer a day per place (at MAX every few hours,
+        core/limits.py) to start a session, for the subjects
         due soonest. Leaving it ends a session that offer started. The place's name is kept only here."""
         if not self.setting("places"):
             return
@@ -359,12 +362,14 @@ class Study(Module):
         st = jload(self.places_file, {}) or {}
         if st.get("day") != today:
             st = {"day": today, "offered": []}
-        if key in st["offered"]:
+        at, again = (st.get("at") or {}).get(key), limits.of(self.app, "modules.study:PLACE_AGAIN_S")
+        if key in st["offered"] and (at is None or time.time() - float(at) < again):
             return
         subjects = self._soon_subjects()
         if not subjects:
             return
-        st["offered"].append(key)
+        st["offered"] = [*(x for x in st["offered"] if x != key), key]
+        st["at"] = {**(st.get("at") or {}), key: time.time()}
         st["pending"] = key
         jsave(self.places_file, st)
         row = [(self.name_of(x)[:24], f"stp:{x}:go") for x in subjects[:3]]

@@ -12,7 +12,7 @@ from importlib import resources
 from typing import TYPE_CHECKING
 
 from kurooto import __version__, providers
-from kurooto.core import autostart, config, egress, hardware, opener, setupsteps
+from kurooto.core import autostart, egress, hardware, opener, setupsteps
 from kurooto.core.prereqs import Prereqs
 from kurooto.core.state import jload
 from kurooto.modules.telegram.api import TelegramError
@@ -1105,7 +1105,7 @@ class Api:
             return 200, {"ok": ok, "message": message}
         if action == "mute":
             on = b.get("on")
-            return 200, {"ok": True, "message": v.mute(None if on is None else bool(on)), "muted": v.muted()}
+            return 200, {"ok": True, "message": v.mute(None if on is None else bool(on), by="you"), "muted": v.muted()}
         if action == "stop":
             v.speaker.stop()
             return 200, {"ok": True, "message": "Stopped speaking."}
@@ -1514,7 +1514,8 @@ class Api:
                 if sec in self.CHOICES:  # one of a few values: a list to pick from, not a box to type a word into
                     extra = {**extra, "choices": {**self.CHOICES[sec](self), **(extra.get("choices") or {})}}
                 tips = {k: t for k in vals if (t := _tips().get(f"{sec}.{k}"))}
-                base = {k: v for k, v in config.defaults(sec).items() if k in vals}  # (0.10.9) for "changed" and Reset
+                base = self.app.settings.defaults(sec)  # (0.10.9) for "changed" and Reset
+                base = {k: v for k, v in base.items() if k in vals}
                 out.append({"section": sec, "title": title, "values": vals, "defaults": base, "tips": tips, **extra})
         at = next((i + 1 for i, x in enumerate(out) if x["section"] == "power"), len(out))
         out.insert(at, self._autostart_section())  # Settings → Starting, after Power

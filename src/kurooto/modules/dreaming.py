@@ -48,7 +48,7 @@ import datetime as dt
 import re
 from pathlib import Path
 
-from kurooto.core import policy, tuning
+from kurooto.core import limits, policy, tuning
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave
@@ -296,18 +296,20 @@ class Dreaming(Module):
     buttons: list = []  # the last report's buttons (the curious and resurfacing lines')
 
     def curious_lines(self, send: bool) -> list[str]:
-        """A gap in your notes you keep asking about, and a line from the past (modules/curious.py): at most one
-        of each, with their buttons in self.buttons. Only the sent morning message marks them shown."""
+        """A gap in your notes you keep asking about, and a line from the past (modules/curious.py): one of each (a
+        few at MAX), with their buttons in self.buttons. Only the sent morning message marks them shown."""
         lines, self.buttons = [], []
         for on, line in (("curious", curious.curious_line), ("resurface", curious.resurface_line)):
             if not self.setting(on):
                 continue
-            try:
-                text, buttons = line(self.app, send)
-            except Exception as e:  # a note that can't be read must not cost the morning message
-                self.app.events.emit("dreaming_check_failed", error=f"{on}: {type(e).__name__}: {e}"[:200])
-                continue
-            if text:
+            for nth in range(limits.of(self.app, "modules.curious:LINES")):
+                try:
+                    text, buttons = line(self.app, send, nth)
+                except Exception as e:  # a note that can't be read must not cost the morning message
+                    self.app.events.emit("dreaming_check_failed", error=f"{on}: {type(e).__name__}: {e}"[:200])
+                    break
+                if not text:
+                    break
                 lines.append(text)
                 self.buttons += buttons
         return lines

@@ -51,6 +51,7 @@ from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING
 
 from kurooto import mind
+from kurooto.core import limits
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
 from kurooto.core.state import jload, jsave
@@ -65,7 +66,7 @@ register_defaults(
     {
         "workspace": {
             "on": True,  # a small "now" stage parts compete to enter; only what wins may drive an unprompted action
-            "capacity": 3,  # how many items win a cycle (1 to 3)
+            "capacity": 3,  # how many items win a cycle (1 to 6)
             "cycle_s": 30,  # the least gap in seconds between two cycles (the job runs every minute; events poke it)
             "arbiter": True,  # 0.8.14: every message that comes by itself bids at the door; only winners are sent
             "breaks": True,  # 0.8.14: a winner that isn't urgent waits for a natural break (a window switch, a pickup)
@@ -97,6 +98,7 @@ register_defaults(
 FILE = "mind-workspace.json"
 HISTORY = 60  # cycles kept
 DAY_S = 86400
+CAPACITY_MAX = 6
 FATIGUE_AT = 3  # mentions in 24 hours that tire an item out completely
 SOURCES = ("said", "saw", "inferred", "imagined")
 
@@ -155,12 +157,12 @@ def _save(app: App, d: dict) -> None:
 
 def capacity(app: App) -> int:
     v = app.settings.get("mind.workspace.capacity")
-    return max(1, min(3, int(v))) if isinstance(v, (int, float)) else 3
+    return max(1, min(CAPACITY_MAX, int(v))) if isinstance(v, (int, float)) else 3
 
 
-def fatigue(st: dict, item_id: str, now: float) -> float:
+def fatigue(st: dict, item_id: str, now: float, app: App | None = None) -> float:
     n = sum(1 for t in st["mentions"].get(item_id, []) if now - t < DAY_S)
-    return min(1.0, n / FATIGUE_AT)
+    return min(1.0, n / (FATIGUE_AT if app is None else limits.of(app, "mind.workspace:FATIGUE_AT")))
 
 
 # ----------------------------------------------------------------------------------------------- built-in bidders
@@ -326,7 +328,7 @@ def cycle(app: App, extra: list[Bid] | None = None, force: bool = False) -> list
     for b in bids:
         if b.item_id in st["mutes"]:
             continue
-        s = salience(b, fatigue(st, b.item_id, now))
+        s = salience(b, fatigue(st, b.item_id, now, app))
         scored.append({**asdict(b), "salience": s, "pinned": b.item_id in st["pins"]})
     from kurooto.mind import attention
 
@@ -631,7 +633,7 @@ def _score(app: App, e: dict, now: float, stage: set, ws: dict, hold_s: float) -
     item = str(e.get("item") or "")
     wsi = str(e.get("ws_item") or "")  # (0.9.0) Message.ws_item: tires here only with mind.workspace.item_fatigue
     tired = item if ":" in item or not (wsi and item_fatigue(app)) else wsi
-    sal = salience(Bid(e["key"], "message", stake=stake * p, urgency=aged, surprise=sur), fatigue(ws, tired, now))
+    sal = salience(Bid(e["key"], "message", stake=stake * p, urgency=aged, surprise=sur), fatigue(ws, tired, now, app))
     if (item and item in stage) or (_ws_ids(wsi) & stage):
         sal = round(sal * ON_MIND, 6)
     return {"key": e["key"], "src": "message", "salience": sal, "urgent": urg >= URGENT_AT, "at": e.get("at", now),

@@ -167,6 +167,7 @@ class Early:
     def pause(self, pcm: bytes, flags: bytes) -> None:
         """(the listener's thread; never blocks) The stretch up to its last speech, at a first short pause."""
         job = {"n": len(pcm), "text": None, "end_ms": None, "done": threading.Event(), "stale": False}
+        job["words"] = threading.Event()  # (0.15.0) its words are in (done: judged too)
         with self.lock:
             if self.got is not None:
                 self.got["stale"] = True  # spoke again since: that pause's words are of no use
@@ -178,13 +179,13 @@ class Early:
             self.jobs.put_nowait((job, pcm, flags))
         except queue.Full:  # an older pause still waiting: this one replaces it
             try:
-                self.jobs.get_nowait()[0]["done"].set()
+                _over(self.jobs.get_nowait()[0])
             except queue.Empty:
                 pass
             try:
                 self.jobs.put_nowait((job, pcm, flags))
             except queue.Full:
-                job["done"].set()
+                _over(job)
 
     def end_ms(self, spoke: int) -> float | None:
         """(the listener's thread) A sooner end, when the words up to `spoke` bytes are in and sound finished; (0.9.2,
@@ -193,7 +194,7 @@ class Early:
             j = self.got
         if j is None or j["n"] != spoke:
             return None
-        if not j["done"].is_set():
+        if not j["words"].is_set():
             return self.UNFINISHED_MS if self._wait_unfinished() else None
         return j["end_ms"]
 
@@ -205,13 +206,14 @@ class Early:
 
     def peek(self, pcm: bytes, flags: bytes) -> dict | None:
         """(0.9.2, fast_live) The pause's job when the stretch is what was paused on plus quiet (waited for, as take()
-        does), without taking it; None otherwise."""
+        does), without taking it; None otherwise. (0.15.0, a fix) Only its words are waited for, not the local model's
+        judgement of them: a slow one held a turn up for WAIT_S twice."""
         with self.lock:
             j = self.got
         if j is None or len(pcm) < j["n"] or any(flags[j["n"] // FRAME_BYTES :]):
             return None
-        j["done"].wait(self.WAIT_S)
-        return j if j["done"].is_set() else None
+        j["words"].wait(self.WAIT_S)
+        return j if j["words"].is_set() else None
 
     def take(self, pcm: bytes, flags: bytes) -> str | None:
         """(hear) The words written out early, when the stretch is what was paused on plus quiet; else None."""
@@ -221,7 +223,7 @@ class Early:
             return None
         if any(flags[j["n"] // FRAME_BYTES :]):  # spoke again after the pause
             return None
-        j["done"].wait(self.WAIT_S)
+        j["words"].wait(self.WAIT_S)
         return j["text"] or None
 
     def _loop(self) -> None:
@@ -229,6 +231,9 @@ class Early:
             job, pcm, flags = self.jobs.get()
             try:
                 if not job["stale"]:
+                    look = getattr(self.v, "_fast_look", None)
+                    if look is not None:  # (0.15.0) before the words, which take a while
+                        look(job)
                     self.v._early_who = None
                     text = self.v._early_text(pcm, flags)
                     job["text"] = text
@@ -240,14 +245,20 @@ class Early:
                         job["end_ms"] = self.SENTENCE_END_MS
                     elif t and self._wait_unfinished() and unfinished(t):
                         job["end_ms"] = self.UNFINISHED_MS
+                    job["words"].set()
                     fast_pause = getattr(self.v, "_fast_pause", None)
                     if fast_pause is not None:  # (0.9.2, voice.listen.fast_live)
                         fast_pause(job, pcm, text)
             except Exception as e:
                 self.v.app.events.emit("voice_failed", part="early", error=f"{type(e).__name__}"[:100])
             finally:
-                job["done"].set()
+                _over(job)
                 del pcm
+
+
+def _over(job: dict) -> None:
+    job["words"].set()
+    job["done"].set()
 
 
 UNFINISHED = re.compile(

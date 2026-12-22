@@ -10,6 +10,7 @@ import copy
 import os
 from pathlib import Path
 
+from kurooto.core import limits
 from kurooto.core.state import jload, jsave
 
 _DEFAULTS: dict = {}
@@ -82,9 +83,26 @@ class Settings:
         c = self._cache
         if c is not None and c[0] == key:
             return c[1]
-        tree = merge(merge(_DEFAULTS, _LAYER) if _LAYER else _DEFAULTS, self.user())
+        base, user = merge(_DEFAULTS, _LAYER) if _LAYER else _DEFAULTS, self.user()
+        tree = merge(base, user)
+        up = limits.lift(tree)  # (0.15.0) at MAX the limits that only kept it quiet go: under what you set yourself
+        if up:
+            tree = merge(merge(base, up), user)
         self._cache = (key, tree)
         return tree
+
+    def defaults(self, section: str) -> dict:
+        """defaults(section) as they are now, with what MAX lifts (core/limits.py) in it."""
+        base = merge(_DEFAULTS, _LAYER) if _LAYER else _DEFAULTS
+        got = merge(base, limits.lift(self._merged())).get(section)
+        return _copy(got) if isinstance(got, dict) else {}
+
+    def plain(self, dotted: str):
+        """One setting as it comes, without your own value and without what MAX lifts; None when there's none."""
+        cur = merge(_DEFAULTS, _LAYER) if _LAYER else _DEFAULTS
+        for k in dotted.split("."):
+            cur = cur.get(k) if isinstance(cur, dict) else None
+        return _copy(cur)
 
     def all(self) -> dict:
         return _copy(self._merged())

@@ -110,6 +110,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `alive.hello` | `true` | Hello at the desk | When you sit down: a short spoken hello with the one thing that matters now, instead of a list. ([guide](wiki/user/settings-guide.md#alivehello)) |
 | `alive.leave_min` | `0` | Your usual way takes | How long you usually need to get to an event with a place. Kurooto tells you 10 minutes before you have to go. ([guide](wiki/user/settings-guide.md#aliveleavemin)) |
 | `alive.level` | `"normal"` | How much it speaks up | How much it takes for Kurooto to speak up by itself when something happens. ([guide](wiki/user/settings-guide.md#alivelevel)) |
+| `alive.no_limits` | `true` | No limits at MAX | At MAX, the limits that only kept Kurooto quiet or small are lifted. On Normal or Quiet they're back at once. ([guide](wiki/user/settings-guide.md#alivenolimits)) |
 | `alive.restart` | `true` | Restart failed requests | Start a request of yours again, once, when it failed before it had done anything, and tell you so. ([guide](wiki/user/settings-guide.md#aliverestart)) |
 | `alive.share` | `true` | Bring its thoughts along | Its latest thoughts go along to your chats and calls, so it can bring one up and answer what it's thinking about. ([guide](wiki/user/settings-guide.md#aliveshare)) |
 | `alive.state` | `true` | Know where you are | One answer to where you are now (asleep, in class, out, at the desk...), worked out from the senses that are on. ([guide](wiki/user/settings-guide.md#alivestate)) |

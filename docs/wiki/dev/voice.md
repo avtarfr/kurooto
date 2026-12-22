@@ -652,6 +652,10 @@ drives `hear()` over the whole grid against the fake Live server (written before
 `portal.listen_on("lost you")`, event `voice_lost {ms}`. `fast.Early`: `end_ms()` returns `UNFINISHED_MS` (1400) while
 a pause's words are still being written out or when `fast.unfinished()` matches (`voice.listen.wait_unfinished`).
 *Live* (`live.py`): `prewarm(why, switch)` (thread `_prewarm`, `_warming` Event, `warms` rate cap, `Session.warm`),
+(0.15.0) `ahead()` from `_stretch_start()` (why `spoke`, up to `SPOKE_MAX` in the window), `rest()` from `_portal_changed()`
+(a closed conversation's session kept warm, why `kept`, only with `live.resume` and no desk call), `_face_rest` after an
+unused one his face opened. Google closes a `BidiGenerateContent` session after 120 s without a client message, pings or not,
+so `PREWARM_IDLE_S` stays under it. `Session.desk` is the desk call its setup was written for: never adopted for another.
 `_session()` adopts a warm session (`turn["live_warm"]`), reuses or opens one, `_ready()` pings (`_ping`) one idle
 `PING_IDLE_S` (warm) or `PING_IDLE_TALK_S`; stamp `live_open`. `tick()` (from `background()`) closes an unused warm
 session after `PREWARM_IDLE_S` and runs `_probe()` while `resting()`. `_open()` failing every model calls
@@ -664,8 +668,9 @@ guest's) and marks `goAway` (`Session.going`); `_open()` retries once without a 
 *fast_live*: Face's `_owner_frame()` (only with `live_prewarm` or `fast_live` on) gives `nearby.set_owner(seen,
 looking, moved)`; `watch._mouth()` is two roll-corrected ratios from YuNet's five points, kept one frame for the
 change. `Early._loop()` keeps `_early_text()`'s verdict (`job["who"]`, made whenever fast_live is on, `adapt=False`) and
-calls `Voice._fast_pause()`: `nearby.owner_attending()` since `_stretch_at` - 0.5 s; looking and talking -> 
-`live.prewarm("fast", "listen.fast_live")`; the gate decides the words so far, its judge `_judge_kept()` (answers kept
+calls `Voice._fast_look()` before writing out: `nearby.owner_attending()` since `_stretch_at` - 0.5 s; looking and talking ->
+`live.prewarm("fast", "listen.fast_live")`. Then the words, `job["words"]` set, and `Voice._fast_pause()`, `job["done"]` set
+(0.15.0: `peek()`, `take()` and `end_ms()` wait for the words only; they waited for the judge, up to 3 s twice). The gate decides the words so far, its judge `_judge_kept()` (answers kept
 `JUDGED_S`, keyed by the prompt with digits masked; a prompt being judged is waited for, never asked twice). `_hear()`
 takes `job["who"]` through `_fast_early()` (`Early.peek`) when nothing more was said. Nothing is sent before `_take()`.
 

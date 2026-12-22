@@ -5,6 +5,7 @@ no sound device, no microphone, no speaker."""
 from __future__ import annotations
 
 import io
+import os
 import threading
 import time
 from types import SimpleNamespace
@@ -292,7 +293,8 @@ def test_auto_picks_pipewire_when_it_runs(linux, monkeypatch, tmp_path):
 def test_record_command_lines(linux):
     a = audio.Mic(backend="pipewire").record_args()
     assert a == [
-        "pw-record", "--raw", "--format", "s16", "--rate", "16000", "--channels", "1", "--latency", "32ms", "-",
+        "pw-record", "--raw", "--format", "s16", "--rate", "16000", "--channels", "1", "--latency", "32ms", "-P",
+        f'{{ application.name = "Kurooto" application.process.id = "{os.getpid()}" }}', "-",
     ]  # fmt: skip
     a = audio.Mic("alsa_input.usb-mic", backend="pipewire").record_args()
     assert a[-3:] == ["--target", "alsa_input.usb-mic", "-"]
@@ -306,6 +308,7 @@ def test_record_command_lines(linux):
         "--rate=16000",
         "--channels=1",
         "--latency-msec=32",
+        f"--property=application.process.id={os.getpid()}",
         "--device=alsa_input.usb-mic",
     ]
     linux.discard("parec")

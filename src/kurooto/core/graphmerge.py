@@ -42,7 +42,7 @@ from typing import TYPE_CHECKING
 
 from kurooto.core import conceptgraph as cg
 from kurooto.core import graphwrite as gw
-from kurooto.core import layout, tidy
+from kurooto.core import layout, limits, tidy
 from kurooto.core.clock import now
 from kurooto.core.sources import agent_written, split_front
 from kurooto.core.tools import write_note_file
@@ -266,7 +266,7 @@ def auto(ig: Integrate) -> list[dict]:
         done: list[dict] = []
         gone: set[str] = set()
         for p in cg.near_duplicates(index, skip, focus):
-            if len(done) >= AUTO_MOST:
+            if len(done) >= AUTO_MOST:  # (told with an Undo each: six fit)
                 break
             if p.a in gone or p.b in gone or not clear(ig, p, index):
                 continue
@@ -446,7 +446,7 @@ def _same(ig: Integrate, pid: str, rec: dict, index: cg.Index, out: dict) -> Non
     if ig.setting("auto_merge") is False:
         _both(ig, pid, rec, index, "merging by itself is off (integrate.auto_merge)", out)
         return
-    if _merged_today(ig) >= AUTO_MOST:
+    if _merged_today(ig) >= limits.of(ig.app, "core.graphmerge:AUTO_MOST"):
         _put(ig, pid, {**rec, "state": "queued", "answer": "same"})
         return
     na, nb = index.notes[a], index.notes[b]

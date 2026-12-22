@@ -37,6 +37,14 @@ window.ALIVE = (() => {
     const now = LEVELS.find((l) => l[0] === d.level) || LEVELS[1];
     return `<h3 id="al-lv">How much it speaks up by itself</h3><div class="al-seg" role="radiogroup" aria-labelledby="al-lv">${LEVELS.map(([k, name]) => `<button type="button" role="radio" aria-checked="${k === now[0]}" tabindex="${k === now[0] ? 0 : -1}" data-level="${k}">${name}</button>`).join("")}</div><p class="al-q">${now[2]}</p>`;
   }
+  // what MAX lifts: closed until you ask, one line a limit (core/limits.py)
+  function limits(d) {
+    const l = d.limits; if (!l || !l.rows.length || d.level !== "max") return "";
+    const row = (r) => `<tr><td>${esc(r.what)}</td><td>${esc(r.normal)}</td><td>${esc(r.now)}${r.yours ? " (yours)" : ""}</td></tr>`;
+    return `<details data-fold="limits"${open.has("limits") ? " open" : ""}><summary>${l.on ? `${l.rows.length} limits lifted` : "Limits are kept"}</summary>
+      <p class="al-q">${l.on ? "They only kept it quiet or small. On Normal they all come back at once; a value you set yourself stays yours." : "They hold at MAX too, because you kept them."} <button type="button" class="al-x" data-limits="${l.switch ? 0 : 1}">${l.switch ? "Keep them at MAX too" : "Lift them at MAX"}</button></p>
+      <div class="al-lim" tabindex="0" role="region" aria-label="The limits"><table><thead><tr><th scope="col">Limit</th><th scope="col">Normal</th><th scope="col">Now</th></tr></thead><tbody>${l.rows.map(row).join("")}</tbody></table></div></details>`;
+  }
   function raised(d) {
     const kept = d.kept.length ? `<h3>Kept for when you next talk</h3><ul class="al-l">${d.kept.map((k) => `<li><p>${esc(k.text)}</p></li>`).join("")}</ul>` : "";
     const due = d.promised.length ? `<h3>What it said it would do</h3><ul class="al-l">${d.promised.map((p) => `<li><p>${esc(p)}</p></li>`).join("")}</ul>` : "";
@@ -53,7 +61,7 @@ window.ALIVE = (() => {
   function thoughts(d) {
     const t = d.thoughts;
     if (!d.think && !t.open.length && !t.done.length)
-      return '<h3>What it thinks about</h3><p class="al-q">Off. Turned on, it follows up to five questions of its own, mostly about the world, with your AIs and the web, day and night. What it finds comes up when you talk; it interrupts you only when something changes today. It uses your AIs\' limits; your own requests always go first.</p><button type="button" class="al-go" data-think="1">Let it think</button>';
+      return '<h3>What it thinks about</h3><p class="al-q">Off. Turned on, it follows questions of its own, mostly about the world, with your AIs and the web, day and night. What it finds comes up when you talk; it interrupts you only when something changes today. It uses your AIs\' limits; your own requests always go first.</p><button type="button" class="al-go" data-think="1">Let it think</button>';
     return `<h3>What it's thinking about</h3>${t.open.length ? `<ul class="al-l">${t.open.map((x) => thought(x, false)).join("")}</ul>` : '<p class="al-q">No open question right now.</p>'}
       ${t.idle ? `<p class="al-q">Not thinking this moment: ${esc(t.idle)}.</p>` : ""}
       ${t.done.length ? `<h3>What came of it</h3><ul class="al-l">${t.done.slice(0, 30).map((x) => thought(x, true)).join("")}</ul>` : ""}`;
@@ -64,7 +72,7 @@ window.ALIVE = (() => {
     let d;
     try { d = await api("alive"); } catch { body.innerHTML = '<div class="al"><p class="al-q">The Alive page could not load. Open it again in a moment.</p></div>'; return; }
     if (!d.on) { body.innerHTML = '<div class="al"><p class="al-q">Alive is off. Turn it on on the Features page.</p></div>'; return; }
-    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${raised(d)}<p class="al-said" role="status"></p></div><div class="al-b">${thoughts(d)}</div></div>`;
+    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${limits(d)}${raised(d)}<p class="al-said" role="status"></p></div><div class="al-b">${thoughts(d)}</div></div>`;
     body.querySelectorAll("details").forEach((x) => { x.ontoggle = () => { const id = x.dataset.fold || x.closest("[data-id]").dataset.id; if (x.open) open.add(id); else open.delete(id); }; });
     body.onkeydown = (e) => {
       const at = LEVELS.findIndex((l) => l[0] === (e.target.dataset || {}).level), by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -72,10 +80,10 @@ window.ALIVE = (() => {
       e.preventDefault(); set(LEVELS[(at + by + 3) % 3][0]);
     };
     body.onclick = async (e) => {
-      const b = e.target.closest("[data-level], [data-think], [data-forget]"); if (!b) return;
+      const b = e.target.closest("[data-level], [data-think], [data-forget], [data-limits]"); if (!b) return;
       if (b.dataset.level) { set(b.dataset.level); return; }
       b.disabled = true;
-      const r = b.dataset.think ? await api("settings", { key: "alive.think", value: true }).catch(() => null) : await api("alive/forget", { id: b.dataset.forget }).catch(() => null);
+      const r = b.dataset.limits ? await api("settings", { key: "alive.no_limits", value: b.dataset.limits === "1" }).catch(() => null) : b.dataset.think ? await api("settings", { key: "alive.think", value: true }).catch(() => null) : await api("alive/forget", { id: b.dataset.forget }).catch(() => null);
       if (r && r.ok !== false) draw(body); else { b.disabled = false; say("That didn't work. Try again."); }
     };
   }

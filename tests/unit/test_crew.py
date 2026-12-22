@@ -411,6 +411,24 @@ def test_it_picks_up_whats_open_once_and_only_when_something_changed(w, monkeypa
     assert w.said(boss) == before
 
 
+def test_at_max_it_looks_after_the_project_through_the_day(w, monkeypatch):
+    converted(w)
+    acts.switch(w.app, w.slug, "agent", True)
+    morning(monkeypatch, w.app, 16)  # long after the briefing
+    looks = []
+    monkeypatch.setattr(agent, "look", lambda app, slug: looks.append(slug))
+    crew.change(w.app, w.slug, lambda d: d["agent"].update(looked=time.time() - 5 * 3600))
+    agent.tick(w.app)
+    assert looks == []  # once a day, in the morning
+    w.app.settings.set("modules.enabled", [*w.app.settings.get("modules.enabled"), "mind", "alive"])
+    w.app.settings.set("alive.level", "max")
+    agent.tick(w.app)
+    assert looks == [w.slug]
+    crew.change(w.app, w.slug, lambda d: d["agent"].update(looked=time.time() - 3600))
+    agent.tick(w.app)
+    assert looks == [w.slug]
+
+
 def test_a_thread_that_waits_too_long_is_brought_up_once(w, monkeypatch):
     converted(w)
     acts.switch(w.app, w.slug, "agent", True)

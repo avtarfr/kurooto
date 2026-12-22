@@ -2436,7 +2436,8 @@ that. Packages go into Kurooto's own folder, never your system.
   else the model on this computer (`voice.listen.threshold`, 0.7). Only then does a conversation open and your words
   go to your AI like a chat message; the answer is spoken and shown on the dashboard. It closes at once when what's
   said next isn't to it, or after `voice.listen.close_s` (8) seconds.
-- **It stops listening** when muted (`/voice mute`, `kurooto voice mute`, kept across restarts), during a call
+- **It stops listening** when muted (`/voice mute`, `kurooto voice mute`, kept across restarts; an add-on's mute isn't,
+  0.15.0), during a call
   (`voice.listen.calls`), while paused, and on battery in saver mode. It listens at night unless you turn
   `voice.listen.night` off.
 - **Speaking:** `voice.speak.what` = `voice` (answers to what you said aloud, the default), `all` (every AI answer) or
@@ -2473,8 +2474,8 @@ that. Packages go into Kurooto's own folder, never your system.
 - **Faster Live** (0.9.2, all off, with `voice.listen.live`): `voice.listen.fast_live` (your face looking at the camera
   and talking opens Live while you speak; the gate, the local model and Voice ID judge at your first pause; only turns
   judged said to Kurooto are sent), `voice.listen.live_prewarm` (Live's connection opened ahead on your recognised face
-  looking at it or your wake word in your voice; closed after 30 s unused; **your session's setup goes to Google
-  then**), `voice.live.breaker.on` ("Live resting" after two failed connections in 10 minutes), `voice.live.ack` (a
+  looking at it, your wake word in your voice, or (0.15.0) as you start to speak; closed after 100 s unused; **your
+  session's setup goes to Google then**), `voice.live.breaker.on` ("Live resting" after two failed connections in 10 minutes), `voice.live.ack` (a
   soft sound while Live hasn't answered), `voice.live.resume` (context kept 10 minutes, your session only),
   `voice.live.spoken_max_s` (stops at a sentence end past that many seconds). *Undo:* turn them off.
 - `/voice` says what it's doing and counts what it heard (`/health` has a line too).
@@ -3792,7 +3793,7 @@ the top of `src/kurooto/core/overlay.py`):
 - `classify_intent(text, intents)`: picks which plain-English request a message is, before Kurooto's own patterns try
   (for example a small local model that understands how you talk). It gets the message and the requests that are on,
   and answers with a request's name (and, if it likes, its details and how sure it is). Kurooto only uses an answer
-  that names a request that's on, is at least 60% sure, and comes within 2 seconds (`classify_timeout` changes that,
+  that names a request that's on, is at least 60% sure, and comes within 2 seconds (too slow three times in a row: not asked for 10 minutes; `classify_timeout` changes that,
   up to 10); anything else, or an error, falls through to the usual patterns. Long messages and several requests in
   one still go to the AI, and questions only go to requests that answer questions.
 - `status_lines()`: extra lines at the end of `/status`.
@@ -4255,8 +4256,9 @@ request fails, Kurooto picks how to bring it up: not at all, when you next talk,
 `/where` says where it thinks you are. At the desk it says the one thing that matters. "I'll check that tonight" is
 really done, and the result comes back. With **Let it think** (`alive.think`, off) it follows questions of its own with
 your AIs, mostly about the world, never about health, money, mood or other people; `/thoughts` lists them, and the latest
-come along to your chats and calls (`alive.share`, on). All of it: the wiki's Alive page.
-**Undo:** turn Alive off, or one part in Settings → Alive; delete `alive*.json` in the state folder.
+come along to your chats and calls (`alive.share`, on). At MAX (0.15.0, `alive.no_limits`, on) the limits that only kept
+it quiet or small are lifted: `/alive limits` lists them, `/alive limits off` keeps them. All of it: the wiki's Alive page.
+**Undo:** `/alive normal` brings every limit back at once; turn Alive off, or one part in Settings → Alive; delete `alive*.json` in the state folder.
 
 ## Build plugins: new abilities on request
 

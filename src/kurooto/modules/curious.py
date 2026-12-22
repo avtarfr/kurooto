@@ -25,6 +25,7 @@ from __future__ import annotations
 import calendar
 import datetime as dt
 import hashlib
+import itertools
 import os
 import re
 import time
@@ -34,7 +35,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kurooto.core import conceptgraph as cg
-from kurooto.core import layout
+from kurooto.core import layout, limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.notinterested import matcher
@@ -52,7 +53,9 @@ register_defaults(
 )
 ASK_DAYS = 7  # how far back asking counts
 ASK_MIN = 3  # asked this many times (in different requests) before it's a gap
+# at MAX these are looser (core/limits.py)
 AGAIN_DAYS = 30  # the same topic, note or project isn't brought up again for this long
+LINES = 1  # of each kind a morning
 PAST = (10, 30)  # a note or quiz subject last touched this many days ago may come back
 STUB_WORDS = 15  # a note with fewer words of its own is a stub
 SEARCH_DAYS = 8  # what calls searched for is kept this long
@@ -206,8 +209,8 @@ def note_names(app: App, notes: dict[str, cg.Note]) -> set[str]:
 def gaps(app: App) -> list[dict]:
     """Topics asked about ASK_MIN+ times with no note or only a stub, most asked first:
     [{key, topic, n, subject, note (the stub's path in the notes, or "")}]."""
-    said = asks(app)
-    if len(said) < ASK_MIN:
+    said, few = asks(app), limits.of(app, "modules.curious:ASK_MIN")
+    if len(said) < few:
         return []
     notes = cg.scan(app)
     have = note_names(app, notes)
@@ -226,7 +229,7 @@ def gaps(app: App) -> list[dict]:
             if k and (" " in k or len(k) >= 6) and k not in cg.STOP:
                 keys |= {k, k + "s"}
         hits = [a for a, gs in zip(said, g, strict=True) if keys & gs]
-        if len(hits) >= ASK_MIN and is_stub(n) and not skip(n.title):
+        if len(hits) >= few and is_stub(n) and not skip(n.title):
             k = squash(n.title)
             out[k] = {"key": k, "topic": n.title, "n": len(hits), "subject": subject_of(hits), "note": n.slug}
     seen: Counter = Counter()
@@ -236,7 +239,7 @@ def gaps(app: App) -> list[dict]:
             seen[k] += 1
             shown.setdefault(k, Counter())[as_written] += 1
     for k, c in seen.items():
-        if c < ASK_MIN or any(k != o and f" {k} " in f" {o} " and seen[o] >= c for o in seen):
+        if c < few or any(k != o and f" {k} " in f" {o} " and seen[o] >= c for o in seen):
             continue  # too few, or part of a longer phrase asked as often
         topic = shown[k].most_common(1)[0][0]
         sq = squash(topic)
@@ -360,11 +363,11 @@ def faded(app: App) -> list[dict]:
         for r in dl.exams_soon(14):
             if r.get("subject"):
                 exams.setdefault(r["subject"], r)
-    skip = matcher(app)
+    skip, past = matcher(app), limits.of(app, "modules.curious:PAST")
     out = []
 
     def add(key_: str, kind: str, topic: str, age: int, subject: str, path: str = "") -> None:
-        if PAST[0] <= age <= PAST[1] and not skip(topic):
+        if past[0] <= age <= past[1] and not skip(topic):
             ex = exams.get(subject)
             what = f"practised {topic} in a quiz" if kind == "quiz" else f"worked on {topic}"
             line = f"You last {what} {age} days ago" + (f"; {ex['title']} is {ex['when']}." if ex else ".")
@@ -413,20 +416,22 @@ def state_file(app: App) -> Path:
     return Path(app.paths.state) / "dreaming-curious.json"
 
 
-def pick(app: App, kind: str, items: list[dict], send: bool) -> dict | None:
-    """The first item not brought up in AGAIN_DAYS (one already shown today stays today's). Marked shown, and kept
-    for its buttons, when the morning message is sent."""
+def pick(app: App, kind: str, items: list[dict], send: bool, nth: int = 0) -> dict | None:
+    """The first item not brought up in AGAIN_DAYS (one already shown today stays today's), or the `nth` after it
+    (LINES at MAX). Marked shown, and kept for its buttons, when the morning message is sent."""
     f = state_file(app)
     st = jload(f, {}) or {}
     today = now().date().isoformat()
-    cut = (now().date() - dt.timedelta(days=AGAIN_DAYS)).isoformat()
+    cut = (now().date() - dt.timedelta(days=limits.of(app, "modules.curious:AGAIN_DAYS"))).isoformat()
     shown = {k: d for k, d in (st.get("shown") or {}).items() if d > cut}
     acted = {k: d for k, d in (st.get("acted") or {}).items() if d > cut}  # Make a stub, Not interested
     was = (st.get("today") or {}).get(kind) or ["", ""]
-    if was[0] == today:
-        it = next((x for x in items if x["key"] == was[1] and x["key"] not in acted), None)
+    keys = was[1:] if was[0] == today else []
+    if nth < len(keys):
+        it = next((x for x in items if x["key"] == keys[nth] and x["key"] not in acted), None)
     else:
-        it = next((x for x in items if x["key"] not in shown and x["key"] not in acted), None)
+        fresh = (x for x in items if x["key"] not in shown and x["key"] not in acted)
+        it = next(itertools.islice(fresh, nth - len(keys), None), None)
     if it is None:
         return None
     it["id"] = hashlib.sha1(f"{kind}|{it['key']}".encode(), usedforsecurity=False).hexdigest()[:8]
@@ -436,7 +441,7 @@ def pick(app: App, kind: str, items: list[dict], send: bool) -> dict | None:
     st["offers"] = dict(list(offers.items())[-30:])
     if send:
         shown[it["key"]] = today
-        st.setdefault("today", {})[kind] = [today, it["key"]]
+        st.setdefault("today", {})[kind] = [today, *keys[:nth], it["key"], *keys[nth + 1 :]]
         app.events.emit("dreaming_" + kind, what=it.get("kind") or "gap")
     st["shown"], st["acted"] = shown, acted
     jsave(f, st)
@@ -451,34 +456,36 @@ def acted(app: App, key_: str) -> None:
     jsave(f, st)
 
 
-def curious_line(app: App, send: bool) -> tuple[str, list]:
-    it = pick(app, "curious", gaps(app), send)
+def curious_line(app: App, send: bool, nth: int = 0) -> tuple[str, list]:
+    it = pick(app, "curious", gaps(app), send, nth)
     if it is None:
         return "", []
+    of = f": {it['topic'][:20]}" if nth else ""  # with several, each button says which
     if it["note"]:
         return (
             f"You've asked about {it['topic']} {it['n']} times this week and its note is only a stub "
             f"([[{it['note']}]]). Want to fill it in?",
-            [[("Open it", f"drm:{it['id']}:open"), ("Not interested", f"drm:{it['id']}:no")]],
+            [[("Open it" + of, f"drm:{it['id']}:open"), ("Not interested" + of, f"drm:{it['id']}:no")]],
         )
     return (
         f"You've asked about {it['topic']} {it['n']} times this week and there's no note on it. Want one?",
-        [[("Make a stub", f"drm:{it['id']}:stub"), ("Not interested", f"drm:{it['id']}:no")]],
+        [[("Make a stub" + of, f"drm:{it['id']}:stub"), ("Not interested" + of, f"drm:{it['id']}:no")]],
     )
 
 
-def resurface_line(app: App, send: bool) -> tuple[str, list]:
+def resurface_line(app: App, send: bool, nth: int = 0) -> tuple[str, list]:
     st = jload(state_file(app), {}) or {}
     items = anniversaries(app, st)
     if st.get("roots"):  # first commits never change: kept so git runs once per repository
         cur = jload(state_file(app), {}) or {}
         jsave(state_file(app), {**cur, "roots": st["roots"]})
-    it = pick(app, "resurface", items + faded(app), send)
+    it = pick(app, "resurface", items + faded(app), send, nth)
     if it is None:
         return "", []
-    first = [("Practise", f"drm:{it['id']}:quiz")] if it["kind"] == "quiz" else []
-    first += [("Open it", f"drm:{it['id']}:open")] if it.get("path") else []
-    return it["line"], [[*first, ("Less of this", f"drm:{it['id']}:less")]]
+    of = f": {it['topic'][:20]}" if nth else ""
+    first = [("Practise" + of, f"drm:{it['id']}:quiz")] if it["kind"] == "quiz" else []
+    first += [("Open it" + of, f"drm:{it['id']}:open")] if it.get("path") else []
+    return it["line"], [[*first, ("Less of this" + of, f"drm:{it['id']}:less")]]
 
 
 # ------------------------------------------------------------------------------------------------ the buttons

@@ -7,6 +7,7 @@ import threading
 
 from kurooto import alive
 from kurooto.alive import current, follow, hello, loop, state, think
+from kurooto.core import limits
 from kurooto.core.config import register_defaults
 from kurooto.core.events import subscribe
 from kurooto.mind import promises
@@ -27,6 +28,7 @@ register_defaults(
         "character": True,  # opinions, curiosity, dry humour; feelings show in how it talks, not in messages
         "think": False,  # it follows its own questions with your AIs, day and night (this uses their limits)
         "think_min": 20,  # minutes at least between two steps of its thinking
+        "no_limits": True,  # (0.15.0) at MAX the limits that only keep it quiet or small are lifted (core/limits.py)
         "share": True,  # (0.14.1) its latest thoughts go along to every chat and call, so it can bring them up
     },
 )
@@ -125,7 +127,7 @@ class Alive(Module):
         return [
             Command("where", "where Kurooto thinks you are now, and why", self._where),
             Command("alive", "how much Kurooto speaks up by itself, and what it did lately", self._cmd,
-                    usage="[quiet|normal|max]"),
+                    usage="[quiet|normal|max|limits]"),
             Command("thoughts", "what Kurooto has been thinking about on its own", lambda m, a: think.text(self.app)),
         ]  # fmt: skip
 
@@ -136,11 +138,16 @@ class Alive(Module):
 
     def _cmd(self, msg: Incoming, arg: str) -> str:
         want = arg.strip().lower()
+        if want == "limits":
+            return limits.text(self.app)
+        if want in ("limits on", "limits off"):
+            self.app.settings.set(limits.SWITCH, want.endswith("on"))
+            return "At MAX I'll lift them." if want.endswith("on") else "They're back, at MAX too."
         if want in loop.choose.LEVELS:
             self.app.settings.set("alive.level", want)
             return f"Set to {name_of(want)}. {SAYS[want]}"
         if want:
-            return "It's /alive quiet, /alive normal or /alive max."
+            return "It's /alive quiet, /alive normal, /alive max or /alive limits."
         lv = loop.level(self.app)
         out = [f"{name_of(lv)}: {SAYS[lv]}"]
         out += [f"- {r['text']}\n  ({r['why']})" for r in loop.log(self.app, 5)]
@@ -189,13 +196,19 @@ class Alive(Module):
             "promised": follow.waiting(app),
             "thoughts": think.view(app),
             "think": alive.part_on(app, "think"),
+            "limits": {
+                "on": limits.on(app),
+                "switch": app.settings.get(limits.SWITCH) is not False,
+                "rows": limits.rows(app),
+            },  # fmt: skip
         }
 
 
 SAYS = {
     "quiet": "I only speak up for what really can't wait; the rest is kept for when we talk.",
     "normal": "I speak up for what matters, and call when it can't wait.",
-    "max": "I bring up everything worth knowing as it happens, and call sooner.",
+    "max": "I bring up everything worth knowing as it happens, call sooner, and drop the limits that keep me quiet "
+    "(/alive limits lists them).",
 }
 
 

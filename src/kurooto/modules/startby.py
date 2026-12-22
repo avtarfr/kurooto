@@ -34,6 +34,7 @@ import datetime as dt
 import re
 import time
 
+from kurooto.core import limits
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
 from kurooto.core.lock import Lock
@@ -87,6 +88,7 @@ EXAM_SIZES = [(3, "An evening"), (5, "A day"), (12, "2-3 days"), (25, "A week"),
 NAMES = {h: label for h, label in TASK_SIZES + EXAM_SIZES}
 LEARN_DAYS, LEARN_ACTIVE_DAYS, LEARN_MSGS, LEARN_GAP_MIN = 21, 7, 3, 60  # look back, days needed, a day's, off by
 SHARE_GAP, SHARE_LO, SHARE_HI = 10, 10, 90  # (learn_share) % off before offering; the range offered
+TELLS = 3  # "start this now" messages a day (at MAX no limit: core/limits.py)
 COUNTED_MIN_H = 0.5  # (count_study) less study than this isn't said
 RISK_SAY = 0.2  # (miss_risk) a chance of missing at least this is said
 DAY_TURNS = 4  # your day, for this: from 04:00 (a message at 01:00 ends the day before)
@@ -812,7 +814,7 @@ class StartBy(Module):
         day); ask once per subject how long its exams take."""
         t0 = now()
         today = t0.date()
-        rows = self.plan(t0)
+        rows, most = self.plan(t0), limits.of(self.app, "modules.startby:TELLS")
         tell = []
         with Lock(self.app.paths.state, "startby"):
             st = self._state()
@@ -823,7 +825,7 @@ class StartBy(Module):
                 if r["start"] > today or r["id"] in told:
                     continue
                 big = (r["due"].date() - today).days >= 2  # else the deadline's own day-before nudge says it
-                if not first and big and self.setting("tell") and len(tell) >= 3:
+                if not first and big and self.setting("tell") and len(tell) >= most:
                     continue  # tomorrow
                 told[r["id"]] = today.isoformat()
                 if not first and big and self.setting("tell") and not self._folded(r):

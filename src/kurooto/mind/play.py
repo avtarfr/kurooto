@@ -26,7 +26,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 from kurooto import mind
-from kurooto.core import power
+from kurooto.core import limits, power
 from kurooto.core.config import register_defaults
 from kurooto.core.state import jload, jsave
 
@@ -89,7 +89,7 @@ def curiosity(app: App) -> list[dict]:
         from kurooto.mind.tom import knowledge
 
         notes = knowledge.concepts(app)
-        for slug in knowledge.frontier(app, 6):
+        for slug in knowledge.frontier(app, max(6, limits.of(app, "mind.play:PER_SESSION"))):
             title = notes[slug].title if slug in notes else slug
             out.append(
                 {
@@ -101,7 +101,7 @@ def curiosity(app: App) -> list[dict]:
     except Exception:  # noqa: S110
         pass
     played = _state(app)["played"]
-    cut = time.time() - REPEAT_DAYS * 86400
+    cut = time.time() - limits.of(app, "mind.play:REPEAT_DAYS") * 86400
     return [q for q in out if float(played.get(q["id"]) or 0) < cut]
 
 
@@ -125,7 +125,7 @@ def run_session(app: App, asker=None, clock=time.monotonic, questions: list[dict
     ok, why = ready(app)
     if not ok:
         return {"ran": False, "why": why, "asked": 0, "minutes": 0.0}
-    qs = (questions if questions is not None else curiosity(app))[:PER_SESSION]
+    qs = (questions if questions is not None else curiosity(app))[: limits.of(app, "mind.play:PER_SESSION")]
     if not qs:
         return {"ran": False, "why": "nothing it's curious about right now", "asked": 0, "minutes": 0.0}
     from kurooto.mind import status  # 0.8.14 (mind.knobs): a low mood explores less, never more than you set

@@ -371,7 +371,7 @@ def test_mute_stops_hearing_and_lasts(voice):
     assert voice.brain.got == []
     ok, why = voice.say("hello")
     assert not ok and "muted" in why
-    assert voice.mute(False) == "Unmuted." and not voice.muted()
+    assert voice._cmd(None, "unmute") == "Unmuted." and not voice.muted()  # (0.15.0) yours is only yours to undo
     assert voice.hear(Heard(speech=True, text="Kurooto, hello")) is not None
 
 

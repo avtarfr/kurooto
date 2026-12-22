@@ -83,6 +83,7 @@ SAFE = {  # what a failing one gives instead
     "health_check": None,
 }
 CLASSIFY_TIMEOUT = 2.0  # seconds an intent classifier gets (an add-on's classify_timeout may change it, up to 10)
+CLASSIFY_FAILS, CLASSIFY_REST_S = 3, 600.0  # (0.15.0) too slow this often in a row: not asked again for this long
 MIN_CONFIDENCE = 0.6
 NO_DEFAULTS = ("modules", "overlay", "profile")  # an add-on folder can't turn features on or move itself
 
@@ -515,8 +516,10 @@ def _handlers(app, mid, what, fn):
 # ------------------------------------------------------------------------------------------- intent classifiers
 def classify(app, text: str, mods: list, asks: bool = False):
     """An add-on's classifier picks the request first (see the docstring at the top): (intent, slots), or None to let
-    Kurooto's own patterns try. Any failure, a slow answer or an unsure one is a None."""
+    Kurooto's own patterns try. Any failure, a slow answer or an unsure one is a None. (0.15.0) One that was too slow
+    CLASSIFY_FAILS times in a row isn't asked for CLASSIFY_REST_S: every message waited its whole time for nothing."""
     import threading
+    import time
 
     pickers = [m for m in mods if callable(getattr(m, "classify_intent", None))]
     if not pickers:
@@ -529,7 +532,11 @@ def classify(app, text: str, mods: list, asks: bool = False):
     if not intents:
         return None
     offered = [{"name": n, "description": it.description, "questions": it.questions} for n, it in intents.items()]
+    slow = app.__dict__.setdefault("_classify_slow", {})  # its id -> [too slow in a row, asked again from]
     for m in pickers:
+        late = slow.setdefault(m.id, [0, 0.0])
+        if time.monotonic() < late[1]:
+            continue
         try:
             wait = min(max(float(getattr(m, "classify_timeout", CLASSIFY_TIMEOUT) or CLASSIFY_TIMEOUT), 0.05), 10.0)
         except (TypeError, ValueError):
@@ -546,8 +553,12 @@ def classify(app, text: str, mods: list, asks: bool = False):
         t.start()
         t.join(wait)
         if not box:
-            app.events.emit("classifier_slow", module=m.id, seconds=wait)
+            late[0] += 1
+            if late[0] >= CLASSIFY_FAILS:  # one more slow one after the rest and it rests again
+                late[1] = time.monotonic() + CLASSIFY_REST_S
+            app.events.emit("classifier_slow", module=m.id, seconds=wait, rests=late[0] >= CLASSIFY_FAILS)
             continue
+        late[0] = 0
         kind, got = box[0]
         if kind == "error":
             _fail(app, f"{m.id}.classify_intent", got)

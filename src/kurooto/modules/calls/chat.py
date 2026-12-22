@@ -124,7 +124,7 @@ def answers_app(msg: Message) -> bool:
 
 
 SESSION_KEEP = 40  # (0.10.0) a branch's AI context: as modules/chat.py keeps per chat
-COMPARE_MAX = 3  # (0.10.0, dashboard.chat_compare) AIs one message is compared across, at most
+COMPARE_MAX = 5  # (0.10.0, dashboard.chat_compare) AIs one message is compared across, at most
 STREAM_S = 0.25  # (0.10.0, dashboard.chat_stream) at most this often, the answer so far to the Chat page
 
 

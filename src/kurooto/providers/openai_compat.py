@@ -326,12 +326,13 @@ class OpenAICompat(Brain):
         def stopped() -> bool:
             return task.stop is not None and task.stop.is_set()
 
-        for rnd in range(MAX_ROUNDS + 1):
+        most = task.rounds or MAX_ROUNDS
+        for rnd in range(most + 1):
             if stopped():  # cancelled, or ended by the queue's watchdog: no more requests or tools
                 return Result(Verdict.CANCELLED, "", time.monotonic() - t0, "stopped")
             if left() < 5:
                 return Result(Verdict.TIMEOUT, "", time.monotonic() - t0, "ran out of time while using tools")
-            final = rnd == MAX_ROUNDS
+            final = rnd == most
             if compact(msgs, task.compact_chars):
                 usage["compacted"] = usage.get("compacted", 0) + 1
             if final:  # enough: an answer from what it has, with tools still declared but not allowed
@@ -392,7 +393,7 @@ class OpenAICompat(Brain):
                     out = task.run_tool(name, args)
                 content = out if isinstance(out, str) else json.dumps(out, ensure_ascii=False, default=str)
                 msgs.append({"role": "tool", "tool_call_id": c["id"], "content": content[:20000]})
-        return Result(Verdict.ERROR, "", time.monotonic() - t0, f"stopped after {MAX_ROUNDS} rounds of tool calls")
+        return Result(Verdict.ERROR, "", time.monotonic() - t0, f"stopped after {most} rounds of tool calls")
 
 
 KEEP_WHOLE = 4  # (0.10.3) the latest tool results that are never shortened

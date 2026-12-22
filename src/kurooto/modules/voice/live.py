@@ -40,6 +40,12 @@ Faster (0.9.2):
   voice; never on anyone else's face and never the guest session. At most PREWARM_MAX opens in PREWARM_WINDOW_S; one
   unused for PREWARM_IDLE_S is closed; one idle for PING_IDLE_S is pinged before a turn's activityStart (no pong:
   opened afresh). No sound goes until a turn the gate admitted.
+  (0.15.0, a fix) It was opened by his face alone, closed after 30 s and mostly gone when he spoke (303 opened, 13
+  used). Now it opens the moment he starts to speak (ahead(): his face looking, or a turn of his in the last RESUME_S),
+  so it's ready when he stops; his face alone opens one at most every FACE_REST_S when nobody used the last. Google
+  ends a session nothing was said on after 120 s, whatever pings it gets, so one is never kept longer than that.
+- **Kept** (0.15.0, with voice.live.resume): when a conversation closes, his session stays, silent, for PREWARM_IDLE_S:
+  the next one starts on it at once and carries on. Muted, off, asleep, or a call taken at the desk: closed as before.
 - **Breaker** (voice.live.breaker.on): BREAKER_FAILS failed opens (connect or setup refused, never a slow first sound)
   within BREAKER_WINDOW_S: "Live resting": turns go the usual way at once (only the 5 s wait is skipped), and every
   PROBE_S a connection with an empty setup (a model name, nothing of anyone's) is tried; one that works ends it.
@@ -65,7 +71,7 @@ import time
 from collections import deque
 from typing import TYPE_CHECKING
 
-from kurooto.core import egress, tap
+from kurooto.core import egress, nearby, tap
 from kurooto.core.clock import now
 from kurooto.modules.voice import fast
 
@@ -118,8 +124,10 @@ ACTED_RUNNING = "That's under way, but Gemini Live stopped before it could tell 
 READS = frozenset({"pending_items", "search_notes", "read_note"})  # calls' tools that only read
 # (0.9.2) the setup's lines on tools: their results are data, and a greeting needs none
 # (0.9.2) prewarm, the breaker, the cue, resume
-PREWARM_IDLE_S = 30.0  # a prewarmed session nobody used is closed after this long
+PREWARM_IDLE_S = 100.0  # a session nobody uses is closed after this long (Google closes it itself at 120 s)
 PREWARM_MAX = 6  # prewarm opens at most this many times in PREWARM_WINDOW_S
+SPOKE_MAX = 20  # and this many for him starting to speak
+FACE_REST_S = 600.0  # after one his face opened went unused, his face alone opens none for this long
 PREWARM_WINDOW_S = 600.0
 PING_IDLE_S = 3.0  # a prewarmed session idle this long is pinged before a turn is sent on it
 PING_IDLE_TALK_S = 20.0  # a conversation's session, this long
@@ -166,6 +174,8 @@ class Session:
         self.turns = 0
         self.tasks: set = set()  # the reader and tool calls (kept, so they aren't collected while they run)
         self.warm = False  # (0.9.2, prewarm) opened ahead, not yet used by a turn
+        self.why = ""  # (0.15.0) what opened it ahead: face, spoke, wake, fast; "kept": a conversation's, after it
+        self.desk: dict | None = None  # (0.15.0) the call taken at the desk its setup was written for
         self.opened_at = self.used_at = time.monotonic()
         self.going = False  # (0.9.2) Google said goAway: the next turn opens afresh (resumed, with live.resume)
 
@@ -189,7 +199,9 @@ class Live:
         self.bad: dict[str, float] = {}  # model -> tried last until (monotonic)
         self._warming: threading.Event | None = None  # (0.9.2) a prewarm open under way
         self._warm_lock = threading.Lock()
-        self.warms: deque = deque(maxlen=PREWARM_MAX)  # when prewarm opened (monotonic)
+        self.warms: deque = deque(maxlen=SPOKE_MAX)  # when prewarm opened (monotonic)
+        self._face_rest = 0.0  # (0.15.0) his face alone opens none until then (monotonic)
+        self._turn_at: float | None = None  # (0.15.0) his last turn Live answered (monotonic)
         self.warm_count = 0  # prewarmed sessions a turn used, since start
         self.fails: deque = deque(maxlen=BREAKER_FAILS)  # (breaker) failed opens (monotonic)
         self.resting_since: float | None = None
@@ -240,8 +252,10 @@ class Live:
         """Every second from Voice.background: an unused prewarmed session past PREWARM_IDLE_S closes; while resting, a
         probe when it's due."""
         s = self.sess
-        if s is not None and s.warm and not s.closed and time.monotonic() - s.opened_at > PREWARM_IDLE_S:
-            self._event("prewarm idle")
+        if s is not None and s.warm and not s.closed and time.monotonic() - s.used_at > PREWARM_IDLE_S:
+            if s.why == "face":
+                self._face_rest = time.monotonic() + FACE_REST_S
+            self._event("prewarm idle", why=s.why)
             self.close()
         if self.resting_since is not None and not self.v.setting("live.breaker.on"):
             self.resting_since = None  # switched off: Live is tried as before
@@ -273,8 +287,29 @@ class Live:
             self._probe_at = time.monotonic() + PROBE_S
             self._probing = False
 
+    def ahead(self) -> None:
+        """(0.15.0, voice.listen.live_prewarm; the listener's thread, never blocks) Someone started to speak: his
+        session is opened now if it's likely him (his face looking at it, or a turn of his in the last RESUME_S)."""
+        if not self.v.setting("listen.live_prewarm") or not self.on():
+            return
+        lately = self._turn_at is not None and time.monotonic() - self._turn_at < RESUME_S
+        if lately or nearby.owner_looking_now(self.app):
+            threading.Thread(target=self.prewarm, args=("spoke",), name="voice-live-ahead", daemon=True).start()
+
+    def rest(self) -> None:
+        """(0.15.0) A conversation closed: his session is kept, silent, for the next one (see Kept above), or closed."""
+        self.close_guest()
+        s = self.sess
+        if (s is None or s.closed or s.going or not s.ended or s.desk is not None or self.v.desk_calling is not None
+                or not self.v.setting("live.resume") or not self.v.setting("listen.live_prewarm") or not self.on()
+                or self.v.blocked()):  # fmt: skip
+            self.close()
+            return
+        s.warm, s.why = True, "kept"
+
     def prewarm(self, why: str, switch: str = "listen.live_prewarm") -> bool:
-        """(0.9.2) Open the owner's session ahead, on a thread (why: "face", "wake", "fast"): connect and setup only,
+        """(0.9.2) Open the owner's session ahead, on a thread (why: "face", "wake", "fast", "spoke"): connect and setup
+        only,
         no sound. Only Voice calls it, and only for his recognised face or his verified wake word (fast_live: his face
         looking and talking). False when it doesn't: the switch off, Live off, resting, no key, a session open or
         opening already, the rate cap."""
@@ -287,7 +322,9 @@ class Live:
             s = self.sess
             if self._warming is not None or (s is not None and not s.closed and not s.going):
                 return False
-            if len(self.warms) >= PREWARM_MAX and now - self.warms[0] < PREWARM_WINDOW_S:
+            if why == "face" and now < self._face_rest:
+                return False
+            if sum(now - t < PREWARM_WINDOW_S for t in self.warms) >= (SPOKE_MAX if why == "spoke" else PREWARM_MAX):
                 return False
             self.warms.append(now)
             self._warming = threading.Event()
@@ -299,7 +336,7 @@ class Live:
         t0 = time.monotonic()
         try:
             sess = self._open(self.app.secrets.get(KEY), self.app.modules.get("calls"))
-            sess.warm = True
+            sess.warm, sess.why = True, why
             with self._warm_lock:
                 old = self.sess
                 if old is None or old.closed or old.going:
@@ -336,7 +373,7 @@ class Live:
         if w is not None:
             w.wait(CONNECT_S * 2 + 1)
         sess = self.sess
-        if sess is not None and sess.warm and self._ready(sess):
+        if sess is not None and sess.warm and sess.desk is self.v.desk_calling and self._ready(sess):
             sess.warm, sess.portal = False, self.v.portal.session
             self.warm_count += 1
             turn["live_warm"] = 1
@@ -430,9 +467,10 @@ class Live:
             del pcm
         turn["live"] = 1
         self._spoke = True
+        self._turn_at = time.monotonic()
         sess.turns += 1
         if not self.v.portal.open or self.v.portal.session != sess.portal:  # it closed meanwhile (muted, off)
-            self.close()
+            self.rest()
         self._event("answered", model=sess.model, turns=sess.turns)
         reply = spoken(said)
         chat = self.app.modules.get("chat")
@@ -627,6 +665,7 @@ class Live:
 
     def _open(self, key: str, calls, guest: str = "") -> Session:
         last: Failed | None = None
+        desk_call = self.v.desk_calling
         for model in self.models(calls):
             setup = self.guest_setup(calls, model, guest) if guest else self.setup(calls, model)
             ws, err = self._try(key, setup)
@@ -640,6 +679,7 @@ class Live:
                 continue
             self.bad.pop(model, None)
             sess = Session(ws, model, self.v.portal.session, guest=bool(guest))
+            sess.desk = desk_call
             self._call(_start(sess, self._read(sess)), CONNECT_S)
             self.fails.clear()
             return sess
