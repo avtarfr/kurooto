@@ -850,9 +850,9 @@ class Live:
     def _first(self, q: queue.Queue, heard: list, said: list, turn: dict, cue: Cue | None = None,
                wait: float = 0.0) -> bytes | None:  # fmt: skip
         """Waits for the first sound (wait, else FIRST_S); None: none came. (0.9.2) cue: the heard-you sound, after
-        ACK_AFTER_S and on a tool call. (0.9.3, a fix) A tool call stops the clock while the tool runs (TOOL_RUN_S at most: Live
-        can't speak before its result), and the full FIRST_S starts again once the result is sent, the cue played
-        again then; the turnComplete Live may send with its tool call isn't the answer's end (one per call)."""
+        ACK_AFTER_S and on a tool call. (0.9.3, a fix) A tool call stops the clock while the tool runs (TOOL_RUN_S at
+        most: Live can't speak before its result), and the full FIRST_S starts again once the result is sent, the cue
+        played again then; the turnComplete Live may send with its tool call isn't the answer's end (one per call)."""
         end = time.monotonic() + (wait or FIRST_S)
         running = 0  # tool calls whose result isn't sent yet
         skip_done = 0  # turnCompletes that may close the turn a tool call ended
