@@ -192,11 +192,12 @@ class PhoneApp:
                     return
 
     def flush(self) -> int:
-        """Send again what didn't reach the call line (it was down when the message was sent), if still recent."""
+        """Send again, in order, what didn't reach the call line (it was down when the message was sent), while it's
+        still open."""
         t, n = time.time(), 0
         d = self._load()
         for i in d["items"]:
-            if not i.get("pushed") and t - i.get("at", 0) < 3600 and self._open(i, t):
+            if not i.get("pushed") and self._open(i, t):
                 n += bool(self._push(i, d["rev"]))
         return n
 

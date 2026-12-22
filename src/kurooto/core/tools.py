@@ -691,11 +691,11 @@ def sync_tools(app: App) -> list[Tool]:
         Tool(
             "sync_now",
             "Sync everything that syncs, now (Classroom, calendar, mail, notes, research): the same as /sync all. It "
-            "runs in the background and sends them the result on Telegram when it's done.",
+            f"runs in the background and sends them the result in {app.chat_place()} when it's done.",
             lambda a: syncall.start(app)[1],
             offline="queue",
             writes=True,
-            hint="'sync now' or 'check Classroom now': call sync_now (it reports on Telegram by itself).",
+            hint="'sync now' or 'check Classroom now': call sync_now (it reports back by itself).",
         ),
     ]
 

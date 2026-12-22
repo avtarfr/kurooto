@@ -6,7 +6,7 @@ the app comes from your own call line.
 
 The phone app adds calls, the wake-up alarm, questions with answer buttons, and a chat with Kurooto that works like
 Telegram. On Android it also shows your day (Today) and rings the wake-up alarm on the phone itself, even with your
-computer and call line out of reach. It can replace Telegram entirely: see [Using the app instead of Telegram](#using-the-app-instead-of-telegram).
+computer and call line out of reach. Its chat is all you need; Telegram is optional: see [Using the app instead of Telegram](#using-the-app-instead-of-telegram).
 
 - [Pair a phone](#pair-a-phone)
 - [Android](#android)
@@ -33,12 +33,12 @@ computer and call line out of reach. It can replace Telegram entirely: see [Usin
 
 ## Pair a phone
 
-1. On your computer: Dashboard → **Phone** → **Pair a phone**. A QR code appears. Or send `/phone` to your bot and
+1. On your computer: Dashboard → **Phone** → **Pair a phone**. A QR code appears. With Telegram, you can also send `/phone` to your bot and
    tap **Pair this phone** on the phone itself.
 2. Scan the QR code with your phone's camera (or open the link). The pairing code works for 15 minutes.
 3. Follow the page for your phone (below).
 
-Each time a device pairs, Kurooto tells you on Telegram: "A device was paired with your call line: <name> (<kind>).
+Each time a device pairs, Kurooto tells you in chat: "A device was paired with your call line: <name> (<kind>).
 If that wasn't you, remove it with /phones." This message always comes; it's never held or stopped.
 
 ## Android
@@ -275,7 +275,7 @@ to answer, and questions and approvals show in **Waiting for you** with the same
 
 **What doesn't work on iPhone.** Calls can't ring like a phone call, ring on silent, or show on the lock screen as a
 call: they're notifications you tap. Reminders with the lid shut don't reach an iPhone. If you need those, rely on
-Telegram reminders or use an Android phone. The iPhone app updates itself.
+an Android phone (or Telegram reminders, if you use it). The iPhone app updates itself.
 
 **Speech.** Turn-by-turn calls use Safari's speech; Safari asks you to allow dictation. Answers are read aloud only
 where the browser has a voice.
@@ -324,7 +324,7 @@ Each time a link is made, Kurooto tells you ("A Tell Kurooto link was made on iP
 
 ## Any browser
 
-- `/call` on Telegram gives a link that calls Kurooto from any phone or browser, for 2 hours.
+- `/call` in chat gives a link that calls Kurooto from any phone or browser, for 2 hours.
 - The pairing page has **Pair this browser**: that browser can then start calls and show Kurooto's notifications
   (calls, questions, approvals).
 - Turn-by-turn calls in a browser need Chrome (or Safari with dictation allowed).
@@ -336,10 +336,10 @@ Settings → notify):
 
 | Setting | Default | Effect |
 |---|---|---|
-| `notify.app_kinds` | `["call", "question", "approval"]` | Kinds of message that also go to the phone app. Add `"reminder"`, `"deadline"`, `"result"` or `"info"` to get those there too. Remove `"question"` and `"approval"` to keep them on Telegram only. |
-| `notify.app_chat` | `false` | Kurooto's own messages (reminders, results, info: everything not in `notify.app_kinds`) also show in the app's chat. Turn it on where Telegram is blocked. |
+| `notify.app_kinds` | `["call", "question", "approval"]` | Kinds of message that also go to the phone app. Add `"reminder"`, `"deadline"`, `"result"` or `"info"` to get those there too. Remove `"question"` and `"approval"` to keep them off the app when Telegram is on. |
+| `notify.app_chat` | `false` | Kurooto's own messages (reminders, results, info: everything not in `notify.app_kinds`) also show in the app's chat. Only matters with Telegram on; without it they always do. |
 
-Everything that goes to the phone still goes to Telegram as well. The phone's list keeps at most 40 items; a message
+Everything that goes to the phone still goes to Telegram as well, if you use it. The phone's list keeps at most 40 items; a message
 that isn't a question stays on it for a day.
 
 **Questions come from any feature**: a check-in, after-class notes, a quiz, an exam-eve question, a suggestion from
@@ -363,7 +363,7 @@ too. **Reply** with `4/7` or `done` works as well
 to type in.
 
 **How answers work.**
-- The first answer counts, wherever you give it: a button or reply on Telegram, the phone, or a call. The others go
+- The first answer counts, wherever you give it: a button or reply in chat, on the phone, or on a call. The others go
   away.
 - If your computer is off, your answer waits on your call line and is used as soon as the computer is back ("Your
   answer from the phone: ...").
@@ -371,9 +371,9 @@ to type in.
 
 | What you see | Means |
 |---|---|
-| Not sent: tap to try again | The phone was offline or the call line didn't answer. Tap to try again, or answer on Telegram. |
+| Not sent: tap to try again | The phone was offline or the call line didn't answer. Tap to try again, or answer in the dashboard. |
 | That answer is too old (or this phone's clock is off). Try again. | An answer must reach the call line within 10 minutes of being sent. Set the phone's clock to automatic, then answer again. |
-| That's no longer open | It was answered somewhere else (Telegram, a call, another phone) or it expired. Nothing to do. |
+| That's no longer open | It was answered somewhere else (in chat, a call, another phone) or it expired. Nothing to do. |
 | That answer couldn't be opened here. Pair the phone again. | The phone's keys don't match any more (after `kurooto rotate`, say). Pair again. |
 | This phone was unpaired. Pair it again from your computer. | It was removed with `/unpair` or the dashboard. |
 
@@ -383,7 +383,7 @@ In what's waiting (Chat's "waiting for you" sheet, or Today's **Asked you**), th
 
 - **Check-in:** the question (and, in the evening, what today's records show you did), a box for how it went, **Send**,
   and its buttons (**In 30 min**, **Not tonight** or **Skip today**, **Tomorrow morning** for the night one). Your
-  answer goes into your journal, as a reply on Telegram does.
+  answer goes into your journal, as any chat reply does.
 - **Quiz:** the question and a box for your answer. With Chat on, your AI grades it and the reply says the key idea;
   without it, the next card shows what the note says with **Forgot**, **Hard**, **Good** and **Easy**. Link recall
   cards work the same way.
@@ -401,7 +401,7 @@ Turn on location reminders**. The battery cost is said first, and the app asks t
 
 - **Save a place:** stand there, type a name, **Save this place** (no map; it takes up to 30 seconds to find where the
   phone is). A place counts within 150 m.
-- **Reminders:** say it on Telegram or in the chat (turn on Settings → Reminders → places on the computer too), or
+- **Reminders:** say it in the chat (turn on Settings → Reminders → places on the computer too), or
   type one under the place: once, or every time you arrive.
 - **Waiting for a place:** a reminder for a name you haven't saved yet; tap "I'm here: save it as ..." when you're
   there.
@@ -421,7 +421,7 @@ computer last sent them, as cards (see [The app's panes](#the-apps-panes-0810)).
 - **The day:** today's classes and your calendar on one strip, by the hour, with their names and times under it (a class
   you're skipping says so). Events without an end are shown an hour long.
 - **Due:** what's due, soonest first, with parts done ("4/7 · due tomorrow", and a wavy bar). Tap one for **+1** and **Done**: the same
-  as those buttons on the deadline's Telegram message. With the computer off, the tap waits on your call line and
+  as those buttons on the deadline's chat message. With the computer off, the tap waits on your call line and
   counts when it's back; "Waiting for your computer" lists it meanwhile. Quizzes and exams have no buttons.
 - **Reminders** and **open threads** (what you're in the middle of, with memory threads on).
 - **Waiting** (how many things wait for you) and **Asked you**, where you answer them.
@@ -434,7 +434,7 @@ computer last sent them, as cards (see [The app's panes](#the-apps-panes-0810)).
   mode does and until when. A tap asks your computer (it has to be on; sealed, this phone only) and shows its answer.
   See [Room modes](voice.md#room-modes-alone-company-night-silent-092).
 
-Your computer sends a new list within seconds of a change on it (a deadline done on Telegram, an alarm set) and looks
+Your computer sends a new list within seconds of a change on it (a deadline done in chat, an alarm set) and looks
 for changes every 5 minutes; the phone fetches it when it's told, when you open the app, and when it reconnects. Turn it off with `calls.today` (Dashboard → Settings → calls): the app then says "Turned off
 on your computer" and no alarm is set on the phone from it.
 
@@ -563,12 +563,12 @@ off and your call line or the internet can't be reached**. It rings like the wak
 ## Done and Snooze on notifications
 
 With `"reminder"` or `"deadline"` in `notify.app_kinds` (Dashboard → Settings → notify), their notifications carry the
-buttons Telegram shows, so you can deal with them from the notification shade:
+buttons the chat shows, so you can deal with them from the notification shade:
 
 | Notification | Buttons | What they do |
 |---|---|---|
-| A reminder | **Done**, **+10 min**, **+1 h** | Done takes it down here and on your other phones; +10 min and +1 h remind you again then (as on Telegram) |
-| A deadline | **+1** (with parts to do), **Done**, **Snooze 3 h** | as on Telegram: one more part, done, ask again in 3 hours |
+| A reminder | **Done**, **+10 min**, **+1 h** | Done takes it down here and on your other phones; +10 min and +1 h remind you again then (as in chat) |
+| A deadline | **+1** (with parts to do), **Done**, **Snooze 3 h** | as in chat: one more part, done, ask again in 3 hours |
 | A reminder sent with the lid shut | **Done**, **+10 min**, **+1 h** | kept on this phone: it shows the reminder again then (your computer is asleep) |
 
 The chat's notification gets the same buttons when a reminder or deadline comes to the chat (`notify.app_chat`, or no
@@ -577,11 +577,11 @@ on your call line and is done when it's back, in order.
 
 ## Chat with Kurooto in the app
 
-**Android:** the app opens on **Chat** (0.8.10). Type as you would on Telegram: a question, "remind me
-at 9 to call Dr Sam Okafor", a /command. It's handled exactly like a Telegram message: the same commands, plain-English
+**Android:** the app opens on **Chat** (0.8.10). Type as you would in any chat: a question, "remind me
+at 9 to call Dr Sam Okafor", a /command. It's handled like any message to Kurooto: the same commands, plain-English
 requests and, with Chat on, your AI. The answer comes back in the chat ("On it." first, then the AI's answer when it's
 done; "Kurooto is working…" shows under the chat's name meanwhile), and as a notification when that chat isn't open.
-Buttons under an answer work as on Telegram. Answers to what you wrote in the app come back to the app only, not to
+Buttons under an answer work as anywhere else. Answers to what you wrote in the app come back to the app only, not to
 Telegram.
 
 **The Desk chat** (0.9.1, `calls.chat_desk`, on): what you said at your desk (aloud, a Live talk, the dashboard's talk
@@ -661,7 +661,7 @@ Telegram keep the old short memory: the last few turns from the last two hours).
 words you write in it; set `calls.chat_titles` to `ai` (Dashboard → Settings → calls) to have your AI give it a short
 title after its first answer. Rename, pin or delete a chat by long-pressing it; deleting it forgets what was said in
 it (files you sent in it stay in your notes' inbox). `/new` in a chat starts just that chat over. Typing `/` lists
-the commands, the same ones as Telegram's menu. While your AI works on something for a chat, it says
+the commands, the commands of the features you have on. While your AI works on something for a chat, it says
 "Kurooto is working…".
 
 **Replies, edits and pins.** Swipe a message right (or long-press → Reply) to reply to it: your AI gets the message
@@ -678,7 +678,7 @@ as a card you can open), see [Files from your computer](#files-from-your-compute
 it on), `chat_files_inline`, `chat_edit`. Each stops at once and leaves the rest of the chat as it was.
 
 **Kurooto's own messages in the chat.** With `notify.app_chat` on (Dashboard → Settings → notify), reminders,
-results and other messages also show in the chat, besides Telegram. Without Telegram they always do. Questions and
+results and other messages also show in the chat, besides Telegram, if you use it. Without Telegram they always do. Questions and
 approvals stay under **Waiting for you**, with their answer buttons. Since 0.9.0 files come too: a file Kurooto sends
 you (`kurooto send`, a file the AI sends, a long answer, a grocery order's screenshot from an add-on) lands on
 Telegram and, as a link, in the chat; Kurooto's reply says "Sent ... to your Telegram and the phone app's chat". A
@@ -690,7 +690,7 @@ and messages live, with Kurooto's buttons and what's waiting for you, and has a 
 write there is handled exactly as if you'd typed it here and shows on your phones as yours; a button or an answer there
 is the same as a tap here, so it settles everywhere. A chat you read here shows as read on the dashboard, and since
 0.8.16 a chat you read on the dashboard (or on another phone) clears its unread badge and notification here too
-(at once when the app is connected straight to your call line, else the next time it catches up). What you send on Telegram or say to Voice isn't
+(at once when the app is connected straight to your call line, else the next time it catches up). What you send on Telegram (if you use it) or say to Voice isn't
 kept in this chat, so it isn't on that page either. See [the dashboard's Chat page](dashboard.md#chat-alth).
 
 **What you see under your message:**
@@ -705,10 +705,11 @@ kept in this chat, so it isn't on that page either. See [the dashboard's Chat pa
 
 ## Using the app instead of Telegram
 
-Telegram is optional (0.5.18). In setup, on the **Chat** step, pick **The Kurooto phone app instead**. It needs
-[Phone calls](calls.md) (a free Gemini key and your call line on a free Cloudflare account; the Features step sets it
-up), then you pair your phone right there or after **Finish setup**. Already set up with Telegram? Turn Telegram off
-in Features: as long as Phone calls is on, everything moves to the app.
+Kurooto works fully without Telegram, and new setups start with the app (0.10.8): on the setup page's **Chat** step
+it's already picked, and Telegram is under **Other ways**. The app needs [Phone calls](calls.md) (a free Gemini key and
+your call line on a free Cloudflare account; the Features step sets it up), then you pair your phone right there or
+after **Finish setup**. Already set up with Telegram? Nothing changes. To move to the app, turn Telegram off in
+Features: as long as Phone calls is on, everything moves to the app.
 
 Without Telegram:
 
@@ -716,17 +717,22 @@ Without Telegram:
   answers, "after the call" notes, with their buttons (Snooze, Done, Why?, Less of this...). Questions and approvals
   come as notifications with answer buttons and under **Waiting for you**.
 - `/pause`, `/resume`, `/status`, `/focus`, `/hold` and `/calls` work in the chat, and `/help` lists them with
-  everything else, the same index as on Telegram; links in messages (each `/help` group's wiki page) open with a tap.
+  everything else, the same index everywhere; links in messages (each `/help` group's wiki page) open with a tap.
 - Features that send you things (Reminders, Check-ins, Deadlines, Weekly summary...) turn on with the app instead of
-  Telegram. Voice notes and Files into notes still need Telegram (they're about what you send the bot; share files
-  to the app instead).
+  Telegram.
+- Voice notes and Files into notes work here too: hold the mic to send a voice note; send a file and then `/file` to
+  file it into your notes. The same from the dashboard's Chat page.
+- Run all's progress, and a settled question's message, change in place, as on Telegram.
+- While Kurooto is paused (`/pause`), what you send is kept and done when you `/resume`; `/resume`, `/status` and
+  `/help` answer at once.
+- If your phone can't be reached, the computer says so: see [calls.md](calls.md#when-your-phone-cant-be-reached).
 - A file Kurooto would have sent on Telegram (a long answer, `kurooto send`, a file your AI sends you) comes as a link:
   see [Files from your computer](#files-from-your-computer).
 - `kurooto doctor` says "talks to you: in the phone app's chat" and doesn't count the missing bot as a problem.
 
-What Telegram still does better: voice messages, sending files straight from Telegram's own share sheet on any
-device, and a desktop app. You can add Telegram later (Features → Telegram); then both work, and the chat gets
-Kurooto's own messages only with `notify.app_chat` on.
+What Telegram still does better: sending files from any device's share sheet, and its own desktop app. You can add
+Telegram later (Features → Telegram); then both work, and the chat gets Kurooto's own messages only with
+`notify.app_chat` on.
 
 ## Files from your computer
 
@@ -794,7 +800,7 @@ sent them, each once.
 - When the computer takes one, the phone hears it: the chat's mark goes away and the answer comes, and for an answer
   or a file you get a quiet "Reached your computer" notification.
 - The call line holds at most 100 things and 20 MB of files. When it's full: "Your call line is holding as much as it
-  can for your computer." Wait till the computer is back, or use Telegram.
+  can for your computer." Wait till the computer is back, or use Telegram, if you have it.
 - Sharing a file with the computer off needs this version of the app (it shares with the phone's own key; older ones
   asked the computer first).
 - **Senses** (Settings → Senses): one batch of readings waits on the call line; the rest stay on the phone (about
@@ -808,7 +814,7 @@ sent them, each once.
 
 | Where | How |
 |---|---|
-| Telegram | `/phones` lists paired phones with their id, kind, whether notifications are on, and since when. `/unpair <id>` removes one (ids are 8 characters from `/phones`). |
+| Chat | `/phones` lists paired phones with their id, kind, whether notifications are on, and since when. `/unpair <id>` removes one (ids are 8 characters from `/phones`). |
 | Dashboard → Phone | Your call line's address and whether it's connected; **Pair a phone**; **Ring my phone (test)** (only while connected); the list of phones with **Remove**; the iPhones' Tell Kurooto links with **Revoke**. |
 | Android app | **Unpair this phone** unpairs it on the phone; also remove it on your computer (the dashboard's Phone tab, or `/phones`). |
 
@@ -828,7 +834,7 @@ fails, the old keys are put back and nothing changed. With Kurooto running it th
 **Pair again:**
 - *Android:* in the app tap **Unpair this phone**, then open the new link on the phone (or scan the code).
 - *iPhone:* delete Kurooto from the Home Screen, open the link in Safari and add it to the Home Screen again.
-- Another phone: `/phone` on Telegram, or Dashboard → Phone → **Pair a phone**.
+- Another phone: `/phone` in chat (with Telegram), or Dashboard → Phone → **Pair a phone**.
 
 It also lists the keys only you can replace: your bot's token (@BotFather's `/revoke`), Google's access
 (myaccount.google.com/connections), the GitHub token for your notes, and your Gemini key. Replace the Gemini key

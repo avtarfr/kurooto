@@ -41,7 +41,7 @@ WHAT = {
     "computer": "what this computer suits, its colours and what to do on battery",
     "about": "teach it what your other AI accounts know about you",
     "features": "pick what it does for you (what was ticked is on)",
-    "telegram": "connect Telegram, or pair the phone app",
+    "telegram": "pair the phone app, or connect Telegram",
 }
 REQUIRED = ("you", "brain", "finish")  # no Skip for now
 MAX_VISIT = 3600  # seconds counted for one visit at most: a page left open overnight isn't stalling

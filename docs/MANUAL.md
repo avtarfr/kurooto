@@ -1,7 +1,7 @@
 # Kurooto manual
 
-Kurooto is a personal assistant that runs on your own computer. You talk to it on Telegram (and, if you like, on the
-phone); it reminds you of things, keeps track of deadlines, asks how your day went, searches your notes, and can
+Kurooto is a personal assistant that runs on your own computer. You talk to it in its phone app or its dashboard (and, if you like, on
+Telegram); it reminds you of things, keeps track of deadlines, asks how your day went, searches your notes, and can
 call you. You choose which AI answers you, and every feature is off until you turn it on.
 
 This manual covers everything, from installing to uninstalling. If you're in a hurry, read **Before you start**,
@@ -82,7 +82,9 @@ This manual covers everything, from installing to uninstalling. If you're in a h
   all day, leave the computer on and plugged in (see **Stay awake on charger**).
 - **Free disk space:** about 1 GB for Kurooto itself, plus what the features you pick need (the wizard shows the total
   before installing anything). Kurooto always leaves 5 GB free.
-- **Telegram** on your phone (free): this is how you talk to Kurooto.
+- **A phone** for the Kurooto app (Android; iPhone through the browser): the usual way to talk to it. The app needs
+  Phone calls, so a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. Telegram (free) works too, if you
+  would rather.
 - **A Google account** (free): to sign in to the recommended AI, Antigravity (agy), and for a Gemini API key from
   Google AI Studio (calls and voice notes use one).
 
@@ -191,14 +193,14 @@ you decide whether to send it to whoever is helping you.
    worked, or what to do if it didn't.
 
    **Try it now:** once the AI works, a chat box appears under it. What you type there is handled exactly as a
-   Telegram message would be, before Telegram is set up: "remind me in 2 minutes to stretch" pops up on this computer
+   chat message would be, before chat is set up: "remind me in 2 minutes to stretch" pops up on this computer
    two minutes later, a question goes to your AI and its answer comes back in the box. Chat and Reminders answer there
-   even though they're turned on later, with Telegram; other features answer once they're on. Nothing said in the box
-   goes to Telegram or your phone. *Undo:* nothing to turn off; it's only there while you set up (a reminder set there
-   still comes after a restart, and can be cancelled with `/reminders` once Telegram is connected).
+   even though they're turned on later; other features answer once they're on. Nothing said in the box
+   goes to your chat or your phone. *Undo:* nothing to turn off; it's only there while you set up (a reminder set there
+   still comes after a restart, and can be cancelled with `/reminders` once chat is set up).
 5. **About you** (★ recommended, optional): teach Kurooto what your other AI accounts already know about you. See
    [About you](#about-you) below. **Skip for now** if you'd rather do it later.
-6. **Features:** the **★ Starter** set is a good start (Telegram, chat, reminders, check-ins and deadlines; the notes
+6. **Features:** the **★ Starter** set is a good start (chat, reminders, check-ins and deadlines, with Phone calls for the app; the notes
    brain is a 0.5 GB download, so it's yours to tick). **What do you do?** (Student, Working, Research, Something
    else) adds what suits it: a student gets subjects, start-by dates, the quiz, after-class notes, doubts and the
    weekly summary; working, commitments, start-by dates, the calendar and the weekly summary; research, the Research
@@ -210,10 +212,12 @@ you decide whether to send it to whoever is helping you.
    ([Calm by default](#calm-by-default-why-each-message-came-and-a-daily-limit)): "Kurooto sends at most 6 messages a
    day on its own; the rest wait for one evening bundle at 20:00. Your own reminders, alarms and approvals always
    come." The number beside it changes `notify.calm.messages`.
-7. **Chat:** pick where you talk to Kurooto: **Telegram** or **The Kurooto phone app instead**. The phone app needs
-   Phone calls (tick it on the Features step, **Set up now**); then **Pair my phone now**, or pair after Done. Its chat
-   does what the bot does; files come as links (see [Without Telegram](#without-telegram)). *Undo:* pick Telegram
-   instead, or add it later in Features. For **Telegram**, make your own bot in two minutes:
+7. **Chat:** where you talk to Kurooto: **the Kurooto phone app** (picked already), or **Telegram** under **Other
+   ways**. The phone app needs Phone calls (ticked on the Features step, **Set up now**); then **Pair my phone now**,
+   or pair after Done (see [Without Telegram](#without-telegram)). *Undo:* pick Telegram instead, or add it later in
+   Features.
+
+   **Also works with Telegram (optional).** To use it, make your own bot in two minutes:
    1. Open [@BotFather](https://t.me/BotFather) in Telegram, send `/newbot`, answer its two questions (a display name,
       then a username ending in `bot`).
    2. BotFather replies with a token like `123456789:AAH…`. Paste it in the wizard and press **Check**.
@@ -221,7 +225,7 @@ you decide whether to send it to whoever is helping you.
       everyone else.
 8. **Done:** the summary lists what you skipped, each with **Go back to it**. Finish setup installs what your
    features need (with progress), turns them on, and, if you chose Phone calls, shows a QR code to pair your phone.
-   Send `/help` to your bot (or in the phone app's chat).
+   Send `/help` in chat.
 
 **Used Kurooto before?** The first page has **I've used Kurooto before**: give your private repository, a token for it
 and your profile's passphrase, and your setup comes back (see [Moving to a new computer](#moving-to-a-new-computer)).
@@ -253,7 +257,7 @@ so it starts out knowing you.
 **Building again never replaces your edits silently.** If you changed the profile since it was built, **Build my
 profile again** asks first; say yes and the new one replaces yours, with yours kept next to it as `profile-<date>.md`
 to copy things back from. If you edit it while a new one is being built, yours stays as it is and the new one goes next
-to it as `profile-new-<date>.md`. `/aboutme` on Telegram shows the In-brief part and the link to the editor (it opens on
+to it as `profile-new-<date>.md`. `/aboutme` in chat shows the In-brief part and the link to the editor (it opens on
 this computer).
 
 The reports themselves stay in Kurooto's private data folder (not your notes, never synced). Remove anything you'd
@@ -262,7 +266,7 @@ rather not keep before adding a report. Come back any time with more accounts: `
 
 **Your persona card.** Four short lines on how Kurooto talks to you: what to call you, tone, length, things to avoid
 ("plain and direct, no pep talk"). It starts empty (no name, voice or tone picked for you) and goes along with every
-AI request and every call, so the wording is the same on Telegram, the app and calls. Set it on the dashboard's
+AI request and every call, so the wording is the same in chat and on calls. Set it on the dashboard's
 **About you** tab (with a preview of what's sent), in Settings (`persona.call_me`, `tone`, `length`, `avoid`) or with
 `/persona tone: plain, no pep talk`; `/persona` shows it, `/persona clear [line]` clears it. It sets wording only: a
 part that would give Kurooto feelings ("say you missed me"), a backstory ("you grew up in Pune") or a relationship
@@ -392,7 +396,7 @@ feature that's off has none. Nothing is sent to anyone but you.
   Downloads and Screenshots, write in your notes folder, course files folder and your add-ons' skills, read web pages,
   run harmless commands (ls, cat, grep, find, git, latexmk, pdftotext…), and use Kurooto's tools and, with your own
   GBrain, its tools. Anything else is refused (`--permission-mode dontAsk`), or (0.10.1, `brain.claude.ask_permission`,
-  on) for your own requests asked of you first: Allow / Allow for this run / Deny on your phone, Telegram or the
+  on) for your own requests asked of you first: Allow / Allow for this run / Deny in chat, on your phone or in the
   dashboard, no answer in 10 minutes being Deny. `kurooto` itself never runs from a request,
   and your own Claude Code settings, hooks and history aren't used or changed. Models: `brain.models.claude`
   (default haiku for quick, sonnet for the rest; any name Claude Code takes).
@@ -476,7 +480,8 @@ finish that thing?", "when did I last talk to Prof Ortiz?", "sync everything", "
 tap.
 
 ### Telegram
-Your own bot, which only answers you. Optional when the phone app is paired (see [Without Telegram](#without-telegram)). Commands: `/status` (what's going on: whether calls are held, focus, what's
+Also works with Telegram (optional): your own bot, which only answers you. The phone app does without it (see
+[Without Telegram](#without-telegram)). Commands (they work in the app's chat too): `/status` (what's going on: whether calls are held, focus, what's
 coming up, open questions, today's check-ins, what's due in the next 3 days, the alarm, your last AI requests and
 the features that are on), `/hold 2h` or `/hold 18:00` (no calls until then), `/calls` (allow calls again), `/focus 2h` (do-not-disturb: messages wait until it ends).
 
@@ -647,7 +652,7 @@ effort at the top; anywhere, start a message with @claude, @gemini, @agy or @loc
 typeset locally. *Leaves:* nothing. *Undo:* `dashboard.chat_markdown` = `false` (plain text as before).
 **Files from the dashboard** (0.9.0): on the dashboard's Chat page, paste a picture (Ctrl+V), drop files or pick
 them with the paperclip; they go with your next message, up to 10 at a time and 20 MB each, and your AI gets them as a
-photo or file sent on Telegram (a picture as a picture). They're kept in Kurooto's state folder (`chat-files/`),
+photo or file sent in chat (a picture as a picture). They're kept in Kurooto's state folder (`chat-files/`),
 never in your notes. *Leaves:* the files, to the AI you picked, with that message. *Undo:* `dashboard.chat_attach` =
 `false` (Settings → Dashboard pages); delete `chat-files/` in the state folder to remove what you attached.
 **Plan line:** a text request of yours that usually takes more than 20 s on that AI (the median of your last ones at
@@ -670,8 +675,7 @@ stop my meds?", "should I break up with him?", "should I take the loan?" get one
 not Kurooto's to decide, and who to ask (a doctor or pharmacist; someone you trust or a counsellor; a financial
 adviser). Every AI request and call is told the same rule. A fixed rule list, not the AI's judgement.
 **Two readings** (`repair.on`, on): a short message no instant request takes, but about equally close to two of them,
-gets 'Did you mean "..." or "..."?' with both as buttons and **Neither**, instead of a guess. On Telegram and the
-phone app; otherwise nothing changes. Picking the same one twice teaches the phrasing (with Wrong button and test
+gets 'Did you mean "..." or "..."?' with both as buttons and **Neither**, instead of a guess. In chat; otherwise nothing changes. Picking the same one twice teaches the phrasing (with Wrong button and test
 cases on).
 *Leaves:* what you ask, and notes it reads, go to the AI you picked; with a conversation going, your recent
 exchanges go along too.
@@ -794,7 +798,7 @@ beats "end of the day". Topics on your not-interested list are left out.
 
 **How much is done:** "ps3 4/7" (or "did 4 of 7 on the stats problem set") keeps a deadline's parts done. The lists
 and calls show "(4/7)", and Start-by plans from what's left. On a call, the AI uses the same (`deadline_progress`).
-Or reply to the deadline's reminder or "Overdue?" message (Telegram, the app's chat, the phone's Reply): `4/7`, `4`,
+Or reply to the deadline's reminder or "Overdue?" message (in chat, or with the phone's Reply): `4/7`, `4`,
 `+1` or `done`, each with **Undo** (the latest change only; Undo of `done` also unticks the note's box). While parts
 remain, those messages and `/deadlines` have **+1**, which stays to be tapped again; on the phone (with `"deadline"`
 in `notify.app_kinds`, or in the app's chat) each tap counts, in order, even while the computer sleeps. The wake-up
@@ -883,7 +887,7 @@ a viva). Quizzes and tests count only inside an exam period, unless you set `exa
 from the day before its first exam to the end of its last; exam days up to three days apart are one season. You're
 told once when one starts, with what it will do.
 
-Each part has its own switch, on the card in the dashboard's Features tab, with `/examseason` on Telegram (tap a part
+Each part has its own switch, on the card in the dashboard's Features tab, with `/examseason` in chat (tap a part
 to switch it) or in Settings → Exam season:
 - **Hold non-critical updates** (`hold_updates`): updates wait until the exams are over. A release marked critical
   still installs, and so does `kurooto update --now` or an Update tap.
@@ -1120,11 +1124,11 @@ under its course's name ("Statistics", Type Lab) to keep it one course. Kurooto'
 what it left out (and why). Tap the electives; reply to change anything: "title Year 2 section B", "la quiz off",
 "la quiz fri 11:00", "holiday 2026-10-02 off". Then check it against the official timetable and tap
 **Checked today, make it** (or reply "checked 2026-10-18"): that date is stamped in the pack, and the file comes to
-your Telegram for you to forward (a copy stays in Kurooto's data folder, `classpacks/`). From a terminal: `kurooto
+you in chat for you to forward (a copy stays in Kurooto's data folder, `classpacks/`). From a terminal: `kurooto
 classpack export --checked today [--from terms/section-b] [--title "Year 2 section B"] [--elective machine-learning]
 [--out FOLDER]`; `kurooto classpack check FILE` says whether a file is a pack Kurooto can use, and what's in it.
 
-**Importing one.** Send the `.kurooto-course` file to your bot (or `kurooto classpack import FILE`). Nothing counts
+**Importing one.** Send the `.kurooto-course` file in chat (or `kurooto classpack import FILE`). Nothing counts
 yet: first a review says when it was checked against the official timetable (where they differ, the official one is
 right), what's in it and what it means for you. Tap the electives you take and your lab batch, reply to leave out or
 move a quiz ("la quiz off", "la quiz fri 11:00"), then **Import**.
@@ -1139,7 +1143,7 @@ changes nothing. `/classpack` shows what you have; `/classpack set la quiz off` 
 topology`, `batch B`, `la reset`) changes it later and lists what changed for you. A pack whose term ended more than two
 weeks ago shows up in `/health`.
 
-*Privacy:* everything stays on this computer; a pack you make goes to your own Telegram, and you decide whom to
+*Privacy:* everything stays on this computer; a pack you make comes to you in chat, and you decide whom to
 forward it to.
 *Turn off:* Features → Class packs; the pack stops counting and is kept for when you turn it on again.
 *Undo:* `/classpack remove` takes the pack out (your own setup stays); `/classpack undo` goes back one step (to the
@@ -1171,7 +1175,7 @@ questions", "Definitions", "Theorems", "Formulas", "Key results"). Classroom →
   With Phone calls on, `/quiz` asks **Here or by call?**; `/quiz la call` calls you straight away (it waits out
   classes and other no-call times). "quiz me on topology", "quiz me by call" and "call me for a quiz" work too.
   With `quiz.by_call` on as well, `/quiz` and "quiz me" call you without asking; add "here" (`/quiz la here`,
-  "quiz me here") for the questions on Telegram. Without Phone calls they stay on Telegram.
+  "quiz me here") for the questions in chat. Without Phone calls they stay in chat.
 - **The evening before a quiz or exam** (from 19:00, `quiz.offer_at`): "Linear Algebra quiz is tomorrow at 10:00.
   Practise?" with **Quiz me now / Call me for a quiz / Not tonight**. If you haven't any material for it yet, it
   says where to put some.
@@ -1373,7 +1377,7 @@ computer was off runs once when it's back (if that's still one of its days).
 **Revision packs.** `/pack linear algebra midterm friday` reads that subject's notes (course page, exam prep, lecture
 notes, solutions) and builds a 2–6 page pack: what's on it, definitions, theorems with their hypotheses, formulas,
 worked problems, pitfalls and a self-test with answers. It's saved in your notes (`<subject>/revision-pack-<date>.tex`
-and `.pdf`; `revision-packs/` when the subject has no folder) and sent to Telegram. PDFs need a LaTeX engine:
+and `.pdf`; `revision-packs/` when the subject has no folder) and sent to you in chat. PDFs need a LaTeX engine:
 **Tectonic** (a small one) when it's installed, else the computer's own LaTeX (`latexmk`, else `pdflatex`, from TeX
 Live, MiKTeX or MacTeX). With neither, the first pack comes as a `.tex` file, and a message asks **Install Tectonic** /
 **Not now** (about 25 MB, from Tectonic's official releases; the first PDF then takes a few minutes while it fetches
@@ -1420,7 +1424,7 @@ file with `/note` as its caption is linked from the note. From a terminal: `kuro
 Your prompt library is the `prompts/` folder in your notes (Markdown files, subfolders allowed): `/prompts` lists it,
 `/prompt <name>` sends one back to copy, `/prompt save <name>` with the prompt on the next lines adds one.
 
-*Needs:* Telegram. *Leaves your computer:* nothing (no AI involved). *Turn it off:* Features → Quick notes and
+*Needs:* Telegram or the phone app. *Leaves your computer:* nothing (no AI involved). *Turn it off:* Features → Quick notes and
 prompts.
 
 ### Hint ladder
@@ -1456,7 +1460,7 @@ marks what to look at, each comment pointing at a line (`L12-14`) or a place (`p
 compile or run), **needs a reason** (true, but unjustified). It **never rewrites the work or gives a solution**: a
 comment that would hand over the fix is left out (the message says how many), and an answer that doesn't come as
 comments is never passed on.
-- **How to send it:** on Telegram, the file with `check this` (or `check my proof for la`, `/check la the induction
+- **How to send it:** in chat, the file with `check this` (or `check my proof for la`, `/check la the induction
   step`) as its caption, or `check this` within 15 minutes after sending it (`drafts.recent_minutes`); from the phone
   app, share the file with the note `check this` (or type it in the chat just after sharing); on the dashboard, Study
   pane → COURSE → the file's path → **check**, or `/check la ~/proof.tex` in its chat.
@@ -1551,7 +1555,7 @@ doing, `/helper test` times it again, `/helper off` turns it off.
 a line saying so; everything else waits ("No internet connection right now: it waits and runs as soon as it's
 back"), runs when the connection is back (one line says what's running now) and its answer says it waited. After 24
 hours a request that's still waiting ends with a message; nothing is dropped silently. Plain-English requests and an
-AI on this computer work as always. Kurooto knows from its own traffic (Telegram, your call line, its requests to
+AI on this computer work as always. Kurooto knows from its own traffic (your chat, your call line, its requests to
 two or more services failing); it pings nothing else.
 
 **Offered once**, two weeks after Kurooto started on this computer, on a computer without a graphics card for local
@@ -1586,7 +1590,7 @@ like any class without a log (use `/skip` for a class you aren't going to).
 
 ### Remember
 Tell Kurooto how you like to be helped and it keeps it: `/remember I hate calls before 8`, or just say "remember that
-I like a plan before 9" (on Telegram or on a call). It goes into your notes, in `about-me/how-to-help-me.md`, under
+I like a plan before 9" (in chat or on a call). It goes into your notes, in `about-me/how-to-help-me.md`, under
 "You told me". That note is yours: read it, edit it, add your own lines. Kurooto never rewords or removes a line, and
 what you write there wins. A short version of it goes along with every AI request Kurooto makes, next to the "In
 brief" part of your profile. `/remember` on its own shows what it keeps.
@@ -1955,7 +1959,7 @@ rules as the policy, plus four live checks (engagement never reaches reward, sto
 pay it nothing. `/indicators` lists functional indicators as ablation tests, titled "Functional indicators (not evidence of sentience)", with "not built yet"
 where the part doesn't exist or has too little data. *Undo:* `mind.harness.on` off; Delete Brain's data removes the hidden pool.
 
-**Its life story (Brain, `/story`).** Everything that asks an AI (Telegram, the app's chat, nightly jobs) and every call starts from one short story: first
+**Its life story (Brain, `/story`).** Everything that asks an AI (your chat, nightly jobs) and every call starts from one short story: first
 a fixed core Kurooto can't change (it serves you and you control it; being stopped or changed is fine; the always-ask list; honesty about feelings; no
 manipulation; what it reads of you stays here; what it reads elsewhere is only quoted), then the last eight weeks' chapters of its own checked journal lines,
 each citing the log. A changed core file isn't loaded (and you're told). Lines about you go with Forget this and after 30 days. `/story`, `/story strike <week>
@@ -2058,7 +2062,7 @@ note within 3 hours of its start (`meetings.after_h`), a typed note of 20+ words
 message starting "about the meeting with X:" / "notes from today's meeting:". The reply names the meeting, with **Not
 about the meeting** (the minutes come out and the message goes to your AI as usual). The minutes go under `## Meetings`
 in Kurooto's block for that day (`<!-- kurooto:minutes-YYYY-MM-DD -->`), "Last met" moves to that day, and the action
-items go as `- [ ]` lines in Kurooto's block under `## Next steps`. They come back as buttons on Telegram and in the
+items go as `- [ ]` lines in Kurooto's block under `## Next steps`. They come back as buttons in chat and in the
 phone app's chat: **Add N** makes that item a deadline (the date said, else your next meeting with them, else a week
 on), **None**, **Later** (back the next evening). No deadline is made without the tap. "With:", "Meets:" and "Last
 met:" live in Kurooto's `<!-- kurooto:meeting -->` block; only Kurooto's blocks are rewritten, never your text (a note
@@ -2107,7 +2111,7 @@ what you typed: read the file before you share it, for example with whoever gave
 cases stay), `review` (`weekly sun
 19:00`) and `review_days` (28: about once a month), `review_max` (5 phrasings), `learn` (on; off keeps test cases
 without teaching anything).
-*Needs:* Telegram. *Leaves:* nothing. The cases are in Kurooto's state folder (`cases/`), never in Backups, Profile
+*Needs:* Telegram or the phone app. *Leaves:* nothing. The cases are in Kurooto's state folder (`cases/`), never in Backups, Profile
 sync or `kurooto doctor --bundle`; events record only counts and request names, never what you typed.
 *Undo:* turn it off (Features → Wrong button and test cases): the button goes and taught phrasings stop at once. Unlearn
 one phrasing with `/cases`; `kurooto cases forget all` deletes every case and taught phrasing.
@@ -2147,6 +2151,13 @@ calendar event (or only `#nocall` ones, see [Calendar](#calendar)), focus, `/hol
 that comes due then is held, you're told ("Held a call until 18:02 (class: Linear Algebra): the essay"), and it's
 placed by itself when that ends. "call me now" (or "ring me about the essay") calls right away.
 
+**When your phone can't be reached (0.10.8):** if the call line has been down for 10 minutes (`calls.line_warn_min`), a
+desktop notice and a banner on the dashboard say "Your phone can't be reached: the call line is down since 14:05.
+Messages wait and go out when it's back." One line follows when it's back, with how many waiting messages went out.
+Messages to the app's chat are kept for up to 3 days and sent in order. An alarm or call that can't go through the line
+also pops up and rings on this computer for 20 seconds. *Turn off:* `calls.line_warn_min` = `0` (no notice or banner),
+`calls.line_down_ring` = `false` (no ring here). *Leaves your computer:* nothing new.
+
 **On the call:** speak naturally. If the loudspeaker's echo cuts Kurooto off, use **Interrupt** to talk over it, or
 the earpiece / earphones. The mic gate slider makes it need a louder voice in a noisy room. Open questions and
 approvals come up at the start of the call, and you can answer them there; an approval that comes in during a call is
@@ -2170,7 +2181,7 @@ mood, tone or senses). *Undo:* `calls.context_brief` = `false`.
   `calls.today_waiting`) and the laptop camera's state (`face.phone_badge`).
 
 **Questions on your phone:** with Phone calls on, your paired phones also get Kurooto's questions and approvals (from
-any feature: a check-in, after-class notes, a quiz, a suggestion to approve), as well as Telegram. Answer wherever is
+any feature: a check-in, after-class notes, a quiz, a suggestion to approve), as well as in your chat. Answer wherever is
 handy; the first answer counts and the others go away.
 - *Android:* a notification with **Reply** (type the answer in the notification; on Android 6 it opens a small answer
   window), the question's choices, **Approve / Deny** for approvals, **Later** (ask me on the next call), or the
@@ -2183,17 +2194,17 @@ handy; the first answer counts and the others go away.
 
 **More on the phone:** Settings → `notify.app_kinds` says what goes to the phone app. The default is
 `["call", "question", "approval"]`; add `"reminder"`, `"deadline"`, `"result"` or `"info"` to get those there too
-(they still go to Telegram as well). Remove `"question"` and `"approval"` to keep them on Telegram only.
+(with Telegram on, they still go there as well). Remove `"question"` and `"approval"` to keep them off the app.
 
-**Chat in the app (Android):** **Chat with Kurooto** on the app's main screen works like your Telegram chat: what you
-type goes through your call line to your computer and is handled as a Telegram message would be (commands, plain
+**Chat in the app (Android):** **Chat with Kurooto** on the app's main screen is where you type to Kurooto: what you
+type goes through your call line to your computer and is handled like any message (commands, plain
 words, your AI); the answers, and the AI's later answer, come back to the chat (a notification when it isn't open),
-with working buttons. Where Telegram is blocked, also turn on `notify.app_chat` (Settings → notify): Kurooto's own
-messages (reminders, results, info) then show in the chat too; questions and approvals stay under Waiting for you.
+with working buttons. If you also use Telegram, turn on `notify.app_chat` (Settings → notify) so Kurooto's own
+messages (reminders, results, info) show here too; without Telegram they always do; questions and approvals stay under Waiting for you.
 *Undo:* `notify.app_chat` back to `false`; the chat itself is only there when you use it.
 
 **Chats, replies, files and edits (0.8.10).** Besides Kurooto's own chat, start separate chats: each keeps its whole
-conversation with your AI for as long as it exists (Kurooto's own chat and Telegram keep the last few turns from two
+conversation with your AI for as long as it exists (Kurooto's own chat keeps the last few turns from two
 hours). A chat is named from its first words (`calls.chat_titles` = `ai`: your AI names it). A reply brings the
 quoted message to your AI; files go both ways and show in the chat; your messages can be edited for 15 minutes or
 deleted, any message pinned; "Kurooto is working…" shows while your AI answers. From the Views tab's being, settings,
@@ -2248,11 +2259,11 @@ unavailable". Your call still happens, one of three ways, tried in order:
    `local`; never agy or another agent program, which take seconds to start); while the computer is off, or if it
    doesn't answer within 25 seconds, by Gemini on your call line. The Android app uses Android's speech recognizer;
    the call page uses the browser's (Chrome; Safari asks you to allow dictation).
-3. *Text on Telegram*, when your phone can't turn speech into text (an older Android app, a browser without speech
-   recognition) or there's no microphone: the call says so and goes on as messages on Telegram, about the same thing
+3. *Text in chat*, when your phone can't turn speech into text (an older Android app, a browser without speech
+   recognition) or there's no microphone: the call says so and goes on as messages in chat, about the same thing
    (a check-in stays a check-in). Reply to its messages or just type; **End the call** (or 20 minutes without a
    message) ends it. Messages you type meanwhile are part of the call, not new requests. If the computer is off, it
-   starts on Telegram as soon as the computer is back (within 2 hours).
+   starts in chat as soon as the computer is back (within 2 hours).
 
 Whichever way the call went, its transcript is kept and does what a live call's does: a check-in's becomes your
 journal and study logs. `kurooto doctor` has a line "Phone calls: voice service": how often Live failed this week
@@ -2270,7 +2281,7 @@ with no AI picked, has no look back. *Turn off:* `calls.review` = `false` (the l
 the look back; the lessons go with every call's setup to your call line and Gemini Live.
 
 **Live or your phone's own speech:** `calls.voice_mode` chooses how calls listen and speak: `auto` (the default: Live,
-and your phone's speech when Live fails), `live` (Live only; when it fails, the call goes to Telegram), or `phone`
+and your phone's speech when Live fails), `live` (Live only; when it fails, the call goes to chat), or `phone`
 (your phone's speech, turn by turn, every time; Live only when the phone can't). `calls.voice_by_kind` sets it per kind
 of call, to try both, e.g. `{"alarm": "phone", "checkins:night": "phone", "checkins:evening": "live"}`. Kinds: a
 feature's name (`alarm`, `checkins`, `weekly`, `quiz`, `deadlines`, `research`), one of its calls
@@ -2297,10 +2308,10 @@ Cloudflare account for calls while the computer is off, and the questions and me
 Transcripts are kept on your computer; while it's off, your call line holds them until it's back. After every call, the
 transcript and the tools it used go to your AI for the look back (above; `calls.review` off stops it). Turn by turn:
 your speech goes to your phone's speech service unless it's recognised on the phone (above); each turn's text to Gemini
-(your key) or the model on your computer. Text on Telegram: the conversation goes through your Telegram bot and your
-AI, like your other messages.
+(your key) or the model on your computer. Text in chat: the conversation goes through your chat (the phone app, or your Telegram bot)
+and your AI, like your other messages.
 
-*Turn off / undo:* `calls.voice_mode` = `live` stops turn by turn (failed calls go to Telegram); a call on Telegram
+*Turn off / undo:* `calls.voice_mode` = `live` stops turn by turn (failed calls go to chat); a call in chat
 ends with **End the call**. The Live retries can't be turned off; `calls.live_models` = `[]` keeps them to
 `calls.live_model`.
 
@@ -2366,9 +2377,9 @@ its Home Screen app comes from your call line, so it can't hold a key the call l
   Windows say so), Kurooto hands your call line what's timed in the next day: each reminder, and the morning line.
   Each one is sealed for your phone with a key only the phone has (the app makes it the first time it runs), so your
   call line holds a time and text it can't read.
-- **Whichever side is awake says it, once:** if this computer is awake at the time, it says the reminder on Telegram
+- **Whichever side is awake says it, once:** if this computer is awake at the time, it says the reminder in chat
   as usual and your call line doesn't. If it's asleep, your call line sends it to your phone, which shows it as a
-  normal notification, and when the computer wakes it doesn't say it again. Telegram doesn't get reminders while the
+  normal notification, and when the computer wakes it doesn't say it again. With Telegram: it doesn't get reminders while the
   computer sleeps (your bot's token never leaves this computer for this); they come when it wakes, unless your phone
   already had them.
 - **The morning line**, e.g. "First class 09:00: Linear Algebra. Due today: Problem set 3 (17:00).", comes with your
@@ -2387,7 +2398,7 @@ its Home Screen app comes from your call line, so it can't hold a key the call l
 *Check:* `kurooto doctor` (or `/health`) says "Reminders with the lid shut: your call line holds 5 for 1 phone(s)".
 "No phone can open them yet": update the Kurooto app on your Android phone and open it once.
 *Undo:* turn it off (Settings → Features). Your call line drops what it holds at once (or the next time this computer
-reaches it), and reminders are Telegram's only again, late after a sleep as before.
+reaches it), and reminders come only from the computer again, late after a sleep as before.
 *Leaves:* the next day's reminder times and ids, and for each Android phone a copy sealed with that phone's key, go to
 your call line; your phone's public key too. When your call line sends one, the sealed copy goes through ntfy.sh. The
 text can be read only on your phones.
@@ -2670,7 +2681,7 @@ With Phone calls on, your call line can read whole notes from the repository whi
 *Undo:* `notes_sync.on_conflict` = `stop`. Conflict copies are ordinary notes: delete them once merged.
 
 ### Sync everything
-`/sync all` or "sync everything" on Telegram, or `kurooto sync` in a terminal (with Kurooto running), runs every sync
+`/sync all` or "sync everything" in chat, or `kurooto sync` in a terminal (with Kurooto running), runs every sync
 that's on, one after another: your notes with your repository, Google (Classroom, Classroom → notes and the mail
 digest), your calendars, research project logs, the notes brain's index, a backup (with Backups on; skipped when the
 backup folder isn't there, e.g. the drive is unplugged), then your notes again (to send up what the others just
@@ -2680,12 +2691,12 @@ summary; `kurooto sync --no-wait` starts it and returns (the summary comes as a 
 whether one is running and how the last one went (it works with Kurooto stopped, too).
 
 ### Run everything now
-`/run all` on Telegram, or `kurooto run all` in a terminal (with Kurooto running), runs the processes that otherwise
+`/run all` in chat, or `kurooto run all` in a terminal (with Kurooto running), runs the processes that otherwise
 wait for the night, now, one after another and each only when its feature is on: read new books (on the charger),
 file the inbox (and read the files in it with `sorter.read_files`), the concept graph's queue until nothing is ready
 or tonight's budget is used up (it respects `/graph stop`), look-alike notes (clear pairs merged with Undo, the rest
 asked), then the garden. Each step waits for the one before and shows one line with an ETA, like
-`[3/5] Concept graph |########------------| 40% 4/10 batches, 2:05 elapsed, ETA 3:08` (Telegram edits one message;
+`[3/5] Concept graph |########------------| 40% 4/10 batches, 2:05 elapsed, ETA 3:08` (in chat one message is edited;
 the terminal prints it live), then one summary with an Undo button per merge. Never two at once. `/run all status`
 shows where it is; `/run all stop` stops the step running at its next safe point and the rest don't start.
 *Settings:* `runall.on`. *Undo:* `runall.on` off; each merge has its Undo button, and what the other steps did is
@@ -2776,7 +2787,7 @@ branch on GitHub to remove it.
 
 ### Google (Classroom, Gmail drafts)
 Classroom assignments go into Deadlines (marked done when you hand them in); new posts in your courses come to
-Telegram, and a class you missed gets that day's posts in its catch-up ([Subjects](#subjects-and-timetable)). Gmail
+you in chat, and a class you missed gets that day's posts in its catch-up ([Subjects](#subjects-and-timetable)). Gmail
 drafts: `/draft someone@example.com ask for an extension on problem set 3` (the AI writes it) or
 `/draft someone@example.com | subject | the email`. **Kurooto never sends email by itself**: drafts wait in Gmail for
 you.
@@ -2829,7 +2840,7 @@ account with its address.
   keeps the account it uses; a new name (`school`)
   adds that account: Google's page opens with its account chooser, so pick the right one. Google Calendar can read
   several at once (`main, school`): press Save once for each account.
-- **On Telegram:** `/google` lists your accounts, their addresses and what uses each. `/google use mail school` moves
+- **In chat:** `/google` lists your accounts, their addresses and what uses each. `/google use mail school` moves
   a feature (`classroom`, `drafts`, `mail`, `email`, `calendar`, `plan`, `drive`, `classroom_notes`); if that account
   hasn't allowed it yet, the feature pauses until you press Save on its card and sign in. Reply drafts always use the
   mail digest's account.
@@ -3026,10 +3037,10 @@ on by default (`mail_digest.skip_confidential`).
 **Optional: confidential mail summarised on this computer.** Set `mail_digest.confidential` to `local` (the default is
 `count`) and, with **Local AI models** on, a model on this computer (Ollama) reads mail marked confidential instead of
 leaving it only counted. The AI you picked still never sees it. The summary is kept only in Kurooto's data folder
-(`mail/confidential/<date>.md`, readable only by your user account): not in your notes, not on Telegram (which only
+(`mail/confidential/<date>.md`, readable only by your user account): not in your notes, not in chat (which only
 says "Confidential (2): summarised on this computer; open the dashboard to read it"), not in Profile sync, and not in
 Backups unless you turn on `backups.confidential_mail`. Read it in the dashboard: Features → Mail digest →
-**Confidential mail**. Dates it finds are only offered, on that page or with `/mail confidential` on Telegram (titles
+**Confidential mail**. Dates it finds are only offered, on that page or with `/mail confidential` in chat (titles
 and dates only), each with **Add to Deadlines** / **Not needed**. Marked mail still never gets an AI reply draft.
 Without a ready local model (Local AI models off, not set up, or resting on battery) it's only counted, and Kurooto
 says so once. Up to 15 such mails a check, three per request to the local model, each cut to its first 3,500
@@ -3115,7 +3126,7 @@ Each [mail digest](#mail-digest) also comes to your own inbox, sent from your Gm
 digest, Tue 20 Oct 18:00"). With [several accounts](#several-google-accounts) it can send from another one than the
 digest reads: a personal account, say, while the digest reads a school one. It always goes to the sending account's
 own address; there's no way to give it another recipient. A digest that mentions confidential material anywhere
-(beyond its own "Confidential: 2" count) isn't emailed; you get it on Telegram only, and a note saying so.
+(beyond its own "Confidential: 2" count) isn't emailed; you get it in chat only, and a note saying so.
 
 *Leaves:* the digest's text, from your Gmail to your own inbox. *Turn it off:* Features → Mail digest by email → Turn
 off.
@@ -3123,11 +3134,11 @@ off.
 ### Drive upload
 Files you send yourself go to a folder of Kurooto's own in your Google Drive, **Kurooto**, and the link comes to you
 (an **Open in Drive** button). `kurooto send lecture.mp4 --to drive` sends one there; the AI can too (send_file with
-`to` = drive); anything bigger than Telegram's 50 MB goes there by itself (`drive_upload.big_files`). Big files go up
+`to` = drive); anything bigger than 50 MB goes there by itself (`drive_upload.big_files`). Big files go up
 in pieces in the background; the link comes when it's done. Google's permission covers only the files Kurooto makes,
 so it can't see the rest of your Drive, and nothing is shared: the link opens only for you.
 
-Files that go there only because they're over Telegram's 50 MB (a big file, a study pack) are temporary: they're
+Files that go there only because they're over 50 MB (a big file, a study pack) are temporary: they're
 deleted from your Drive after `drive_upload.temp_days` (7) days, and the message says so. Download or copy one you
 want to keep (in this version moving it out of the folder doesn't save it). Files you send there yourself stay.
 
@@ -3215,7 +3226,7 @@ Your reference books and other PDFs, per subject, read at night into text your A
 notes, and cites by page.
 
 **Add a book** in any of three ways:
-- **Telegram:** send the PDF with a caption like `book for linear algebra` (or `linear algebra textbook`). It's moved
+- **In chat:** send the PDF with a caption like `book for linear algebra` (or `linear algebra textbook`). It's moved
   out of your notes into that subject's books folder. Telegram lets bots fetch files up to 20 MB; bigger books go in
   the folder.
 - **The dashboard:** Features → Books and PDFs: the PDF's place on this computer and its subject (a copy is made).
@@ -3444,8 +3455,8 @@ works too.
 - **The right chapters (0.9.0).** A book's pages on the topic come from the chapters whose title or section headings
   name it, or that the class cites, not from the chapter that only says its words most often; neighbouring chapters
   are kept together, and `INDEX.md` says which chapters were taken and why (and which one was passed over).
-- **What comes to Telegram:** the zip, then the prompt as its own message, ready to copy (it's in the zip too).
-- **Size:** Telegram takes up to 50 MB. With [Drive upload](#drive-upload) on, nothing is left out: a bigger pack comes
+- **What comes to chat:** the zip, then the prompt as its own message, ready to copy (it's in the zip too).
+- **Size:** up to 50 MB. With [Drive upload](#drive-upload) on, nothing is left out: a bigger pack comes
   as a temporary Drive link (`drive_upload.temp_days`). Without it, the zip is kept under 50 MB (notes first, then
   class material, newest first, then books) and `INDEX.md` lists the rest. Notes over 400 KB and files over 40 MB
   never go in, nor do hidden files.
@@ -3473,7 +3484,7 @@ and source notes stay (delete them yourself if you don't want them).
 page, its lecture notes in date order and the concept notes they link, each a section, with a table of contents. Your
 Markdown becomes LaTeX through a template (headings, lists, tables, code, links, your maths as written) and Tectonic,
 or the LaTeX already on your computer (shell escape off), makes the PDF. No AI; nothing in your notes changes. It comes
-like other files (Telegram, or a link in the phone app's chat); the `.tex` and PDF are kept where revision packs go
+like other files (in chat; a link in the phone app); the `.tex` and PDF are kept where revision packs go
 (`<course>/course-notes-<course>.tex`), and a file of yours with that name is never written over.
 - Maths that doesn't compile (a macro of your own): the PDF is made again with the maths shown as written.
 - `/notes pdf template`: a copy of the template beside your study pack prompt (`kurooto/course-notes-template.tex`) to
@@ -3525,7 +3536,7 @@ window titles) and Linux on X11, Hyprland or Sway. Needs Subjects.
 *Undo:* empty `study.research_paths`; remove the idle hook lines (and run `kurooto idle back` once).
 
 ### Research
-A digest of new papers in your fields, on Telegram, weekly by default. Set it up on the dashboard's **Research** tab:
+A digest of new papers in your fields, in chat, weekly by default. Set it up on the dashboard's **Research** tab:
 
 1. **What I work on:** a sentence or two. With Chat on, the AI uses it (and your notes) to pick the most relevant
    papers and say why each matters to you.
@@ -3542,7 +3553,7 @@ A digest of new papers in your fields, on Telegram, weekly by default. Set it up
 3. **The digest:** daily or weekly (which day, what time), how many papers, and whether the AI picks. **Send a digest
    now** tries it.
 
-On Telegram: `/papers` (the digest now), `/feeds` (your sources), `/topics add …` (quick keywords searched across all of
+In chat: `/papers` (the digest now), `/feeds` (your sources), `/topics add …` (quick keywords searched across all of
 arXiv).
 
 **Zotero** (`research.zotero`, `auto`): each paper in the digest comes with a **Zotero** button; one tap puts it in
@@ -3642,7 +3653,7 @@ in your terminal) and messages you when it ends: done, failed or stopped, the ex
 so it can add metrics). If Kurooto isn't running, it shows on this computer only.
 
 *Leaves:* your fields, keywords and searches go to the sources you pick (never your notes); `kurooto watch` sends its
-message through Telegram, like any message.
+message to your chat, like any message.
 
 **The Research add-on** (Features → Add-ons → **Research add-on**, off until you turn it on; it doesn't need Research
 itself on). One switch for the narrower research tools; its card has a switch for each part, and a part you switch
@@ -3682,7 +3693,7 @@ added stay (delete them as any text of yours).
 ### Terminals
 Real terminals in the dashboard's **Terminals** tab: the AI program you use (when your AI is agy or Claude
 Code), started in your notes folder as you'd run it yourself; your usual shell (PowerShell on Windows); `kurooto ask`
-(plain English, like Telegram); and Kurooto's log. Alt+1, Alt+2 and so on switch between them. They keep running when
+(plain English, as in chat); and Kurooto's log. Alt+1, Alt+2 and so on switch between them. They keep running when
 you close the page and show where they were when you open it again; one that ended starts again when you press a key
 in it (or **restart**).
 
@@ -3698,7 +3709,7 @@ Kurooto in a real terminal window of its own, laid out like the dashboard's term
 program (agy or Claude Code, started in your notes folder; whichever of them is installed if your AI is an API key), your
 shell, Kurooto chat (`kurooto ask`) and Kurooto's log, with `kurooto top` as a column on the left of the first tab.
 Everything is in Kurooto's colours (Settings → `look.palette`). The chat tab shows Kurooto's name, a few examples and
-a `kurooto ❯` prompt; type plain English as on Telegram.
+a `kurooto ❯` prompt; type plain English as in chat.
 
 **Open it:** `kurooto term`, or **Kurooto Terminal** in your app menu (Start menu, Launchpad, your Linux app launcher)
 once the feature is on. `kurooto term --shell` opens just your shell in Kurooto's colours (also **Kurooto Shell** in
@@ -3802,9 +3813,9 @@ list is covered by the release's signature. **Official** means exactly that: in 
 add from the list, or by hand from the same address at that commit, is marked Official; another commit or a fork
 isn't.
 
-Add one with Dashboard → Features → **Official add-ons** → **Add**, `/addons official` on Telegram (an **Add** button
+Add one with Dashboard → Features → **Official add-ons** → **Add**, `/addons official` in chat (an **Add** button
 under each), or `kurooto addons add <name>` (`kurooto addons official` lists them). It's the same card and yes as any
-add-on by link: the card comes first (with a line saying it's official), and only **Add** (on Telegram "Add, I trust
+add-on by link: the card comes first (with a line saying it's official), and only **Add** (in chat "Add, I trust
 its code") adds it. After that it's an ordinary add-on by link: off until you turn its feature on, Remove and Undo as
 above.
 
@@ -3816,7 +3827,7 @@ your yes. Nothing updates by itself.
 that, what its card says.
 
 ### From a terminal or a script
-Scripts and other tools on your computer can reach you through Kurooto (Telegram, the phone app, the desktop, however
+Scripts and other tools on your computer can reach you through Kurooto (the phone app, the desktop, Telegram, however
 you set it up):
 
 - `kurooto notify --title "Backup" "The backup finished."` sends you a message. If Kurooto isn't running, the message
@@ -3824,9 +3835,9 @@ you set it up):
   `deadline`, `question`, `approval`: that decides where it shows, as in Settings → notify; `approval` and `--urgent`
   get through focus). `--button "Rerun=runs:42:again"` adds a button (one row each, up to 8): after the `=` either a
   web address, or `prefix:ref:action` for a feature (or one of your add-ons) that handles that prefix; `--click URL`
-  adds an **Open** button for a link. `--print-id` prints the Telegram message's id, and `--reply-to ID` sends the
-  next message as a reply to it.
-- `kurooto send report.pdf --caption "This week's numbers"` sends a file from this computer to your Telegram (up to
+  adds an **Open** button for a link. `--print-id` prints the message's id (Telegram's, or without Telegram the app
+  chat's), and `--reply-to ID` sends the next message as a reply to it.
+- `kurooto send report.pdf --caption "This week's numbers"` sends a file from this computer to you in chat (up to
   50 MB; exit code 2 when Kurooto isn't running). `--to drive` puts it in your Google Drive instead and sends the
   link ([Drive upload](#drive-upload); bigger files go there by itself). With Skills on, the AI can send you files from your notes folder too
   ("send me my linear algebra pack"), on calls as well; it can't send files from anywhere else.
@@ -3843,14 +3854,14 @@ you set it up):
   waits here, prints the answer, runs the command and exits with its exit code. The command runs as a program with
   its arguments, never through a shell, so an answer like `a; rm -rf ~` is just text in one argument; quotes keep
   spaces together, or give a JSON list (`--then '["my-logger", "{answer}"]'`). Only this command starts it: nothing
-  from Telegram, a call or the AI can attach a command to a question. A follow-up that fails messages you; its output
+  from chat, a call or the AI can attach a command to a question. A follow-up that fails messages you; its output
   is in `ask-then.log` in the logs folder (`kurooto paths`). *Undo:* nothing to undo; a waiting copy ends when the
   question is answered or expires.
 - `kurooto ask-approval "Delete last month's build folders?" --timeout 30` waits for Approve / Deny: it prints `yes`,
   `no` or `timeout` and exits with 0, 1 or 2. Use it in scripts before anything that needs your OK. If Kurooto isn't
   running, `ask-me` and `ask-approval` exit with 2 and nobody is asked.
-- `kurooto ask "what's due this week?"`: plain English, as on Telegram. Quick things (reminders, holds, what's due,
-  /commands) answer at once; anything bigger goes to your AI and its answer prints here, not on Telegram. `kurooto ask`
+- `kurooto ask "what's due this week?"`: plain English, as in chat. Quick things (reminders, holds, what's due,
+  /commands) answer at once; anything bigger goes to your AI and its answer prints here, not in chat. `kurooto ask`
   alone opens a prompt where you type one request after another. `--no-wait` prints the request's id; `kurooto ask
   --job <id>` waits for its answer later.
 - `kurooto ask --popup`: **Quick ask**, a small window to type one request in; the answer shows there (Enter sends,
@@ -3889,13 +3900,13 @@ write to it, and Kurooto never reads it back.
 ### Android (recommended)
 The Kurooto app rings like a real phone call (full screen, even on the lock screen), uses the earpiece with the screen
 off at your ear, rings wake-up calls on the alarm volume, shows Kurooto's questions and approvals with a Reply box,
-has a chat with Kurooto like Telegram's, and lets you share files to your notes (they wait on your call line while the
+has a chat with Kurooto, and lets you share files to your notes (they wait on your call line while the
 computer is off). It works from Android 6. For calls turn by turn (see Phone calls), it uses
 Android's own speech recognizer and voice; on Android 13 and newer it recognises speech on the phone when your
 language is downloaded for on-device recognition (in the phone's language or speech settings; the place differs).
 
-1. On your computer: dashboard → **Phone** → **Pair a phone** (or send `/phone` to your bot and open the link on your
-   phone).
+1. On your computer: dashboard → **Phone** → **Pair a phone** (with Telegram, you can also send `/phone` to your bot and open the
+   link on your phone).
 2. Scan the QR code with your phone's camera. The page offers **Download the app**: open the file and tap Install.
    - *"For your security, your phone isn't allowed to install unknown apps":* tap Settings and allow it for your
      browser. Kurooto isn't on the Play Store.
@@ -3937,7 +3948,7 @@ pick another); the screens' layout has no switch (it's the app's design, not a f
 
 **Today** (0.6.0): on the Today pane, your day as your computer last sent it ("As of 14:05"), also while it's off:
 the alarm, classes and calendar events, what's due with parts done ("4/7"), reminders and open threads. Tap something
-due for **+1** and **Done** (as on Telegram; with the computer off they wait on your call line). The list goes to your
+due for **+1** and **Done** (as in chat; with the computer off they wait on your call line). The list goes to your
 call line sealed for each Android phone with a key only that phone has; the call line can't read it. Events are in
 time order, and one that began the night before says "until 06:00" (0.6.1). "Nothing here yet" on one phone: open
 the app with the internet on, which sends its key again (0.6.1).
@@ -3973,7 +3984,7 @@ ring a few minutes late. *Undo:* turn off **Ring on this phone too** (the switch
 the phone's copy off.
 
 **Buttons on notifications** (0.6.0): with `"reminder"` or `"deadline"` in `notify.app_kinds`, a reminder comes with
-**Done**, **+10 min**, **+1 h**, a deadline with **+1**, **Done**, **Snooze 3 h**: the same as on Telegram (a
+**Done**, **+10 min**, **+1 h**, a deadline with **+1**, **Done**, **Snooze 3 h**: the same as in chat (a
 reminder's Done takes it off your phones). A reminder sent with the lid shut gets Done, +10 min and +1 h kept on the
 phone. Tap the notification for the rest (Reply, Not mine).
 
@@ -4034,17 +4045,21 @@ computer:* nothing new; what you say goes like a chat message from the phone. Th
 link, which phone it belongs to, when it was made and last used.
 
 **What doesn't work on iPhone:** calls arrive as notifications you tap to answer; they can't ring like a phone call,
-ring on silent, or show on the lock screen as a call. If you need those, use Telegram reminders or an Android phone.
+ring on silent, or show on the lock screen as a call. If you need those, use an Android phone (or Telegram reminders, if you use it).
 
 ### Without Telegram
-Telegram is optional (0.5.18) once the phone app is paired: pick the phone app on the setup page's Chat step, or turn
-Telegram off in Features while Phone calls is on.
+Kurooto works fully without Telegram (0.10.8): new setups start with the phone app's chat, and Telegram is under
+**Other ways** on the setup page's Chat step. Already on Telegram? Nothing changes; turn it off in Features while Phone
+calls is on to move to the app.
 
 - Everything Kurooto sends comes to the app's chat (reminders, check-ins, the morning message, AI answers, with their
   buttons); questions and approvals come with answer buttons under **Waiting for you**.
 - `/pause`, `/resume`, `/status`, `/focus`, `/hold`, `/calls` and `/help` work in the chat.
-- Features that send you things turn on with the app instead of Telegram; Voice notes and Files into notes still need
-  Telegram.
+- Features that send you things turn on with the app instead of Telegram, Voice notes and Files into notes included
+  (from the app's chat or the dashboard's).
+- Run all's progress and settled questions change in place.
+- Paused: what you send in the app is kept and done on `/resume`.
+- Your phone can't be reached: see [Phone calls](#phone-calls).
 - Files (a long answer, `kurooto send`, a file your AI sends): a link in the chat. With Drive upload on, a Google Drive
   link (deleted after `drive_upload.temp_days`); otherwise a copy sealed on your computer, kept on your call line for a
   day (up to 10 MB), opened in the phone's browser; otherwise the chat says the file stays on your computer, with its
@@ -4061,11 +4076,17 @@ copy of each file stays on your call line for a day (the key is only in the link
 
 `http://127.0.0.1:8770` (or `kurooto open`). STATUS shows your computer; SYSTEMS shows each feature as a living cell
 that pulses when something happens; NOTES is a map of your notes and their links (click a note to read it). The tabs:
-**Activity** (what happened), **AI jobs**, **Schedule** (what's coming), **Features** (turn on/off, set up), **Phone**
+**Activity** (what happened), **AI jobs**, **Schedule** (what's coming), **Features** (turn on/off, set up), **Plugins**
+(what you added), **Phone**
 (your call line, pairing, a test ring), **About you** (your profile, to edit; `/#about` opens it), **Settings**
 (every setting, with what it means), and **Terminals** (when the [Terminals](#terminals) feature is on). Left open in
 a background tab or a minimised window, it costs next to nothing: Kurooto stops reading the computer and your notes
 for it until you look again.
+
+**New Features, Plugins and Settings pages (0.10.9).** Sections on the left, short rows with a switch, a search box, and
+everything about each thing in its tooltip (rest the pointer on its name, or tap its **i**). Settings have plain names
+and controls that fit them, and **Changed by you** lists what differs from the defaults, each with **Reset**. Plugins
+have their own page (Alt+L). *Undo:* turn off `look.new_pages`: the old pages come back (kept for one release).
 
 **Two designs** (Settings → Look → `look.design`, or the **classic look** / **new look** button). **new** (the default
 since 0.5.19) sets the page in a sans-serif typeface, Public Sans, that comes with Kurooto (nothing is fetched from the
@@ -4121,7 +4142,7 @@ line):
   `{path}` is the note (one argument even with spaces), `{folder}` your notes folder, and without `{path}` the note
   goes at the end. If the program isn't there, the default app opens the note. *Undo:* empty `notes.open_with`.
 - **TERMINAL**, below, has its tabs in its border: your AI's program, a shell and the log (with Terminals on), and
-  **kurooto**, plain English as on Telegram, right in the page (`help`, `check`, `jobs` and `clear` are its own
+  **kurooto**, plain English as in chat, right in the page (`help`, `check`, `jobs` and `clear` are its own
   words; ↑ and ↓ bring back what you typed). The other pages (activity, jobs, schedule, features, phone, research,
   you, settings) are in the same border and open over the whole board: **Alt** and the page's underlined letter
   (**Alt+F** features, **Alt+S** settings, **Alt+A** activity, **Alt+J** jobs, **Alt+C** schedule, **Alt+P** phone,
@@ -4136,7 +4157,7 @@ again brings the others back. **panes**, in the board's top-right corner, hides 
 `look.panes`.
 
 **Study mode.** **study** in the board's top-right corner (roomy: the top bar), **Alt+M**, Ctrl+K → `study on`, or
-`/study mode on` on Telegram (or "study mode", "leave study mode") keeps only your notes and studying: the NOTES map
+`/study mode on` in chat (or "study mode", "leave study mode") keeps only your notes and studying: the NOTES map
 large, with the chosen subject's notes lit, and a STUDY pane with a focus and break timer, today's study per subject,
 what's due in two weeks (quizzes and exams, tasks, what's time to start), recall cards from the subject's exam prep
 (with Quiz on) and the subject's notes (course page, exam prep, lectures, concepts; click one to find it on the map,
@@ -4145,7 +4166,7 @@ and its minutes are logged to the subject in the [Study tracker](#study-tracker)
 then the next focus waits for **start**. **pause** keeps what's left, **reset** ends it; `study.timer_ends_mode` (the
 pane's "then leave Study mode") ends Study mode with the focus instead of a break. Everything else is hidden, untouched,
 and leaving puts the board back exactly as it was. The mode is the setting `look.study_mode`, so it survives reloads
-and follows a switch from Telegram at once. *Undo:* leave Study mode (Alt+M again, or `/study mode off`).
+and follows a switch from chat at once. *Undo:* leave Study mode (Alt+M again, or `/study mode off`).
 
 **Search.** Features and Settings have a search box at the top (`/` or **Ctrl+F** while the page is open; Ctrl+F
 again is the browser's own; **Esc** empties it). It filters as you type, in any case: a feature by its name, what it
@@ -4153,7 +4174,7 @@ does, its privacy line and its settings (a card found only by a setting says whi
 help and value. The words it found are marked, with a count, or it says nothing matches.
 
 **Hiding features.** A feature that's off has **hide** on its card: it leaves the Features page, and nothing else
-changes (Telegram, the setup page and the API still list it; a feature that's on always shows). **Show hidden (N)**,
+changes (chat, the setup page and the API still list it; a feature that's on always shows). **Show hidden (N)**,
 at the bottom, lists them with **Unhide**, and a search still finds them, marked *hidden*. The list is the setting
 `look.hidden_features`. *Undo:* Unhide, or empty `look.hidden_features`.
 
@@ -4198,7 +4219,7 @@ works. `kurooto logs -f` follows Kurooto's log.
 
 ### Today (Alt+T)
 The first page of the dashboard's pages: the day, and the everyday things done right there.
-- **One box for anything.** Plain words go to Kurooto as if typed on Telegram (the answer shows which AI gave it and
+- **One box for anything.** Plain words go to Kurooto as if typed in chat (the answer shows which AI gave it and
   how long it took). `j …` adds a journal line, `. …` a note to today's inbox note, `! 18:30 call mum` a reminder
   (`! in 20m tea`, `! tomorrow 9am gym`).
 - **Alarm:** what's set, a box to set one ("7:30", "tomorrow 6:45"), skip tomorrow, turn one off, the daily alarm.
@@ -4208,7 +4229,7 @@ The first page of the dashboard's pages: the day, and the everyday things done r
 - **Waiting for you:** open questions, with their answer buttons.
 - **Journal:** today's entries and a box (Ctrl+Enter saves) that adds a "Journal HH:MM" section to today's daily note.
 
-Every button does exactly what the command or the AI's tool does (`/api/act`, core/actions.py), so the page, Telegram
+Every button does exactly what the command or the AI's tool does (`/api/act`, core/actions.py), so the page, chat
 and the AI never disagree. A feature that's off says so with a link to Features.
 
 ## Colours (Look)
@@ -4262,11 +4283,11 @@ The dashboard is always dark (with the system palette, its dark version); the ot
 ## Taking your laptop with you (battery, pause, off)
 
 **On battery**, Kurooto saves your battery by default: everything that leans on the laptop waits for the charger,
-and **Telegram keeps working**.
+and **chat keeps working**.
 
 | Keeps working on battery | Waits until it's plugged in |
 |---|---|
-| Telegram: messages, commands, plain-English requests | Local AI models (unloaded, freeing the graphics card) |
+| Chat: messages, commands, plain-English requests | Local AI models (unloaded, freeing the graphics card) |
 | Reminders, check-ins, deadlines, the calendar | The notes brain's indexing and upkeep, Notes sync, Backups |
 | Answers to what you ask the AI | Handwritten notes, Research, Classroom → notes, the nightly look back |
 | Phone calls and the morning alarm; Profile sync (it's small) | AI work nobody asked for (e.g. the weekly paper picks, the mail digest) |
@@ -4277,21 +4298,22 @@ happens on battery in the wizard ("Your computer") or Settings → `power.on_bat
 - **`normal`:** everything keeps running, as if plugged in.
 - **`pause`:** everything pauses (see below) until you plug in.
 
-**Pause by hand:** `/pause` (until you resume), `/pause 2h`, `/pause until 18:00` on Telegram, `kurooto pause 2h`,
-or **Pause 1 h** on the dashboard. While paused nothing runs, but Telegram still answers: it says it's paused, keeps
+**Pause by hand:** `/pause` (until you resume), `/pause 2h`, `/pause until 18:00` in chat, `kurooto pause 2h`,
+or **Pause 1 h** on the dashboard. While paused nothing runs. With Telegram, it still answers: it says it's paused, keeps
 what you send, and does it all when you `/resume`. Reminders due meanwhile arrive when it resumes. Your call line
 keeps placing scheduled calls, so the morning alarm still rings.
 
 **Turn it off completely:** `kurooto off`, or **Turn off** on the dashboard. Kurooto stops (with the local models it
 started), doesn't start when you sign in, and your call line stops placing scheduled calls (`kurooto off
 --keep-calls` keeps them, e.g. for the alarm). It stays off until you open **Kurooto** from your app menu (Start
-menu, Applications, or your Linux app launcher) or run `kurooto on`; both also open the dashboard. Telegram doesn't
-answer while it's off; messages sent meanwhile (up to a day: Telegram keeps them that long) are handled when it's back.
+menu, Applications, or your Linux app launcher) or run `kurooto on`; both also open the dashboard. Nothing
+answers while it's off; with Telegram, messages sent meanwhile (up to a day: Telegram keeps them that long) are
+handled when it's back.
 
 ## Starting at boot
 
 Kurooto starts when you log in. On Linux (with systemd) it can start when the computer does, before anyone logs in, so
-Telegram and calls work after a power cut or a remote reboot:
+chat and calls work after a power cut or a remote reboot:
 
 - **Settings → Starting** on the dashboard, or `kurooto autostart boot`, turns on lingering for your account
   (`loginctl enable-linger`; it may ask for your password, or say to run that command yourself). Your keychain stays
@@ -4310,7 +4332,7 @@ turns off the lingering Kurooto turned on).
 
 ## Going offline and coming back
 
-Kurooto tells you when it goes away and when it's back, on Telegram (on by default; nothing ever rings for this).
+Kurooto tells you when it goes away and when it's back, in chat (on by default; nothing ever rings for this).
 
 **What you'll see:**
 - **A clean stop** (`kurooto stop` or `off`, the dashboard, signing out or shutting down the computer): just before it
@@ -4319,7 +4341,7 @@ Kurooto tells you when it goes away and when it's back, on Telegram (on by defau
   at most a few seconds and never holds up a shutdown. An update's restart says nothing.
 - **Sleep, a crash, a lost network or the power going:** your computer can't speak then. If Phone calls is set up,
   your call line notices the computer's link gone for 10 minutes and says it for it: "Kurooto has been offline since
-  22:10 (asleep, off or without internet): ..." (on the phone app, and on Telegram once you allow it; see below).
+  22:10 (asleep, off or without internet): ..." (on the phone app, and on Telegram if you use it and allow it; see below).
   **Without Phone calls there's no message for sleep, a crash or a lost network**, only the "back" one afterwards.
 - **Back:** when Kurooto starts, when the computer wakes up, and when the network works again: "Kurooto is back online
   (offline since 22:10, 7 h)", or "Back online: the network was down from 14:02 to 14:31 (29 min)", with what it
@@ -4333,7 +4355,7 @@ you're told it's back). Several sleeps or drops close together give one message:
 been up for a minute. At night (your night hours, or bedtime to the alarm) and in focus time it waits for the
 morning; if nothing told you Kurooto had gone and it's back before then, it's dropped.
 
-**Telegram from your call line:** for the line to tell you on Telegram while your computer can't, it needs your
+**Telegram from your call line** (only if you use Telegram): for the line to tell you on Telegram while your computer can't, it needs your
 bot's token. Kurooto asks once (Approve / Deny). Approve, and the token and your chat go to your call line on your
 Cloudflare account (where your Gemini key already is); Deny, and only the phone app hears from the line (add `"app"`
 to the channels).
@@ -4341,7 +4363,8 @@ to the channels).
 **Settings** (Settings → `notify.presence`):
 - `on`: `true` (default) or `false`.
 - `after_min`: how long away before it counts (default 10, at least 1).
-- `channels`: where the messages go: `["telegram"]` (default); add `"app"` for the phone app.
+- `channels`: where the messages go: `["telegram"]` (default; without Telegram the phone app says it instead); add
+  `"app"` for the phone app.
 - `line`: your call line speaks while the computer can't (default `true`).
 - `line_telegram`: may your call line keep your bot's token for that? `null` asks once; `true` or `false`.
 
@@ -4350,7 +4373,7 @@ while the network was down are still delivered, marked as delayed, once it's bac
 token off your call line, set `line_telegram` to `false`: it's deleted there at the next sync (within 5 minutes,
 while your computer is connected). The dashboard's activity shows `presence_offline` and `presence_online`.
 
-*Leaves:* the messages (Telegram, your own bot; the phone app through your call line). With Phone calls: your night
+*Leaves:* the messages (the phone app through your call line; Telegram, your own bot, if you use it). With Phone calls: your night
 and focus hours for the next day and the message's wording go to your call line, and, only after you approve, your
 bot's token and chat id.
 
@@ -4385,18 +4408,18 @@ something is wrong**, and even then it only messages you when it matters now.
 There are five, all limited to Kurooto's own state, never your notes or other data:
 - **Sync now:** runs that feature's sync once (what its timer does anyway). Only when you tap it.
 - **Put its timers back:** a feature whose timers went missing gets them back.
-- **Reconnect:** restarts this computer's link to your call line, or Telegram's reading of your messages.
+- **Reconnect:** restarts this computer's link to your call line, or Telegram's reading of your messages (if you use it).
 - **Set the alarm again:** plans your daily alarm now (it's otherwise planned at midnight, which a sleeping laptop
   misses) and sends it to your call line.
 - **Send them now:** sends messages stuck in Kurooto's queues.
 A sign-in that ended has no fix Kurooto can do; the message says what to do. After you tap **Fix**, you hear ten
 minutes later whether it worked.
 
-**Where to look:** `/health` on Telegram (what's wrong, with Fix buttons; `/health now` checks online too), the
+**Where to look:** `/health` in chat (what's wrong, with Fix buttons; `/health now` checks online too), the
 dashboard (a "needs a look" badge; the Features tab lists them with Fix buttons), `kurooto doctor` (a `working: ...`
 line each; `kurooto doctor --fix <id>` runs a fix in the running Kurooto) and the weekly summary.
 
-**`/fixme`: when the AI is what broke.** `/fixme` on Telegram or the dashboard's terminal prompt (and `kurooto fixme`
+**`/fixme`: when the AI is what broke.** `/fixme` in chat or the dashboard's terminal prompt (and `kurooto fixme`
 in a terminal, which works with Kurooto stopped) runs the same checks as doctor and `/health` and matches each failing
 one, by fixed rules and with no AI, to its row on the troubleshooting page and to the known issues of your version
 (a list inside each signed release; a newer version that's already downloaded brings its own, and a version its
@@ -4418,7 +4441,7 @@ my AI: then the answer goes to your AI like any request.
 `false` leaves every fix to your tap. The dashboard's activity shows `health_checked`, `health_fixed` and
 `health_told`.
 
-*Leaves:* nothing new. The checks ask services Kurooto already uses: Telegram whether your bot answers, GitHub whether
+*Leaves:* nothing new. The checks ask services Kurooto already uses: Telegram (if on) whether your bot answers, GitHub whether
 your notes token works (a read-only look at your notes repository), and your call line whether it's up and how many
 phones are paired.
 
@@ -4426,7 +4449,7 @@ phones are paired.
 
 On by default. Every message Kurooto sends **by itself** (not an answer to something you asked or did) records why it
 came: which feature, what for, the setting that controls it, and what it was about (the deadline, the class, the
-project). On Telegram such a message has two more buttons:
+project). In chat such a message has two more buttons:
 - **Why?** answers from what was recorded when it was sent: "Why: Deadlines, a reminder before something on your
   deadline list is due. About: Report on groups. Setting: deadlines.ping_h = 24 (Settings → Deadlines)." A message
   that didn't say why (an add-on, a script) gets "No reason recorded"; Kurooto never guesses.
@@ -4446,14 +4469,14 @@ only answered calls use it up and the day turns at `checkins.day_starts` (05:00)
 about the same thing that day (`notify.calm.decline_settles`), the evening and night check-ins within 90 minutes are
 one call (`checkins.join_late`), and `/calls` and the dashboard list the calls that didn't ring, with why. Past the
 message limit, messages wait for **one evening bundle** at 20:00 (`notify.calm.evening_at`): one
-Telegram message listing what waited, numbered, with each item's buttons ("2: Nothing new"). A question that waits
+message listing what waited, numbered, with each item's buttons ("2: Nothing new"). A question that waits
 is still open meanwhile (`/q`, and on your next call); replying to the bundle answers it when it's the only question
 in it; the phone app gets the waiting questions one by one at that time. A call past a limit you set isn't placed: a
 check-in comes as a message instead, anything else waits in the bundle with a **Call now** link. After 20:00,
 messages come as they are.
 
 **You're told when the limit starts holding.** The first time a day a message waits because of the limit, one line
-comes at once (Telegram and the phone app's chat): "That's today's 6 messages that came by themselves. The rest wait
+comes at once in chat: "That's today's 6 messages that came by themselves. The rest wait
 for the evening bundle at 20:00, which lists each one." Its buttons: **Send them as they come today** (the limit is off
 for the rest of today; what waited comes now, in order), **Raise to 12** (`notify.calm.messages` doubled, with
 **Undo**; what waited comes now, up to the new limit) and **Fine**. At most once a day, only for the daily limit (not
@@ -4461,7 +4484,7 @@ exam season, a quiet week or a kind you moved to the evening), and not when the 
 says how many waited and why: "4 messages that waited, held by the daily limit of 6". `/calm` shows today's count, the
 limit, and how many wait (and how many of those the limit held).
 
-**Update notices don't count**, and several in a day fold into one: on Telegram the first is changed in place to the
+**Update notices don't count**, and several in a day fold into one: in Telegram the first is changed in place to the
 newest ("Kurooto updated to 0.5.19 (and 2 earlier today)."); where it can't be changed, the newest comes as a new
 message with that line. **Classroom → notes sends one message per check**, listing what was filed by title (eight,
 then "and N more").
@@ -4485,7 +4508,7 @@ answered a fifth of them or fewer: "In the last 30 days you answered 1 of 19 aft
 suggestions, first-week quests...), never for reminders. "No" keeps that kind out of it for 90 days.
 `notify.calm.monthly` = `false` turns it off.
 
-**On Telegram:** `/calm` shows today's count, what's waiting, and what you turned down (with "Start ... again"
+**In chat:** `/calm` shows today's count, what's waiting, and what you turned down (with "Start ... again"
 buttons); `/calm 8` sets the messages a day, `/calm calls 2` the calls, `/calm evening 21:00` the bundle's time,
 `/calm off` and `/calm on`. `/why` explains the last message that came by itself.
 
@@ -4590,7 +4613,7 @@ through it):
 - log lines older than that (`kurooto logs`).
 
 Your notes folder is never touched: a voice note's recording is saved in your notes' inbox, so it stays. Test cases
-you made, open questions and calls still going stay too. Messages already on Telegram or your phone stay there; delete
+you made, open questions and calls still going stay too. Messages already in your chat apps or on your phone stay there; delete
 them in the app.
 
 **`/forget 7d`** forgets the last 7 days now (also `/forget 12h`, `/forget 2w`) and says how many of each kind went:
@@ -4673,14 +4696,14 @@ are in `keep.json` in the state folder.
 Kurooto updates itself. Settings → `updates.mode`:
 - **night** (default): a new version is downloaded when found and switched to between 03:00 and 05:00, when the
   computer isn't busy and you're not on a call.
-- **ask**: Telegram asks you (Update / Later / Skip).
+- **ask**: you're asked in chat (Update / Later / Skip).
 - **off**.
 
 Every release is signed; Kurooto refuses anything unsigned, older, or changed on the way. During your exams, [Exam
 season](#exam-season) holds back every update that isn't marked critical (in its signed manifest) until the exams are
 over. The three newest versions stay installed (the one you're on and the one before it always do). If a new version
 crashes three times in its first five minutes, Kurooto goes back to the one before and won't offer the broken one again;
-you're told on Telegram. `kurooto update --now` installs an update right away.
+you're told in chat. `kurooto update --now` installs an update right away.
 
 **Withdrawn versions.** When a release turns out to be broken, its maintainer puts it on a signed yank list on the
 release site. Kurooto never installs a version on that list: not when it finds it, not when it already downloaded it
@@ -4710,7 +4733,7 @@ updates itself.
 With [Profile sync](#profile-sync) on (on the old computer):
 
 1. On the old computer, if it still works: `/profile save` (or just wait for the daily save), then **turn Kurooto off
-   there** (`kurooto off`): two computers can't share one Telegram bot or one call line.
+   there** (`kurooto off`): two computers can't share one call line (or one Telegram bot).
 2. Install Kurooto on the new computer. On the setup page's first step, press **I've used Kurooto before**, and give:
    the repository (`owner/name`), a token for it (lost it? make a new fine-grained token for that repository with
    Contents: Read and write), and your passphrase.
@@ -5059,14 +5082,14 @@ notify`, `send`, `note`, `ask`, `ask-me`, `ask-approval`, `call`, `mcp`, `runlog
 | The phone doesn't ring | Every item on the app's checklist ticked? Battery unrestricted, and not on a "sleeping apps" list? Dashboard → Phone → Ring my phone. |
 | A call keeps cutting itself off on loudspeaker | Use the earpiece or earphones, or move the mic gate slider to the right. |
 | A call says "Reconnecting…" and then goes turn by turn | Google's live voice was down (`kurooto doctor`: "Phone calls: voice service"). Nothing to do; next time it tries Live again. Know another Live model? Add it to `calls.live_models`. |
-| A call went to Telegram instead | Your phone couldn't turn speech into text, or the microphone wasn't allowed. Android: update the app (turn by turn needs this version) and allow the microphone; in a browser, use Chrome. Answer on Telegram meanwhile. |
+| A call went to chat instead | Your phone couldn't turn speech into text, or the microphone wasn't allowed. Android: update the app (turn by turn needs this version) and allow the microphone; in a browser, use Chrome. Answer in chat meanwhile. |
 | Turn by turn stops listening | The screen went off or you switched apps: tap **Talk**. In the Android app the screen stays on by itself. |
 | Turn-by-turn answers are slow | Each turn waits for recognition, the text AI and the voice. With `calls.turn_brain` = `local` on a slow computer, use `gemini`. |
 | iPhone gets no notifications | Opened from the Home Screen (not Safari)? Turned on in the app? iOS 16.4+? Settings → Notifications → Kurooto. |
 | Questions don't show on the phone | Is `question` in `notify.app_kinds`? Android: is the app's "Questions and approvals" notification category on? iPhone: notifications on for Kurooto? Is the computer connected to your call line (Features → Phone calls)? |
-| "Not sent: tap to try again" on Android | The phone was offline or the call line didn't answer. Tap it to try again, or answer on Telegram. |
+| "Not sent: tap to try again" on Android | The phone was offline or the call line didn't answer. Tap it to try again, or answer in the dashboard. |
 | "That answer is too old (or this phone's clock is off)" | Set the phone's clock to automatic, then answer again. |
-| "That's no longer open" | It was answered somewhere else (Telegram, a call, another phone) or expired. Nothing to do. |
+| "That's no longer open" | It was answered somewhere else (in chat, a call, another phone) or expired. Nothing to do. |
 | A file named "(conflict, this computer, …)" appeared in my notes | The note changed here and elsewhere at once: both versions are kept. Merge them, then delete the copy. |
 | Notes sync: "a note was changed here and elsewhere at once" | `notes_sync.on_conflict` is `stop`. Nothing was lost: merge it in the notes folder (`git pull --rebase`, as the message says), or set it to `keep both`. |
 | Notes sync: "a change elsewhere clashes" | Nothing was lost. Open the repository on GitHub, keep the version you want in the note, then `/sync`. |
@@ -5138,7 +5161,7 @@ pairing codes. If the deploy fails, the old keys are put back and nothing change
 again: with Kurooto running, it prints a pairing link (and a QR code) for one phone.
 - *Android:* in the Kurooto app, tap **Unpair this phone**, then open the link on the phone (or scan the code).
 - *iPhone:* delete Kurooto from the Home Screen, open the link in Safari and add it to the Home Screen again.
-- Another phone: `/phone` on Telegram, or the dashboard's Phone tab → **Pair a phone**.
+- Another phone: `/phone` in chat (with Telegram), or the dashboard's Phone tab → **Pair a phone**.
 
 It also lists the keys only you can replace, from the health checks of the features you have on (your bot's token
 with @BotFather's `/revoke`, Google's access at myaccount.google.com/connections, the GitHub token for your notes, and
@@ -5168,7 +5191,7 @@ not in backups or your profile.
   GBrain with Bun) and asks first; `--yes` doesn't ask. Something a feature that's on uses can't go until it's off.
   **Remove…** under `/installed` asks Remove / Keep.
 - **Turning a feature off** (Features → Turn off, `/helper off`) asks whether to remove what Kurooto installed for it
-  that nothing else uses, with the size: **Remove** / **Keep** in Today → Waiting for you, Telegram or the phone app.
+  that nothing else uses, with the size: **Remove** / **Keep** in Today → Waiting for you or in chat.
   Changing This computer's setup (`hardware.force_profile`, `hardware.extra_models`) asks the same about models the
   new setup doesn't use. Nothing goes without that tap; never by the AI, a request or a schedule.
 - `kurooto uninstall` follows the receipt (below).
@@ -5226,14 +5249,14 @@ goes to the services you chose, under your own accounts; [PRIVACY.md](PRIVACY.md
 **Will it send email or messages for me?** Never by itself. It sends nothing to anyone but you; anything outward (a
 reply to an email, a draft) waits for your tap, and approvals are never given for you.
 
-**Does it work when my computer is off?** Telegram messages wait until it's back. Phone calls and the alarm still
+**Does it work when my computer is off?** Messages you send wait until it's back. Phone calls and the alarm still
 work from your call line, and you can answer questions on the phone app; anything that needs the computer is done when
 it's back.
 
-**Can someone else talk to my bot?** It answers only the Telegram account that tapped the pairing link; everyone else
+**Can someone else talk to my Telegram bot?** It answers only the Telegram account that tapped the pairing link; everyone else
 is ignored.
 
-**Can I use it on two computers?** One at a time per Telegram bot. Notes sync keeps notes in step across computers;
+**Can I use it on two computers?** One at a time per call line or Telegram bot. Notes sync keeps notes in step across computers;
 Profile sync moves your setup to a new one (see [Moving to a new computer](#moving-to-a-new-computer)).
 
 **Where is the code?** [github.com/avtarfr/kurooto](https://github.com/avtarfr/kurooto), Apache-2.0. What might come

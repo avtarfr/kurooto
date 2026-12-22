@@ -46,7 +46,7 @@ MAX_ZIP = 48 * 1024 * 1024  # under Telegram's 50 MB, leaving room for the notes
 MAX_NOTE = 400 * 1024
 MAX_FILE = 40 * 1024 * 1024
 # why a file was left out for size (build's left_out), so a reply can count them by reason
-OVER_ZIP = "the zip would pass Telegram's 50 MB"
+OVER_ZIP = "the zip would pass 50 MB"
 OVER_FILE = "over 40 MB"
 MAX_NOTES = 600  # notes read to find the ones that link to the subject
 MAX_BOOK_PAGES = 200  # a topic's pages from one book, at most (its matching chapters first)

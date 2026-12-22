@@ -17,6 +17,7 @@ GET  usage?days=7              AI requests per day per brain, and usage-limit hi
 from __future__ import annotations
 
 import datetime as dt
+import re
 from typing import TYPE_CHECKING
 
 from kurooto.core.clock import now, parse_when
@@ -330,7 +331,8 @@ def notify_buttons(raw, click: str = "") -> tuple[list, str]:
 
 def notify_from_program(app: App, b: dict) -> tuple[int, dict]:
     """POST notify (`kurooto notify`): other programs on this computer message you through Kurooto, with buttons, a
-    link to open and a reply to an earlier message if they like. The answer carries the Telegram message's id."""
+    link to open and a reply to an earlier message if they like. The answer carries the message's id (Telegram's, or
+    without Telegram the app chat's "app:<id>")."""
     text = str(b.get("text", "")).strip()[:3500]
     if not text:
         return 400, {"error": "nothing to say"}
@@ -340,7 +342,8 @@ def notify_from_program(app: App, b: dict) -> tuple[int, dict]:
     if why:
         return 400, {"error": why}
     reply_to = b.get("reply_to")
-    reply_to = int(reply_to) if isinstance(reply_to, (int, str)) and str(reply_to).strip().isdigit() else None
+    ref_in = str(reply_to).strip() if isinstance(reply_to, (int, str)) else ""
+    reply_to = int(ref_in) if ref_in.isdigit() else ref_in if re.fullmatch(r"app:[\w-]{1,64}", ref_in) else None
     ref = app.notify(
         text,
         title=title,

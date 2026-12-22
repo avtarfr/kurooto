@@ -567,6 +567,13 @@ function barStatus(m) {
   healthBadge($("#health-badge"), m.health);
   $("#ver").textContent = m.version;
 }
+// (0.10.8) your phone can't be reached: the call line has been down a while (modules/calls/outage.py)
+function lineDown(text) {
+  const el = $("#line-down");
+  if (!el) return;
+  el.textContent = text || "";
+  el.classList.toggle("hidden", !text);
+}
 // what isn't working (core/health.py): a badge that opens the Features tab, where each has its Fix button
 function healthBadge(el, hp) {
   if (!el) return;
@@ -1620,7 +1627,7 @@ async function renderPhone(body) {
       const r = await api("phone/pair", {});
       t.disabled = false;
       $("#pairbox").innerHTML = r.ok
-        ? `<div class="qr">${r.svg}</div><p>Scan this with your phone. The page that opens has 1) Download the app (Android) or Add to Home Screen (iPhone), then 2) pairing. Works for 15 minutes (or send /phone to your bot and tap the link on the phone). Code <code>${esc(r.code)}</code> · <a href="${esc(r.link)}" target="_blank" rel="noopener">link</a></p>`
+        ? `<div class="qr">${r.svg}</div><p>Scan this with your phone. The page that opens has 1) Download the app (Android) or Add to Home Screen (iPhone), then 2) pairing. Works for 15 minutes. If you use Telegram, you can also send /phone to your bot and tap the link. Code <code>${esc(r.code)}</code> · <a href="${esc(r.link)}" target="_blank" rel="noopener">link</a></p>`
         : `<p class="bad2">${esc(r.error)}</p>`;
     }
     if (t.dataset.ntfy !== undefined || t.dataset.ntfyClear !== undefined) {
@@ -1678,7 +1685,7 @@ async function renderResearch(body) {
       at <input id="rs-time" type="time" value="${esc(time)}"> · up to <input id="rs-max" type="number" min="1" max="30" value="${r.max_papers}"> papers
       · <label><input id="rs-rank" type="checkbox"${r.rank ? " checked" : ""}> the AI picks and says why</label></div>
       <div class="rs-row"><button class="primary" data-rs-save>Save</button> <button data-rs-run>Send a digest now</button></div></section>
-    <section><div><b>Projects</b> <span class="d">(each day's commits in these repositories go into the Log of research/&lt;project&gt;/index.md; on Telegram, /repos add &lt;folder&gt; as &lt;project&gt; names the project)</span></div>
+    <section><div><b>Projects</b> <span class="d">(each day's commits in these repositories go into the Log of research/&lt;project&gt;/index.md; in chat, /repos add &lt;folder&gt; as &lt;project&gt; names the project)</span></div>
       <ul class="rs-feeds">${r.repos.map((p, i) => `<li>${esc(p)} <span class="d">→ ${esc((r.projects || {})[p] || "")}</span> <button data-rs-repo-del="${i}">remove</button></li>`).join("")}</ul>
       <div class="rs-row"><input id="rs-repo" placeholder="a folder with a git repository, e.g. ~/code/my-project"> <button data-rs-repo-add>Add</button></div></section>
     <section><div><b>Add a project from a repository</b> <span class="d">(a GitHub address or a folder: it's read, never run; your AI writes its project note, its commits go into the Log, its README and docs go into the concept graph, each with Undo)</span></div>
@@ -1888,7 +1895,7 @@ function chatDraw() {
   $("#chat-p").textContent = promptText();
 }
 function chatAdd(text, c = "a", html = false) { CHAT.log.push({ c, html: html ? text : esc(text) }); if (CHAT.log.length > 400) CHAT.log.splice(0, 100); chatDraw(); }
-const CHAT_HELP = `Type what you'd send Kurooto on Telegram: a reminder, "what's due this week?", a question for your AI.
+const CHAT_HELP = `Type what you'd send Kurooto in chat: a reminder, "what's due this week?", a question for your AI.
   check   is every feature that's on working?
   jobs    your AI's latest requests
   clear   a clean screen (Ctrl+L)
@@ -2175,6 +2182,7 @@ function connect() {
     else if (m.t === "body") {
       const first = !last; last = m; LIGHT = m.sys.profile === "light" || matchMedia("(prefers-reduced-motion: reduce)").matches;
       body.update(m); renderStatus(m); if (BEING) BEING.update(m);
+      lineDown(m.line_down);
       if (B3 && paneShown("brain")) { api("brain3d").then(d => { B3.update(d); updateBrainMeta(d); }).catch(() => {}); }
       if (current() === "jobs" || current() === "schedule") renderTab();
       if (first && DENSE) { renderNav(); if (dtab === "kurooto") chatDraw(); }

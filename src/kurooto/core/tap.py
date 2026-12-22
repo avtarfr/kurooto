@@ -28,7 +28,7 @@ HOOK = "tap.tool"  # app.ask.hooks: the Approve that runs a tool that waited (Ap
 DIRECT = ("call",)  # run_tool's `via` where you're the one asking: a live call (one that went on as text too)
 
 WAYS = {
-    "typed": "you typed the /command yourself (Telegram, the phone app's chat, `kurooto ask` or `kurooto call`)",
+    "typed": "you typed the /command yourself (in chat, `kurooto ask` or `kurooto call`)",
     "said": "you asked in plain words in the chat, an instant request (no AI), and the answer says what was done",
     "call": "you asked on a live call; the AI on the line does it while you're there and says so",
     "button": "a button you tap: under a suggestion (Set 07:00), Turn on, the dashboard or the phone app",
@@ -85,13 +85,13 @@ GUARDED: dict[str, Guard] = {
     "proposal.apply": Guard(
         "apply a change the AI proposed to your files (notes, a project, a skill)",
         ("typed", "button"),
-        "Apply under a proposal (Telegram, the phone app's chat, the morning message, the dashboard's Proposals page) "
+        "Apply under a proposal (in chat, the morning message, the dashboard's Proposals page) "
         "and /proposals apply <id>; never by the AI, a request or a schedule (core/proposals.py)",
     ),
     "proposal.pr": Guard(
         "push a change the AI proposed to a repository's remote, as a new branch with a pull request",
         ("typed", "button"),
-        "Pull request under a git proposal (Telegram, the phone app's chat, the dashboard's Proposals page) and "
+        "Pull request under a git proposal (in chat, the dashboard's Proposals page) and "
         "/proposals pr <id> (0.10.1); never by the AI, a request or a schedule (core/proposals.py pull_request)",
     ),
     "data.delete": Guard(

@@ -5,6 +5,8 @@ body.home { color-scheme: dark;
 .bar .meta { color: var(--dim); font: 12px var(--mono); flex: 1; }
 .bar .right { display: flex; gap: 12px; align-items: center; font-size: 13px; }
 .badge { font: 12px var(--mono); padding: 2px 8px; border: 1px solid var(--warn); color: var(--warn); border-radius: 2px; }
+/* (0.10.8) the call line is down: a strip over the bottom edge, in every look */
+.line-down { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; max-width: min(720px, 92vw); padding: 8px 14px; font: 13px var(--mono); color: var(--warn); background: var(--bg); border: 1px solid var(--warn); border-radius: 4px; }
 .hidden { display: none !important; }
 .grid { flex: 1; display: grid; grid-template-columns: minmax(230px, 0.75fr) 1.6fr 1.3fr; grid-template-rows: 1fr 260px; gap: 10px;
   padding: 10px; min-height: 0; }

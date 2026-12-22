@@ -1,6 +1,6 @@
 # Kurooto
 
-A personal assistant that runs on your own computer. You talk to it on Telegram, and it can ring your phone. It
+A personal assistant that runs on your own computer. You talk to it in its phone app, and it can ring your phone. It
 reminds you of things, keeps track of deadlines and your calendar, asks how your day went, searches your notes, and
 wakes you up in the morning. You choose the AI behind it, and every feature is off until you turn it on.
 
@@ -53,20 +53,20 @@ curl -LsSf https://avtarfr.github.io/kurooto/install.sh | sh
 
 No admin password needed. It installs Kurooto for your user, checks the release's signature, starts it at sign-in and
 opens the setup page in your browser. A wizard then reads your computer (graphics card, memory, free space),
-recommends settings for it (★), installs whatever the features you pick need, and connects your Telegram bot.
+recommends settings for it (★), installs whatever the features you pick need, and pairs your phone.
 
 ## Your first 15 minutes
 1. Paste the line above; the setup page opens.
 2. Pick an AI: **Antigravity (agy) ★**, Google's agent program, is free with a Google account: Install, sign in,
    Test. (A Gemini API key works too; calls and voice notes use one.)
 3. Pick features: **★ Starter** is a good start.
-4. Make your Telegram bot with @BotFather (the wizard walks you through it) and tap Start.
-5. Send `/help` to your bot. Try "remind me in 2 minutes to stretch".
+4. Pair the phone app (scan the QR code). Telegram works too: make a bot with @BotFather and tap Start.
+5. Send `/help` in chat. Try "remind me in 2 minutes to stretch".
 
 ## What it can do
 | | |
 |---|---|
-| **Talk** | Telegram or the phone app's own chat (Telegram is optional), plain English or commands; voice messages too; it asks you questions and waits for your OK before anything outward; every answer names the AI and model that gave it, and another AI stands in when yours hits its limit; a persona card you write sets how it talks |
+| **Talk** | the phone app's own chat (Telegram works too, if you like), plain English or commands; voice messages too; it asks you questions and waits for your OK before anything outward; every answer names the AI and model that gave it, and another AI stands in when yours hits its limit; a persona card you write sets how it talks |
 | **Remember** | reminders, check-ins into a journal, deadlines (also from Google Classroom and your calendar), recurring quizzes, how you like to be helped; an encrypted memory you can search and forget (`/memory`), and the threads you're in the middle of (`/threads`) |
 | **Phone** | call it like a phone call, and it calls you (never over a call you're already on) (reminders, check-in debriefs, deadline nudges, quizzes, a wake-up alarm that rings on silent), even with your computer off; the app opens on your day with widgets, Quick note and a bedside mode for an old phone; Android app from Android 6, iPhone as a Home Screen app and a Siri Shortcut; Views: the dashboard's systems and notes map on your phone, as a tab with the bar staying put |
 | **Notes** | search your notes by meaning (your AI can search your concept graph too), a scratch folder that sorts itself into your folders (never deleting, with Undo), skills like `/journal` and `/study-log`, revision packs as PDF, quick notes, files and handwritten pages into notes, sync to your private GitHub repository; books and class materials read into a concept graph of your notes; class documents in the scratch folder read into notes and your concept graph (off until you switch it on), copies noticed and merged only with your tap, subjects with folders of their own, and `/find` for any file on chosen folders |

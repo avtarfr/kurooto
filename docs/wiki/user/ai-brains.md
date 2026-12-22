@@ -58,7 +58,7 @@ Nothing is saved in Claude Code's own settings, and your own Claude Code hooks, 
 `kurooto` command itself never runs from a request. Models: `brain.models.claude` (default `haiku` for quick
 requests, `sonnet` for the rest).
 
-**Claude Code kept running for a conversation (0.8.17).** Your chat with Kurooto (Telegram, the phone app, voice)
+**Claude Code kept running for a conversation (0.8.17).** Your chat with Kurooto (in chat or by voice)
 keeps one Claude Code running between turns instead of starting it again for each message, so answers start sooner
 (no program start-up each turn) and it remembers the conversation itself. It gets exactly the permissions, tools and
 folders a fresh run would; a request with other ones (another effort or model) gets its own. It closes after 10
@@ -81,7 +81,7 @@ it can't read pictures, the answer says so.
 another AI in Settings → AI. An AI set up with an earlier version as "FreeLLMAPI" keeps working and shows as "Another
 OpenAI-compatible service".
 
-**Checking it works:** `/brain` on Telegram lists the main and fallback AI model and whether each is ready. The setup
+**Checking it works:** `/brain` in chat lists the main and fallback AI model and whether each is ready. The setup
 page's **Test it** asks the AI for a reply and says what to do if it fails:
 
 | AI model | When the test fails |
@@ -297,7 +297,7 @@ loop, and agy or Claude Code through Kurooto's MCP server.
   `/mcp remove <name>`.
 
 A tool is named `<server>__<tool>`. **A tool that may change something asks you first** (Approve / Deny on your phone
-or Telegram), unless the server marks it as only reading or you say the whole server only reads (`/mcp read-only <name>
+or in chat), unless the server marks it as only reading or you say the whole server only reads (`/mcp read-only <name>
 on`). On a live call the AI on the line uses it while you're there. A request never waits for a server to start: the
 tool lists are kept, and a server's program starts the first time one of its tools is used (and ends after 30 minutes
 unused). What goes to a server: only the arguments its tools are called with. A program here may go online by itself
@@ -384,7 +384,7 @@ and never holds the AI up. Only you add hooks; `hooks.on` turns them all off.
 Requests that may take minutes run in the background; Kurooto replies "On it." and the answer comes back as a reply to
 your message. Answers longer than about 7,000 characters also come as a file.
 
-- **Two lanes.** Your own requests (Telegram, calls, the terminal, the dashboard) have their own lane and never wait
+- **Two lanes.** Your own requests (chat, calls, the terminal, the dashboard) have their own lane and never wait
   behind background work (the morning plan, routines, automatic revision packs, digests).
 - **`/jobs`** lists what's running and waiting, each with a **Cancel** button (and **Cancel all** when there are
   several), then the last few that finished with their effort, time and result. `/jobs cancel <id>` or `/jobs cancel
@@ -465,7 +465,7 @@ itself, never with your other requests.
 Before an answer that will likely take a while, one short line says what's coming: "Searching your notes, then
 answering (about 40 s with agy)."
 
-- **When**: the request is one of yours as text (Telegram, the phone app's chat, the dashboard), and your last
+- **When**: the request is one of yours as text (in chat or on the dashboard), and your last
   requests on that AI at that effort took a median of more than 20 seconds (it waits until there are three to go on).
 - **What it says**: from what's known before the run: "Opening the file you sent", "Reading the link", "Searching your
   notes" (when you mention your notes), "going over 2 remembered items"; otherwise "Thinking it through". Then the
@@ -525,7 +525,7 @@ picked, under that service's terms. Ollama and an OpenAI-compatible server on yo
 With `brain.claude.ask_permission` on (the default), a Claude Code run of your own request that wants to do something
 its permissions don't allow by themselves (a command outside the harmless ones, writing outside its folders) asks you
 first instead of stopping: **Allow**, **Allow for this run** (the same kind of thing again in that request isn't
-asked), or **Deny**, as a question on your phone, Telegram, the dashboard or your next call. It waits up to
+asked), or **Deny**, as a question in chat, on your phone, the dashboard or your next call. It waits up to
 `brain.claude.ask_wait_min` (10) minutes; no answer is Deny, and so is cancelling the request. What its rules forbid
 outright (files of keys or passwords, running `kurooto`, the real folders while it works on a proposal) is refused
 without asking. Automatic work nobody waits for never asks. agy can't ask this way: its allow-list holds, and what it

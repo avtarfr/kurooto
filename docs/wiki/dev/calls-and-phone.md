@@ -495,6 +495,24 @@ name, path, note, time; last 20), and the filing job it submits with Chat on is 
 went joins the conversation. `modules/chat.py:Chat.ask` adds the last two hours' shares (`SHARED_S`) to a request
 that talks of a file (`REFERS`); `record_turn` keeps that note out of the history.
 
+**Without Telegram (0.10.8).** The chat is a full channel:
+
+- `PhoneChat.edit(ref, msg)` is the `chat` channel's editor (`notify.edit` picks it for refs starting `app:`): the text
+  changes in place with `update=True`, without a notification. It refuses (the caller sends a new message) when the
+  buttons would change to other labels, because a line or app not yet updated keeps the old ones and a tap is a
+  position. Removing them all is fine (the Worker's `chatSay` takes an empty list on a change).
+- `PhoneChat.map(ref, kind, id)` makes a reply to one of Kurooto's messages go to a feature (`/q`'s copies).
+- Paused with the app as your chat: `Power.listens` keeps `calls`' connector running (else `/resume` could never
+  arrive), `_held_paused` keeps what you send in `chat-paused.json`, and `Power.apply` calls `replay_paused`.
+- `flush` resends what never reached the line for `HELD_S` (3 days); `PhoneApp.flush` while the item is open. A file
+  that couldn't go up is listed in `files-waiting.json` and `flush_files` sends it as a link on reconnect.
+- `outage.py:Outage`: `Connector.run` calls `watch()` after each failed or ended session (backoff at most 60 s),
+  which counts how long the socket has been down with
+  `time.monotonic` (sleep doesn't count) and after `calls.line_warn_min` sends one `local` notice (desktop only) with
+  `why="calls.line_down"`; `notice()` is the dashboard banner (`board()["line_down"]`); `state_message` calls
+  `back(n)` with what the flush sent. `ring()` calls `ring_here` when the socket is down (`calls.line_down_ring`).
+  Tests silence `outage.play` in `conftest.py`.
+
 **The web app's chat.** `public/talk.html` / `talk.js` (at `/talk`): the documented API below with the device key from
 `localStorage` (`kurootoDevice`); its own copy of the chat in `localStorage` (`kurootoChat`); `GET /chat?after=` on
 opening, every 5 s while visible and on `visibilitychange`; a Kurooto chat push opens `/talk` (`sw.js`). The call

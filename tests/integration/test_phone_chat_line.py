@@ -144,3 +144,24 @@ def test_a_file_for_the_chat_waits_sealed_on_the_line(chats, tmp_path):
     big = tmp_path / "big.bin"
     big.write_bytes(b"\0" * (chatmod.FILE_MAX + 1))
     assert w["calls"].chat.to_line(big)[0] == ""  # too big: said so, nothing sent
+
+
+def test_a_message_changed_on_the_computer_loses_its_buttons_on_the_line(chats):
+    """0.10.8: a settled question's message changes in place; taking its buttons away reaches the line, and it keeps
+    when it was first said."""
+    from kurooto.core.notify import Message
+
+    w, app = chats, chats["app"]
+    chat = app.modules["calls"].chat
+    said = chat.say("Lunch at one?", [[("Yes", "fq:r:yes")]])
+
+    def there():
+        return next((x for x in chat_log(w)["msgs"] if x["id"] == said["id"]), None)
+
+    first = wait(there, 15, "the message")
+    assert first["buttons"] == [{"label": "Yes"}]
+    seq0 = chat_log(w)["seq"]
+    assert app.notifier.edit("app:" + said["id"], Message("Answered: Yes"))
+    now = wait(lambda: (lambda x: x if x and x["text"] == "Answered: Yes" else None)(there()), 15, "the change")
+    assert now["buttons"] == [] and now["at"] == first["at"]
+    assert chat_log(w, after=seq0)["msgs"][-1]["id"] == said["id"]  # a phone catching up gets the change

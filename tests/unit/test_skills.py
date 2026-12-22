@@ -438,7 +438,8 @@ def test_send_file_without_telegram(tmp_path, monkeypatch):
     try:
         f = tmp_path / "a.txt"
         f.write_text("x")
-        assert sk.send_file(app, f) == (False, "Telegram isn't set up, so there's nowhere to send it.")
+        said = "There's no chat to send it to yet: set up the phone app (Phone calls) or Telegram."
+        assert sk.send_file(app, f) == (False, said)
     finally:
         app.close()
 

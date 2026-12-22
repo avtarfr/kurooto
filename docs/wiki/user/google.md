@@ -131,7 +131,7 @@ label for mail and Drive access, and it's fine for your own client.
 
 | Feature | Google's permission | What Kurooto does with it |
 |---|---|---|
-| Google (Classroom deadlines and posts) | see your Classroom courses, your coursework and announcements (read-only) | due dates into Deadlines, new announcements to Telegram. Changes nothing |
+| Google (Classroom deadlines and posts) | see your Classroom courses, your coursework and announcements (read-only) | due dates into Deadlines, new announcements to your chat. Changes nothing |
 | Gmail drafts (part of the Google feature) | manage drafts and send email | writes drafts you asked for with `/draft`; never sends them |
 | Classroom → notes | see your Classroom course materials; see and download your Google Drive files (read-only) | reads materials, coursework and announcements, and opens only the Drive files attached to or linked from a post. Changes nothing |
 | Mail digest | read your email (read-only) | reads only the mail you choose; the rest it counts by sender, subject and labels, on your computer. Can't send, delete or mark anything |
@@ -148,7 +148,7 @@ label for mail and Drive access, and it's fine for your own client.
 - **Classroom deadlines:** every 3 hours it reads your active Classroom courses. Each assignment with a due date (from
   two days ago onward) goes onto your [deadline list](reminders-and-deadlines.md) as "Course: assignment", and is
   marked done there when you hand it in on Classroom (turned in or returned).
-- **Classroom announcements:** each new announcement comes to Telegram as "New in Linear Algebra: ..." (the first 400
+- **Classroom announcements:** each new announcement comes to your chat as "New in Linear Algebra: ..." (the first 400
   characters) with an **Open** button to the post. The very first check only learns what's already there, so you
   don't get a flood of old posts.
 - **Posts for missed classes:** each course's posts of the last 30 days (when, title, link) are kept on this computer,
@@ -161,7 +161,7 @@ label for mail and Drive access, and it's fine for your own client.
 Dashboard → Features → Google → paste the client file → Save → sign in. For drafts, also turn on the Gmail API, set
 `google.gmail_drafts` to `true` (Dashboard → Settings → google), and sign in again (Save on the card).
 
-**From Telegram.**
+**In chat.**
 - `/classroom`: check Classroom now (deadlines and new posts).
 - `/draft someone@example.com ask for an extension on problem set 3`: the AI writes the email (needs Chat on) and saves
   it as a draft. You get "Draft saved in Gmail: ... Open Gmail to check it and send it yourself." (also when Kurooto
@@ -209,7 +209,7 @@ its address. Leave it empty to keep it; type a new name (a short word like `scho
 opens with its account chooser, so pick the right one. Google Calendar can read several at once: `main, school`
 (press Save once for each account). Email reply drafts have no box: they always use the mail digest's account.
 
-**From Telegram.**
+**In chat.**
 - `/google`: your accounts, each with its address and what uses it.
 - `/google use mail school`: move a feature to another account. The feature names you can use: `classroom`, `drafts`,
   `mail`, `email` (digest by email), `calendar`, `plan` (or `blocks`), `drive`, `classroom_notes`. A new name adds an
@@ -248,7 +248,7 @@ that day's posts in its catch-up.
 **Turn it on.** Needs the Google feature. Turn on the Drive API (and the Classroom API) in your project, then Dashboard
 → Features → Classroom → notes → Save → sign in again.
 
-**From Telegram.**
+**In chat.**
 - `/classnotes`: check now and hand anything new to the AI ("Found 4 new item(s) in 2 course(s); the AI is filing
   them..."). `/sync all` does it too.
 - `/classnotes courses`: your courses and the notes folder each goes to (or "skipped").
@@ -339,7 +339,7 @@ looked at.
 A personal Gmail account reads nothing until you choose something; the scheduled digest tells you how, at most once a
 day: "Mail digest: 12 new message(s), none from senders or labels you chose, so I only counted them...".
 
-**From Telegram.**
+**In chat.**
 - `/mail`: check now ("Reading 5 new message(s) (12 only counted); the digest comes in a minute.").
 - `/mail read @school.example` (a domain), `/mail read someone@example.com` (a sender), `/mail read label:Courses` (a
   Gmail label). `/mail unread ...` takes one off.
@@ -363,7 +363,7 @@ reply draft. Many institutional mails carry such a footer, so expect more of you
 **Optional: confidential mail summarised on this computer.** Set `mail_digest.confidential` to `local` and turn on
 [Local AI models](your-computer.md). A model on this computer (Ollama) then reads marked mail instead of leaving it
 counted; the AI you picked still never sees it. The summary is kept only in Kurooto's data folder
-(`mail/confidential/<date>.md`, readable only by your user account): not in your notes, not on Telegram (which only
+(`mail/confidential/<date>.md`, readable only by your user account): not in your notes, not in chat (which only
 says "Confidential (2): summarised on this computer; open the dashboard to read it"), not in Profile sync, and not in
 Backups unless you turn on `backups.confidential_mail`. Read it on the dashboard: Features → Mail digest →
 **Confidential mail**, which also lists the dates it found with **Add to Deadlines** / **Not needed**. Nothing is added
@@ -457,7 +457,7 @@ short reply in your voice into your Gmail Drafts and sends it to you as an appro
 | **Discard** | deletes just that draft |
 
 **Nothing is sent unless you tap Send.** Unanswered, the draft stays in your Gmail Drafts; the question expires after
-3 days. You can answer on Telegram, in the [phone app](phone-app.md) or on a call.
+3 days. You can answer in chat, in the [phone app](phone-app.md) or on a call.
 
 **Turn it on.** Needs Google and the Mail digest. Dashboard → Features → Email reply drafts → Save → sign in (Google
 asks to "manage drafts and send email"). It always uses the mail digest's account.
@@ -493,7 +493,7 @@ asks to "send email on your behalf" and to see your address).
 
 **Limits and edge cases.**
 - A digest that mentions confidential material anywhere (beyond its own "Confidential: 2" count) isn't emailed: you
-  get it on Telegram only, and a note saying so.
+  get it in chat only, and a note saying so.
 - If Google didn't tell Kurooto your address, or sending fails, you're told (at most every 6 hours for the same
   reason).
 
@@ -510,7 +510,7 @@ your others.
 
 **Turn it on.** Needs Google and the Calendar API. Dashboard → Features → Agent plan calendar → Save → sign in.
 
-**From Telegram.**
+**In chat.**
 - `/blocks`: today's blocks.
 - `/blocks add 14:00-15:30 problem set 4` (also `2pm-3:30pm`, `14:00 to 15:30`): add one.
 - `/blocks clear`: remove today's blocks (only Kurooto's own).
@@ -615,14 +615,14 @@ own Agent plan calendar (`/blocks` shows that).
 ## Drive upload
 
 **What it does.** Puts files you send yourself into a folder of Kurooto's own in your Google Drive, **Kurooto**, and
-sends you the link with an **Open in Drive** button. This is how files bigger than Telegram allows reach you.
+sends you the link with an **Open in Drive** button. This is how files bigger than 50 MB reach you.
 
 **Turn it on.** Needs Google and the Drive API. Dashboard → Features → Drive upload → Save → sign in.
 
 **How files get there.**
 - `kurooto send lecture.mp4 --to drive` from a terminal: uploaded and kept.
-- Ask your AI to send you a file "to Drive", on Telegram or on a call: uploaded and kept.
-- **Anything over Telegram's 50 MB** (a file Kurooto or the AI sends you, a big study pack, several files sent at
+- Ask your AI to send you a file "to Drive", in chat or on a call: uploaded and kept.
+- **Anything over 50 MB** (a file Kurooto or the AI sends you, a big study pack, several files sent at
   once that together pass the limit) goes there by itself, with `drive_upload.big_files` on. These are **temporary**:
   the message says "It's deleted from your Drive in 7 days". A daily clean-up at 04:10 deletes them when their days are
   up, each with the Google account that uploaded it (switching Drive upload to another account doesn't strand them).
@@ -635,10 +635,10 @@ sends you the link with an **Open in Drive** button. This is how files bigger th
 |---|---|---|
 | `drive_upload.folder` | `Kurooto` | the folder's name in your Drive |
 | `drive_upload.big_files` | `true` | files over 50 MB come as a Drive link instead of not at all |
-| `drive_upload.temp_days` | `7` | days a too-big-for-Telegram upload is kept before it's deleted; 0 keeps them |
+| `drive_upload.temp_days` | `7` | days an upload of a file over 50 MB is kept before it's deleted; 0 keeps them |
 
 **Limits and edge cases.**
-- Without Drive upload, a file over 50 MB isn't sent: "Telegram takes files up to 50 MB. Turn on Drive upload..."
+- Without Drive upload, a file over 50 MB isn't sent: "... takes files up to 50 MB. Turn on Drive upload..."
 - To keep a temporary upload for good, move it out of the Kurooto folder in Drive before its days are up: the clean-up
   checks the folder first and leaves a moved file alone (and forgets it). `drive_upload.temp_days` `0` keeps every
   upload from the start.

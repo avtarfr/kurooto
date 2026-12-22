@@ -187,6 +187,8 @@
 "calls.hold_moving" = { name = "Wait while you're moving" }
 "calls.phone_busy" = { name = "Wait during other calls" }
 "calls.later_min" = { name = "Call back after Later", unit = "minutes" }
+"calls.line_warn_min" = { name = "Say it's down after", unit = "minutes" }
+"calls.line_down_ring" = { name = "Ring here when it's down" }
 "calls.review" = { name = "Look back after calls" }
 "calls.review_brain" = { name = "AI for call review" }
 "calls.review_effort" = { name = "Effort for call review" }

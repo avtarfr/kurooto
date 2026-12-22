@@ -1,8 +1,8 @@
 # Getting started
 
-Paste one line into a terminal, follow the setup page that opens, make a Telegram bot (or pair the Kurooto phone app
-instead), then send `/help` to it. That takes 15 to 30 minutes the first time. This page walks through each step and says what to do when something looks
-wrong.
+Paste one line into a terminal, follow the setup page that opens, pair the Kurooto phone app (or make a Telegram
+bot), then send `/help` in chat. That takes 15 to 30 minutes the first time. This page walks through each step and
+says what to do when something looks wrong.
 
 - [What you need](#what-you-need)
 - [Install](#install)
@@ -20,7 +20,7 @@ wrong.
 |---|---|
 | A computer with Windows 10 or 11, macOS 12 or newer, or Linux | Kurooto runs on it. No graphics card is needed: the AI runs in the cloud unless you choose otherwise. |
 | About 1 GB of free disk space, plus what your features need | The installer checks for at least 2 GB free. The setup page shows the total before installing anything, and Kurooto always leaves some space spare (it skips local AI models rather than fill your disk). |
-| Telegram on your phone or computer (free), or the Kurooto phone app | This is where you talk to Kurooto. The phone app instead of Telegram needs Phone calls (a free Gemini key and a free Cloudflare account); see [step 7](#7-chat-telegram-or-the-phone-app). |
+| A phone, for the Kurooto app | This is where you talk to Kurooto. The app needs Phone calls (a free Gemini key and a free Cloudflare account); see [step 7](#7-chat-the-phone-app-or-telegram). Telegram (free) works instead, or as well. |
 | A Google account (free) | For an AI model: agy signs in with it, and a Gemini API key is made with it. |
 
 Kurooto only works while the computer is on and awake. If you want it reachable all day, leave the computer on and
@@ -119,7 +119,7 @@ restarted: reload the page.
 - **Your time zone.** Filled in from this computer. Reminders, check-ins and calls go by it. Start typing a city or
   region and pick from the list (`Europe/Berlin`, `America/New_York`), or leave it empty to use the computer's own.
   An old name for a zone is saved under today's name (`Europe/Kiev` becomes `Europe/Kyiv`).
-- **Your assistant's name.** "Kurooto" by default. Change it later in Settings (`you.assistant_name`); the Telegram
+- **Your assistant's name.** "Kurooto" by default. Change it later in Settings (`you.assistant_name`); a Telegram
   bot takes the new name too (see [talking-to-kurooto.md](talking-to-kurooto.md#renaming-your-assistant)).
 
 The first page also has **I've used Kurooto before** (see [below](#used-kurooto-before)).
@@ -156,7 +156,7 @@ in step 6.
   another program (`tesseract`), then **Save** or **Save and install now**. Kurooto says plainly what you're going past
   (a model bigger than your graphics memory runs partly on the processor, slowly) but never refuses. See
   [your-computer.md](your-computer.md).
-- **When this laptop is on battery** (laptops only): **★ Save battery** (Telegram keeps working; heavy work waits for
+- **When this laptop is on battery** (laptops only): **★ Save battery** (chat keeps working; heavy work waits for
   the charger), **Keep everything running**, or **Pause everything**. This is `power.on_battery`.
 - **Colours:** Kurooto's own greens (kuro), the older pinks (rose), pure black for OLED screens with a slow background (void, 0.10.4), or this computer's own colours (system, marked ★
   when Kurooto finds them). Only how Kurooto's pages look. See [dashboard.md](dashboard.md).
@@ -178,14 +178,14 @@ If the test fails, the panel says what to do. You can go on without a working AI
 of each brain, and what each costs: [ai-brains.md](ai-brains.md).
 
 **Try it now.** Once the AI answers its test, a chat box appears under it. What you type there is handled exactly like
-a Telegram message, before Telegram is set up:
+a chat message, before chat is set up:
 
 - `remind me in 2 minutes to stretch` pops up on this computer two minutes later;
 - a question goes to your AI and its answer comes back in the box (it can take up to a few minutes).
 
 Chat and Reminders answer there even though you turn them on later; other features answer once they're on. Nothing
-said in the box goes to Telegram or your phone. A reminder set there still comes after a restart; cancel it with
-`/reminders` once Telegram is connected.
+said in the box goes to your chat or your phone. A reminder set there still comes after a restart; cancel it with
+`/reminders` once chat is set up.
 
 ### 5. About you (recommended, optional)
 
@@ -221,7 +221,7 @@ Then three buttons pick a set:
 
 | Button | Turns on |
 |---|---|
-| **★ Starter (recommended)** | Telegram, Chat with your AI, Reminders, Check-ins, Deadlines |
+| **★ Starter (recommended)** | Chat with your AI, Reminders, Check-ins, Deadlines (and Phone calls, for the app) |
 | **Everything** | every feature offered (Exam season is not in any set: turn it on by hand later) |
 | **Pick myself** | only what you tick |
 
@@ -241,17 +241,19 @@ own; the rest wait for one evening bundle at 20:00. Your own reminders, alarms a
 number in the box beside it (`notify.calm.messages`); more about the limit in
 [messages-it-sends.md](messages-it-sends.md#calm-why-less-of-this-and-the-daily-limit).
 
-### 7. Chat: Telegram or the phone app
+### 7. Chat: the phone app or Telegram
 
-Pick where you talk to Kurooto: **Telegram** (your own private bot) or **The Kurooto phone app instead**.
+You talk to Kurooto in **the Kurooto phone app** (picked already); **Telegram** is under **Other ways**.
 
-**The phone app instead.** Its chat does what the bot does: commands, reminders, check-ins, questions with buttons,
-your AI's answers; files come as links. It needs Phone calls: tick it on the Features step and press **Set up now**
-(a free Gemini key, then your call line on a free Cloudflare account). Back here, **Pair my phone now** shows a QR code
-(or pair after **Finish setup**). Telegram can be added later from the dashboard. More:
+**The phone app.** Its chat takes your messages, voice notes and files, and brings reminders, check-ins, questions with
+buttons and your AI's answers. It needs Phone calls: ticked on the Features step, press **Set up now** (a free Gemini
+key, then your call line on a free Cloudflare account). Back here, **Pair my phone now** shows a QR code (or pair after
+**Finish setup**). Telegram can be added later from the dashboard. More:
 [Using the app instead of Telegram](phone-app.md#using-the-app-instead-of-telegram).
 
-**Telegram.** You talk to Kurooto through your own private bot. It takes about two minutes:
+#### Also works with Telegram (optional)
+
+To use Telegram too, or instead, make your own private bot. It takes about two minutes:
 
 1. In Telegram, open **@BotFather** (Telegram's official bot-maker, with the blue tick) and send `/newbot`.
 2. Answer its two questions: a display name, then a username ending in `bot`.
@@ -280,13 +282,13 @@ dashboard's Finish setting up list until Telegram is paired or, with the phone a
 
 ### 8. Almost done
 
-The summary lists your AI, Telegram (or the phone app), the features you picked, the steps you skipped (each with
+The summary lists your AI, where you talk to it (the phone app or Telegram), the features you picked, the steps you skipped (each with
 **Go back to it**) and your notes folder (by default `Documents/Kurooto`,
 or `~/Kurooto` on Linux without a Documents folder). Tick or untick **Start Kurooto when I sign in to this computer**
 (★ recommended), then **Finish setup**. Kurooto installs what your features need (with progress for each), turns them
 on, and starts. Anything that isn't ready is listed as "Not turned on yet" with the reason; finish it later from the
-dashboard. If you chose Phone calls, a QR code appears to pair your phone (it works for 15 minutes; `/phone` on
-Telegram makes a new one). Then **Open the dashboard**.
+dashboard. If you chose Phone calls, a QR code appears to pair your phone (it works for 15 minutes; the dashboard's
+Phone tab makes a new one). Then **Open the dashboard**.
 
 ## Choosing an AI model
 
@@ -339,7 +341,7 @@ On the first page, press **I've used Kurooto before**. This works if Profile syn
 Press **Restore**. Your settings, keys and saved state come back, and with Notes sync your notes too. The page then
 lists what's still to do on this computer (sign your AI in again, install what features need, pick folders that were
 on the old computer), and **Continue** walks you through it. Turn Kurooto off on the old computer first (`kurooto
-off`): two computers can't share one Telegram bot or one call line. Details:
+off`): two computers can't share one call line (or one Telegram bot). Details:
 [updates-and-backups.md](updates-and-backups.md).
 
 ## Where to go next

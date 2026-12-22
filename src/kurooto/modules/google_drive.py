@@ -46,7 +46,7 @@ class DriveUpload(GooglePart):
     part = "drive_upload"
     title = "Drive upload"
     description = (
-        "Files you send yourself (kurooto send FILE --to drive, or anything over Telegram's 50 MB) go to a Kurooto "
+        "Files you send yourself (kurooto send FILE --to drive, or anything over 50 MB) go to a Kurooto "
         "folder in your Google Drive; you get the link."
     )
     privacy = (

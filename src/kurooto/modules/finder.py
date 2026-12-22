@@ -24,8 +24,8 @@ class Finder(Module):
     )
     privacy = (
         "Stays on this computer: the index is a file in Kurooto's folder. Only a file you tap Send on goes anywhere "
-        "(your own "
-        "Telegram, or your Drive if you set that up). Keys and hidden folders are never read."
+        "(to you in "
+        "chat, or your Drive if you set that up). Keys and hidden folders are never read."
     )
 
     def __init__(self, app):

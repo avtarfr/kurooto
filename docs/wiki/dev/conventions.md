@@ -66,6 +66,11 @@ in `tools/settings_guide/`, then `tools/gen_settings_guide.py`), tests.
   when it's invisible until used. Off stops it at once and breaks nothing else. Fixes are never switches. A job core
   code schedules must be listed in `tests/unit/test_feature_switches.py` with its switch, or as plumbing with a reason.
   The phone app's switches live in `Prefs.java` and Settings' groups (`SettingsPane.kt`, 0.8.10; the search index there lists each one).
+- **Telegram is optional and off unless turned on** (0.10.8), so words can't assume it. A sentence built at run time
+  names what the person has with `app.chat_place()` ("Telegram", "the phone app" or "the dashboard"); static text says
+  "in chat" or "the phone app". Telegram is named only where it is what's meant. `tests/unit/test_words.py` scans
+  module texts, command help, AI tool descriptions, tooltips, pages and the app's strings; a new mention fails until
+  it's reworded or listed there with its reason.
 
 ## Privacy rules
 

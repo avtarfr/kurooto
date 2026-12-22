@@ -338,8 +338,8 @@ class Commitments(Module):
         until = max(until, before) if before else until
         if h["hold"] == "all":
             a.set_focus(until)
-            if self.app.is_on("telegram"):  # what waited comes when it ends, as after /focus
-                self.app.scheduler.at(until, "telegram.focus_end", key="telegram:focus-end", module="telegram")
+            # what waited comes when it ends, as after /focus (the action is there with Telegram off too: app.py)
+            self.app.scheduler.at(until, "telegram.focus_end", key="telegram:focus-end", module="telegram")
             text = f"{word}: focus until {until:%H:%M}; calls and messages that aren't urgent wait. /focus off ends it."
         else:
             a.set_quiet(until, reason=f"hook: {word}")
@@ -378,7 +378,7 @@ class Commitments(Module):
             a.set_focus(before)
             if before is None:
                 self.app.notifier.flush_queue()
-            elif self.app.is_on("telegram"):
+            else:
                 self.app.scheduler.at(before, "telegram.focus_end", key="telegram:focus-end", module="telegram")
             return "Focus is back to what it was." if before else "Focus off."
         a.set_quiet(before)

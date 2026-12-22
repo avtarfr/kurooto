@@ -24,7 +24,7 @@ Linear Algebra, p. 123") when it writes course notes, exam prep, revision packs 
 **Turn it on.** Dashboard → Features → Books and PDFs.
 
 **Adding a book**, three ways:
-- **Telegram:** send the PDF with a caption like `book for linear algebra`, `textbook for stats` or
+- **In chat:** send the PDF with a caption like `book for linear algebra`, `textbook for stats` or
   `linear algebra textbook`. It's moved out of your notes' inbox into that subject's books folder. Telegram lets bots
   fetch files only up to **20 MB**: put bigger books in the folder. Only PDFs are taken ("Books must be PDFs").
 - **The dashboard:** Features → Books and PDFs: give the PDF's place on this computer and its subject (a copy is
@@ -63,7 +63,7 @@ text layer, 14 by Tesseract). Its chapters are in …".
 
 Page numbers are the PDF's own (p. 1 is the first page of the file, often the cover).
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -151,7 +151,7 @@ over a subject and a number, never a title; they count in your totals, kept apar
 window titles; say no and it can only log by hand) and Linux on X11, Hyprland or Sway. Other Linux desktops can only
 log by hand.
 
-**From Telegram.**
+**In chat.**
 
 | You send | What happens |
 |---|---|
@@ -263,7 +263,7 @@ saying "autocorrelation" would; the notes brain's finds are checked the same way
 
 **Turn it on.** It's part of Skills: Features → Skills.
 
-**From Telegram.** `/studypack linear algebra` for everything, or add what it's for: `/studypack la quiz on thursday`.
+**In chat.** `/studypack linear algebra` for everything, or add what it's for: `/studypack la quiz on thursday`.
 Naming a topic narrows the pack to it: `/studypack la quiz on eigenvalues` (or an aim that names
 one, such as `/studypack la eigenvalues`; several: `on eigenvalues, diagonalisation`) takes only the class files that
 mention it, the pages of each book about it (as text, with a page either side, up to 150 pages per book) and the notes
@@ -347,11 +347,11 @@ Class material and books are told apart by length, since books are often posted 
 title that says "edition", "Ch 8" and the like, is a book; 40 pages or less, or a lecture, slides, notes, quiz,
 assignment or exam paper, is class material.
 
-**What comes to Telegram.** The zip ("Study pack: Linear Algebra. Upload it to your AI and paste the prompt below."),
+**What comes to chat.** The zip ("Study pack: Linear Algebra. Upload it to your AI and paste the prompt below."),
 then **the prompt as its own message**, ready to copy and paste (it's also `PROMPT.md` in the zip), and a line saying
 how many notes and files went in.
 
-**Size limits.** Telegram takes files up to 50 MB.
+**Size limits.** Files go up to 50 MB.
 - With [Drive upload](google.md) on, nothing is left out for size, files over 40 MB included: a pack over 50 MB goes
   to your Google Drive and you get a link. That upload is temporary: it's deleted from your Drive after
   `drive_upload.temp_days` (7) days, unless you move it out of the Kurooto folder in Drive first.
@@ -479,7 +479,7 @@ stays above it.
 - **A text file next to the scan** with the same name: `week5.pdf` and `week5.txt` saying
   `only from Functions of Several Variables` (or just the topic).
 - **The scan's name**: `notes from Functions of Several Variables.pdf`.
-- **On Telegram or in the app's chat**: `/handwritten only calculus from Functions of Several Variables`. Name a file
+- **In chat**: `/handwritten only calculus from Functions of Several Variables`. Name a file
   (its scan's name or the note's), or a course (its latest handwritten note), or nothing (the latest note). For a scan
   still waiting in the folder, the part is added when it's written out. When no heading matches, the reply lists the
   note's headings.
@@ -490,7 +490,7 @@ on the Concept graph card) and each linked note is then read into the
 you have) whose "Seen in" points back at the handwritten note. Each note is read once; a page you change on your
 tablet is read again. Notes with no subject are left out.
 
-**From Telegram.**
+**In chat.**
 
 | Command | What it does |
 |---|---|
@@ -552,7 +552,7 @@ never passed on.
 
 | Where | How |
 |---|---|
-| Telegram | the file or photo with `check this` as its caption (or `check my proof for la`, `/check la the induction step`); or `check this` within 15 minutes of sending the file (`drafts.recent_minutes`) |
+| Chat | the file or photo with `check this` as its caption (or `check my proof for la`, `/check la the induction step`); or `check this` within 15 minutes of sending the file (`drafts.recent_minutes`) |
 | The phone app | share the file with the note `check this`; or type `check this` in the chat just after sharing it |
 | The dashboard | Study pane → COURSE → paste the file's path and **check**; or in the dashboard's chat `/check la ~/proof.tex` |
 
@@ -590,7 +590,7 @@ and the concept notes they link (by `[[link]]`), each a section, with a table of
 (headings, lists, tables, code, links, and your maths as you wrote it) through a template, and Tectonic (or the LaTeX
 already on your computer) makes the PDF. No AI is used and nothing in your notes changes.
 
-**Where it comes.** Like other files: on Telegram, or a link in the phone app's chat. The `.tex` and the PDF are kept
+**Where it comes.** Like other files: in chat (a link in the phone app). The `.tex` and the PDF are kept
 where revision packs go (`<course>/course-notes-<course>.tex` in your notes); a file of yours with that name is never
 written over. From the dashboard: Study pane → COURSE → **notes → pdf**.
 

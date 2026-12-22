@@ -152,7 +152,7 @@ def test_live_failures_are_counted_for_doctor(env):
     assert ok is None  # a note: Google's outage isn't yours to fix
     assert detail.startswith("Gemini Live failed 2 times in 7 days (last ") and "503" in detail
     assert "gemini-live-b" in detail and "1 got through on a retry" in detail and "no longer" not in detail
-    assert "1 went on turn by turn" in detail and "1 went on text on Telegram" in detail
+    assert "1 went on turn by turn" in detail and "1 went on text in chat" in detail
     assert calls.status()["live"]["failed"] == 2
     from kurooto import diagnostics
 
@@ -286,7 +286,7 @@ def test_a_call_goes_on_as_text_and_its_transcript_becomes_the_journal(text_call
     assert app.jobs.run_next()  # the AI's first message, through the queue like any request
     assert env.fake.texts()[-1] == "Hi Sam! How did today go?"
     prompt = fake.requests[-1]["messages"][-1]["content"]
-    assert "text messages on Telegram" in prompt and "Sam: The lab went well" in prompt
+    assert "text messages in Telegram" in prompt and "Sam: The lab went well" in prompt
     assert "[The call moved to text messages" in prompt
     kb = [p for m, p in env.fake.sent if m == "sendMessage"][-1]["reply_markup"]["inline_keyboard"]
     assert kb[0][0]["callback_data"] == f"callchat:{cid}:end"
@@ -308,7 +308,7 @@ def test_a_call_goes_on_as_text_and_its_transcript_becomes_the_journal(text_call
     # End: the transcript is kept, and the check-in writes the journal from what Sam said
     assert env.press(f"callchat:{cid}:end") == "Call ended."
     saved = sorted((calls.dir / "transcripts").glob("*.txt"))[-1].read_text()
-    assert saved.startswith("# Evening debrief (text on Telegram)\n") and "Sam: Just the reading" in saved
+    assert saved.startswith("# Evening debrief (text in chat)\n") and "Sam: Just the reading" in saved
     journal = next((app.workspace / "journal").glob("*.md")).read_text()
     assert "The lab went well" in journal and "Just the reading" in journal and "goodnight" not in journal
     # over: messages go back to normal, and a reply to the old call says it's over

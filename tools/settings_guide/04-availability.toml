@@ -47,7 +47,7 @@ needs = "`availability.learn_night`."
 tip = "After this many days with nothing from you, one gentle \"all good?\" message."
 values = "Days; 0: never."
 when = "Set 0 if you often go quiet for days on purpose. It's never repeated, never a call, and Busy gives you a quiet week."
-cost = "One Telegram message, through Calm."
+cost = "One message, through Calm."
 
 [s."availability.focus_keyword"]
 tip = "A calendar event with this word in its title is focus time: messages and calls wait."

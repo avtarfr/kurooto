@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.10.9 (unreleased)
+
+- **New Features, Plugins and Settings pages.** Sections on the left, short rows with a switch, a search box, and
+  everything about each thing in its tooltip: what it does, choices, default, when to change it, cost, what leaves your
+  computer.
+- **Every setting has a plain name** and a control that fits it (switch, list, number with its unit, time, folder).
+  **Changed by you** lists what differs from the defaults, each with Reset.
+- **Plugins have their own page** (Alt+L): what's installed, the official list, add by link, updates and removal.
+- **Features are sorted by what they're for,** and each says where its data goes.
+- The old pages are one switch away for this release (`look.new_pages`).
+
+## 0.10.8 (2026-12-22)
+
+- **Kurooto works fully without Telegram.** New setups start with the phone app; Telegram is under "Other ways", off
+  until you pick it. If you use Telegram, nothing changes until you turn it off in Features.
+- **Voice notes and Files into notes** work from the phone app and the dashboard's Chat page.
+- **Run all and questions you've answered** change in place in the app's chat instead of adding messages.
+- **`/resume` works from the app while Kurooto is paused.** What you send meanwhile is kept and done when it's back.
+- **It tells you when your phone can't be reached.** After 10 minutes with the call line down (`calls.line_warn_min`),
+  the computer and the dashboard say so. Messages wait up to three days and go out in order, and files follow as links.
+- **Alarms ring on the computer too when the line is down,** and so does a call your phone didn't get
+  (`calls.line_down_ring`).
+- Replies, `/help`, the pages and the docs no longer tell you to use Telegram for things the app does.
+- **Fix: the app's "/" list** now has /pause, /resume, /status, /hold, /calls and /focus.
+
 ## 0.10.7 (2026-12-22)
 
 - **Fix: Kurooto kept believing old sleeping hours** ("You usually wake around 11:00; set an alarm?" to someone up at 7).

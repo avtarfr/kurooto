@@ -10,7 +10,7 @@ first for any question about Kurooto itself, and answer from it: never guess a v
 
 - A background program on the user's own computer (Windows, macOS or Linux), one per user, plus a local web page
   (the dashboard, `http://127.0.0.1:8770` or the next free port). It starts at sign-in.
-- The user talks to it on Telegram (their own bot), in the phone app's chat, on voice calls (through their own call
+- The user talks to it in the phone app's chat, on Telegram if they turned it on (their own bot), on voice calls (through their own call
   line, a small Cloudflare Worker they own, and the Android app), in the dashboard, and in a terminal
   (`kurooto ask`).
 - Their notes are a folder of Markdown files (the notes folder). Kurooto's own state, settings and logs are in its
@@ -154,7 +154,7 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 
 | Id | Feature | What it does | Commands |
 |---|---|---|---|
-| `telegram` | Telegram | Talk to Kurooto from your own Telegram bot: messages, reminders, questions with buttons. | /pause /resume /status /hold /calls /focus |
+| `telegram` | Telegram | Optional: also talk to Kurooto from your own Telegram bot (messages, reminders, buttons). | /pause /resume /status /hold /calls /focus |
 | `chat` | Chat with your AI | Ask anything in plain words; the AI you picked answers, with your notes at hand. | /new /clear /brain /usage /deep /chat /image |
 | `reminders` | Reminders | Plain English: "remind me at 9 to call mum". | /remind /reminders |
 | `checkins` | Check-ins | Kurooto asks how your day is going at times you choose; your replies go into your journal. | /checkins /checkin |
@@ -164,7 +164,7 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 | `commitments` | Commitments | The regular things in your week that aren't classes (gym, shifts, standups, tuition), so calls wait for them; you can skip one for a day. | /busy /hooks |
 | `classpacks` | Class packs | Your section's timetable, term dates, holidays, recurring quizzes and dated exams in one file to share; import a classmate's and tick your electives … | /classpack |
 | `doubts` | Doubt queue | Doubts from class, kept in each subject's notes and brought back before its next class. | /doubt /doubts |
-| `quiz` | Quiz | Spaced-repetition questions from your notes, on Telegram or by call; offered the evening before quizzes and exams, and more often in exam mode. | /quiz /quizstatus /card /cards |
+| `quiz` | Quiz | Spaced-repetition questions from your notes, in chat or by call; offered the evening before quizzes and exams, and more often in exam mode. | /quiz /quizstatus /card /cards |
 | `exam_season` | Exam season | One card for the whole exam period: updates wait, your alarm is checked every night, the evening before each exam a question about where it is and an… | /examseason /revise |
 | `dreaming` | Dreaming | Everything Kurooto did while you slept (books read into your notes, links tidied, what it learned, notes it linked) in one morning message, with the … | /dream |
 | `mind` | Brain | Kurooto's mind: a tamper-evident log of what it saw and decided, kept by a separate process the AI can't change. | /capabilities /indicators /story /mindjournal /autonomy /budget /wake /promises /mood /precedents /play /plan /model /senses /learned /lab /improve /thinking /beliefs /mind |
@@ -188,7 +188,7 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 | `calls` | Phone calls | Call Kurooto like a phone call and let it call you (reminders, check-ins, wake-up), on your own free call line. | /call /phone /phones /unpair /lessons |
 | `alarm` | Morning alarm | Kurooto wakes you with a call that rings like an alarm, even if this computer is asleep. | /alarm |
 | `lidsafe` | Reminders with the lid shut | When this computer sleeps, your Android phone still gets your reminders, and in the morning the first class and what's due. | - |
-| `voice_notes` | Voice notes | Send a voice message on Telegram: it's written out and handled like a typed message. | - |
+| `voice_notes` | Voice notes | Send a voice message in your chat: it's written out and handled like a typed message. | - |
 | `voice` | Voice: talk and listen | Kurooto speaks with a voice made on this computer and, if you turn listening on, hears you: a local model tells noise and people talking from you tal… | /voice /room |
 | `face` | Face presence: greet you at your desk | Knows your face, on this computer only, and greets you by voice when you sit down after a while: what's next today and what's waiting, then it listen… | /face |
 | `awake` | Stay awake on charger | While plugged in, this computer doesn't sleep by itself, so Kurooto stays reachable. | - |
@@ -196,14 +196,14 @@ Every feature is off until the user turns it on (Features in the dashboard). `ku
 | `notes_sync` | Notes sync | Keeps your notes in your own private GitHub repository: history of every change, other devices. | /sync |
 | `backups` | Backups | A zip of Kurooto's settings and data every day (your notes too, if you want) in a folder you pick: an external drive or a cloud-synced folder. | /backup /backups |
 | `profile` | Profile sync | Your setup saved, encrypted, in your private GitHub repository: a new computer is set up again in a minute. | /profile |
-| `google` | Google (Classroom, Gmail drafts) | Classroom assignments into Deadlines and new posts on Telegram; email drafts saved in Gmail (never sent). | /classroom /google |
+| `google` | Google (Classroom, Gmail drafts) | Classroom assignments into Deadlines and new posts in chat; email drafts saved in Gmail (never sent). | /classroom /google |
 | `classroom_notes` | Classroom → notes | Three times a day, new Classroom materials, coursework and announcements (with the files attached) filed into your notes by the AI: a note per lectur… | /classnotes |
 | `mail_digest` | Mail digest | Twice a day, your new mail grouped by what needs you (Needs you, Dates, Courses, Worth knowing); deadlines and exam schedules straight into Deadlines. | /mail |
 | `reply_drafts` | Email reply drafts | When the mail digest finds mail that needs your reply, the AI drafts one into Gmail and asks you: Send, Edit or Discard. | - |
 | `digest_email` | Mail digest by email | Each mail digest also comes to your own inbox, sent from your Gmail to yourself. | - |
 | `agent_plan` | Agent plan calendar | Time blocks Kurooto plans with you (morning plan, calls) go into its own "Agent plan" calendar in your Google Calendar. | /blocks |
 | `google_calendar` | Google Calendar | Calendar reads your Google calendars through Google's API (no iCal link needed), from one account or several. | - |
-| `drive_upload` | Drive upload | Files you send yourself (kurooto send FILE --to drive, or anything over Telegram's 50 MB) go to a Kurooto folder in your Google Drive; you get the li… | - |
+| `drive_upload` | Drive upload | Files you send yourself (kurooto send FILE --to drive, or anything over 50 MB) go to a Kurooto folder in your Google Drive; you get the link. | - |
 | `handwritten` | Handwritten notes | Scans and photos of handwritten pages become Markdown notes (maths in LaTeX), linked to the original. | /handwritten |
 | `books` | Books and PDFs | Reference books and PDFs per subject, read at night on the charger (text, or OCR for scanned pages), indexed in your notes and used, in the mix you c… | /books |
 | `integrate` | Concept graph | When a book has been read (and when Classroom files a lecture's slides or handouts), weaves its concepts into your notes: new concept notes, links wi… | /graph |
@@ -274,8 +274,8 @@ Done without a tap (sure, only the user's own data, said in one line with Undo):
 
 ## Settings
 
-1108 settings in 100 sections; each one, its default and what it does: docs/SETTINGS_GUIDE.md (on the site: SETTINGS_GUIDE). The ones that differ from their defaults are in reserve/settings.md. Sections:
+1110 settings in 100 sections; each one, its default and what it does: docs/SETTINGS_GUIDE.md (on the site: SETTINGS_GUIDE). The ones that differ from their defaults are in reserve/settings.md. Sections:
 
-`addons` (2), `agent_plan` (5), `agents` (3), `alarm` (13), `ask` (2), `autostart` (1), `availability` (11), `awake` (1), `backups` (8), `books` (15), `brain` (22), `calendar` (10), `calls` (48), `capture` (4), `cases` (10), `chat` (10), `checkins` (17), `classroom_notes` (6), `code` (3), `commitments` (3), `dashboard` (14), `date_offers` (1), `deadlines` (16), `doubts` (5), `drafts` (3), `dreaming` (20), `drive_upload` (3), `exam_season` (25), `face` (55), `files` (5), `finder` (3), `gbrain` (19), `google` (20), `google_calendar` (1), `handwritten` (15), `hardware` (3), `health` (3), `hints` (1), `hooks` (2), `images` (2), `infer` (11), `integrate` (27), `jobs` (22), `keep` (1), `learning` (9), `lidsafe` (4), `local_helper` (7), `look` (29), `mail_digest` (18), `mcp` (3), `meetings` (2), `memory` (6), `mind` (158), `modules` (1), `notes` (4), `notes_sync` (8), `notify` (32), `notinterested` (6), `overlay` (2), `persona` (7), `phone` (1), `power` (1), `presence` (4), `privacy` (6), `profile` (5), `projects` (15), `proposals` (7), `quests` (2), `quiz` (14), `quota` (5), `remember` (2), `reminders` (5), `repair` (1), `reply_drafts` (2), `repo_projects` (5), `research` (20), `research_addon` (7), `reserve` (1), `retro` (10), `runall` (1), `skills` (2), `sorter` (12), `sources` (7), `space` (7), `startby` (22), `study` (15), `studypack` (3), `subjects` (10), `telegram` (5), `terminal` (7), `tidy` (1), `tools` (1), `turnon` (1), `uninstall` (2), `updates` (6), `voice` (115), `voice_notes` (2), `web` (1), `weekly` (3), `you` (5).
+`addons` (2), `agent_plan` (5), `agents` (3), `alarm` (13), `ask` (2), `autostart` (1), `availability` (11), `awake` (1), `backups` (8), `books` (15), `brain` (22), `calendar` (10), `calls` (50), `capture` (4), `cases` (10), `chat` (10), `checkins` (17), `classroom_notes` (6), `code` (3), `commitments` (3), `dashboard` (14), `date_offers` (1), `deadlines` (16), `doubts` (5), `drafts` (3), `dreaming` (20), `drive_upload` (3), `exam_season` (25), `face` (55), `files` (5), `finder` (3), `gbrain` (19), `google` (20), `google_calendar` (1), `handwritten` (15), `hardware` (3), `health` (3), `hints` (1), `hooks` (2), `images` (2), `infer` (11), `integrate` (27), `jobs` (22), `keep` (1), `learning` (9), `lidsafe` (4), `local_helper` (7), `look` (29), `mail_digest` (18), `mcp` (3), `meetings` (2), `memory` (6), `mind` (158), `modules` (1), `notes` (4), `notes_sync` (8), `notify` (32), `notinterested` (6), `overlay` (2), `persona` (7), `phone` (1), `power` (1), `presence` (4), `privacy` (6), `profile` (5), `projects` (15), `proposals` (7), `quests` (2), `quiz` (14), `quota` (5), `remember` (2), `reminders` (5), `repair` (1), `reply_drafts` (2), `repo_projects` (5), `research` (20), `research_addon` (7), `reserve` (1), `retro` (10), `runall` (1), `skills` (2), `sorter` (12), `sources` (7), `space` (7), `startby` (22), `study` (15), `studypack` (3), `subjects` (10), `telegram` (5), `terminal` (7), `tidy` (1), `tools` (1), `turnon` (1), `uninstall` (2), `updates` (6), `voice` (115), `voice_notes` (2), `web` (1), `weekly` (3), `you` (5).
 
-<!-- settings fingerprint: 4a4150f9b5c4640f -->
+<!-- settings fingerprint: 3f554166d74d74f3 -->

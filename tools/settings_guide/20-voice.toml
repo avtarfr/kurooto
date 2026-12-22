@@ -2,7 +2,7 @@ title = "Voice and voice notes"
 page = "voice.md"
 intro = """Kurooto speaks through this computer's speakers with a voice made here, and, if you turn listening on, hears
 the room through the microphone, all on this computer: noise and people talking to each other are dropped on the spot,
-and only what's said to Kurooto goes on, like a chat message. Voice notes you send on Telegram are written out by
+and only what's said to Kurooto goes on, like a chat message. Voice notes you send in chat are written out by
 Gemini."""
 cost = "Sound is handled on this computer and never touches the disk. Only turns said to Kurooto go to your AI, as a chat message would."
 needs = "The Voice feature."
@@ -23,7 +23,7 @@ tip = "How sound reaches the speakers and comes in from the microphone."
 
 [s."voice.answers_questions"]
 tip = "After the greeting's \"Want to go through them?\", a yes said aloud reads the waiting questions one by one and takes your spoken answers."
-what = "\"skip\" or \"later\" leaves one, \"stop\" ends it. Approvals are only counted; they still need your tap on the phone or Telegram. Only your voice counts (Voice ID), and nothing is read while someone else is here."
+what = "\"skip\" or \"later\" leaves one, \"stop\" ends it. Approvals are only counted; they still need your tap in chat or on the phone. Only your voice counts (Voice ID), and nothing is read while someone else is here."
 when = "Turn it off to have a yes go to your AI as before."
 needs = "Voice listening and Face presence's greeting with `face.greet.talk`."
 
@@ -651,7 +651,7 @@ needs = "`voice.speak.what` = `all`, and Face presence or Voice ID to notice oth
 
 [s."voice.speak.messages"]
 tip = "A due reminder or a question for you is also said aloud while you're alone at the desk; your spoken answer closes it."
-what = "Only with Face presence seeing you at the desk and nobody else there. The phone and Telegram copies still come. A question's answer counts only in your own voice (Voice ID), and then it's answered everywhere; \"done\" to a reminder takes its copies down. Approvals are never said: they wait for your tap. Each kind goes through Calm (Why?, Stop)."
+what = "Only with Face presence seeing you at the desk and nobody else there. The copies in chat still come. A question's answer counts only in your own voice (Voice ID), and then it's answered everywhere; \"done\" to a reminder takes its copies down. Approvals are never said: they wait for your tap. Each kind goes through Calm (Why?, Stop)."
 when = "Turn it on if you'd rather hear reminders at the desk than look at the phone."
 needs = "Voice speaking and listening, Face presence; Voice ID for answers to close anything."
 

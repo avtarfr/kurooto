@@ -13,8 +13,10 @@ notify.app_chat on, Why? / Less of this included; a file (a long answer, `kuroot
 notify.app_chat on, a file goes to both (files.to_app, 0.9.0).
 A channel that keeps its own copy of a question (the phone app) also registers a retract handler: when that question
 is dealt with anywhere (answered on Telegram, a button tapped, expired), retract() takes its copy down.
-A channel that can change a message it sent (Telegram) registers an edit handler: Calm folds several notices of one
-kind a day (updates.done) into the first one with edit().
+A channel that can change a message it sent (Telegram, and since 0.10.8 the phone app's chat) registers an edit
+handler: Calm folds several notices of one kind a day (updates.done) into the first one with edit(), Run all keeps
+one progress message, and a settled question loses its buttons. A ref starting "app:" is the chat's, any other
+Telegram's.
 With Brain on (0.8.14), a message that came by itself also bids at the workspace's door after Brain's gate
 (mind/workspace.py): it goes when it wins, at a natural break, and its decision record says what it expects to come of
 it (mind/records.py). The chat's copy of such a message gets a "Why this?" button too (Calm's Why?, answered with what
@@ -59,7 +61,7 @@ register_defaults(
     },
 )
 
-GENERIC = "A message from Kurooto: the full text is on your phone, Telegram and the dashboard."
+GENERIC = "A message from Kurooto: the full text is on your phone and the dashboard."
 DESK_S = 120  # Face presence saw you at this computer this recently: you're at the desk
 
 URGENT_KINDS = ("approval", "call")
@@ -106,6 +108,7 @@ class Message:
     # 0..1, when a feature knows better than the default its Calm reason gives (a surprise check-in, say)
     bid: dict | None = None
     silent: bool = False  # (0.9.0) Telegram's copy without a sound (notify.desk_silent_phone)
+    local: bool = False  # (0.10.8) this computer only (the desktop): the call line is down, say
 
 
 Sender = Callable[[Message], Any]  # returns the channel's message id, or None
@@ -137,16 +140,18 @@ class Notifier:
         self.editors.pop(name, None)
 
     def edit(self, ref, msg: Message) -> bool:
-        """Change a Telegram message Kurooto sent (its id) to this one, Why? / Less of this included. False when
-        there's no Telegram or it didn't take the change (the message is gone, the network is down)."""
-        fn = self.editors.get("telegram")
+        """Change a message Kurooto sent (its ref: a Telegram id, or "app:<id>" in the phone app's chat) to this one,
+        Why? / Less of this included. False when that channel isn't there or didn't take the change (the message is
+        gone, the network is down): the caller then sends a new one."""
+        name = "chat" if str(ref).startswith("app:") else "telegram"
+        fn = self.editors.get(name)
         if fn is None or ref is None:
             return False
         tmsg = replace(msg, buttons=[*(msg.buttons or []), *msg.extra], extra=None) if msg.extra else msg
         try:
             return bool(fn(ref, tmsg))
         except Exception as e:
-            self.app.events.emit("notify_failed", channel="telegram", error=f"edit: {e}"[:200])
+            self.app.events.emit("notify_failed", channel=name, error=f"edit: {e}"[:200])
             return False
 
     def retract(self, map_kind: str | None = None, map_ref: str | None = None, button: str | None = None) -> None:
@@ -187,8 +192,9 @@ class Notifier:
         self.shown = keep
 
     def send(self, text: str, **kw) -> Any:
-        """Deliver now (or queue it during focus). Returns the Telegram message id when there is one. Calm may hold
-        it for the evening bundle (or drop a kind you stopped): then None."""
+        """Deliver now (or queue it during focus). Returns the Telegram message id when there is one (without
+        Telegram, the ref of the chat's copy, "app:<id>"). Calm may hold it for the evening bundle (or drop a kind you
+        stopped): then None."""
         msg = Message(str(text), **kw)
         try:  # (Brain, 0.8.14) Kurooto is asleep: what it starts by itself waits for the morning (mind/sleep.py)
             from kurooto.mind import sleep
@@ -304,6 +310,14 @@ class Notifier:
     def _deliver(self, msg: Message) -> Any:
         s = self.app.settings
         ref = None
+        if msg.local:  # (0.10.8) a pop-up here and nothing else: no channel, no copy queued for the phone
+            if s.get("notify.desktop"):
+                self._desktop(msg)
+            self.app.events.emit("notified", kind=msg.kind, delivered=False, via="desktop")
+            calm = getattr(self.app, "calm", None)
+            if calm is not None and msg.rid:
+                calm.delivered(msg.rid, None)
+            return None
         to_app = isinstance(msg.reply_to, str) and msg.reply_to.startswith("app:")  # (calls/chat.py)
         if to_app and "chat" in self.channels:
             return self._to_chat(msg)
@@ -331,7 +345,9 @@ class Notifier:
             try:  # without Telegram the chat is your channel: Calm's Why? / Less of this come there too, and files
                 # (with Telegram, a file is Telegram's document, and a link in the chat too with files.to_app, 0.9.0)
                 if self.app.app_main() or not msg.file or s.get("files.to_app"):
-                    self.channels["chat"](tmsg if self.app.app_main() else records.with_why(self.app, msg))
+                    got = self.channels["chat"](tmsg if self.app.app_main() else records.with_why(self.app, msg))
+                    if self.app.app_main():  # (0.10.8) without Telegram, the copy that can be changed later
+                        ref = got
             except Exception as e:
                 self.app.events.emit("notify_failed", channel="chat", error=str(e)[:200])
         no_other_channel = ref is None and "app" not in self.channels
@@ -361,7 +377,7 @@ class Notifier:
         if s.get("notify.desktop") and msg.kind in (s.get("notify.desktop_kinds") or []):
             self._desktop(msg)
         self.app.events.emit("notified", kind=msg.kind, delivered=ref is not None, via="chat")
-        return None  # not a Telegram message id
+        return ref if self.app.app_main() else None  # with Telegram on, a ref is a Telegram message id
 
     def _desktop(self, msg: Message) -> None:
         """A desktop pop-up, or held while you've stepped away from the desk (face.away.hold_desktop): Face presence
@@ -391,7 +407,12 @@ class Notifier:
         """(0.9.0, notify.follow_me) Away from the desk: a message the desktop would show also goes to the phone app,
         when the app doesn't already get its kind (notify.app_kinds)."""
         s = self.app.settings
-        if not s.get("notify.follow_me") or "app" not in self.channels or msg.kind in (s.get("notify.app_kinds") or []):
+        if (
+            msg.local
+            or not s.get("notify.follow_me")
+            or "app" not in self.channels
+            or msg.kind in (s.get("notify.app_kinds") or [])
+        ):
             return
         try:
             self.channels["app"](msg)

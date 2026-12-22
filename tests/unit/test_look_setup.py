@@ -52,6 +52,6 @@ def test_setup_shows_what_matters_when_it_matters():
 
 def test_the_channel_shown_is_the_one_picked_and_the_current_step_stays_readable_on_phones():
     js, css = static("setup.js"), static("style.css")
-    assert 'b.dataset.channel === (now || "telegram")' in js  # Telegram's steps show first, so its button is on
+    assert 'b.dataset.channel === (app ? "app" : "telegram")' in js  # what's shown (the app first) is what's on
     phone = css[css.index("@media (max-width: 520px) {\n") :]
     assert ".steps li.on button:hover { color: var(--accent-contrast); background: var(--accent); }" in phone

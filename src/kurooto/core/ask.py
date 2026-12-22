@@ -191,7 +191,8 @@ class Ask:
         return True
 
     def _set_msg(self, qid: str, mid) -> None:
-        """Remember the Telegram message (to edit it later), without undoing an answer that came in meanwhile."""
+        """Remember the message sent (Telegram's id, or the app chat's "app:<id>"), to change it later, without undoing
+        an answer that came in meanwhile."""
         if mid is None:
             return
         with Lock(self.app.paths.state, "ask"):
@@ -444,13 +445,19 @@ class Ask:
 
     # ------------------------------------------------------------------------------------------ Telegram
     def _edit(self, q: dict, line: str, retract: bool = True) -> None:
-        """Show the outcome under the question on Telegram (its buttons go), and clear it on other channels."""
+        """Show the outcome under the question where it was sent, Telegram or the app's chat (its buttons go), and
+        clear it on other channels."""
         retract = getattr(self.app.notifier, "retract", None) if retract else None
         if retract:
             try:
                 retract("ask", q["id"])
             except Exception as e:
                 self.app.events.emit("notify_failed", channel="retract", error=str(e)[:200])
+        if str(q.get("msg") or "").startswith("app:"):  # (0.10.8) the app chat's copy, changed in place
+            from kurooto.core.notify import Message
+
+            self.app.notifier.edit(q["msg"], Message(f"{q['text']}\n\n{line}", kind=q["kind"]))
+            return
         tg = self.app.modules.get("telegram")
         if not q.get("msg") or not tg or not self.app.is_on("telegram"):
             return
@@ -463,8 +470,9 @@ class Ask:
 
     def button(self, ref: str, act: str) -> str:
         """A tapped button, "ask:<id>:<choice index | L>"."""
+        via = "app" if self.app.app_main() else "telegram"
         if act == "L":
-            return self.answer(ref, "later", "telegram")["note"]
+            return self.answer(ref, "later", via)["note"]
         q = self.get(ref)
         if not q:
             return "There's no such question (it may be old)."
@@ -472,7 +480,7 @@ class Ask:
             choice = q["choices"][int(act)]
         except (ValueError, IndexError):
             return "That button is out of date."
-        return self.answer(ref, choice, "telegram")["note"]
+        return self.answer(ref, choice, via)["note"]
 
     def reply(self, msg: Incoming, ref: str) -> str:
         """You replied to a question on Telegram (text, a voice note, photos or files)."""
@@ -495,9 +503,11 @@ class Ask:
             later = " Kept for later." if q["status"] == "later" else ""
             later += f" Talked through {q['talked']}." if q.get("talked") else ""  # (0.9.1)
             mid = msg.reply(f"{head}: {q['text']}\n\nReply to answer.{later}", buttons=self.buttons(q))
-            tg = self.app.modules.get("telegram")
+            tg, calls = self.app.modules.get("telegram"), self.app.modules.get("calls")
             if mid is not None and msg.via == "telegram" and tg:
                 tg.map_set(mid, "ask", q["id"])
+            elif str(mid or "").startswith("app:") and calls is not None:  # (0.10.8) a reply in the app answers it
+                calls.chat.map(mid, "ask", q["id"])
         return f"{len(items) - 8} more; answer these first." if len(items) > 8 else None
 
     def status_line(self) -> str:
@@ -593,9 +603,10 @@ class Ask:
         return [
             Tool(
                 "ask_user",
-                "Ask the user a short question you can't answer yourself (it reaches them on Telegram, the phone "
-                "and their next call). Don't wait for it: their answer starts a new request with the `then` "
-                "instructions, where {answer} is replaced by what they said. At most 3 open at a time.",
+                "Ask the user a short question you can't answer yourself (it reaches them in "
+                f"{self.app.chat_place()} and on their next call). Don't wait for it: their answer starts a new "
+                "request with the `then` instructions, where {answer} is replaced by what they said. "
+                "At most 3 open at a time.",
                 self._ai_ask,
                 {
                     "question": arg("the question, short and self-contained"),

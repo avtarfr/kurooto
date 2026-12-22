@@ -216,8 +216,8 @@ def test_features_that_need_somewhere_to_talk_turn_on_with_the_app(nobot):
     assert ok, why
     ok, why = app.disable("calls")
     assert not ok and "Reminders" in why  # it would leave reminders nowhere to go
-    ok, why = app.enable("voice_notes")
-    assert not ok and "Telegram" in why and "phone app" not in why  # voice messages come only to the bot
+    ok, why = app.enable("voice_notes")  # (0.10.8) the app's chat takes voice notes too (ready: a Gemini key)
+    assert ok, why
 
 
 def test_telegrams_basics_answer_in_the_chat(nobot):

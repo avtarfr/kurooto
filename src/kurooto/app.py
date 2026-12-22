@@ -219,15 +219,22 @@ class App:
             return False
 
     def need_title(self, need: str, m: Module | None = None) -> str:
-        """A requirement in words: "Telegram or the phone app (Phone calls)" when either does."""
+        """A requirement in words: "the phone app (Phone calls) or Telegram" when either does."""
         title = self.modules[need].title if need in self.modules else need
         if need == "telegram" and not getattr(m, "telegram_only", False):
-            return "Telegram or the phone app (Phone calls)"
+            return "the phone app (Phone calls) or Telegram"
         return title
 
     def app_main(self) -> bool:
         """The phone app's chat is where Kurooto talks to you: Telegram isn't on, Phone calls is (0.5.18)."""
         return not self.is_on("telegram") and self.is_on("calls")
+
+    def chat_place(self) -> str:
+        """Where you talk to Kurooto, as a sentence names it ("in ..."): Telegram while it's on, else the phone app,
+        else the dashboard."""
+        if self.is_on("telegram"):
+            return "Telegram"
+        return "the phone app" if self.is_on("calls") else "the dashboard"
 
     def basics(self) -> list[Module]:
         """Telegram's own commands and requests (/pause, /resume, /status, /hold, /calls, /focus) are Kurooto's basics:
@@ -240,7 +247,7 @@ class App:
         loop, stop = self._loop, self._stop
         if loop is None or stop is None or not hasattr(m, "background") or not loop.is_running():
             return
-        if not self.power.may_run(m):  # on battery or paused: it starts when that ends
+        if not self.power.listens(m):  # on battery or paused: it starts when that ends
             return
 
         def go():

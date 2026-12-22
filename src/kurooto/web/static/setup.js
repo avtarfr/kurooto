@@ -7,7 +7,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const STEPS = ["you", "notes", "computer", "brain", "about", "features", "mind", "telegram", "finish"];
 const LABELS = ["You", "Notes", "Computer", "AI", "About you", "Features", "Inner life", "Chat", "Done"];
 const HINTS = ["Your name and time zone", "Fit in with your notes", "What it found here", "Who answers you", "Optional: what other AIs know",
-  "What it does for you", "Optional: let it grow a mind", "Telegram or the phone app", "Install and turn on"];
+  "What it does for you", "Optional: let it grow a mind", "The phone app", "Install and turn on"];
 let state = null;
 let step = 0;
 let chosen = new Set();
@@ -165,15 +165,19 @@ function navHint() {
     mind: "Optional: Next leaves it as it is.",
     notes: $(".fit-more:not([open])") ? "" : "Next keeps the layout in use; nothing moves without Use this layout.",
     features: `${chosen.size} of ${state.modules.length} on.`,
-    telegram: channelOk() ? "" : state.channel === "app" ? "Phone calls isn't set up yet? Skip it for now and finish it later."
+    telegram: channelOk() ? "" : phoneApp() ? "Phone calls isn't set up yet? Skip it for now and finish it later."
       : "Not connected yet? Skip it for now: the dashboard keeps a way back here.",
   }[STEPS[step]] || "";
 }
 
 async function refresh() { state = await api("state"); }
 
-// Where you talk to it: Telegram (paired), or the phone app's chat instead (0.5.18), which needs Phone calls set up.
-function phoneApp() { return state.channel === "app"; }
+// Where you talk to it: the phone app's chat (0.10.8: unless you pick otherwise), which needs Phone calls set up, or
+// Telegram (picked here, already paired or on, or on where the profile you're restoring came from).
+function phoneApp() { return state.channel === "app" || (!state.channel && !hadTelegram()); }
+function hadTelegram() {
+  return state.telegram.paired || (state.modules.find((m) => m.id === "telegram") || {}).on || !!(restored && restored.includes("telegram"));
+}
 function channelOk() {
   const c = state.modules.find((m) => m.id === "calls");
   return phoneApp() ? !!(c && c.ready && (chosen.has("calls") || c.on)) : state.telegram.paired;
@@ -185,6 +189,10 @@ function channelOk() {
 async function go(i, how) {
   if (STEPS[step] === "you" && i > step && !checkYou()) return;
   if (STEPS[step] === "you") await saveYou();
+  // going on from "Chat" without picking: the phone app, as shown
+  if (STEPS[step] === "telegram" && i > step && how !== "skip" && !state.channel && !state.telegram.paired) await pickChannel("app");
+  // skipped: Phone calls that was only ticked for the app isn't set up at Finish
+  if (STEPS[step] === "telegram" && how === "skip" && callsForApp && !channelOk()) { chosen.delete("calls"); callsForApp = false; }
   if (STEPS[step] === "brain" && state.brain.main) await api("brain", { main: state.brain.main });
   await mark(how || (i > step ? "next" : "leave"));
   await refresh();
@@ -450,9 +458,9 @@ async function renderLook() {
 
 // Laptops: what to do on battery. Saved at once; Settings → power.on_battery changes it later.
 const POWER = [
-  ["saver", "★ Save battery", "Telegram keeps working (messages, reminders, answers); local AI models and other heavy work wait until it's plugged in."],
+  ["saver", "★ Save battery", "Messages, reminders and answers keep working; local AI models and other heavy work wait until it's plugged in."],
   ["normal", "Keep everything running", "As if it were plugged in."],
-  ["pause", "Pause everything", "Telegram only says \"paused\" and keeps what you send; it all catches up when you plug in."],
+  ["pause", "Pause everything", "Nothing runs until you plug in; what was waiting catches up then."],
 ];
 function renderPower() {
   const p = state.power, box = $("#power-choice");
@@ -462,7 +470,7 @@ function renderPower() {
     el("button", { class: "card" + (v === cur ? " on" : ""), onclick: async () => {
       await api("settings", { key: "power.on_battery", value: v }); state.power.on_battery = v; renderPower();
     } }, el("h3", {}, label), el("p", {}, why)))),
-    el("p", { class: "note" }, "You can also pause it by hand (/pause on Telegram), or turn it off completely from the dashboard."));
+    el("p", { class: "note" }, "You can also pause it by hand (/pause in chat), or turn it off completely from the dashboard."));
 }
 function chip(k, v) { return el("span", { class: "chip" }, `${k}: `, el("b", {}, v)); }
 
@@ -743,7 +751,7 @@ function tryBox() {
   show();
   return el("div", { class: "tryit-box" },
     el("h3", {}, "Try it now"),
-    el("p", { class: "note" }, `Talk to ${who} here before Telegram is set up: try "remind me in 2 minutes to stretch" (it pops up on this computer), or ask it something. Nothing said here goes to your phone.`),
+    el("p", { class: "note" }, `Talk to ${who} here right away: try "remind me in 2 minutes to stretch" (it pops up on this computer), or ask it something. Nothing said here goes to your phone.`),
     el("div", { class: "row" }, input, send), log);
 }
 
@@ -825,7 +833,7 @@ $("#calm-messages").addEventListener("change", async (e) => {
 });
 function renderFeatures() {
   if (!chosen.size && !renderFeatures.seeded) state.modules.filter((m) => m.on || (restored ? restored.includes(m.id) : m.starter)).forEach((m) => chosen.add(m.id));
-  if (!renderFeatures.seeded && phoneApp()) { chosen.add("calls"); if (!state.telegram.paired) chosen.delete("telegram"); }
+  if (!renderFeatures.seeded) seedChannel();
   renderFeatures.seeded = true;  // only the first time: unticking everything must stay unticked
   // the features for you (Starter, what suits what you do, what's on or ticked) first; the other 40-odd wait folded
   // under "More features", so the step isn't a wall of cards. A card that was up top stays there when you untick it.
@@ -1012,15 +1020,29 @@ async function pairBox() {
   const qr = el("div", { class: "qr" });
   qr.innerHTML = r.svg; // made by Kurooto from the link below
   box.replaceChildren(el("h3", {}, "Pair your phone"),
-    el("p", {}, "Scan this with your phone. The page that opens has 1) Download the app (Android) or Add to Home Screen (iPhone), then 2) pairing. It works for 15 minutes (or send /phone to your bot and tap the link on your phone)."),
+    el("p", {}, "Scan this with your phone. The page that opens has 1) Download the app (Android) or Add to Home Screen (iPhone), then 2) pairing. It works for 15 minutes. If you use Telegram, you can also send /phone to your bot and tap the link."),
     qr, el("p", { class: "note" }, "Code: ", el("code", {}, r.code), " · ", el("a", { href: r.link, target: "_blank", rel: "noopener" }, "the link")));
   return box;
 }
 
 // ------------------------------------------------------------------------------------------ telegram
+// The channel's feature is ticked with the rest: Phone calls for the phone app, Telegram once it's picked or paired.
+let callsForApp = false; // Phone calls was ticked because of the channel, not by you
+function seedChannel() {
+  if (phoneApp()) {
+    if (!chosen.has("calls")) { chosen.add("calls"); callsForApp = true; }
+    if (!state.telegram.paired) chosen.delete("telegram");
+    return;
+  }
+  chosen.add("telegram");
+  const calls = state.modules.find((m) => m.id === "calls");
+  if (callsForApp && !(calls && calls.on)) chosen.delete("calls");
+  callsForApp = false;
+}
+
 function renderTelegram() {
-  const app = phoneApp(), now = state.channel || (state.telegram.paired ? "telegram" : "");
-  $$(".chan").forEach((b) => b.classList.toggle("on", b.dataset.channel === (now || "telegram")));  // what's shown is what's picked
+  const app = phoneApp();
+  $$(".chan").forEach((b) => b.classList.toggle("on", b.dataset.channel === (app ? "app" : "telegram")));  // what's shown is what's picked
   $("#tg-how").hidden = app;
   $("#app-panel").hidden = !app;
   if (app) renderAppChannel();
@@ -1035,7 +1057,7 @@ function renderAppChannel() {
   const box = $("#app-panel"), c = state.modules.find((m) => m.id === "calls"), ready = !!(c && c.ready);
   const pair = el("div", {});
   box.replaceChildren(el("div", { class: "box" },
-    el("p", {}, "The app's chat takes Telegram's place: commands, reminders, check-ins, questions with buttons, your AI's answers. Files come as links (your Google Drive with Drive upload on, else a sealed copy on your call line for a day). It needs Phone calls:"),
+    el("p", {}, "In the app's chat: commands, reminders, check-ins, questions with buttons, your AI's answers. Files come as links (your Google Drive with Drive upload on, else a sealed copy on your call line for a day). It needs Phone calls:"),
     el("ol", {},
       el("li", {}, "a free Gemini API key", state.keys.gemini ? " ✓" : ""),
       el("li", {}, "your call line on a free Cloudflare account", ready ? " ✓" : ""),
@@ -1050,8 +1072,7 @@ function renderAppChannel() {
 async function pickChannel(ch) {
   await api("setup/channel", { channel: ch });
   state.channel = ch;
-  if (ch === "app") { chosen.add("calls"); if (!state.telegram.paired) chosen.delete("telegram"); }
-  else chosen.add("telegram");
+  seedChannel();
   renderTelegram();
 }
 
@@ -1142,7 +1163,7 @@ function renderFinish() {
     back != null && !ok ? el("button", { type: "button", class: "link", onclick: () => go(back) }, "Go back to it") : null);
   $("#summary").replaceChildren(
     row(brain && brain.ready, "Your AI", brain ? brain.label + (brain.ready ? ", working" : ", not working yet (you can finish it later)") : "none picked yet", STEPS.indexOf("brain")),
-    phoneApp() ? row(channelOk(), "The phone app", channelOk() ? "its chat instead of Telegram; pair your phone after Finish if you haven't" : "Phone calls isn't set up yet", STEPS.indexOf("features"))
+    phoneApp() ? row(channelOk(), "The phone app", channelOk() ? "its chat; pair your phone after Finish if you haven't" : "Phone calls isn't set up yet", STEPS.indexOf("features"))
       : row(state.telegram.paired, "Telegram", state.telegram.paired ? "connected" : "not connected yet", STEPS.indexOf("telegram")),
     row(true, "Features", titles.join(", ") || "none: you can turn some on later"),
     row(true, "Your notes folder", el("code", {}, state.workspace)),
@@ -1182,7 +1203,7 @@ async function finish() {
     el("ol", { class: "next" },
       state.telegram.paired ? el("li", {}, "Send /help to your bot in Telegram to see what it can do.")
         : phoneApp() ? el("li", {}, "Pair your phone (below), then open Chat in the Kurooto app (iPhone: the Chat button) and send /help.")
-        : el("li", {}, "Connect Telegram or pick the phone app (step 7), so you can talk to your assistant."),
+        : el("li", {}, "Pick the phone app or connect Telegram (step 8), so you can talk to your assistant."),
       el("li", {}, "Open the dashboard: what's happening, your features and settings, all in one place.")),
     el("p", {}, el("a", { class: "button primary", href: "/" }, "Open the dashboard"))));
   if (chosen.has("calls") && !(res.results.calls && !res.results.calls.ok)) out.append(await pairBox());
@@ -1242,7 +1263,7 @@ document.addEventListener("click", async (e) => {
   else if (e.target.matches("[data-preset]")) {
     const p = e.target.dataset.preset;
     $$(".preset").forEach((b) => b.classList.toggle("on", b === e.target));
-    if (p !== "custom") { chosen = new Set(state.modules.filter((m) => (p === "all" && !m.extra) || m.starter || (role && (m.roles || []).includes(role))).map((m) => m.id)); renderFeatures(); } // add-ons (m.extra): only by hand
+    if (p !== "custom") { chosen = new Set(state.modules.filter((m) => (p === "all" && !m.extra && m.id !== "telegram") || m.starter || (role && (m.roles || []).includes(role))).map((m) => m.id)); callsForApp = false; seedChannel(); renderFeatures(); } // add-ons (m.extra): only by hand
   } else if (e.target.matches("[data-channel]")) {
     await pickChannel(e.target.dataset.channel);
   } else if (e.target.matches("[data-role]")) {

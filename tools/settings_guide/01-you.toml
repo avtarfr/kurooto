@@ -2,7 +2,7 @@
 title = "You and how it talks to you"
 page = "teaching-kurooto.md"
 intro = """Who you are to Kurooto (your name, time zone, notes folder) and how its AI words things for you. The persona
-card's four lines go with every AI request and every call, so the wording is the same on Telegram, in the app and on
+card's four lines go with every AI request and every call, so the wording is the same in chat and on
 the phone. They set wording only: a line that would give Kurooto feelings, a backstory or a relationship is dropped,
 and you're told why."""
 cost = "Nothing by itself. The persona card's lines travel with each request to the AI you chose, like the rest of the request."
@@ -29,7 +29,7 @@ needs = "Read when Kurooto starts: restart after changing it. Notes sync, the no
 [s."you.assistant_name"]
 tip = "The name your assistant goes by in messages, calls and the dashboard."
 values = "Any short name."
-when = "When you'd rather call it something else. Your Telegram bot takes the new name at once and says so; messages, calls and the AI use it from the next one."
+when = "When you'd rather call it something else. A Telegram bot, if you use one, takes the new name at once and says so; messages, calls and the AI use it from the next one."
 
 [s."you.language"]
 tip = "Which language answers come in: the one you wrote in, or always one you name."
