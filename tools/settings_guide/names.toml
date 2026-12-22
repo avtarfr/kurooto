@@ -1,0 +1,1282 @@
+# The plain name of every setting, and of every box of settings (the "parent" tables), for the dashboard's Settings
+# page. tools/gen_settings_guide.py checks it and puts it into the page's data; tests/unit/test_settings_names.py too.
+# In the order of the other files here.
+#
+#   name     2 to 5 words, sentence case, unique among its neighbours (the same section and box)
+#   unit     the number's unit in words
+#   input    time, date, path, folder, color, secret, longtext or code, where the value's type doesn't say it
+#   options  [[value, label], ...] for a setting that takes one of a few values (not those in core/choices.py)
+#   many     true when it's a list drawn from the options
+
+# You and how it talks to you
+"you.name" = { name = "Your name" }
+"you.timezone" = { name = "Your time zone" }
+"you.workspace" = { name = "Your notes folder", input = "folder" }
+"you.assistant_name" = { name = "Assistant's name" }
+"you.language" = { name = "Answer language" }
+"persona.call_me" = { name = "What it calls you" }
+"persona.tone" = { name = "Tone of answers" }
+"persona.length" = { name = "Length of answers" }
+"persona.avoid" = { name = "Things to leave out" }
+"persona.register" = { name = "Match your message length" }
+"persona.templates" = { name = "Use persona in ready-made lines" }
+"persona.boundaries" = { name = "Leave big decisions to you" }
+
+# Your AI
+"brain.timeout_min" = { name = "Request time limits" }
+"brain.agy" = { name = "Connection to agy" }
+"brain.claude" = { name = "Claude Code behaviour" }
+"jobs.parallel" = { name = "Requests run at once" }
+"brain.main" = { name = "Main AI" }
+"brain.fallback" = { name = "Stand-in AIs" }
+"brain.fallback_on" = { name = "When a stand-in takes over", options = [["rate_limited", "Limit reached"], ["auth", "Sign-in problem"], ["timeout", "Took too long"]], many = true }
+"brain.classify" = { name = "Who rates request difficulty", options = [["rules", "Simple rules, no AI"], ["main", "Your main AI"], ["ollama", "A model on this computer"]] }
+"brain.timeout_min.low" = { name = "Quick requests", unit = "minutes" }
+"brain.timeout_min.medium" = { name = "Normal requests", unit = "minutes" }
+"brain.timeout_min.high" = { name = "Hard requests", unit = "minutes" }
+"brain.models" = { name = "Model for each effort" }
+"brain.base_urls" = { name = "AI service addresses" }
+"brain.claude_accounts" = { name = "Extra Claude accounts" }
+"brain.effort_map" = { name = "Learned effort changes" }
+"brain.fallback_first" = { name = "Efforts where stand-in goes first", options = [["low", "Quick"], ["medium", "Normal"], ["high", "Hard"]], many = true }
+"brain.agy.io_mode" = { name = "How it connects" }
+"brain.claude.ask_permission" = { name = "Ask before blocked actions" }
+"brain.claude.ask_wait_min" = { name = "Wait for your answer", unit = "minutes" }
+"brain.claude.session" = { name = "Keep running between messages" }
+"brain.claude.session_idle_min" = { name = "Close after idle for", unit = "minutes" }
+"brain.claude.offer" = { name = "Models in the pickers" }
+"brain.claude.efforts_extra" = { name = "Show extra high efforts" }
+"brain.claude.opus_step_down" = { name = "Use Sonnet at Opus limit" }
+"quota.on" = { name = "Save some free limit" }
+"quota.background_pct" = { name = "Share for background work", unit = "%" }
+"quota.limits" = { name = "Your own daily limits" }
+"quota.soft" = { name = "Which limits only warn", options = [["learned", "Ones Kurooto counted"], ["all", "All but your own"], ["off", "None of them"]] }
+"quota.local" = { name = "Work for local model" }
+"jobs.inspect" = { name = "Keep what each request got" }
+"jobs.nudge" = { name = "Add to a running request" }
+"jobs.live_steps" = { name = "Show live tool steps" }
+"jobs.parallel.you" = { name = "Your own requests" }
+"jobs.parallel.bg" = { name = "Background requests" }
+"jobs.parallel.chk" = { name = "Background checks" }
+"jobs.per_brain" = { name = "Limit per AI" }
+"jobs.compact_tools" = { name = "Trim long tool runs at", unit = "characters" }
+"mcp.on" = { name = "Tool servers for every AI" }
+"mcp.servers" = { name = "Your tool servers" }
+"mcp.timeout_s" = { name = "Wait for a tool", unit = "seconds" }
+"jobs.scripts" = { name = "One-off requests from scripts" }
+"code.on" = { name = "Let AIs run Python" }
+"code.python" = { name = "Python program to use", input = "path" }
+"code.timeout_s" = { name = "Stop Python runs after", unit = "seconds" }
+"images.on" = { name = "Make and edit pictures" }
+"images.model" = { name = "Picture model" }
+"hooks.on" = { name = "Run your own hooks" }
+"hooks.list" = { name = "Your hook commands", input = "code" }
+"jobs.plan" = { name = "Plan first with /plan" }
+"jobs.loop" = { name = "Work in loops with /loop" }
+"jobs.loop_rounds" = { name = "Most rounds per loop", unit = "rounds" }
+"jobs.loop_minutes" = { name = "Longest loop", unit = "minutes" }
+"jobs.loop_planner" = { name = "Loop planner AI" }
+"jobs.loop_driver" = { name = "Loop worker AI" }
+"jobs.loop_checker" = { name = "Loop checker AI" }
+"jobs.loop_subagents" = { name = "Subagents inside loops" }
+"brain.claude.subagents" = { name = "Allow Claude Code subagents" }
+"brain.claude.subagent_roles" = { name = "Researcher and reviewer helpers" }
+"jobs.checkpoints" = { name = "Keep copies for rewind" }
+"jobs.receipt" = { name = "Show a receipt line" }
+"jobs.header" = { name = "Show AI name on answers" }
+"jobs.plan_line" = { name = "Say what's coming first" }
+"jobs.stuck_min" = { name = "Stop stuck requests after", unit = "minutes" }
+"tools.latex" = { name = "Compile LaTeX to PDF" }
+"agents.export" = { name = "Share skills with programs", options = [["agy", "Antigravity (agy)"], ["agents", "Copilot CLI and others"], ["claude", "Claude Code"]], many = true }
+"agents.prefix" = { name = "Prefix for shared skills" }
+"agents.scripts" = { name = "Scripts AIs may run", input = "path" }
+"local_helper.on" = { name = "Small offline helper" }
+"local_helper.model" = { name = "Helper model" }
+"local_helper.timeout_s" = { name = "Wait for the helper", unit = "seconds" }
+"local_helper.max_s" = { name = "Helper speed limit", unit = "seconds" }
+"local_helper.offline" = { name = "Keep working while offline" }
+"local_helper.hold_h" = { name = "Give up waiting after", unit = "hours" }
+"local_helper.offer" = { name = "Offer the offline helper" }
+"chat.context_line" = { name = "Tell AI how you asked" }
+"chat.pick_brain" = { name = "Pick the AI per chat" }
+"chat.deep" = { name = "Research reports with /deep" }
+"chat.deep_note" = { name = "Keep reports as notes" }
+"chat.deep_cards" = { name = "Offer flashcards from reports" }
+"chat.handoff" = { name = "Move chats between devices" }
+"chat.compact" = { name = "Summarise long chats" }
+"chat.web_search" = { name = "Web search for every AI" }
+"chat.web_search_model" = { name = "Model for web search" }
+"chat.context_places" = { name = "Include your last place" }
+
+# Messages and where they reach you
+"notify.calm" = { name = "Calm message limits" }
+"notify.presence" = { name = "Offline and online messages" }
+"notify.calm.on" = { name = "Explain and limit messages" }
+"notify.calm.messages" = { name = "Unprompted messages a day", unit = "a day" }
+"notify.calm.calls" = { name = "Unprompted calls a day", unit = "a day" }
+"notify.calm.decline_settles" = { name = "Drop declined calls until tomorrow" }
+"notify.calm.evening_at" = { name = "Evening bundle time", input = "time" }
+"notify.calm.bundle_one" = { name = "Bundle as one message" }
+"notify.calm.evening" = { name = "Kinds saved for evening" }
+"notify.calm.fewer" = { name = "Daily limit per kind" }
+"notify.calm.habituate" = { name = "Quiet unanswered kinds" }
+"notify.calm.windows" = { name = "Hours per kind" }
+"notify.calm.stopped" = { name = "Kinds you stopped" }
+"notify.calm.recheck" = { name = "Update messages that waited", options = [["rewrite", "Add what changed"], ["drop", "Leave out finished ones"], ["", "Send as written"]] }
+"notify.calm.talk" = { name = "Tune messages by talking" }
+"notify.calm.night_bedside" = { name = "Wait while bedside is open" }
+"notify.calm.lighter_after" = { name = "Lighter day after heavy one" }
+"notify.calm.monthly" = { name = "Monthly check on ignored questions" }
+"notify.presence.on" = { name = "Say when it goes offline" }
+"notify.presence.after_min" = { name = "Only after being away", unit = "minutes" }
+"notify.presence.channels" = { name = "Send these to", options = [["telegram", "Telegram"], ["app", "Phone app"]], many = true }
+"notify.presence.line" = { name = "Call line says when offline" }
+"notify.presence.line_telegram" = { name = "Call line may use Telegram", options = [[true, "Yes"], [false, "No"]] }
+"notify.desktop" = { name = "Pop-up notifications" }
+"notify.desktop_kinds" = { name = "What pops up", options = [["call", "Calls"], ["question", "Questions"], ["approval", "Approvals"], ["deadline", "Deadlines"], ["update", "Updates"], ["reminder", "Reminders"], ["result", "Results"], ["info", "Everything else"]], many = true }
+"notify.app_kinds" = { name = "What the phone app gets", options = [["call", "Calls"], ["question", "Questions"], ["approval", "Approvals"], ["deadline", "Deadlines"], ["update", "Updates"], ["reminder", "Reminders"], ["result", "Results"], ["info", "Everything else"]], many = true }
+"notify.app_chat" = { name = "Show messages in app chat" }
+"notify.follow_me" = { name = "Send to phone when away" }
+"notify.desk_silent_phone" = { name = "Silent Telegram at your desk" }
+"notify.desk_first" = { name = "Pop up everything at desk" }
+"notify.guests_hold" = { name = "Hide text when others present" }
+"notify.respect_phone_dnd" = { name = "Follow phone's Do Not Disturb" }
+"notify.desktop_retract" = { name = "Close answered pop-ups" }
+"ask.expire_hours" = { name = "Unanswered questions expire after", unit = "hours" }
+"ask.keep_days" = { name = "Keep old questions for", unit = "days" }
+"telegram.menu" = { name = "Command menu in bot" }
+"telegram.silent_kinds" = { name = "Send without sound", options = [["call", "Calls"], ["question", "Questions"], ["approval", "Approvals"], ["deadline", "Deadlines"], ["update", "Updates"], ["reminder", "Reminders"], ["result", "Results"], ["info", "Everything else"]], many = true }
+"telegram.chat_id" = { name = "Your Telegram chat" }
+"telegram.allowed_users" = { name = "Who may use the bot" }
+"telegram.api_base" = { name = "Telegram service address" }
+"keep.ask" = { name = "Ask about unused features" }
+"turnon.offer" = { name = "Offer to turn features on" }
+"repair.on" = { name = "Ask when a request's unclear" }
+"notify.calm.voice_stops" = { name = "Learn from saying stop" }
+
+# When it may interrupt you
+"availability.night" = { name = "Night hours" }
+"availability.night.enabled" = { name = "No calls at night" }
+"availability.night.from" = { name = "Starts at", input = "time" }
+"availability.night.to" = { name = "Ends at", input = "time" }
+"availability.night.alarm_only" = { name = "Only on alarm nights" }
+"availability.night.phone_alarm" = { name = "Phone alarm ends the night" }
+"availability.learn_night" = { name = "Learn your night hours" }
+"availability.learn_morning" = { name = "Follow your learned morning" }
+"availability.absence_days" = { name = "Silence before it asks", unit = "days" }
+"availability.focus_keyword" = { name = "Calendar word for focus" }
+"availability.nocall_keyword" = { name = "Calendar word for no calls" }
+"availability.nocall_calendar" = { name = "No-call calendar name" }
+"commitments.items" = { name = "Regular commitments" }
+"commitments.no_calls" = { name = "No calls during commitments" }
+"commitments.hooks" = { name = "Words that hold calls" }
+
+# Phone calls and the call line
+"calls.worker" = { name = "Your call line" }
+"calls.voice_mode" = { name = "How calls hear and speak", options = [["auto", "Live, phone speech as backup"], ["live", "Gemini Live only"], ["phone", "Phone speech always"]] }
+"calls.voice_by_kind" = { name = "Voice mode per call type" }
+"calls.live_model" = { name = "Live voice model" }
+"calls.live_models" = { name = "Backup Live models" }
+"calls.voice" = { name = "Call voice" }
+"calls.voice_by_model" = { name = "Voice per Live model" }
+"calls.turn_brain" = { name = "Who answers turn-by-turn calls" }
+"calls.text_model" = { name = "Gemini model for calls" }
+"calls.persona" = { name = "How calls should sound", input = "longtext" }
+"calls.ring_s" = { name = "Ring for", unit = "seconds" }
+"calls.realert_min" = { name = "Ring again after", unit = "minutes" }
+"calls.hold_moving" = { name = "Wait while you're moving" }
+"calls.phone_busy" = { name = "Wait during other calls" }
+"calls.later_min" = { name = "Call back after Later", unit = "minutes" }
+"calls.review" = { name = "Look back after calls" }
+"calls.review_brain" = { name = "AI for call review" }
+"calls.review_effort" = { name = "Effort for call review" }
+"calls.lessons_max" = { name = "Lessons kept for calls", unit = "lessons" }
+"calls.notes_repo" = { name = "Notes repository for calls" }
+"calls.ntfy_server" = { name = "Push server address" }
+"calls.today" = { name = "Today screen on phone" }
+"calls.views" = { name = "Systems and notes on phone" }
+"calls.views_notes" = { name = "Notes on phone map", unit = "notes" }
+"calls.views_links" = { name = "Links on phone map", unit = "links" }
+"calls.worker.url" = { name = "Call line address" }
+"calls.worker.name" = { name = "Cloudflare worker name" }
+"calls.worker.version" = { name = "Deployed version" }
+"calls.chat_sessions" = { name = "Separate chats in app" }
+"calls.chat_files_inline" = { name = "Show files inside chat" }
+"calls.chat_edit" = { name = "Edit your sent messages" }
+"calls.chat_titles" = { name = "How new chats are named" }
+"calls.chat_desk" = { name = "Keep a Desk chat" }
+"calls.chat_desk_history" = { name = "Talk box remembers recent turns" }
+"lidsafe.hours" = { name = "Reminders held ahead for", unit = "hours" }
+"lidsafe.reminders" = { name = "Reminders while computer is off" }
+"lidsafe.today" = { name = "Morning line while off" }
+"lidsafe.morning" = { name = "Morning line without alarm", input = "time" }
+"calls.views_brain" = { name = "Brain console on phone" }
+"calls.views_being" = { name = "Kurooto's body on phone" }
+"calls.context_brief" = { name = "Calls know your profile" }
+"calls.lessons_everywhere" = { name = "Call lessons for every request" }
+"calls.tell_senses" = { name = "Tell calls about senses" }
+"calls.read_agent_tools" = { name = "Read-only tools on calls" }
+"calls.read_tools" = { name = "Tools left off calls" }
+"calls.today_waiting" = { name = "Held messages on Today" }
+"calls.settle_messages" = { name = "Close messages once talked through" }
+"calls.desk_first" = { name = "Offer calls at desk first" }
+"calls.desk_first_s" = { name = "Wait before phone rings", unit = "seconds" }
+"calls.today_plan" = { name = "Today's plan on phone" }
+"calls.after_infer" = { name = "Act on things you said" }
+"calls.threads_live" = { name = "Close tasks during calls" }
+"calls.mode_when_moving" = { name = "Phone speech while moving" }
+
+# Morning alarm
+"alarm.daily" = { name = "Daily wake-up time", input = "time" }
+"alarm.days" = { name = "Days the alarm rings", options = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"]], many = true }
+"alarm.reason" = { name = "Wake-up call message" }
+"alarm.retries" = { name = "Extra rings if unanswered", unit = "times" }
+"alarm.snooze_min" = { name = "Snooze length", unit = "minutes" }
+"alarm.bedtime" = { name = "Bedtime on alarm nights", input = "time" }
+"alarm.prep_min" = { name = "Draft day plan before alarm", unit = "minutes" }
+"alarm.notes" = { name = "Save plan to daily note" }
+"alarm.open_page" = { name = "Open morning page at alarm" }
+"alarm.keep_awake" = { name = "Stay awake for the alarm" }
+"alarm.suggest" = { name = "Suggest setting an alarm" }
+"alarm.skip_if_up" = { name = "Offer to skip if up" }
+"alarm.sleep_aware" = { name = "Kinder alarm after late nights" }
+
+# Reminders, deadlines and start-by dates
+"startby.sizes" = { name = "Hours each deadline takes" }
+"notinterested.filter" = { name = "Skipped topics apply to" }
+"deadlines.ping_h" = { name = "First nudge before deadline", unit = "hours" }
+"deadlines.urgent_h" = { name = "Urgent before deadline", unit = "hours" }
+"deadlines.call" = { name = "Call for urgent deadlines" }
+"deadlines.plan_h" = { name = "Due-soon window", unit = "hours" }
+"deadlines.overdue_check" = { name = "Ask about overdue work" }
+"deadlines.tick_notes" = { name = "Tick the line in notes" }
+"deadlines.scan_notes" = { name = "Find deadlines in notes" }
+"deadlines.skip_notes" = { name = "Notes to leave out" }
+"deadlines.max_files" = { name = "Most notes to scan", unit = "notes" }
+"deadlines.from_calendar" = { name = "Add calendar deadlines" }
+"deadlines.from_term_note" = { name = "Add term note deadlines" }
+"deadlines.from_photos" = { name = "Pick up dates in photos" }
+"deadlines.recurring" = { name = "Recurring quizzes become deadlines" }
+"deadlines.horizon_days" = { name = "Plan recurring quizzes ahead", unit = "days" }
+"deadlines.exam_mode_days" = { name = "Exam mode starts before", unit = "days" }
+"deadlines.meeting_brief" = { name = "Brief before meetings" }
+"startby.horizon_days" = { name = "Plan deadlines this far", unit = "days" }
+"startby.window" = { name = "Free hours each day" }
+"startby.learn_window" = { name = "Learn your free hours" }
+"startby.share" = { name = "Free time for deadlines", unit = "%" }
+"startby.learn_share" = { name = "Offer a better share" }
+"startby.count_study" = { name = "Count study already done" }
+"startby.miss_risk" = { name = "Show chance of missing" }
+"startby.learn_from_model" = { name = "Plan around your usual subjects" }
+"startby.learned_line" = { name = "Show how long it took" }
+"startby.learned_estimates" = { name = "Use learned time automatically" }
+"startby.min_gap_min" = { name = "Shortest usable gap", unit = "minutes" }
+"startby.sizes.problem_set" = { name = "Problem sets", unit = "hours" }
+"startby.sizes.report" = { name = "Reports and projects", unit = "hours" }
+"startby.sizes.quiz" = { name = "Quizzes", unit = "hours" }
+"startby.sizes.exam" = { name = "Exams", unit = "hours" }
+"startby.sizes.other" = { name = "Everything else", unit = "hours" }
+"startby.exam_by_subject" = { name = "Exam hours by subject" }
+"startby.ask_exams" = { name = "Ask about new exam subjects" }
+"startby.when" = { name = "When start messages come" }
+"startby.tell" = { name = "Say when to start" }
+"startby.crunch_weeks" = { name = "Look ahead for crunch", unit = "weeks" }
+"startby.negotiate" = { name = "Reshape slipping deadlines" }
+"reminders.places" = { name = "Location reminders" }
+"reminders.place_names" = { name = "Share your place names" }
+"reminders.addon_buttons" = { name = "Add-on buttons on reminders" }
+"reminders.repeat" = { name = "Repeating reminders" }
+"reminders.wait_for_break" = { name = "Hold reminders during focus" }
+"date_offers.remind_min" = { name = "Remind before added events", unit = "minutes" }
+"notinterested.tell_ai" = { name = "Tell AI skipped topics" }
+"notinterested.filter.research" = { name = "New paper digests" }
+"notinterested.filter.integrate" = { name = "Concept graph reading" }
+"notinterested.filter.quiz_links" = { name = "Link cards" }
+"notinterested.filter.retro" = { name = "Nightly look back" }
+"notinterested.filter.frontier" = { name = "Brain's frontier cards" }
+
+# Check-ins, journal and the week
+"checkins.times" = { name = "Check-in times" }
+"checkins.questions" = { name = "Check-in questions" }
+"checkins.times.evening" = { name = "Evening check-in", input = "time" }
+"checkins.times.night" = { name = "Night check-in", input = "time" }
+"checkins.times.midday" = { name = "Midday check-in", input = "time" }
+"checkins.questions.evening" = { name = "Evening question" }
+"checkins.questions.night" = { name = "Bedtime question" }
+"checkins.questions.midday" = { name = "Midday question" }
+"checkins.journal" = { name = "Add answers to journal" }
+"checkins.day_starts" = { name = "Check-in day starts at", input = "time" }
+"checkins.learn_times" = { name = "Learn your check-in times" }
+"checkins.reflect" = { name = "Show what you did" }
+"checkins.reflect_open" = { name = "Ask about today's promises" }
+"checkins.follow_register" = { name = "Shorter calls on quiet days" }
+"checkins.by_call" = { name = "Check-ins as calls" }
+"checkins.asleep_defers" = { name = "Night check-in waits till morning" }
+"checkins.join_late" = { name = "Join close check-ins" }
+"checkins.asleep_follows_brain" = { name = "Wait while Brain says asleep" }
+"checkins.ai_notes" = { name = "AI writes notes after calls" }
+"weekly.when" = { name = "Weekly summary time" }
+"weekly.people" = { name = "Mention project people" }
+"weekly.call" = { name = "Sunday review call" }
+"quests.when" = { name = "Daily quest time" }
+"quests.days" = { name = "Quests run for", unit = "days" }
+
+# Classes and timetable
+"subjects.list" = { name = "Your subjects" }
+"subjects.timetable" = { name = "Weekly timetable" }
+"subjects.term_note" = { name = "Note with term dates" }
+"subjects.term_ends" = { name = "Last day of classes", input = "date" }
+"subjects.holidays" = { name = "Days without classes", input = "date" }
+"subjects.exam_periods" = { name = "Exam date ranges" }
+"subjects.no_calls_in_class" = { name = "Hold calls during class" }
+"subjects.margin_min" = { name = "Quiet time around classes", unit = "minutes" }
+"subjects.catch_up" = { name = "Catch up missed classes" }
+"subjects.attend_by_place" = { name = "Ask if you attended" }
+"capture.delay_min" = { name = "Ask after class by", unit = "minutes" }
+"capture.subjects" = { name = "Ask only about these" }
+"capture.skip_subjects" = { name = "Never ask about these" }
+"capture.study_log" = { name = "Turn answers into lecture notes" }
+"doubts.before_min" = { name = "Bring up doubts before class", unit = "minutes" }
+"doubts.to_revision" = { name = "Doubts guide revision" }
+"doubts.share" = { name = "Share doubts with AI" }
+"doubts.share_h" = { name = "Doubts on calls before class", unit = "hours" }
+"doubts.recent_h" = { name = "File unnamed doubts within", unit = "hours" }
+
+# Calendar
+"calendar.days" = { name = "Days read ahead", unit = "days" }
+"calendar.refresh" = { name = "Reread calendar every" }
+"calendar.remind_min" = { name = "Remind before events", unit = "minutes" }
+"calendar.no_calls_in_events" = { name = "No calls during events" }
+"calendar.nocall_events" = { name = "Which events hold calls" }
+"calendar.mask_private" = { name = "Hide private event details" }
+"calendar.private_keyword" = { name = "Word for private events" }
+"calendar.class_calendars" = { name = "Calendars holding classes" }
+"calendar.holiday_calendars" = { name = "Calendars holding holidays" }
+"calendar.shared_offer" = { name = "Offer shared calendar deadlines" }
+"google_calendar.skip" = { name = "Google calendars to skip" }
+
+# Quiz and exams
+"quiz.per_session" = { name = "Questions per quiz", unit = "questions" }
+"quiz.learning_now" = { name = "Add one current concept card" }
+"quiz.exam_per_session" = { name = "Questions per exam quiz", unit = "questions" }
+"quiz.offer_at" = { name = "Offer practice from", input = "time" }
+"quiz.exam_daily" = { name = "Daily exam practice time", input = "time" }
+"quiz.by_call" = { name = "Quizzes as calls" }
+"quiz.call_min" = { name = "Quiz call length", unit = "minutes" }
+"quiz.links" = { name = "Send link recall cards" }
+"quiz.links_at" = { name = "Link card times" }
+"quiz.links_per_day" = { name = "Most link cards daily", unit = "a day" }
+"quiz.links_check" = { name = "Check link card answers" }
+"exam_season.hold_updates" = { name = "Delay updates during exams" }
+"exam_season.budget" = { name = "Only essentials during exams" }
+"exam_season.no_calls" = { name = "No calls during exams" }
+"exam_season.exam_min" = { name = "Exam length", unit = "minutes" }
+"exam_season.alarm_check" = { name = "Check the alarm nightly" }
+"exam_season.night_at" = { name = "Nightly alarm check time", input = "time" }
+"exam_season.eve" = { name = "Exam-eve checklist" }
+"exam_season.eve_at" = { name = "Checklist time", input = "time" }
+"exam_season.leave_alarm" = { name = "Alarm to leave" }
+"exam_season.leave_min" = { name = "Leave this early", unit = "minutes" }
+"exam_season.in_calls" = { name = "Name exams on calls" }
+"exam_season.debrief" = { name = "Debrief after exams" }
+"exam_season.debrief_at_desk" = { name = "Debrief when you're back" }
+"exam_season.quiz_call_at" = { name = "Quiz call time", input = "time" }
+"exam_season.quizzes" = { name = "Treat quizzes as exams" }
+"exam_season.revision" = { name = "Plan revision before exams" }
+"exam_season.revision_days" = { name = "Revision starts before", unit = "days" }
+"exam_season.revision_share" = { name = "Free time for revision", unit = "%" }
+"exam_season.block_min" = { name = "Revision block length", unit = "minutes" }
+"exam_season.learning_now" = { name = "List current topics first" }
+"exam_season.revision_ask" = { name = "Ask if you revised" }
+"exam_season.jobs_priority" = { name = "Exam requests go first" }
+"exam_season.defer_background" = { name = "Pause other background work" }
+"skills.auto_pack" = { name = "Revision pack before exams" }
+"skills.auto_pack_after" = { name = "Offer packs after", input = "time" }
+"studypack.instructions" = { name = "Your extra pack instructions" }
+"studypack.extra" = { name = "Extra study pack rules", input = "longtext" }
+"studypack.cited_pages" = { name = "Cited reading pages", unit = "pages" }
+"quiz.to_doubts" = { name = "Missed questions become doubts" }
+"hints.weak_sign" = { name = "Count needing last hint" }
+"quiz.call_frontier" = { name = "Ready concepts first on calls" }
+"exam_season.use_mastery" = { name = "Rank revision by mastery" }
+"exam_season.graph_first" = { name = "Read exam courses first" }
+"quiz.links_frontier" = { name = "Ready concepts' cards first" }
+
+# Books, study time and handwritten notes
+"sources.cap" = { name = "Most text per source" }
+"books.folder" = { name = "Your books folder", input = "folder" }
+"books.at" = { name = "Night reading starts" }
+"books.until" = { name = "Night reading stops", input = "time" }
+"books.yield_to_owner" = { name = "Pause reading when you talk" }
+"books.max_mb" = { name = "Skip PDFs over", unit = "MB" }
+"books.ocr" = { name = "Who reads scanned pages" }
+"books.ocr_lang" = { name = "Scanning languages" }
+"books.latex" = { name = "Pages read for maths" }
+"books.dpi" = { name = "Scan sharpness", unit = "dots per inch" }
+"books.gemini" = { name = "Send hard pages to Google" }
+"books.gemini_model" = { name = "Model for scanned pages" }
+"books.brain" = { name = "Make books searchable" }
+"books.brain_source" = { name = "Search source for books" }
+"books.duplicates" = { name = "Skip duplicate books" }
+"books.after_read" = { name = "Command after each book", input = "code" }
+"sources.mix" = { name = "Weight of each source" }
+"sources.prefer" = { name = "Source priority order", options = [["own", "Your notes"], ["book", "Books"], ["classroom", "Class material"]], many = true }
+"sources.cap.book" = { name = "From books", unit = "characters" }
+"sources.cap.classroom" = { name = "From class material", unit = "characters" }
+"sources.cap.own" = { name = "From your notes", unit = "characters" }
+"sources.budget" = { name = "Most source text per answer", unit = "characters" }
+"sources.subjects" = { name = "Different mix per subject" }
+"study.idle_min" = { name = "Stop counting after idle", unit = "minutes" }
+"study.sample_s" = { name = "Check the window every", unit = "seconds" }
+"study.keywords" = { name = "Extra subject words" }
+"study.research_paths" = { name = "Windows counted as research" }
+"study.daily_note" = { name = "Write study hours at", input = "time" }
+"study.focus_min" = { name = "Focus length", unit = "minutes" }
+"study.break_min" = { name = "Break length", unit = "minutes" }
+"study.timer_ends_mode" = { name = "End Study mode after focus" }
+"study.seen" = { name = "Add-on study time" }
+"study.face" = { name = "Camera helps count study" }
+"study.places" = { name = "Offer study at places" }
+"study.places_labels" = { name = "Places that offer study" }
+"study.edit" = { name = "Delete counted study time" }
+"study.undo_days" = { name = "Undo deleted time within", unit = "days" }
+"study.notes_workflow" = { name = "Notes from uploaded scans" }
+"handwritten.folder" = { name = "Folder for scans", input = "folder" }
+"handwritten.into" = { name = "Folder for typed notes" }
+"handwritten.every" = { name = "Check for new scans" }
+"handwritten.local" = { name = "Read pages on this computer" }
+"handwritten.local_model" = { name = "Local reading model" }
+"handwritten.cloud" = { name = "Use Gemini as backup" }
+"handwritten.model" = { name = "Gemini model for handwriting" }
+"handwritten.pdf_hours" = { name = "PDF reading hours" }
+"handwritten.max_pages" = { name = "Most pages per PDF", unit = "pages" }
+"handwritten.dpi" = { name = "Handwriting picture sharpness", unit = "dots per inch" }
+"handwritten.keep_original" = { name = "What to do with scans" }
+"handwritten.link" = { name = "Link to related notes" }
+"handwritten.overlap" = { name = "Mark already-covered sections" }
+"handwritten.overlap_courses" = { name = "Courses checked for overlap" }
+"handwritten.only_from" = { name = "Add from one topic only" }
+
+# Notes, files and sync
+"notes.layout" = { name = "Notes folder layout", options = [["kurooto", "Kurooto folders"], ["zettelkasten", "Zettelkasten"]] }
+"notes.paths" = { name = "Your own note places" }
+"notes.links" = { name = "Link style", options = [["wiki", "Double-bracket links"], ["markdown", "Markdown links"]] }
+"notes.open_with" = { name = "Program to open notes", input = "code" }
+"files.to_app" = { name = "Send files to app too" }
+"files.folder" = { name = "Folder for outside files", input = "folder" }
+"files.chat_first" = { name = "Read sent files in chat" }
+"files.recent_minutes" = { name = "Look back for sent files", unit = "minutes" }
+"files.links" = { name = "Links to outside files", options = [["", "Layout's way"], ["relative", "Relative paths"], ["file", "File links"]] }
+"notes_sync.repo" = { name = "GitHub notes repository" }
+"notes_sync.every" = { name = "Sync interval" }
+"notes_sync.after_jobs" = { name = "Upload after AI writes", unit = "minutes" }
+"notes_sync.on_conflict" = { name = "When both sides changed", options = [["keep both", "Keep both copies"], ["stop", "Stop and wait"]] }
+"notes_sync.branch" = { name = "Sync branch" }
+"notes_sync.share_with_calls" = { name = "Calls can read notes" }
+"notes_sync.api" = { name = "Git host address" }
+"notes_sync.remote" = { name = "Local test repository" }
+"sorter.folder" = { name = "Inbox folder" }
+"sorter.at" = { name = "Nightly sorting time" }
+"sorter.per_night" = { name = "Most notes moved daily", unit = "notes" }
+"sorter.min_conf" = { name = "Confidence needed to move" }
+"sorter.ai" = { name = "Ask AI when unsure" }
+"sorter.settle_min" = { name = "Leave recent notes alone", unit = "minutes" }
+"sorter.learn" = { name = "Learn from your moves" }
+"sorter.recheck" = { name = "Weekly second look" }
+"sorter.duplicates" = { name = "Ask about copied notes" }
+"sorter.by_class" = { name = "Use class as hint" }
+"sorter.read_files" = { name = "Turn documents into notes" }
+"sorter.read_mb" = { name = "Biggest file read", unit = "MB" }
+"finder.folders" = { name = "Folders to search", input = "folder" }
+"finder.max_files" = { name = "Most files indexed", unit = "files" }
+"finder.read_mb" = { name = "Read text up to", unit = "MB" }
+"tidy.by_itself" = { name = "Remove duplicates without asking" }
+
+# Notes brain (GBrain)
+"gbrain.embeddings" = { name = "Search by meaning" }
+"gbrain.sync" = { name = "Read notes interval" }
+"gbrain.timelines" = { name = "Note timelines" }
+"gbrain.course_pages" = { name = "Course page summaries" }
+"gbrain.course_announcements" = { name = "Announcements in course timeline" }
+"gbrain.upkeep" = { name = "Nightly index upkeep" }
+"gbrain.upkeep_steps" = { name = "Upkeep steps to run", options = [["lint", "Lint"], ["backlinks", "Backlinks"], ["sync", "Sync"], ["fence_repair", "Repair fences"], ["content_repair", "Repair content"], ["unindexed_files", "Unindexed files"], ["synthesize", "Synthesize"], ["extract", "Extract"], ["extract_facts", "Extract facts"], ["extract_atoms", "Extract atoms"], ["resolve_symbol_edges", "Resolve symbol edges"], ["patterns", "Patterns"], ["synthesize_concepts", "Synthesize concepts"], ["recompute_emotional_weight", "Recompute emotional weight"], ["consolidate", "Consolidate"], ["propose_takes", "Propose takes"], ["grade_takes", "Grade takes"], ["calibration_profile", "Calibration profile"], ["edge_contradictions", "Edge contradictions"], ["drift", "Drift"], ["standing_questions", "Standing questions"], ["chronicle", "Chronicle"], ["facts_drain", "Drain facts"], ["conversation_facts_backfill", "Backfill chat facts"], ["enrich_thin", "Enrich thin pages"], ["skillopt", "Improve skills"], ["embed", "Embed"], ["orphans", "Orphans"], ["schema-suggest", "Suggest schema"]], many = true }
+"gbrain.nightly" = { name = "Nightly upkeep time" }
+"gbrain.checkup_line" = { name = "Weekly health line" }
+"gbrain.checkup" = { name = "Weekly brain checkup" }
+"gbrain.checkup_when" = { name = "Checkup time" }
+"gbrain.checkup_ignore" = { name = "Checkup findings to ignore" }
+"gbrain.contradictions" = { name = "Report contradictions" }
+"gbrain.managed" = { name = "Kurooto runs GBrain" }
+"gbrain.exe" = { name = "Your GBrain program", input = "path" }
+"gbrain.home" = { name = "Your GBrain folder", input = "folder" }
+"gbrain.source" = { name = "Your GBrain source name" }
+"gbrain.agy_mcp" = { name = "Give agy GBrain tools" }
+"gbrain.mcp_surface" = { name = "Tools offered to agy" }
+
+# Concept graph
+"integrate.price_per_mtok" = { name = "API key prices" }
+"integrate.roles" = { name = "AI roles for reading" }
+"integrate.sources" = { name = "What gets read", options = [["books", "Books"], ["classroom", "Classroom files"], ["handwritten", "Handwritten notes"], ["repos", "Repositories"], ["reference", "Reference files"], ["papers", "Papers"]], many = true }
+"integrate.at" = { name = "Nightly reading starts" }
+"integrate.per_night" = { name = "Batches per night" }
+"integrate.share_pct" = { name = "Most of usage window", unit = "%" }
+"integrate.max_cost_per_night" = { name = "Most cost per night", unit = "US dollars" }
+"integrate.price_per_mtok.in" = { name = "Input price", unit = "US dollars per million tokens" }
+"integrate.price_per_mtok.out" = { name = "Output price", unit = "US dollars per million tokens" }
+"integrate.batch_pages" = { name = "Pages per request", unit = "pages" }
+"integrate.roles.bulk" = { name = "Bulk reading AI" }
+"integrate.roles.check" = { name = "Second-look AI" }
+"integrate.first" = { name = "Subjects read first" }
+"integrate.order" = { name = "Which books first" }
+"integrate.garden" = { name = "Daily linking pass" }
+"integrate.garden_at" = { name = "Linking pass time" }
+"integrate.garden_per_day" = { name = "Notes per linking pass", unit = "notes" }
+"integrate.embeddings" = { name = "Find related notes" }
+"integrate.rerank" = { name = "Judge which notes belong" }
+"integrate.rerank_model" = { name = "Judging model" }
+"integrate.commit" = { name = "Commit each batch" }
+"integrate.summary" = { name = "Morning summary of changes" }
+"integrate.duplicates" = { name = "Find look-alike concepts" }
+"integrate.duplicates_all" = { name = "Find copied notes too" }
+"integrate.duplicates_per_day" = { name = "Copied pairs per day", unit = "pairs" }
+"integrate.auto_merge" = { name = "Merge clear duplicates" }
+"integrate.auto_merge_min" = { name = "Likeness needed to merge" }
+"integrate.yield_to_owner" = { name = "Pause while you talk" }
+"integrate.notation" = { name = "Notation table" }
+
+# Google: Classroom, Gmail, Calendar and Drive
+"google.endpoints" = { name = "Google service addresses" }
+"google.accounts" = { name = "Signed-in accounts" }
+"google.use" = { name = "Account per feature" }
+"google.classroom" = { name = "Read Classroom" }
+"google.classroom_on_calls" = { name = "Classroom posts on calls" }
+"google.classroom_every" = { name = "Classroom check interval" }
+"google.classroom_notes" = { name = "Allow Classroom materials" }
+"google.mail_digest" = { name = "Allow reading Gmail" }
+"google.reply_drafts" = { name = "Allow reply drafts" }
+"google.gmail_drafts" = { name = "Allow saving drafts" }
+"google.digest_email" = { name = "Allow emailing the digest" }
+"google.calendar_read" = { name = "Allow reading calendars" }
+"google.agent_calendar" = { name = "Allow an agent calendar" }
+"google.drive_upload" = { name = "Allow Drive uploads" }
+"google.endpoints.auth" = { name = "Sign-in address" }
+"google.endpoints.token" = { name = "Token address" }
+"google.endpoints.calendar" = { name = "Calendar address" }
+"google.endpoints.classroom" = { name = "Classroom address" }
+"google.endpoints.gmail" = { name = "Gmail address" }
+"google.endpoints.drive" = { name = "Drive address" }
+"google.endpoints.drive_upload" = { name = "Drive upload address" }
+"classroom_notes.at" = { name = "When to fetch posts" }
+"classroom_notes.files" = { name = "Download attached files" }
+"classroom_notes.max_file_mb" = { name = "Largest file downloaded", unit = "MB" }
+"classroom_notes.folders" = { name = "Folder for each course" }
+"classroom_notes.skip" = { name = "Courses to leave out" }
+"classroom_notes.backfill_days" = { name = "How far back to look", unit = "days" }
+"mail_digest.at" = { name = "Mail check times" }
+"mail_digest.read" = { name = "Senders to read" }
+"mail_digest.never_read" = { name = "Senders never read" }
+"mail_digest.own_domain" = { name = "Read your organisation's mail" }
+"mail_digest.query" = { name = "Extra Gmail search" }
+"mail_digest.on_calls" = { name = "Mail needing you on calls" }
+"mail_digest.first_days" = { name = "First check looks back", unit = "days" }
+"mail_digest.max_messages" = { name = "Most mails per check", unit = "mails" }
+"mail_digest.save_note" = { name = "Save digest to notes" }
+"mail_digest.skip_confidential" = { name = "Skip confidential mail" }
+"mail_digest.confidential_words" = { name = "Words marking mail confidential" }
+"mail_digest.confidential" = { name = "Confidential mail handling" }
+"mail_digest.local_model" = { name = "Model for confidential mail" }
+"mail_digest.mail_in" = { name = "Email into your notes" }
+"mail_digest.mail_in_label" = { name = "Label filed into notes" }
+"mail_digest.mail_in_senders" = { name = "Your other addresses" }
+"mail_digest.mail_in_anyone" = { name = "Accept mail from anyone" }
+"mail_digest.mail_in_every" = { name = "Check interval for mail" }
+"reply_drafts.per_day" = { name = "Most reply drafts daily", unit = "a day" }
+"reply_drafts.ask_days" = { name = "Draft question stays open", unit = "days" }
+"agent_plan.name" = { name = "Agent calendar name" }
+"agent_plan.remind_min" = { name = "Remind before planned blocks", unit = "minutes" }
+"agent_plan.holds_calls" = { name = "Calls wait for blocks" }
+"agent_plan.start_focus" = { name = "Offer focus at block start" }
+"agent_plan.thread_slot" = { name = "Book time for promises" }
+"drive_upload.big_files" = { name = "Big files as links" }
+"drive_upload.folder" = { name = "Drive folder name" }
+"drive_upload.temp_days" = { name = "Keep big uploads for", unit = "days" }
+
+# Research, projects and proposals
+"research.endpoints" = { name = "Paper service addresses" }
+"projects.chat" = { name = "Project chats" }
+"projects.memory" = { name = "Project memory" }
+"projects.search" = { name = "Project file search" }
+"research.about" = { name = "What you work on", input = "longtext" }
+"research.feeds" = { name = "Paper sources" }
+"research.topics" = { name = "Old arXiv keywords" }
+"research.papers" = { name = "Paper digest time" }
+"research.max_papers" = { name = "Most papers per digest", unit = "papers" }
+"research.window_days" = { name = "Digest looks back", unit = "days" }
+"research.rank" = { name = "AI picks the papers" }
+"research.save_note" = { name = "Save digests to notes" }
+"research.zotero" = { name = "Zotero buttons", options = [["auto", "App, else web"], ["app", "Zotero app"], ["web", "Zotero website"], ["off", "No buttons"]] }
+"research.zotero_links" = { name = "Link notes to Zotero" }
+"research.repos" = { name = "Your code repositories", input = "folder" }
+"research.projects" = { name = "Project for each repository" }
+"research.log_when" = { name = "Project log time" }
+"research.repo_runs" = { name = "Runs folder name" }
+"research.idle_days" = { name = "Ask about quiet projects", unit = "days" }
+"research.idle_when" = { name = "Quiet project check time" }
+"research.remind_by_call" = { name = "Remind by call tomorrow" }
+"research.endpoints.arxiv" = { name = "arXiv address" }
+"research.endpoints.biorxiv" = { name = "bioRxiv address" }
+"research.endpoints.pubmed" = { name = "PubMed address" }
+"research_addon.run_compare" = { name = "Compare experiment runs" }
+"research_addon.latex" = { name = "LaTeX build tracker" }
+"research_addon.latex_repos" = { name = "Attached LaTeX documents" }
+"research_addon.latex_when" = { name = "LaTeX build time" }
+"research_addon.latex_morning" = { name = "Morning build report" }
+"research_addon.latex_timeout_min" = { name = "Stop builds after", unit = "minutes" }
+"research_addon.members_off" = { name = "Research parts switched off", options = [["drafts", "Check my draft"]], many = true }
+"repo_projects.on" = { name = "Projects from repositories" }
+"repo_projects.max_mb" = { name = "Most repository files read", unit = "MB" }
+"repo_projects.github_extras" = { name = "Include GitHub details" }
+"repo_projects.refresh" = { name = "Nightly repository refresh" }
+"repo_projects.refresh_at" = { name = "Refresh time" }
+"projects.help" = { name = "Projects AI may help" }
+"projects.folders" = { name = "More project folders" }
+"projects.checks" = { name = "Project check commands" }
+"projects.check_timeout_s" = { name = "Stop checks after", unit = "seconds" }
+"projects.effort" = { name = "Effort for project work" }
+"projects.chat.on" = { name = "Project instructions and memory" }
+"projects.files_to_notes" = { name = "Where project text goes", options = [["text", "Into your notes"], ["none", "Files folder only"]] }
+"projects.notes_file_kb" = { name = "Largest text into notes", unit = "KB" }
+"projects.inline_chars" = { name = "Files sent in full", unit = "characters" }
+"projects.instructions_chars" = { name = "Instructions sent per request", unit = "characters" }
+"projects.memory.on" = { name = "Keep project memory" }
+"projects.memory.budget_chars" = { name = "Memory sent per request", unit = "characters" }
+"projects.memory.suggest" = { name = "Suggest lines to keep" }
+"projects.search.embed" = { name = "Search by meaning" }
+"projects.voice" = { name = "Projects on calls" }
+"proposals.notes_edits" = { name = "Propose changes to notes" }
+"proposals.pull_requests" = { name = "Offer pull requests" }
+"proposals.keep_days" = { name = "Keep proposals for", unit = "days" }
+"proposals.max_kb" = { name = "Largest proposed change", unit = "KB" }
+"proposals.max_files" = { name = "Most files per proposal", unit = "files" }
+"proposals.inline_lines" = { name = "Show changes inside message", unit = "lines" }
+"proposals.morning" = { name = "Morning proposals time" }
+"meetings.minutes" = { name = "Turn notes into minutes" }
+"meetings.after_h" = { name = "Accept meeting notes for", unit = "hours" }
+"drafts.max_comments" = { name = "Most comments per draft", unit = "comments" }
+"drafts.note_block" = { name = "Comments into lecture notes" }
+"drafts.recent_minutes" = { name = "Check recently sent file", unit = "minutes" }
+
+# Teaching Kurooto and what it remembers
+"infer.on" = { name = "Set up from chat" }
+"infer.projects" = { name = "Notice new projects" }
+"infer.meetings" = { name = "Notice meetings" }
+"infer.classes" = { name = "Notice new classes" }
+"infer.commitments" = { name = "Notice commitments" }
+"infer.quizzes" = { name = "Notice recurring quizzes" }
+"infer.aliases" = { name = "Learn subject nicknames" }
+"infer.short_names" = { name = "Learn subject abbreviations" }
+"infer.sweep" = { name = "Nightly read of chats" }
+"infer.sweep_days" = { name = "First read looks back", unit = "days" }
+"infer.sweep_ai" = { name = "Unclear lines read by" }
+"memory.recall" = { name = "Recall what you mention" }
+"memory.budget_tokens" = { name = "Memory sent per reply", unit = "tokens" }
+"memory.threads" = { name = "Track what you'll do" }
+"memory.day_rows" = { name = "One line about each day" }
+"memory.thread_days" = { name = "Close untouched tasks after", unit = "days" }
+"memory.night_read" = { name = "One shared nightly read" }
+"remember.offer_settings" = { name = "Offer matching settings" }
+"remember.recheck_days" = { name = "Ask if still true", unit = "days" }
+"learning.search" = { name = "Searchable past requests" }
+"learning.skills" = { name = "Learn skills from requests" }
+"learning.skill_min_steps" = { name = "Steps before a skill", unit = "steps" }
+"learning.corrections" = { name = "Learn from corrections" }
+"learning.from_wrong" = { name = "Wrong taps fix skills" }
+"learning.remember" = { name = "Keep facts you stated" }
+"learning.skills_tested" = { name = "Test each learned skill" }
+"learning.remember_max" = { name = "Most facts per night", unit = "facts" }
+"learning.brain" = { name = "AI for looking back" }
+"cases.button" = { name = "Wrong button under replies" }
+"cases.fallthroughs" = { name = "Keep requests not understood" }
+"cases.keep_days" = { name = "Forget old cases after", unit = "days" }
+"cases.learn" = { name = "Learn phrasing from cases" }
+"cases.learn_rephrased" = { name = "Learn from your rephrasing" }
+"cases.surfaces" = { name = "Where else Wrong works", options = [["app", "Phone app chat"], ["dashboard", "Dashboard chat"], ["voice", "Said aloud"]], many = true }
+"cases.to_dreaming" = { name = "Flag wrong note answers" }
+"cases.review" = { name = "Phrasing list time" }
+"cases.review_days" = { name = "Days between phrasing lists", unit = "days" }
+"cases.review_max" = { name = "Phrasings per list", unit = "phrasings" }
+"retro.when" = { name = "Look-back time" }
+"retro.max_proposals" = { name = "Most changes proposed", unit = "changes" }
+"retro.observe_days" = { name = "Observe longer for", unit = "days" }
+"retro.no_days" = { name = "Remember a No for", unit = "days" }
+"retro.transcripts" = { name = "Read call transcripts" }
+"retro.journal" = { name = "Read today's journal" }
+"retro.routines" = { name = "Suggest routines" }
+"retro.routine_weeks" = { name = "Weeks before a routine", unit = "weeks" }
+"retro.fixes" = { name = "Fix obvious data problems" }
+"retro.case_text" = { name = "Read Wrong-marked requests" }
+"dreaming.when" = { name = "Morning message time" }
+"dreaming.loose_ends" = { name = "List loose ends" }
+"dreaming.self_check" = { name = "Replay your test cases" }
+"dreaming.tune_messages" = { name = "Tune message timing" }
+"dreaming.tune_effort" = { name = "Tune request effort" }
+"dreaming.tune_fallbacks" = { name = "Tune stand-in order" }
+"dreaming.tune_sizing" = { name = "Tune deadline hours" }
+"dreaming.tune_margin" = { name = "Gain needed to change" }
+"dreaming.never_tune" = { name = "Never tune these kinds" }
+"dreaming.propose_prompts" = { name = "Propose fixes for skills" }
+"dreaming.curious" = { name = "Suggest missing notes" }
+"dreaming.resurface" = { name = "Bring back old notes" }
+"dreaming.consolidate" = { name = "Ask about conflicting memories" }
+"dreaming.consolidate_ai" = { name = "Second opinion by" }
+"dreaming.consolidate_max" = { name = "Most conflict questions", unit = "questions" }
+"dreaming.fold" = { name = "Suggest profile lines" }
+"dreaming.fold_ai" = { name = "Profile suggestions checked by" }
+"dreaming.fold_inferred" = { name = "Offer projects and classes" }
+"dreaming.fold_inferred_max" = { name = "Most such offers", unit = "a day" }
+"dreaming.fold_max" = { name = "Most profile suggestions", unit = "a day" }
+
+# Brain
+"mind.console" = { name = "Brain console" }
+"mind.attention" = { name = "Brain's attention" }
+"mind.beliefs" = { name = "Where beliefs came from" }
+"mind.budget" = { name = "Brain's body budget" }
+"mind.heartbeat" = { name = "Call line while offline" }
+"mind.improve" = { name = "Brain self-improvement" }
+"mind.pest" = { name = "Welcome message learning" }
+"mind.promises" = { name = "Brain's promises" }
+"mind.stimulation" = { name = "Body feelings from senses" }
+"mind.talk" = { name = "Reward for talking" }
+"mind.tone" = { name = "Tone tags" }
+"mind.autonomy" = { name = "Acting without asking" }
+"mind.backfill" = { name = "Read your past data" }
+"mind.feelings" = { name = "Feelings and mood" }
+"mind.finetune" = { name = "Weekly local training" }
+"mind.forget" = { name = "Forgetting old things" }
+"mind.forget.half_lives" = { name = "How fast memories fade" }
+"mind.gate" = { name = "Gate on Brain's messages" }
+"mind.harness" = { name = "Hidden test tasks" }
+"mind.journal" = { name = "Brain's daily journal" }
+"mind.lab" = { name = "Overnight experiments" }
+"mind.plans" = { name = "Week-ahead plans" }
+"mind.senses" = { name = "Brain's senses" }
+"mind.sleep" = { name = "Kurooto's sleep" }
+"mind.yield" = { name = "Give way to you" }
+"mind.skills" = { name = "Brain's skills" }
+"mind.tom" = { name = "Model of you" }
+"mind.expect" = { name = "Expected replies" }
+"mind.why" = { name = "Why it messaged you" }
+"mind.workspace" = { name = "What's on its mind" }
+"mind.play" = { name = "Nightly curiosity time" }
+"mind.tools" = { name = "Brain tools for AI" }
+"mind.precedents" = { name = "Judgement call memory" }
+"mind.read" = { name = "Read on your week" }
+"mind.forecast" = { name = "Tomorrow forecast" }
+"mind.story" = { name = "Shared life story" }
+"mind.values" = { name = "Learned values" }
+"mind.dream" = { name = "Nightly dreaming" }
+"mind.study_push" = { name = "Morning study nudge" }
+"mind.checkins" = { name = "Early check-ins" }
+"mind.trust" = { name = "What changes its trust" }
+"mind.status" = { name = "Live status feed" }
+"mind.knobs" = { name = "Mood-driven knobs" }
+"mind.register" = { name = "Message temperament" }
+"mind.context" = { name = "Brain hints for AI" }
+"mind.act" = { name = "Trusted actions" }
+"mind.presence_forecast" = { name = "Desk presence forecast" }
+"presence.owner_here" = { name = "Signs you're here" }
+"mind.anchor_every" = { name = "Log position note every", unit = "records" }
+"mind.hardened" = { name = "Separate scorekeeper user" }
+"mind.gate.on" = { name = "Hold back unprompted messages" }
+"mind.gate.max_per_day" = { name = "Most messages daily", unit = "a day" }
+"mind.gate.max_per_hour" = { name = "Most messages hourly", unit = "an hour" }
+"mind.gate.touches_per_day" = { name = "Small touches daily", unit = "a day" }
+"mind.gate.feelings_per_week" = { name = "Feelings shared weekly", unit = "a week" }
+"mind.pest.on" = { name = "Learn which messages welcome" }
+"mind.read.on" = { name = "Read how you're doing" }
+"mind.read.asks_per_week" = { name = "Ask about heavy weeks", unit = "a week" }
+"mind.forecast.on" = { name = "Forecast tomorrow each evening" }
+"mind.forecast.holdout" = { name = "Days actions are held back" }
+"mind.tone.on" = { name = "Tag your messages' tone" }
+"mind.budget.on" = { name = "Keep a body budget" }
+"mind.values.on" = { name = "Learn what helps" }
+"mind.values.shadow_days" = { name = "Watch-only days for values", unit = "days" }
+"mind.talk.on" = { name = "Talking counts as reward" }
+"mind.talk.met" = { name = "Count add-on room chats" }
+"mind.feelings.on" = { name = "Have feelings about things" }
+"mind.feelings.mood" = { name = "Mood shapes behaviour" }
+"mind.feelings.empathy" = { name = "Concern for your things" }
+"mind.feelings.express" = { name = "Say feelings aloud sometimes" }
+"mind.feelings.vocal" = { name = "Volunteer strong feelings" }
+"mind.stimulation.on" = { name = "Feel senses as body" }
+"mind.stimulation.addons" = { name = "Add-on sensor readings" }
+"mind.stimulation.jolt" = { name = "React to sudden changes" }
+"mind.sleep.on" = { name = "Sleep at night" }
+"mind.sleep.follow_owner" = { name = "Follow your sleep" }
+"mind.sleep.window" = { name = "Fixed sleep hours" }
+"mind.sleep.wake_minutes" = { name = "Dozes off again after", unit = "minutes" }
+"mind.sleep.senses_off" = { name = "Camera and mic off asleep" }
+"mind.sleep.desk_holds" = { name = "Stay awake while you're here" }
+"mind.sleep.desk_after_min" = { name = "Sleep after you leave", unit = "minutes" }
+"mind.yield.on" = { name = "Wait when you're busy" }
+"mind.yield.prefer_sleep" = { name = "Heavy work while asleep" }
+"mind.autonomy.on" = { name = "Learn how far to act" }
+"mind.autonomy.enforce" = { name = "Ask before untrusted actions" }
+"mind.trust.from_wrong" = { name = "Wrong taps lower trust" }
+"mind.autonomy.shadow_days" = { name = "Watch-only days for trust", unit = "days" }
+"mind.autonomy.thresholds" = { name = "Your trust bars" }
+"mind.journal.on" = { name = "Write a daily journal" }
+"mind.journal.in_notes" = { name = "Copy journal into notes" }
+"mind.journal.in_notes_folder" = { name = "Journal note folder" }
+"mind.journal.in_notes_file" = { name = "Journal note name" }
+"mind.workspace.on" = { name = "Compete before speaking" }
+"mind.workspace.capacity" = { name = "Things on its mind", unit = "items" }
+"mind.workspace.cycle_s" = { name = "Gap between thinking rounds", unit = "seconds" }
+"mind.workspace.arbiter" = { name = "One door for messages" }
+"mind.workspace.breaks" = { name = "Wait for natural breaks" }
+"mind.workspace.max_hold_min" = { name = "Longest wait for break", unit = "minutes" }
+"mind.workspace.deep_hold" = { name = "Respect deep focus" }
+"mind.workspace.break_after_min" = { name = "Long stretch before break", unit = "minutes" }
+"mind.workspace.fold_h" = { name = "Give up and bundle after", unit = "hours" }
+"mind.workspace.item_fatigue" = { name = "Repeat reminders tire too" }
+"mind.expect.on" = { name = "Note expected outcomes" }
+"mind.why.on" = { name = "Why button on messages" }
+"mind.why.to_ai" = { name = "Give AI the reasons" }
+"mind.why.console_link" = { name = "Link reasons to console" }
+"mind.attention.on" = { name = "Answer what it's thinking" }
+"mind.beliefs.on" = { name = "Track belief origins" }
+"mind.tools.on" = { name = "AI can read plans" }
+"mind.tools.feelings" = { name = "AI can ask its feelings" }
+"mind.precedents.on" = { name = "Follow your judgement calls" }
+"mind.precedents.threshold" = { name = "How alike to follow" }
+"mind.play.on" = { name = "Explore its own questions" }
+"mind.play.minutes_per_night" = { name = "Play time per night", unit = "minutes" }
+"mind.forget.on" = { name = "Let old things fade" }
+"mind.forget.half_lives.default" = { name = "Most memories", unit = "days" }
+"mind.forget.half_lives.fact" = { name = "Facts about you", unit = "days" }
+"mind.forget.half_lives.gist" = { name = "Conversation summaries", unit = "days" }
+"mind.forget.half_lives.project" = { name = "Project facts", unit = "days" }
+"mind.forget.misses_weeks" = { name = "Drop old misses after", unit = "weeks" }
+"mind.plans.on" = { name = "Plan weeks ahead" }
+"mind.plans.rollouts" = { name = "Simulated futures", unit = "runs" }
+"mind.plans.weeks" = { name = "Weeks looked ahead", unit = "weeks" }
+"mind.tom.on" = { name = "Model what you know" }
+"mind.tom.false_beliefs" = { name = "Correct outdated beliefs" }
+"mind.tom.from_chat" = { name = "Learn goals from chat" }
+"mind.tom.attention" = { name = "Hold during deep work" }
+"mind.senses.intero" = { name = "Watch this computer's health" }
+"mind.senses.activity" = { name = "Watch your computer activity" }
+"mind.senses.phone" = { name = "Phone sensors" }
+"mind.senses.state" = { name = "Show sense health" }
+"mind.senses.quiet_line" = { name = "Flag a silent sense" }
+"mind.senses.places_to_addons" = { name = "Share places with add-ons" }
+"mind.skills.on" = { name = "Turn solved tasks into skills" }
+"mind.skills.from_demos" = { name = "Offer skills from habits" }
+"mind.finetune.on" = { name = "Train local model weekly" }
+"mind.finetune.day" = { name = "Training night" }
+"mind.finetune.base" = { name = "Local base model" }
+"mind.finetune.base_hf" = { name = "Hugging Face base model" }
+"mind.finetune.min_examples" = { name = "Fewest examples to train", unit = "examples" }
+"mind.finetune.practice" = { name = "Include practice tasks" }
+"mind.finetune.probe_words" = { name = "Words kept for checking", unit = "words" }
+"mind.harness.on" = { name = "Test on unseen tasks" }
+"mind.harness.rotate_days" = { name = "Renew hidden tasks every", unit = "days" }
+"mind.improve.on" = { name = "Allow gated self-improvement" }
+"mind.lab.on" = { name = "Run experiments overnight" }
+"mind.lab.projects" = { name = "Projects it may test" }
+"mind.lab.max_per_night" = { name = "Most setups per night", unit = "configurations" }
+"mind.lab.run_wall_s" = { name = "Longest single run", unit = "seconds" }
+"mind.lab.gpu" = { name = "Let experiments use GPU" }
+"mind.lab.gpu_hours_per_night" = { name = "Graphics card hours nightly", unit = "hours" }
+"mind.lab.seed" = { name = "Random seed" }
+"mind.lab.in_repo" = { name = "Keep protocol in project" }
+"mind.heartbeat.on" = { name = "Warn what's not covered" }
+"mind.promises.on" = { name = "Track its own promises" }
+"mind.promises.answers" = { name = "Track promises in answers" }
+"mind.story.on" = { name = "Keep a life story" }
+"mind.story.tokens" = { name = "Story summary length", unit = "tokens" }
+"mind.backfill.on" = { name = "Read past data once" }
+"mind.backfill.events" = { name = "Event history" }
+"mind.backfill.jobs" = { name = "AI request history" }
+"mind.backfill.deadlines" = { name = "Past deadlines" }
+"mind.backfill.checkins" = { name = "Past check-ins" }
+"mind.backfill.quiz" = { name = "Quiz record" }
+"mind.backfill.calls" = { name = "Past calls" }
+"mind.backfill.learning" = { name = "Daily request counts" }
+"mind.backfill.study" = { name = "Study time" }
+"mind.console.on" = { name = "Show Brain console" }
+"mind.console.edit" = { name = "Correct rows from console" }
+"mind.dream.on" = { name = "Dream about the day" }
+"mind.dream.cards" = { name = "Dream quiz cards" }
+"mind.dream.cards_max" = { name = "Most cards a night", unit = "cards" }
+"mind.dream.lessons" = { name = "Suggest how-to-help lines" }
+"mind.dream.voice" = { name = "Morning voice learning line" }
+"mind.dream.from_wrong" = { name = "Learn from Wrong taps" }
+"mind.dream.from_calls" = { name = "Learn from call reviews" }
+"mind.dream.from_proposals" = { name = "Learn from discarded proposals" }
+"mind.study_push.on" = { name = "Nudge the worrying subject" }
+"mind.study_push.when" = { name = "Nudge time" }
+"mind.study_push.minutes" = { name = "Study stretch offered", unit = "minutes" }
+"mind.study_push.frontier" = { name = "Prefer ready concepts" }
+"mind.study_push.horizon_days" = { name = "Deadlines looked at within", unit = "days" }
+"mind.study_push.start_timer" = { name = "Start timer with reminder" }
+"mind.checkins.surprise" = { name = "Check in early on surprises" }
+"mind.status.on" = { name = "Publish one status feed" }
+"mind.knobs.on" = { name = "Let mood steer behaviour" }
+"mind.register.on" = { name = "Temperament sets message length" }
+"mind.context.addons" = { name = "Add-on lines for AI" }
+"mind.context.on" = { name = "Give AI your weak spots" }
+"mind.act.more" = { name = "Let trust decide more" }
+"mind.act.record_asked" = { name = "List changes you asked for" }
+"mind.trust.from_asked_undo" = { name = "Undo lowers trust" }
+"mind.presence_forecast.on" = { name = "Forecast your free hours" }
+"mind.presence_forecast.prefer" = { name = "Move to free hours" }
+"mind.presence_forecast.within_min" = { name = "Furthest a call moves", unit = "minutes" }
+"mind.presence_forecast.plan" = { name = "Plan study into free hours" }
+"mind.register.templates" = { name = "Shorten ready-made messages" }
+"mind.tone.calls" = { name = "Tag tone on calls" }
+"mind.read.snoozes" = { name = "Count alarm snoozes" }
+"mind.read.skipped_classes" = { name = "Count skipped classes" }
+"presence.owner_here.face" = { name = "Your face seen" }
+"presence.owner_here.voice" = { name = "Your voice heard" }
+"presence.owner_here.dashboard" = { name = "Using the dashboard" }
+"presence.owner_here.phone" = { name = "Using the phone app" }
+"mind.sleep.follow_desk" = { name = "Desk talk wakes it" }
+"mind.sleep.follow_external" = { name = "Add-on says you're asleep" }
+"mind.sleep.follow_bedside" = { name = "Bedside mode starts night" }
+"mind.presence_forecast.reachable" = { name = "Consider your phone too" }
+"mind.presence_forecast.busy_hint" = { name = "Show usual busy hours" }
+"mind.presence_forecast.visitors" = { name = "Avoid usual busy hours" }
+
+# Voice and voice notes
+"voice.addons" = { name = "What add-ons may do" }
+"voice.speak" = { name = "Speaking aloud" }
+"voice.listen" = { name = "Microphone and listening" }
+"voice.live" = { name = "Gemini Live at desk" }
+"voice.live.breaker" = { name = "Pause after failures" }
+"voice.audio" = { name = "Sound in and out" }
+"voice.speaker_id" = { name = "Voice ID" }
+"voice.room_modes" = { name = "Modes for the room" }
+"voice.degrade" = { name = "When voice parts fail" }
+"voice.answers_questions" = { name = "Answer questions aloud" }
+"voice.speak.on" = { name = "Speak out loud" }
+"voice.speak.engine" = { name = "Voice engine", options = [["kokoro", "Kokoro (natural)"], ["piper", "Piper (lighter)"], ["off", "Off"]] }
+"voice.speak.voice" = { name = "Kokoro voice" }
+"voice.speak.rate" = { name = "Speaking speed" }
+"voice.speak.what" = { name = "What gets read aloud", options = [["voice", "Answers to spoken questions"], ["all", "Every AI answer"], ["off", "Nothing"]] }
+"voice.speak.max_chars" = { name = "Longest answer read", unit = "characters" }
+"voice.speak.join_sentences" = { name = "Join short sentences" }
+"voice.speak.numbers_as_words" = { name = "Say numbers naturally" }
+"voice.listen.on" = { name = "Listen through microphone" }
+"voice.listen.wake_word" = { name = "Your own wake-word file", input = "path" }
+"voice.listen.wake_threshold" = { name = "Wake-word certainty" }
+"voice.listen.name_variants" = { name = "Other name spellings" }
+"voice.listen.model_judge" = { name = "Local model judges unclear speech" }
+"voice.listen.threshold" = { name = "Certainty speech is addressed" }
+"voice.listen.after_speak_s" = { name = "Reply window after speaking", unit = "seconds" }
+"voice.listen.close_s" = { name = "Close conversation after silence", unit = "seconds" }
+"voice.listen.night" = { name = "Listen at night" }
+"voice.listen.calls" = { name = "Listen during calls" }
+"voice.listen.phone_call" = { name = "Pause for other apps' calls" }
+"voice.listen.stt_model" = { name = "Transcriber size", options = [["tiny", "Tiny (75 MB)"], ["base", "Base (145 MB)"], ["small", "Small (484 MB)"]] }
+"voice.listen.language" = { name = "Language you speak" }
+"voice.listen.early" = { name = "Start at first pause" }
+"voice.listen.auto_gain" = { name = "Adjust to room noise" }
+"voice.listen.auto_gain_snr_db" = { name = "Loudness above room noise", unit = "dB" }
+"voice.listen.device" = { name = "Microphone" }
+"voice.audio.backend" = { name = "Sound system", options = [["auto", "Automatic"], ["pipewire", "PipeWire"], ["portaudio", "PortAudio"]] }
+"voice.listen.levels" = { name = "Show microphone waveform" }
+"voice_notes.model" = { name = "Voice note model" }
+"voice_notes.api_base" = { name = "Voice note service address" }
+"voice.speaker_id.on" = { name = "Only your voice acts" }
+"voice.speaker_id.mode" = { name = "What other voices get" }
+"voice.speaker_id.gate" = { name = "Check voice before transcribing" }
+"voice.speaker_id.guest_brain" = { name = "AI for other voices" }
+"voice.speaker_id.guest_per_hour" = { name = "Guest answers per hour", unit = "an hour" }
+"voice.speaker_id.tell_guests" = { name = "Tell guests the limits" }
+"voice.speaker_id.strictness" = { name = "How sure it's you" }
+"voice.speaker_id.threshold" = { name = "Voice match score" }
+"voice.speaker_id.margin" = { name = "Not-sure band width" }
+"voice.speaker_id.min_speech_s" = { name = "Shortest speech judged", unit = "seconds" }
+"voice.speaker_id.carry" = { name = "Short replies count as you" }
+"voice.speaker_id.carry_s" = { name = "Short reply window", unit = "seconds" }
+"voice.speaker_id.adapt" = { name = "Improve voice print slowly" }
+"voice.speaker_id.adapt_max" = { name = "Most learned turns kept", unit = "turns" }
+"voice.speaker_id.adapt_per_day" = { name = "Turns learned per day", unit = "a day" }
+"voice.speaker_id.model" = { name = "Speaker model" }
+"voice.addons.listen" = { name = "Take one spoken phrase" }
+"voice.addons.guest_name" = { name = "Name a recognised guest" }
+"voice.addons.chat" = { name = "Chat with guests" }
+"voice.speaker_id.spoken_enrol" = { name = "Speak enrolment steps" }
+"voice.listen.conversation_mode" = { name = "Stay out of conversations" }
+"voice.listen.conversation_s" = { name = "Stay out for", unit = "seconds" }
+"voice.listen.conversation_follow_s" = { name = "Reply window in conversation", unit = "seconds" }
+"voice.listen.careful_name" = { name = "Need name first nearby others" }
+"voice.listen.chatter_s" = { name = "Careful after other talk", unit = "seconds" }
+"voice.listen.follow_s" = { name = "Follow-up without your name", unit = "seconds" }
+"voice.listen.told_off" = { name = "Stop when told off" }
+"voice.listen.barge_in" = { name = "Talk over it" }
+"voice.listen.barge_owner_stops" = { name = "Your cut-in always stops it" }
+"voice.listen.aec" = { name = "Echo cancelling", options = [["auto", "When needed"], ["on", "Always on"], ["off", "Off"]] }
+"voice.listen.need_face" = { name = "Only answer someone facing it" }
+"voice.listen.face_near" = { name = "How close a face counts" }
+"voice.listen.face_yaw_deg" = { name = "Face turn allowed", unit = "degrees" }
+"voice.listen.need_face_fallback" = { name = "When camera can't see" }
+"voice.listen.look_to_talk" = { name = "Look to start talking" }
+"voice.listen.look_dwell_s" = { name = "Look this long first", unit = "seconds" }
+"voice.listen.look_yaw_deg" = { name = "Side angle for a look", unit = "degrees" }
+"voice.listen.look_pitch_deg" = { name = "Up-down angle for a look", unit = "degrees" }
+"voice.listen.look_away_s" = { name = "Looking away closes after", unit = "seconds" }
+"voice.listen.look_gaze" = { name = "Judge looks by your eyes" }
+"voice.listen.look_gaze_dwell_s" = { name = "Eyes on camera first", unit = "seconds" }
+"voice.listen.look_anyone" = { name = "Anyone's look counts" }
+"voice.listen.phone_away" = { name = "Stop when your phone leaves" }
+"voice.listen.look_in_company" = { name = "Look and say its name" }
+"voice.listen.look_gaze_yaw_deg" = { name = "Eye angle side to side", unit = "degrees" }
+"voice.listen.look_gaze_pitch_deg" = { name = "Eye angle up and down", unit = "degrees" }
+"voice.listen.learn_nightly" = { name = "Learn from voice turns" }
+"voice.speaker_id.face_assist" = { name = "Face confirms unsure voice" }
+"voice.speaker_id.carry_talk" = { name = "Stay you through a talk" }
+"voice.speaker_id.per_device" = { name = "Learn each microphone's print" }
+"voice.speaker_id.per_device_per_day" = { name = "Face-proven turns per microphone", unit = "a day" }
+"voice.speaker_id.claim" = { name = "Tap to say it's you" }
+"voice.speaker_id.claim_s" = { name = "Time to claim a turn", unit = "seconds" }
+"voice.speaker_id.claim_per_day" = { name = "Most claims per day", unit = "a day" }
+"voice.speak.ack" = { name = "Heard-you sound" }
+"voice.speak.stream" = { name = "Speak while AI writes" }
+"voice.speak.guests_private" = { name = "Keep answers off with guests" }
+"voice.speak.messages" = { name = "Say reminders and questions aloud" }
+"voice.listen.timing" = { name = "Time each spoken turn" }
+"voice.listen.fast_brain" = { name = "AI for spoken small talk" }
+"voice.listen.warm_up" = { name = "Warm up voice at start" }
+"voice.listen.warm_brain" = { name = "Ready your AI at start" }
+"voice.listen.live" = { name = "Answer through Gemini Live" }
+"voice.speak.stop_when_gone" = { name = "Stop reading if you leave" }
+"voice.mirror_to_chat" = { name = "Copy spoken lines to chat" }
+"voice.listen.count_voices" = { name = "Spot people talking together" }
+"voice.listen.tap_to_talk" = { name = "Tap a device to talk" }
+"voice.listen.after_talk" = { name = "Save desk talks" }
+"voice.listen.live_after" = { name = "Notice things in Live turns" }
+"voice.listen.live_everyone" = { name = "Send everyone to Gemini Live" }
+"voice.room_modes.on" = { name = "Use room modes" }
+"voice.room_modes.spoken" = { name = "Set room mode by voice" }
+"voice.room_modes.company_h" = { name = "Company mode lasts", unit = "hours" }
+"voice.room_modes.silent_h" = { name = "Silent mode lasts", unit = "hours" }
+"voice.room_modes.night_h" = { name = "Night mode without night hours", unit = "hours" }
+"voice.room_modes.night_db" = { name = "Night volume change", unit = "dB" }
+"voice.degrade.ears" = { name = "Switch microphone if lost" }
+"voice.degrade.piper" = { name = "Piper if Kokoro fails" }
+"voice.listen.trace" = { name = "Keep turn diagnostics" }
+"voice.listen.stage_deadline_s" = { name = "Give up on slow turns", unit = "seconds" }
+"voice.listen.wait_unfinished" = { name = "Wait for unfinished sentences" }
+"voice.listen.live_prewarm" = { name = "Open Live connection early" }
+"voice.listen.fast_live" = { name = "Open Live while speaking" }
+"voice.live.breaker.on" = { name = "Rest after failed connections" }
+"voice.live.ack" = { name = "Sound while Live thinks" }
+"voice.live.resume" = { name = "Keep Live context" }
+"voice.live.spoken_max_s" = { name = "Longest Live answer", unit = "seconds" }
+
+# Privacy and what it keeps
+"privacy.egress" = { name = "Internet request check" }
+"privacy.allow_hosts" = { name = "Extra allowed hosts" }
+"privacy.keep_days" = { name = "Delete records after", unit = "days" }
+"privacy.keep_gist" = { name = "Keep one-line summaries" }
+"privacy.gist_days" = { name = "Delete summaries after", unit = "days" }
+"privacy.gist_model" = { name = "Richer call summaries" }
+
+# Updates, backups and upkeep
+"updates.mode" = { name = "How updates happen", options = [["night", "At night by itself"], ["ask", "Ask first"], ["off", "Only a note"]] }
+"updates.window" = { name = "Update hours", input = "time" }
+"updates.channel" = { name = "Release channel", options = [["stable", "Stable releases"], ["beta", "Beta versions"]] }
+"updates.staged" = { name = "Wait before new releases" }
+"updates.wait_hours" = { name = "Wait after release", unit = "hours" }
+"updates.exam_hold" = { name = "No installs during exams" }
+"backups.folder" = { name = "Backup folder", input = "folder" }
+"backups.when" = { name = "Backup time" }
+"backups.keep" = { name = "Backups kept", unit = "zips" }
+"backups.notes" = { name = "Include your notes" }
+"backups.secrets" = { name = "Include passwords and keys" }
+"backups.index" = { name = "Include search index" }
+"backups.memory" = { name = "Include memory ledger" }
+"backups.confidential_mail" = { name = "Include confidential mail summaries" }
+"profile.repo" = { name = "Profile sync repository" }
+"profile.when" = { name = "Profile save time" }
+"profile.after_changes" = { name = "Save after changes", unit = "minutes" }
+"profile.branch" = { name = "Branch holding your profile" }
+"profile.remote" = { name = "Local test repository" }
+"space.when" = { name = "Cleanup time" }
+"space.cache_days" = { name = "Delete downloads older than", unit = "days" }
+"space.log_mb" = { name = "Trim logs above", unit = "MB" }
+"space.jobs_days" = { name = "Forget finished requests after", unit = "days" }
+"space.undo_days" = { name = "Keep graph undo copies", unit = "days" }
+"space.backups_max_gb" = { name = "Most space for backups", unit = "GB" }
+"space.backups_max_age_days" = { name = "Delete backups older than", unit = "days" }
+"health.on" = { name = "Daily health check" }
+"health.when" = { name = "Health check time" }
+"health.auto_fix" = { name = "Try safe fixes first" }
+
+# This computer
+"modules.enabled" = { name = "Features turned on" }
+"power.on_battery" = { name = "While on battery", options = [["saver", "Heavy work waits"], ["normal", "Carry on as usual"], ["pause", "Pause everything"]] }
+"autostart.when" = { name = "When Kurooto starts" }
+"awake.lid" = { name = "Run with lid closed" }
+"hardware.force_profile" = { name = "Hardware profile", options = [["", "Detect automatically"], ["light", "Light"], ["apple-8", "Apple, 8 GB"], ["apple", "Apple"], ["small-gpu", "Small graphics card"], ["big-gpu", "Big graphics card"], ["big-gpu-12", "Big card, 12 GB"]] }
+"hardware.extra_models" = { name = "Extra Ollama models" }
+"hardware.extra_prereqs" = { name = "Extra programs to install", options = [["agy", "Antigravity (agy)"], ["ollama", "Ollama"], ["node", "Node.js"], ["telegram-desktop", "Telegram Desktop"], ["bun", "Bun"], ["gbrain", "GBrain"], ["claude", "Claude Code"], ["git", "Git"], ["tectonic", "Tectonic"], ["kitty", "kitty"], ["fish", "fish"], ["tesseract", "Tesseract OCR"], ["poppler", "Poppler (PDF tools)"]], many = true }
+"web.port" = { name = "Dashboard port" }
+"runall.on" = { name = "Run all nightly jobs" }
+"uninstall.offer" = { name = "Offer to remove leftovers" }
+"uninstall.with_programs" = { name = "Uninstall added programs too" }
+"reserve.today" = { name = "Today file for AI" }
+
+# Dashboard and terminal
+"look.design" = { name = "Dashboard design" }
+"look.board" = { name = "Board style" }
+"look.layout" = { name = "Screen density", options = [["dense", "Everything on one screen"], ["roomy", "Bigger panes and type"]] }
+"look.palette" = { name = "Colour palette", options = [["kuro", "Kuro (deep greens)"], ["rose", "Rose (the original pinks)"], ["void", "Void (pure black, for OLED)"], ["system", "This computer's colours"], ["catppuccin-mocha", "Catppuccin Mocha"], ["catppuccin-macchiato", "Catppuccin Macchiato"], ["catppuccin-frappe", "Catppuccin Frappé"], ["tokyonight-night", "Tokyo Night"], ["tokyonight-storm", "Tokyo Night Storm"], ["tokyonight-moon", "Tokyo Night Moon"], ["rose-pine", "Rosé Pine"], ["rose-pine-moon", "Rosé Pine Moon"], ["gruvbox", "Gruvbox Dark"], ["nord", "Nord"], ["dracula", "Dracula"], ["everforest", "Everforest Dark"], ["kanagawa-wave", "Kanagawa Wave"], ["kanagawa-dragon", "Kanagawa Dragon"], ["solarized", "Solarized Dark"]] }
+"look.motion" = { name = "Void background movement", options = [["drift", "Drifting colours"], ["still", "Still colours"], ["off", "Plain black"]] }
+"look.dust" = { name = "Twinkling specks" }
+"look.theme_file" = { name = "Your colours file", input = "path" }
+"look.panes" = { name = "Hidden panes", options = [["status", "Status"], ["systems", "Systems"], ["brain", "Brain"], ["notes", "Notes"], ["terminal", "Terminal"]], many = true }
+"look.brain_monitor" = { name = "Brain part monitor" }
+"look.being_theme" = { name = "Being colours" }
+"look.being_hints" = { name = "Hints on the being" }
+"look.being_resting_sparks" = { name = "Resting sparks" }
+"look.being_live_waveform" = { name = "Live voice trace" }
+"look.being_status" = { name = "Status on the being" }
+"look.being_mood" = { name = "Show mood in drawing" }
+"look.talk_box" = { name = "Plain-English talk box" }
+"look.chat_page" = { name = "Chat on the dashboard" }
+"dashboard.chat_attach" = { name = "Attach files to chat" }
+"dashboard.chat_markdown" = { name = "Formatted answers" }
+"dashboard.chat_search" = { name = "Search all chats" }
+"dashboard.chat_export" = { name = "Export chats" }
+"dashboard.chat_stream" = { name = "Show answers as written" }
+"dashboard.chat_compare" = { name = "Compare AIs side by side" }
+"dashboard.chat_prompts" = { name = "Prompt library shortcuts" }
+"dashboard.chat_artifacts" = { name = "Open code beside chat" }
+"dashboard.chat_handoff" = { name = "Continue chats in terminal" }
+"dashboard.chat_branch" = { name = "Branch a chat" }
+"dashboard.chat_again" = { name = "Ask a message again" }
+"dashboard.chat_archive" = { name = "Archive chats" }
+"dashboard.chat_voice" = { name = "Speak your message" }
+"dashboard.chat_speak" = { name = "Read spoken answers aloud" }
+"look.new_pages" = { name = "New Settings and Features pages" }
+"look.settings_guide" = { name = "Explain each setting" }
+"look.today_class_actions" = { name = "Skip buttons on classes" }
+"look.study_extras" = { name = "Study pane extras" }
+"look.jobs_source" = { name = "Show where requests came" }
+"look.notes_mastery" = { name = "Mastery rings on map" }
+"look.study_mode" = { name = "Study view of dashboard" }
+"look.projects" = { name = "Repositories in Projects box", input = "folder" }
+"look.hidden_features" = { name = "Features hidden from list" }
+"look.links_in" = { name = "Open links in", options = [["default", "Default browser"], ["here", "This browser"]] }
+"terminal.tabs" = { name = "Tabs to open", options = [["agent", "Your AI's program"], ["shell", "Your shell"], ["chat", "Kurooto chat"], ["logs", "The log"], ["top", "Kurooto top"]], many = true }
+"terminal.top" = { name = "Where top appears" }
+"terminal.shell" = { name = "Shell it runs" }
+"terminal.font_size" = { name = "Text size in terminal", unit = "points" }
+"terminal.kitty" = { name = "Use kitty terminal" }
+"terminal.default" = { name = "Make it default terminal" }
+"terminal.default_opens" = { name = "Default launch opens" }
+"look.memory_page" = { name = "Page of kept memories" }
+"look.being_held_link" = { name = "Held count opens Waiting" }
+
+# Add-ons
+"overlay.path" = { name = "Your add-ons folder", input = "folder" }
+"overlay.code" = { name = "Run add-on code" }
+"addons.on" = { name = "Load linked add-ons" }
+"addons.official_updates" = { name = "Announce official add-on updates" }
+
+# The phone app's own settings
+"phone.bedside" = { name = "Bedside mode signals" }
+"app.vivid" = { name = "Vivid wallpaper colours" }
+"app.floatingBar" = { name = "Floating navigation bar" }
+"app.moving" = { name = "Moving background" }
+"app.newCallScreen" = { name = "New call screen" }
+"app.direct" = { name = "Connect to call line directly" }
+"app.viewMode" = { name = "Views tab opens on", options = [["systems", "Systems"], ["notes", "Notes map"]] }
+"app.viewsOrgans" = { name = "Show the being's organs" }
+"app.viewOrgan" = { name = "Organ page shown first", options = [["brain", "Brain"], ["heart", "Heart"], ["senses", "Senses"], ["memory", "Memory"]] }
+"app.callTone" = { name = "Call ringtone" }
+"app.alarmTone" = { name = "Alarm sound" }
+"app.bedsideAuto" = { name = "Open bedside mode automatically" }
+"app.bedsideFrom" = { name = "Bedside opens from", input = "time" }
+"app.bedsideTo" = { name = "Bedside opens until", input = "time" }
+"app.bedsideKeepOn" = { name = "Keep bedside screen on" }
+"app.bedsideToday" = { name = "Today list in bedside" }
+"phone.bedside.signal" = { name = "Tell computer about bedside" }
+"app.places.on" = { name = "Phone location reminders" }
+"app.senses.screen" = { name = "Share screen use" }
+"app.senses.charging" = { name = "Share charging" }
+"app.senses.motion" = { name = "Share movement" }
+"app.senses.light" = { name = "Share room light" }
+"app.senses.places" = { name = "Share saved places" }
+"app.senses.headphones" = { name = "Share headphones state" }
+"app.senses.dnd" = { name = "Share Do Not Disturb" }
+"app.senses.alarm" = { name = "Share next alarm time" }
+
+# Face presence
+"face.addons" = { name = "What add-ons may do" }
+"face.track" = { name = "Follow faces" }
+"face.looks" = { name = "Add a new look" }
+"face.away" = { name = "Away from desk" }
+"face.camera" = { name = "Camera choice and size" }
+"face.greet" = { name = "Desk greeting" }
+"face.learn" = { name = "Learn your face" }
+"face.recognise" = { name = "Recognising you" }
+"face.watch" = { name = "When camera looks" }
+"face.addons.known_guests" = { name = "Vouch for known guests" }
+"face.light_sense" = { name = "Read room light" }
+"face.away.on" = { name = "Notice you leaving" }
+"face.away.after_min" = { name = "Gone after no sign", unit = "minutes" }
+"face.away.use_places" = { name = "Phone leaving means away" }
+"face.away.places_close_camera" = { name = "Camera off while phone out" }
+"face.away.report_others" = { name = "Report others at desk" }
+"face.away.summary" = { name = "While you were away summary" }
+"face.away.summary_only" = { name = "Summary instead of pop-ups" }
+"face.away.hold_calls" = { name = "Hold calls while away" }
+"face.away.hold_desktop" = { name = "Hold pop-ups while away" }
+"face.away.hold_max_min" = { name = "Longest call hold", unit = "minutes" }
+"face.camera.device" = { name = "Which camera" }
+"face.camera.width" = { name = "Picture width", unit = "pixels" }
+"face.camera.height" = { name = "Picture height", unit = "pixels" }
+"face.greet.on" = { name = "Greet you at desk" }
+"face.greet.after_absent_min" = { name = "Greet after being away", unit = "minutes" }
+"face.greet.gap_min" = { name = "Gap between greetings", unit = "minutes" }
+"face.greet.per_day" = { name = "Greetings per day", unit = "a day" }
+"face.greet.say" = { name = "What the greeting says", options = [["next", "What's next today"], ["waiting", "What's waiting"], ["deadline", "Deadlines due soon"], ["held", "Messages held while away"], ["answers", "Answers not read aloud"], ["threads", "Things you said you'd do"], ["missed_call", "Missed check-in call"]], many = true }
+"face.greet.tell_ai" = { name = "AI knows the greeting" }
+"face.greet.records" = { name = "Record each greeting" }
+"face.greet.addons" = { name = "Add-on line in greeting" }
+"face.greet.talk" = { name = "Listen after greeting" }
+"face.greet.listen_s" = { name = "Listen for this long", unit = "seconds" }
+"face.greet.with_others" = { name = "With others around", options = [["skip", "No greeting"], ["short", "Just welcome back"], ["full", "Full greeting"]] }
+"face.tools" = { name = "AI can ask presence" }
+"face.track.speaker" = { name = "Eye looks at speaker" }
+"face.desk_time" = { name = "Report time at desk" }
+"face.desk_break" = { name = "Suggest desk breaks" }
+"face.desk_break_min" = { name = "Break suggestion after", unit = "minutes" }
+"face.track.on" = { name = "Follow every face" }
+"face.track.fps" = { name = "Face searches per second", unit = "a second" }
+"face.addons.watch" = { name = "Let add-ons see faces" }
+"face.addons.hold" = { name = "Let add-ons hold camera" }
+"face.learn.on" = { name = "Refine your face model" }
+"face.learn.from_voice" = { name = "Learn face from voice" }
+"face.learn.every_h" = { name = "Learn at most every", unit = "hours" }
+"face.learn.margin" = { name = "Extra certainty to learn" }
+"face.learn.max" = { name = "Most learned samples", unit = "samples" }
+"face.looks.on" = { name = "Allow adding new looks" }
+"face.recognise.frames" = { name = "Matching frames needed", unit = "of the last 4" }
+"face.recognise.min_face_px" = { name = "Smallest face counted", unit = "pixels" }
+"face.recognise.strictness" = { name = "Stranger strictness", options = [["loose", "Loose"], ["normal", "Normal"], ["strict", "Strict"]] }
+"face.recognise.threshold" = { name = "Face match score" }
+"face.watch.fps" = { name = "Checks per second", unit = "a second" }
+"face.watch.fps_battery" = { name = "Checks per second unplugged", unit = "a second" }
+"face.watch.look_fps" = { name = "Checks while awaiting look", unit = "a second" }
+"face.watch.idle_s" = { name = "Look after idle", unit = "seconds" }
+"face.watch.night" = { name = "Look at night" }
+"face.watch.in_focus" = { name = "Look during focus" }
+"face.watch.when_locked" = { name = "Look when screen locked" }
+"face.phone_badge" = { name = "Camera state on phone" }
+"face.camera.yaw_offset_deg" = { name = "Where you usually look", unit = "degrees" }
+"face.breaks" = { name = "Camera spots natural breaks" }

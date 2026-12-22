@@ -383,10 +383,15 @@ window.KPages = (() => {
     quick_ask: { values: "Nothing to change here: it's the command to copy.", default: "The command for this computer.", when: "Never; the key you bind it to is set in your system's own settings.", cost: "Nothing by itself. What you ask in the window goes to your AI.", needs: "A desktop, and Kurooto running." },
     claude_accounts: { values: "A name of your own for each account you added.", default: "Your usual Claude sign-in, and no others.", when: "Rename one to tell two accounts apart. Its id stays the same.", cost: "What you ask goes to the account that answers, and counts towards that account's limits.", needs: "Claude Code installed, and each account signed in on this computer." },
   };
+  // The guide's text about a setting, with a choice's or another setting's plain name where it has the raw one
+  const said = (r, t) => esc(t || "").replace(/`([^`]+)`/g, (whole, c) => {
+    const raw = c.replace(/&quot;|&#39;|"/g, ""), o = (r.choices || []).find(([id]) => String(id) === raw && raw), e = !o && raw.includes(".") && entry(raw);
+    return o ? "<b>" + esc(tidy(o[1])) + "</b>" : e && e.name ? "<b>" + esc(e.name) + "</b> (<code>" + esc(raw) + "</code>)" : "<code>" + c + "</code>";
+  });
   function setTip(r) {
     const e = entry(r.key) || SHOWN[r.sec.section] || {}, kids = e.children || [];
-    return "<h4>" + esc(r.name) + "</h4><p>" + text(e.tip || r.tip || "") + "</p>" + (e.what ? "<p>" + text(e.what) + "</p>" : "") + dl([
-      ["Choices", text(e.values)], ["Default", r.def !== undefined && !r.group && (!e.default || /^`[^`]*`$/.test(e.default)) ? esc(words(label(r, r.def))) : text(e.default)], ["When to change it", text(e.when)], ["What it costs or sends", text(e.cost)], ["Needs", text(e.needs)],
+    return "<h4>" + esc(r.name) + "</h4><p>" + said(r, e.tip || r.tip) + "</p>" + (e.what ? "<p>" + said(r, e.what) + "</p>" : "") + dl([
+      ["Choices", said(r, e.values)], ["Default", r.def !== undefined && !r.group && (!e.default || /^`[^`]*`$/.test(e.default)) ? esc(words(label(r, r.def))) : said(r, e.default)], ["When to change it", said(r, e.when)], ["What it costs or sends", said(r, e.cost)], ["Needs", said(r, e.needs)],
       ["Inside it", kids.map((k) => "<b>" + esc(nameOf(k)) + "</b>: " + text((entry(k) || {}).tip)).join("<br>")],
     ]) + '<p class="raw">Its name in commands and files: <code>' + esc(r.key) + "</code>" + (G.guide.page && e.anchor ? ' <a href="' + esc(G.guide.page + "#" + e.anchor) + '" target="_blank" rel="noopener">In the settings guide</a>' : "") + "</p>";
   }

@@ -160,5 +160,6 @@ body:not(.dense) #tab-body:is(#tab-body) .kp { grid-template-columns: minmax(0, 
 .kp-tip p { margin: 0 0 7px; text-wrap: pretty; }
 .kp-tip dl { margin: 10px 0 0; } .kp-tip dt { font-weight: 600; font-size: 12px; color: var(--fg); } .kp-tip dd { margin: 0 0 8px; overflow-wrap: anywhere; }
 .kp-tip code { padding: 0; background: none; color: var(--fg); font: 12px var(--code, var(--mono)); overflow-wrap: anywhere; }
+.kp-tip b { font-weight: 500; color: var(--fg); }
 .kp-tip .raw { margin: 10px 0 0; font-size: 12px; } .kp-tip a { color: var(--accent-text); }
 @media (prefers-reduced-motion: reduce) { .kp-tip { transform: none !important; } }

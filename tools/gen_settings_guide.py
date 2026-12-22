@@ -3,7 +3,7 @@
 is how a module declares its settings), explained from the guide's own source, so it can't drift from the program.
 Run it after changing a setting: python tools/gen_settings_guide.py [--check]
 
-The source is tools/settings_guide/*.toml, one file per feature group (0.8.10). Each file has the group's title, its
+The source is tools/settings_guide/*.toml, one file per feature group (0.8.10), and names.toml (below). Each file has the group's title, its
 intro, the wiki page that covers it and what its settings cost and depend on, then one table per setting:
 
     [s."brain.main"]
@@ -16,6 +16,8 @@ intro, the wiki page that covers it and what its settings cost and depend on, th
     default = "..." # the default in words, where the code computes it
 
 `[parent."availability.night"] tip = "..."` explains a group of settings the dashboard shows as one box.
+tools/settings_guide/names.toml gives each setting and each such box its plain `name`, and where the value alone
+doesn't say which control to show, `unit`, `input`, `options` and `many` (see check_names).
 Settings of the phone app itself are `app.<its key>` (no register_defaults: their default is given). A setting
 another branch adds can be written ahead with `pending = "<why>"`: it is left out until the setting exists.
 
@@ -50,10 +52,17 @@ FULL = SRC / "web" / "static" / "settings-guide.js"  # a script: the dashboard s
 APP = ROOT / "android" / "assets" / "settings-help.json"
 SITE = "https://avtarfr.github.io/kurooto/wiki/user/settings-guide.html"  # update/updater.py's PAGES + the page
 FIELDS = ("tip", "what", "values", "when", "cost", "needs", "default", "pending")
+NAMES_FILE = "names.toml"  # in GUIDE_SRC: every setting's and box's plain name, for the Settings page
+NAME_FIELDS = ("name", "unit", "input", "options", "many")
+INPUTS = ("time", "date", "path", "folder", "color", "secret", "longtext", "code")
+NAME_MAX = 40  # characters
+# names that are rightly their key spelled out ("floatingBar" would be, too: camel case counts as words)
+NAME_IS_KEY = frozenset({"app.newCallScreen", "app.moving"})
+UNKNOWN = object()  # a default the code computes: its kind can't be told from here
 
 INTRO = """# Settings guide (the table)
 
-Every setting Kurooto has, its default and what it does, in one table. This file is written by
+Every setting Kurooto has, its default, name and what it does, in one table. This file is written by
 `tools/gen_settings_guide.py` from the code, so it is complete. Each setting's full entry (what it does, its values,
 when you'd change it, what it costs or sends, what it depends on) is in the user wiki's
 [Settings guide](wiki/user/settings-guide.md), grouped by feature; the link after each line goes there.
@@ -191,6 +200,8 @@ def load() -> list[dict]:
     """The groups, in their files' order: {id, file, title, intro, page, cost, needs, entries, parents}."""
     groups = []
     for f in sorted(GUIDE_SRC.glob("*.toml")):
+        if f.name == NAMES_FILE:
+            continue
         d = tomllib.loads(f.read_text(encoding="utf-8"))
         gid = re.sub(r"^\d+-", "", f.stem)
         for key, e in (d.get("s") or {}).items():
@@ -211,6 +222,142 @@ def load() -> list[dict]:
             }
         )
     return groups
+
+
+# ------------------------------------------------------------------------------------------------- the plain names
+def load_names() -> dict[str, dict]:
+    f = GUIDE_SRC / NAMES_FILE
+    return tomllib.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def _kind(v: object) -> str:
+    """bool, int, float, str, list or dict; "" for none or one the code computes."""
+    return "" if v is None or v is UNKNOWN else type(v).__name__
+
+
+def _fits(option: object, default: object) -> bool:
+    """Whether an option's value is of the kind the setting holds."""
+    want = _kind(default)
+    if want == "list":
+        want = _kind(default[0]) if default else "str"
+    if not want:
+        return isinstance(option, (bool, int, float, str))
+    if want == "float":
+        return type(option) in (int, float)
+    return type(option).__name__ == want
+
+
+def phone_default(words: str) -> object:
+    """A phone setting's default, which the guide gives in words: on, off, or a value in backticks."""
+    if words in ("on", "off"):
+        return words == "on"
+    m = re.fullmatch(r"`(.*)`", words)
+    return m[1] if m else UNKNOWN
+
+
+def key_words(key: str) -> set[str]:
+    """A key as a script would turn it into a name: its last part, or all of it, with _ and camel case as spaces."""
+    spaced = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", key).replace("_", " ").lower()
+    return {spaced.split(".")[-1], spaced.replace(".", " ")}
+
+
+def box_of(key: str, boxes: set[str]) -> str:
+    """The nearest box a setting (or a box) sits in, else its section."""
+    parts = key.split(".")
+    for n in range(len(parts) - 1, 1, -1):
+        if ".".join(parts[:n]) in boxes:
+            return ".".join(parts[:n])
+    return parts[0]
+
+
+def check_names(names: dict[str, dict], defaults: dict[str, object], boxes: set[str], choices: dict) -> list[str]:
+    """What's wrong with names.toml. `defaults` is every setting's default by key, `boxes` the parent keys, and
+    `choices` core/choices.py's lists (a setting listed there takes no options here)."""
+    out: list[str] = []
+    seen: dict[tuple[str, str], str] = {}
+    for key in sorted(set(defaults) | boxes):
+        if key not in names:
+            out.append(f"{key} has no name: add one to tools/settings_guide/{NAMES_FILE}")
+    for key, e in names.items():
+        where = f"{key} ({NAMES_FILE})"
+        setting = key in defaults
+        if not setting and key not in boxes:
+            out.append(f"{where} isn't a setting or a box of settings: renamed or removed?")
+            continue
+        if not isinstance(e, dict):
+            out.append(f'{where} must be a table such as {{ name = "..." }}')
+            continue
+        if bad := set(e) - set(NAME_FIELDS):
+            out.append(f"{where} has fields names don't know: {sorted(bad)}")
+        name = e.get("name")
+        if not isinstance(name, str) or not name.strip():
+            out.append(f"{where} has no name")
+            continue
+        words = name.split()
+        fewest = 1 if setting and box_of(key, boxes) in boxes else 2  # under its box's name, one word can be enough
+        if not fewest <= len(words) <= 5:
+            out.append(f"{where}: a name is 2 to 5 words: {name!r}")
+        if len(name) > NAME_MAX:
+            out.append(f"{where}: the name is over {NAME_MAX} characters: {name!r}")
+        if name != " ".join(words) or name[-1] in ".,:;!?" or "_" in name or not any(c.isupper() for c in words[0]):
+            out.append(f"{where}: a name is in sentence case, with no raw key or closing punctuation: {name!r}")
+        if words[0].lower() == "enable":
+            out.append(f"{where}: a name doesn't start with Enable: {name!r}")
+        if name.lower() in key_words(key) and key not in NAME_IS_KEY:
+            out.append(f"{where}: the name is only the key spelled out: {name!r}")
+        at = (box_of(key, boxes), name.lower())
+        if at in seen:
+            out.append(f"{where}: {seen[at]} has the same name, {name!r}")
+        seen[at] = key
+        if not setting:
+            if set(e) - {"name"}:
+                out.append(f"{where} is a box of settings: it takes a name only")
+            continue
+        default = defaults[key]
+        kind = _kind(default)
+        if "unit" in e:
+            numbers = kind in ("int", "float", "") or (kind == "list" and all(type(x) in (int, float) for x in default))
+            if not numbers or not isinstance(e["unit"], str) or not e["unit"].strip():
+                out.append(f"{where}: unit is the words after a number")
+        if "input" in e:
+            if e["input"] not in INPUTS:
+                out.append(f"{where}: input is one of {', '.join(INPUTS)}")
+            elif kind not in ("str", "list", ""):
+                out.append(f"{where}: a {kind} setting takes no input")
+            elif shape := {"time": r"\d{1,2}:\d{2}", "date": r"\d{4}-\d{2}-\d{2}"}.get(e["input"]):
+                held = default if kind == "list" else [default]
+                if any(isinstance(d, str) and d and not re.fullmatch(shape, d) for d in held):
+                    out.append(f"{where}: the default isn't a {e['input']}: {default!r}")
+        many = e.get("many", False)
+        if "options" not in e:
+            if "many" in e:
+                out.append(f"{where}: many goes with options")
+            continue
+        opts = e["options"]
+        if key in choices:
+            out.append(f"{where}: core/choices.py already lists its options: leave them out")
+        if kind in ("bool", "dict"):
+            out.append(f"{where}: a {kind} setting takes no options")
+            continue
+        if not (
+            isinstance(opts, list)
+            and opts
+            and all(isinstance(o, list) and len(o) == 2 and isinstance(o[1], str) and o[1].strip() for o in opts)
+        ):
+            out.append(f"{where}: options are [[value, label], ...]")
+            continue
+        values = [(type(v).__name__, v) for v, _label in opts]
+        if len(set(values)) != len(values) or len({label for _v, label in opts}) != len(opts):
+            out.append(f"{where}: two options share a value or a label")
+        if wrong := [v for v, _label in opts if not _fits(v, default)]:
+            out.append(f"{where}: options not of the setting's type: {wrong}")
+        if many not in (True, False) or (kind and (kind == "list") != many):
+            out.append(f"{where}: many = true when, and only when, the setting is a list")
+        if kind:
+            has = [v for v, _label in opts]
+            if outside := [d for d in (default if kind == "list" else [default]) if d not in has]:
+                out.append(f"{where}: the default isn't among the options: {outside}")
+    return out
 
 
 def slug(title: str) -> str:
@@ -331,18 +478,26 @@ def build() -> tuple[list[dict], dict[str, dict], list[str]]:
         for p in g["parents"]:
             if not any(k.startswith(p + ".") for k in entries):
                 problems.append(f"{p} ({g['file']}) groups no settings")
+    names = load_names()
+    defaults = {k: phone_default(e["default"]) if k.startswith("app.") else rows[k] for k, e in entries.items()}
+    defaults = {k: UNKNOWN if v == "(computed)" else v for k, v in defaults.items()}
+    boxes = {p for g in groups for p in g["parents"] if any(k.startswith(p + ".") for k in entries)}
+    problems += check_names(names, defaults, boxes, choices)
+    for key, e in entries.items():
+        e.update({f: v for f, v in names.get(key, {}).items() if f in NAME_FIELDS})
     return groups, entries, problems
 
 
 def parents(groups: list[dict], entries: dict[str, dict]) -> dict[str, dict]:
-    """The settings the dashboard shows as one box (availability.night): their tip and the settings inside."""
-    out = {}
+    """The settings the dashboard shows as one box (availability.night): their name, tip and the settings inside."""
+    out, names = {}, load_names()
     for g in groups:
         for p, d in g["parents"].items():
             kids = [k for k in entries if k.startswith(p + ".")]
             if kids:
                 out[p] = {
                     "g": g["id"],
+                    "name": names.get(p, {}).get("name", ""),
                     "tip": " ".join(str(d.get("tip", "")).split()),
                     "children": kids,
                     "anchor": entries[kids[0]]["anchor"],
@@ -419,10 +574,11 @@ def render() -> str:
         top = name.split(".")[0]
         if top != section:
             section = top
-            out += ["", f"### `{top}`", "", "| Setting | Default | What it does |", "|---|---|---|"]
+            out += ["", f"### `{top}`", "", "| Setting | Default | Name | What it does |", "|---|---|---|---|"]
         e = entries.get(name)
         why = f"{e['tip']} ([guide](wiki/user/settings-guide.md#{e['anchor']}))" if e else ""
-        out.append(f"| `{name}` | `{show(value)}` | {why.replace('|', '\\|')} |")
+        called = e.get("name", "") if e else ""
+        out.append(f"| `{name}` | `{show(value)}` | {called.replace('|', '\\|')} | {why.replace('|', '\\|')} |")
     return "\n".join(out) + "\n"
 
 
