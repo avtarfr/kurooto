@@ -53,6 +53,18 @@ If they ask to change or add to one of the plugins they already have, rather tha
 """
 
 
+# (0.15.0) for one Kurooto wants for itself (alive/wants.py), and for changes to those
+OWN = """
+This one is for Kurooto itself: it wants it because: {why}
+Such a plugin runs shut off in a sandbox for good. It can have commands, sentences it understands, AI tools (Kurooto
+uses them itself while it thinks and talks), timed jobs, messages to them, and a file of its own. It has no internet,
+starts no programs, and can't read their notes, mail, calendar, files, settings or any other feature's data. Plan it to
+need nothing more: then Kurooto adds it by itself. Only when it would be worth nothing without more, name what it needs
+under "hosts", "programs" and one more field, "reads": ["what of theirs it has to read, e.g. their deadlines"]; then
+they are asked first. Never about their health, money, mood or other people.
+"""
+
+
 def _features(app: App) -> str:
     out = []
     for m in list(app.modules.values())[:MAX_FEATURES]:
@@ -74,9 +86,11 @@ def _plugins(app: App) -> str:
     return "\n".join(rows) or "- none"
 
 
-def prompt(app: App, request: str, name: str = "", said: str = "") -> str:
-    """name: a plugin of yours this changes. said: what you want different about the last card, or your answer."""
-    before = f"\nAbout your last plan they said: {said}\n" if said else ""
+def prompt(app: App, request: str, name: str = "", said: str = "", own: str = "") -> str:
+    """name: a plugin of yours this changes. said: what you want different about the last card, or your answer.
+    own: it's Kurooto's own, and why it wants it."""
+    before = OWN.format(why=own) if own else ""
+    before += f"\nAbout your last plan they said: {said}\n" if said else ""
     keep = ""
     change = "" if name else CHANGE
     if name:
@@ -160,6 +174,7 @@ def read(app: App, data: dict | None, name: str = "") -> tuple[dict | None, str]
         "programs": sorted(set(programs))[:6],
         "example": {k: " ".join(str(ex.get(k) or "").split())[:300] for k in ("say", "expect")},
         "ask": " ".join(str(data.get("ask") or "").split())[:300],
+        "reads": _lines(data.get("reads"), 6, 80),  # only asked of its own ones (OWN)
     }
     if not plan["description"] and not plan["does"]:
         return None, "the plan doesn't say what it does"
@@ -174,6 +189,8 @@ def card(plan: dict, github: str, update: bool = False, repo: str = "") -> str:
         out.append("Commands: " + ", ".join(f"/{c['name']}" for c in plan["commands"]))
     out.append("May reach: " + (", ".join(plan["hosts"]) if plan["hosts"] else "nothing on the internet"))
     out.append("May start: " + (", ".join(plan["programs"]) if plan["programs"] else "no programs"))
+    if plan.get("reads"):
+        out.append("Reads: " + ", ".join(plan["reads"]))
     if plan["example"]["say"]:
         out.append(f'I\'ll try it on: "{plan["example"]["say"]}"')
     if update:

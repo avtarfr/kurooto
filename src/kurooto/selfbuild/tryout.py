@@ -65,7 +65,7 @@ def main(argv: list[str]) -> int:
 
 
 # --------------------------------------------------------------------------------------- from Kurooto's side
-def _linux(work: Path, online: bool, cmd: list[str]) -> list[str] | None:
+def _linux(work: Path, online: bool, cmd: list[str], boxed: bool = False) -> list[str] | None:
     import kurooto
     from kurooto.core import coderun
 
@@ -89,7 +89,7 @@ def _linux(work: Path, online: bool, cmd: list[str]) -> list[str] | None:
         a += ["--ro-bind-try", d, d]
     a += ["--bind", str(work), str(work), "--chdir", str(work), "--setenv", "HOME", "/tmp", "--setenv", "PATH",  # noqa: S108
           "/usr/local/bin:/usr/bin:/bin", "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONPATH", code, "--setenv",
-          "PYTHONDONTWRITEBYTECODE", "1"]  # fmt: skip
+          "PYTHONDONTWRITEBYTECODE", "1", *(["--setenv", "KUROOTO_BOXED", "1"] if boxed else [])]  # fmt: skip
     return [*a, *cmd]
 
 
@@ -106,8 +106,9 @@ def available() -> bool:
     return sys.platform == "darwin" and shutil.which("sandbox-exec") is not None
 
 
-def run(app: App, folder: Path, say: str = "", online: bool = False) -> dict:
-    """{"ran": False, "why"} or {"ran": True, "features", "errors", "tests": {n, ok, out}, "say", "reply", "sent"}."""
+def run(app: App, folder: Path, say: str = "", online: bool = False, boxed: bool = False) -> dict:
+    """{"ran": False, "why"} or {"ran": True, "features", "errors", "tests": {n, ok, out}, "say", "reply", "sent"}.
+    boxed: only what a plugin in its box may use works (box.py)."""
     from kurooto.core import proc
     from kurooto.selfbuild.testing import SKIP
 
@@ -120,7 +121,7 @@ def run(app: App, folder: Path, say: str = "", online: bool = False) -> dict:
     try:
         shutil.copytree(folder, work, ignore=SKIP)
         cmd = [sys.executable, "-m", "kurooto.selfbuild.tryout", str(work), say]
-        argv = _linux(work, online, cmd) if sys.platform.startswith("linux") else _mac(app, work, cmd)
+        argv = _linux(work, online, cmd, boxed) if sys.platform.startswith("linux") else _mac(app, work, cmd)
         if argv is None:
             return {"ran": False, "why": "this computer has no sandbox to try it in"}
         r = proc.run(argv, cwd=work, timeout=TIMEOUT_S)

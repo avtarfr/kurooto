@@ -6,7 +6,7 @@ from __future__ import annotations
 import threading
 
 from kurooto import alive
-from kurooto.alive import current, follow, hello, loop, state, think
+from kurooto.alive import current, follow, hello, loop, state, think, wants
 from kurooto.core import limits
 from kurooto.core.config import register_defaults
 from kurooto.core.events import subscribe
@@ -29,6 +29,7 @@ register_defaults(
         "think": False,  # it follows its own questions with your AIs, day and night (this uses their limits)
         "think_min": 20,  # minutes at least between two steps of its thinking
         "no_limits": True,  # (0.15.0) at MAX the limits that only keep it quiet or small are lifted (core/limits.py)
+        "asks": True,  # (0.15.0) while it thinks it may ask you for something it wants or needs
         "share": True,  # (0.14.1) its latest thoughts go along to every chat and call, so it can bring them up
     },
 )
@@ -65,9 +66,10 @@ class Alive(Module):
         app.jobs.rescue = lambda job, result, steps: loop.rescue(app, job, result, steps)
         app.jobs.then_actions[follow.THEN] = lambda j, r, p: follow.done(app, j, r, p)
         app.jobs.then_actions[think.THEN] = lambda j, r, p: think.answered(app, j, r, p)
+        app.ask.hooks[wants.HOOK] = lambda q, a: wants.answered(app, q, a)
         app.scheduler.action(follow.ACTION, lambda p: follow.run(app, p) and None)
         self.every("state", "every 1m", lambda p: self._minute(), thread=True)
-        self.every("think", "every 5m", lambda p: think.tick(app) and None, thread=True)
+        self.every("think", "every 5m", lambda p: self._think(), thread=True)
 
     def stop(self) -> None:
         for fn in self._off:
@@ -86,6 +88,11 @@ class Alive(Module):
         if alive.part_on(self.app, "state"):
             state.tick(self.app)
         loop.tick(self.app)
+
+    def _think(self) -> None:
+        if alive.part_on(self.app, "think"):
+            wants.tick(self.app)
+        think.tick(self.app)
 
     def _event(self, rec: dict) -> None:
         if alive.part_on(self.app, "state") and str(rec.get("kind") or "") in state.EVENTS:
@@ -129,6 +136,8 @@ class Alive(Module):
             Command("alive", "how much Kurooto speaks up by itself, and what it did lately", self._cmd,
                     usage="[quiet|normal|max|limits]"),
             Command("thoughts", "what Kurooto has been thinking about on its own", lambda m, a: think.text(self.app)),
+            Command("wants", "what Kurooto would like for itself, and what came of it",
+                    lambda m, a: wants.text(self.app)),
         ]  # fmt: skip
 
     def _where(self, msg: Incoming, arg: str) -> str:
@@ -196,6 +205,7 @@ class Alive(Module):
             "promised": follow.waiting(app),
             "thoughts": think.view(app),
             "think": alive.part_on(app, "think"),
+            "wants": wants.view(app)[:30],
             "limits": {
                 "on": limits.on(app),
                 "switch": app.settings.get(limits.SWITCH) is not False,

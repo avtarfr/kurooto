@@ -1299,6 +1299,8 @@
 "selfbuild.folder" = { name = "Folder for built plugins", input = "folder" }
 "selfbuild.github" = { name = "Keep them on GitHub" }
 "selfbuild.repo_name" = { name = "Repository name" }
+"selfbuild.wishes" = { name = "Make things for itself" }
+"selfbuild.add_itself" = { name = "Add its own by itself" }
 "selfbuild.switch_off" = { name = "Switch off a failing one" }
 "alive.level" = { name = "How much it speaks up", options = [["quiet", "Quiet"], ["normal", "Normal"], ["max", "MAX"]] }
 "alive.state" = { name = "Know where you are" }
@@ -1312,6 +1314,7 @@
 "alive.character" = { name = "Talk like itself" }
 "alive.think" = { name = "Let it think" }
 "alive.think_min" = { name = "Between thinking steps", unit = "minutes" }
+"alive.asks" = { name = "May ask you for things" }
 "alive.share" = { name = "Bring its thoughts along" }
 "alive.no_limits" = { name = "No limits at MAX" }
 "compete.a" = { name = "First AI" }

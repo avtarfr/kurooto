@@ -1027,6 +1027,27 @@ REASONS: dict[str, Reason] = {
             stop=None,
         ),
         R(
+            "selfbuild.own",
+            "something Kurooto made for itself, or would like to",
+            many="things Kurooto made for itself",
+            setting="selfbuild.wishes",
+            stop=to(False, "It makes nothing for itself any more; what it has stays"),
+        ),
+        R(
+            "selfbuild.says",
+            "a message from a plugin Kurooto made for itself (/built lists them)",
+            many="messages from its own plugins",
+            setting="selfbuild.wishes",
+            stop=None,
+        ),
+        R(
+            "alive.want",
+            "something Kurooto would like and only you can give it",
+            many="things Kurooto would like",
+            setting="alive.asks",
+            stop=to(False, "It won't ask for things for itself any more"),
+        ),
+        R(
             "threads.agent",
             "a project's agent: the morning briefing, or a thread that still waits for you",
             many="messages from your projects' agents",

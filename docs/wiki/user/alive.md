@@ -61,6 +61,7 @@ page show each with its normal value and the one that holds now. A value you set
 | Project threads a day | 20 | 100 | `threads.a_day` |
 | AI requests a project makes a day | 60 | 300 | `threads.ai_a_day` |
 | Longest request: usual, hard | 15 min, 30 min | 30 min, 60 min | `brain.timeout_min` |
+| Adds a plugin it made for itself without a tap, when it needs only its sandbox | no | yes | `selfbuild.add_itself` |
 | Share of your AI's window for reading at night | 60% | 80% | `integrate.share_pct` |
 | Notes linked a day | 40 | 120 | `integrate.garden_per_day` |
 | Copies sorted out a day | 3 | 10 | `integrate.duplicates_per_day` |
@@ -101,6 +102,9 @@ page show each with its normal value and the one that holds now. A value you set
 | Questions from its AI requests waiting for you | 3 | 8 |  |
 | Rounds of tools in one request with an API key | 16 | 40 |  |
 | Tries at a plugin before it gives up | 3 | 6 |  |
+| Between two looks at what it would like for itself | 2 days | 4 hours |  |
+| Things it wants at once | 1 | 4 |  |
+| Plugins of its own | 6 | 25 |  |
 | Start-by nudges a day | 3 | no limit |  |
 | The same “start a session here?” again after | 1 day | 3 hours |  |
 | Unsure notes your AI settles a night | 8 | 20 |  |
@@ -187,6 +191,19 @@ limit until Claude says so; then it uses your other AI until the reset. Raise `a
 
 **Never in these requests or searches:** your health, money, mood, chat exports, or other people's details. A question
 that looks like one is dropped, and searches may not name you.
+
+## What it wants for itself
+
+*New in 0.15.0. It comes with thinking on its own.* Now and then Kurooto looks at itself instead of the world: what it can
+do, what it couldn't do for you lately, what its thoughts keep running into. What it would like then goes one of two ways:
+
+- **It makes it,** as a small [plugin](selfbuild.md#what-it-makes-for-itself) of its own (needs Build plugins).
+- **It asks you,** when only you can give it: an answer, a feature turned on, an account. One question with its reason;
+  answer in a few words, or No. A no stays a no. It never asks for a password or a key, and asking gives it nothing by
+  itself.
+
+`/wants` and the Alive page list all of it, and a click there strikes one off. `alive.asks` off stops the asking,
+`selfbuild.wishes` off stops the making.
 
 ## Turn it off
 

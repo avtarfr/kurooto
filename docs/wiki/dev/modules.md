@@ -106,7 +106,8 @@ When your code does one of these, tag it:
 
 The other side is `BY_ITSELF`: the data fixes the nightly look back makes without a tap, each told in one line with
 Undo (`deadline.merge`, `Retro.fix_data`). A new one goes there first; `tests/unit/test_retro_records.py` checks that
-none of them is a guarded action.
+none of them is a guarded action. (0.15.0) `plugin.own` is there too: a plugin Kurooto made for itself, only while it runs
+in its box ([selfbuild.md](selfbuild.md#kurootos-own-0150)).
 
 `tests/unit/test_tap.py` runs every tool (as on a call, and unattended via `ai`, `mcp`, `api`) and every request's
 examples on Telegram with every feature on, with the guarded actions replaced by recorders (`Alarm.set`...,

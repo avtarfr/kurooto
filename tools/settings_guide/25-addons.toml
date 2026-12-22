@@ -37,6 +37,18 @@ format = "`kurooto-{name}`, or `my-{name}`"
 when = "Change it if your repositories follow another pattern. It's used when one is made; those you have keep theirs."
 needs = "Build plugins, and `selfbuild.github` on."
 
+[s."selfbuild.wishes"]
+tip = "What Kurooto wishes it could do, while it thinks on its own, may become a plugin it makes for itself."
+when = "Turn it off to have plugins only when you ask for one. Those it made stay."
+cost = "A plan and a build with your AI for each, at the back of the queue. One at a time."
+needs = "Build plugins, and Alive with Let it think on."
+
+[s."selfbuild.add_itself"]
+tip = "Add a plugin it made for itself without your tap, when it needs nothing but its own sandbox: no internet, no programs, none of your files."
+when = "On by itself at Alive's level MAX. Set it to on for the other levels, or to off to always be asked."
+cost = "You're told each time, with Undo. Anything that needs more, and putting it on GitHub, always waits for your tap."
+needs = "A Linux computer where bubblewrap (`bwrap`) works; without it, it always asks."
+
 [s."selfbuild.switch_off"]
 tip = "Switch a plugin built here off when it fails three times within an hour, and offer to fix it."
 when = "Turn it off if you'd rather keep a plugin on while you look at what's wrong with it."

@@ -71,6 +71,7 @@ More: [Talking to Kurooto](talking-to-kurooto.md).
 | `/alive quiet`, `/alive normal`, `/alive max` | set how much it speaks up ("go to MAX" works too) |
 | `/where` | where Kurooto thinks you are now, and why |
 | `/thoughts` | what it has been thinking about on its own |
+| `/wants` | what it would like for itself, and what came of it |
 
 More: [Alive](alive.md).
 

@@ -9,6 +9,9 @@
 
 It has a home of its own (a fresh temporary folder), no AI, no phone and no desktop: nothing of yours is read or
 changed. The plugin is loaded as an installed one is, held to its card.
+
+A plugin Kurooto made for itself runs in this for good, in a sandbox (box.py): there `home` is a folder it keeps, and
+what wouldn't work in the box says so (NOT_THERE).
 """
 
 from __future__ import annotations
@@ -23,11 +26,28 @@ from pathlib import Path
 
 SKIP = shutil.ignore_patterns(".git", "__pycache__", "*.pyc", ".pytest_cache", ".venv")
 ENV = {"KUROOTO_SECRETS": "file", "KUROOTO_NO_DESKTOP": "1"}
+NOT_THERE = (  # (0.15.0) in the box: whose, what, and what to use instead
+    ("scheduler", "at", "self.every for a job"),
+    ("jobs", "submit", "no AI requests: offer an AI tool instead"),
+    ("ask", "ask", "a command that takes the answer"),
+)
+
+
+def _shut(app) -> None:
+    def no(what: str, instead: str):
+        def gone(*_a, **_kw):
+            raise RuntimeError(f"app.{what} isn't there for a plugin in the box; use {instead}")
+
+        return gone
+
+    for whose, what, instead in NOT_THERE:
+        setattr(getattr(app, whose), what, no(f"{whose}.{what}", instead))
 
 
 class Plugin:
-    def __init__(self, folder: Path | str):
-        self.home = Path(tempfile.mkdtemp(prefix="kurooto-try-"))
+    def __init__(self, folder: Path | str, home: Path | str | None = None):
+        self._stays = home is not None
+        self.home = Path(home) if home else Path(tempfile.mkdtemp(prefix="kurooto-try-"))
         self._env = {k: os.environ.get(k) for k in ("KUROOTO_HOME", *ENV)}
         os.environ.update(ENV, KUROOTO_HOME=str(self.home))
         from kurooto.app import App
@@ -40,6 +60,7 @@ class Plugin:
         self.manifest = addons.read_manifest(Path(folder))
         name = self.manifest["name"]
         dest = addons.folder(p, name)
+        shutil.rmtree(dest, ignore_errors=True)  # an older one, in a home that stays
         shutil.copytree(folder, dest, ignore=SKIP)
         t = time.time()
         with addons._lock(p):
@@ -47,6 +68,8 @@ class Plugin:
             d["addons"][name] = {"name": name, "url": str(folder), "ref": "", "commit": "0" * 40, "added": t,
                                  "updated": t, "digest": addons.digest(dest), "manifest": self.manifest}  # fmt: skip
             addons._save(p, d)
+        if os.environ.get("KUROOTO_BOXED"):
+            _shut(self.app)
         st = overlay.reload_linked(self.app)
         row = (st.get("linked") or {}).get(name) or {}
         self.features = list(row.get("modules") or [])
@@ -97,7 +120,8 @@ class Plugin:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
-        shutil.rmtree(self.home, ignore_errors=True)
+        if not self._stays:
+            shutil.rmtree(self.home, ignore_errors=True)
 
     def __enter__(self) -> Plugin:
         return self

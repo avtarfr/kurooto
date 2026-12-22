@@ -74,6 +74,11 @@ when = "Turn it off to have MAX's way of speaking up with the usual limits. `/al
 cost = "More messages, and more requests from your AIs' limits: its own work may use up to 90% of a day's limit instead of 70%."
 needs = "How much it speaks up: MAX."
 
+[s."alive.asks"]
+tip = "While it thinks, it may ask you for something it would like and only you can give: an answer, a feature turned on, an account."
+when = "Turn it off if you don't want questions of that kind. What it can make itself, it still makes."
+needs = "Let it think by itself."
+
 [s."alive.share"]
 tip = "Its latest thoughts go along to your chats and calls, so it can bring one up and answer what it's thinking about."
 when = "Turn it off to keep them on the Alive page and in `/thoughts` only."

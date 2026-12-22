@@ -67,12 +67,21 @@ window.ALIVE = (() => {
       ${t.done.length ? `<h3>What came of it</h3><ul class="al-l">${t.done.slice(0, 30).map((x) => thought(x, true)).join("")}</ul>` : ""}`;
   }
 
+  // what it would like for itself, and what came of it (alive/wants.py); a no stays a no
+  const YOU = (s) => s.replace("they said", "you said").replace("their answer", "your answer");
+  function wants(d) {
+    const w = d.wants || []; if (!w.length) return "";
+    const li = (x) => `<li data-id="${esc(x.id)}"><p class="al-t">${esc(x.title || x.what)}</p>${x.title ? `<p>${esc(x.what)}</p>` : ""}${x.why ? `<p>${esc(x.why)}</p>` : ""}${x.answer ? `<p>You said: ${esc(x.answer)}</p>` : ""}
+      <p class="al-q">${esc(YOU(x.said).replace(/^./, (c) => c.toUpperCase()))}, ${when(x.at)}<button type="button" class="al-x" data-forget="${esc(x.id)}" aria-label="${["waiting", "building", "asked"].includes(x.state) ? "Say no to" : "Delete"}: ${esc(x.what)}">${["waiting", "building", "asked"].includes(x.state) ? "No" : "Delete"}</button></p></li>`;
+    return `<h3>What it would like for itself</h3><ul class="al-l">${w.slice(0, 12).map(li).join("")}</ul>`;
+  }
+
   async function draw(body) {
     host = body;
     let d;
     try { d = await api("alive"); } catch { body.innerHTML = '<div class="al"><p class="al-q">The Alive page could not load. Open it again in a moment.</p></div>'; return; }
     if (!d.on) { body.innerHTML = '<div class="al"><p class="al-q">Alive is off. Turn it on on the Features page.</p></div>'; return; }
-    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${limits(d)}${raised(d)}<p class="al-said" role="status"></p></div><div class="al-b">${thoughts(d)}</div></div>`;
+    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${limits(d)}${raised(d)}<p class="al-said" role="status"></p></div><div class="al-b">${thoughts(d)}${wants(d)}</div></div>`;
     body.querySelectorAll("details").forEach((x) => { x.ontoggle = () => { const id = x.dataset.fold || x.closest("[data-id]").dataset.id; if (x.open) open.add(id); else open.delete(id); }; });
     body.onkeydown = (e) => {
       const at = LEVELS.findIndex((l) => l[0] === (e.target.dataset || {}).level), by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];

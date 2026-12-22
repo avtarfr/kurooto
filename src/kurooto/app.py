@@ -993,6 +993,10 @@ class App:
         from kurooto.core import mcphub  # (0.10.3) the MCP servers' programs end with it
 
         mcphub.stop_all(self)
+        if self.__dict__.get("_boxes"):  # (0.15.0) the plugins it made for itself end with it
+            from kurooto.selfbuild import box
+
+            box.stop_all(self)
         from kurooto.providers.claude import close_sessions  # (brain.claude.session) its kept programs end
 
         close_sessions()

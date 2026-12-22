@@ -229,6 +229,18 @@ def load_linked(app) -> None:
         if problem:
             _fail(app, f"add-on {name}", ValueError(problem))
             continue
+        if rec.get("boxed"):  # (0.15.0) one Kurooto made for itself: its code never runs in here (selfbuild/box.py)
+            from kurooto.selfbuild import box
+
+            try:
+                got = box.load(app, rec, f)
+            except Exception as e:
+                st["linked"][name]["problem"] = str(e)[:300]
+                _fail(app, f"add-on {name}", e)
+                continue
+            st["linked"][name].update(modules=got, boxed=True)
+            st["linked_modules"] += got
+            continue
         pkg = addons.package(name)
         fence.add(
             pkg,
@@ -249,6 +261,10 @@ def reload_linked(app) -> dict:
 
     st = status(app)
     _drop(app, list(st.get("linked_modules") or []))
+    if app.__dict__.get("_boxes"):
+        from kurooto.selfbuild import box
+
+        box.stop_all(app)
     for name in list(st.get("linked") or {}):
         from kurooto.core import addons
 

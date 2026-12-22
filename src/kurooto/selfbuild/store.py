@@ -1,7 +1,9 @@
 """The plugins being built and the ones built here: <state>/builds.json, id -> its record.
 
     {"id", "request", "status", "name", "title", "plan", "public", "sid", "tries", "result", "at", "error",
-     "update": True when it changes a plugin you have, "url": its GitHub address}
+     "update": True when it changes a plugin you have, "url": its GitHub address,
+     (0.15.0) "want": the want it's for when Kurooto made it for itself (alive/wants.py), "why": its reason,
+     "boxed": it runs in the box (box.py), "used": when it was last}
 
 status: planning, card (waits for your yes), building, ready (waits for Add), added, failed, dropped.
 """
@@ -68,6 +70,10 @@ def change(app: App, bid: str, fn: Callable[[dict], None] | None = None, **kw) -
         jsave(app.paths.state / FILE, d)
     if "status" in kw:
         app.events.emit("selfbuild_step", id=bid, status=kw["status"])
+        if b.get("want"):  # (0.15.0) one Kurooto wanted for itself
+            from kurooto.alive import wants
+
+            wants.moved(app, b)
     return dict(b)
 
 

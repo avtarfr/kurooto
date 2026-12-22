@@ -344,7 +344,7 @@ window.KPages = (() => {
   function plugList() { // installed: by link (with the official ones you have), then your own folder's
     const off = P.al.official || [], mods = P.st.modules, linked = (P.al.linked || []).map((r) => {
       const o = off.find((x) => x.name === r.name && (x.have === "official" || x.have === "update"));
-      return { id: r.name, title: r.title || r.name, line: (o && o.line) || r.description || (mods.find((m) => m.linked === r.name) || {}).description || "", from: o ? "Official" : mine(r.name) ? "Built here" : local(r.url) ? "This computer" : short(r.url), kind: "link", rec: r, off: o, mods: mods.filter((m) => m.linked === r.name), problem: r.problem };
+      return { id: r.name, title: r.title || r.name, line: (o && o.line) || r.description || (mods.find((m) => m.linked === r.name) || {}).description || "", from: o ? "Official" : r.boxed ? "Made itself" : mine(r.name) ? "Built here" : local(r.url) ? "This computer" : short(r.url), kind: "link", rec: r, off: o, mods: mods.filter((m) => m.linked === r.name), problem: r.problem };
     });
     const own = mods.filter((m) => m.addon && !m.linked).map((m) => ({ id: "own:" + m.id, title: m.title, line: m.description, from: "Your folder", kind: "own", mods: [m] }));
     return { installed: [...linked, ...own], official: off.filter((o) => !o.have || o.have === "other").map((o) => ({ id: "off:" + o.name, title: o.title, line: o.line, from: "Official", kind: "offer", off: o, mods: [] })) };
@@ -354,7 +354,7 @@ window.KPages = (() => {
     ["Version", p.rec ? "Pinned to one commit, <code>" + esc(String(p.rec.commit).slice(0, 12)) + "</code>. It never updates by itself." : p.off ? esc(p.off.tag) + ", <code>" + esc(p.off.commit.slice(0, 12)) + "</code>" : ""],
     ["Needs", p.off ? esc(p.off.needs) : p.mods.length ? esc([...new Set(p.mods.flatMap((m) => m.requires || []))].map(reqTitle).join(", ") || "Nothing else.") : ""],
     ["What leaves this computer", esc(p.mods.map((m) => m.privacy).filter(Boolean).join(" ")) || (p.kind === "offer" ? "Its card says, before anything is added." : "")],
-    ["What it can do", "A plugin's code runs inside Kurooto. It can only reach the sites and programs its card names."],
+    ["What it can do", p.rec && p.rec.boxed ? "Kurooto made it for itself. It runs in a sandbox of its own: no internet, no programs, none of your files." : "A plugin's code runs inside Kurooto. It can only reach the sites and programs its card names."],
   ]) + '<p class="raw">Its name: <code>' + esc(p.id.replace(/^\w+:/, "")) + "</code></p>";
   const plugRow = (p) => { const one = p.mods.length === 1 ? p.mods[0] : null; TIPS["p:" + p.id] = () => plugTip(p);
     return '<div class="kp-row' + (p.mods.some((m) => m.on) ? " on" : "") + (P.open === p.id ? " sel" : "") + '" data-open="' + esc(p.id) + '"><div class="kp-who"><button type="button" class="kp-t" data-open="' + esc(p.id) + '" data-tip="p:' + esc(p.id) + '">' + esc(p.title) + "</button>" + infoBtn("p:" + p.id, p.title) + '</div><p class="kp-d">' + esc(p.line)

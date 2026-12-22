@@ -4257,7 +4257,8 @@ request fails, Kurooto picks how to bring it up: not at all, when you next talk,
 really done, and the result comes back. With **Let it think** (`alive.think`, off) it follows questions of its own with
 your AIs, mostly about the world, never about health, money, mood or other people; `/thoughts` lists them, and the latest
 come along to your chats and calls (`alive.share`, on). At MAX (0.15.0, `alive.no_limits`, on) the limits that only kept
-it quiet or small are lifted: `/alive limits` lists them, `/alive limits off` keeps them. All of it: the wiki's Alive page.
+it quiet or small are lifted: `/alive limits` lists them, `/alive limits off` keeps them. Thinking may also end in something
+it would like for itself (0.15.0): it makes it, or asks you once; `/wants` lists them. All of it: the wiki's Alive page.
 **Undo:** `/alive normal` brings every limit back at once; turn Alive off, or one part in Settings → Alive; delete `alive*.json` in the state folder.
 
 ## Build plugins: new abilities on request
@@ -4266,8 +4267,10 @@ it quiet or small are lifted: `/alive limits` lists them, `/alive limits off` ke
 `/build`, or Plugins → Build one on the dashboard. You get a card (what it does, may reach and may start), and your AI
 writes it after your tap. It's tried in a sandbox with its tests and your example before **Add** switches it on. With
 GitHub's `gh` signed in, its code goes to a repository of yours, private unless you tap public. "Make the water log also
-count coffee" changes it. One that keeps failing is switched off with **Fix it**. All of it: the wiki's Build plugins page.
-**Undo:** Undo under the message, or Remove on the Plugins page; its repository stays in `my-plugins` in the data folder
+count coffee" changes it. One that keeps failing is switched off with **Fix it**. (0.15.0) What Kurooto wants for itself it
+makes too, in a sandbox with no internet and none of your files; at Alive's MAX it adds such a one without asking and
+tells you, anything more is a card first. All of it: the wiki's Build plugins page.
+**Undo:** `selfbuild.wishes` off stops it making things for itself, `selfbuild.add_itself` off makes it ask first. Undo under the message, or Remove on the Plugins page; its repository stays in `my-plugins` in the data folder
 until you delete it. One on GitHub is deleted there.
 
 ## Project threads

@@ -250,6 +250,7 @@ PROTECTED = (
     "kurooto/mind/core_signed.*",
     "kurooto/modules/mind.py",
     "kurooto/core/tap.py",
+    "kurooto/core/limits.py",  # (0.15.0) what MAX lifts, and that nothing else is lifted
     "tools/mind_harden.sh",
     # (0.10.7) what enforces a permission, a limit on where the AI may reach, or what gets installed: Kurooto may add
     # to itself, but never loosen its own rules. tests/unit/test_protected_files.py makes every new file be sorted

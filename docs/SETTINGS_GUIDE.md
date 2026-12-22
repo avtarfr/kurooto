@@ -102,6 +102,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | Name | What it does |
 |---|---|---|---|
+| `alive.asks` | `true` | May ask you for things | While it thinks, it may ask you for something it would like and only you can give: an answer, a feature turned on, an account. ([guide](wiki/user/settings-guide.md#aliveasks)) |
 | `alive.calls` | `true` | May call about it | Let what happens make it call you, when it can't wait and you can do something about it now. ([guide](wiki/user/settings-guide.md#alivecalls)) |
 | `alive.character` | `true` | Talk like itself | Kurooto talks like itself, on calls too: calm, dry, warm, a bit curious, and it says so when you're wrong. ([guide](wiki/user/settings-guide.md#alivecharacter)) |
 | `alive.current` | `true` | Remember the current thing | Remember the last things you dealt with, so "that file" works at the desk, on the phone or on a call. ([guide](wiki/user/settings-guide.md#alivecurrent)) |
@@ -1393,10 +1394,12 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 
 | Setting | Default | Name | What it does |
 |---|---|---|---|
+| `selfbuild.add_itself` | `false` | Add its own by itself | Add a plugin it made for itself without your tap, when it needs nothing but its own sandbox: no internet, no programs, none of your files. ([guide](wiki/user/settings-guide.md#selfbuildadditself)) |
 | `selfbuild.folder` | `""` | Folder for built plugins | Where the plugins you had built keep their code, one git repository each. Empty: Kurooto's own data folder. ([guide](wiki/user/settings-guide.md#selfbuildfolder)) |
 | `selfbuild.github` | `true` | Keep them on GitHub | When you add a plugin that was built for you, also put its code in a repository on your GitHub. ([guide](wiki/user/settings-guide.md#selfbuildgithub)) |
 | `selfbuild.repo_name` | `"kurooto-{name}"` | Repository name | What the repository of a plugin built here is called on your GitHub. ([guide](wiki/user/settings-guide.md#selfbuildreponame)) |
 | `selfbuild.switch_off` | `true` | Switch off a failing one | Switch a plugin built here off when it fails three times within an hour, and offer to fix it. ([guide](wiki/user/settings-guide.md#selfbuildswitchoff)) |
+| `selfbuild.wishes` | `true` | Make things for itself | What Kurooto wishes it could do, while it thinks on its own, may become a plugin it makes for itself. ([guide](wiki/user/settings-guide.md#selfbuildwishes)) |
 
 ### `skills`
 

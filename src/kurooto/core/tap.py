@@ -11,8 +11,9 @@ The AI's tools: on a live call you're on the line, you asked, and the call says 
 else (an AI request, an agent program over `kurooto mcp`, the local API) a guarded tool isn't run: it becomes an
 Approve / Deny question (core/ask.py), and runs when you tap Approve (core/tools.py:run_tool, ask_first() here).
 
-BY_ITSELF below is the other side: the data fixes the nightly look back (modules/retro.py) makes without a tap, each
-said in one line with Undo. None of them is a guarded action; anything outward, an alarm or a call waits for a tap.
+BY_ITSELF below is the other side: the data fixes the nightly look back (modules/retro.py) makes without a tap, and
+(0.15.0) the plugins Kurooto makes for itself that never leave their sandbox, each said in one line with Undo. None of
+them is a guarded action; anything outward, an alarm or a call waits for a tap.
 """
 
 from __future__ import annotations
@@ -81,7 +82,7 @@ GUARDED: dict[str, Guard] = {
         "`kurooto addons add|update` after its card (yes typed, or --yes; `add <name>` for an official one), Features "
         "→ Add-ons (Add or Update after the card, with the box for code ticked), /addons's Add and Update buttons "
         "(the card comes as a message; only its Add / Update button adds), and Add / Update under a plugin built here "
-        "(selfbuild/make.py); never by the AI, a request or a schedule",
+        "(selfbuild/make.py); never by the AI, a request or a schedule. The one exception is plugin.own below",
     ),
     "repo.publish": Guard(
         "put a plugin built here in a repository on your GitHub",
@@ -156,10 +157,14 @@ BUTTONS: dict[str, str] = {
 }
 
 
-# What the nightly look back may change by itself (with Undo), because it is sure and it's only your own data.
+# What it may change by itself (with Undo): the nightly look back, because it is sure and it's only your own data; and a
+# plugin of its own, because it's shut off from your data.
 BY_ITSELF: dict[str, str] = {
     "notes.sort": "a note in your scratch folder moves to where it belongs (never deleted or overwritten, with Undo)",
     "deadline.merge": "two copies of one deadline (Classroom's and the one you said) become one",
+    "plugin.own": "a plugin Kurooto made for itself is added, when it runs only in its sandbox: no internet, no "
+    "programs, none of your files (selfbuild/box.py; selfbuild.add_itself, off except at Alive's MAX; never pushed to "
+    "GitHub)",
 }
 
 

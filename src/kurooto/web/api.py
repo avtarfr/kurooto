@@ -1016,9 +1016,10 @@ class Api:
                 return 200, {"ok": True, "message": proposals.pull_request(self.app, pid, via="dashboard")}
             return 400, {"ok": False, "error": "act: apply, discard, undo, change or pr"}
         if path == "alive/forget":  # {id}: a thought of its own deleted (alive/think.py)
-            from kurooto.alive import think
+            from kurooto.alive import think, wants
 
-            return 200, {"ok": think.forget(self.app, str(b.get("id") or ""))}
+            tid = str(b.get("id") or "")
+            return 200, {"ok": think.forget(self.app, tid) or wants.forget(self.app, tid)}
         if path == "tidied/undo":  # {id}: your tap on "What I tidied"
             from kurooto.core import tidy
 

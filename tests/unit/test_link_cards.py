@@ -91,7 +91,7 @@ def test_on_their_own_only_when_on_never_in_class_and_up_to_the_days_number(card
     env.reply_to_last("drift and diffusion")
     assert lc.tick() == "enough"
     env.app.settings.set("quiz.links_per_day", 50)
-    assert lc.per_day() == 5
+    assert lc.per_day() == 20
 
 
 def test_the_phone_gets_the_grade_buttons_as_their_own_message(cards):

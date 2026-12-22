@@ -48,10 +48,10 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
 - [Dashboard and terminal](#dashboard-and-terminal): 55 settings
-- [Add-ons](#add-ons): 8 settings
+- [Add-ons](#add-ons): 10 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
-- [Alive](#alive): 14 settings
+- [Alive](#alive): 15 settings
 - [Competition and ring mode](#competition-and-ring-mode): 13 settings
 - [Project threads](#project-threads): 17 settings
 
@@ -10859,6 +10859,28 @@ What the repository of a plugin built here is called on your GitHub.
   have keep theirs.
 - **Depends on:** Build plugins, and `selfbuild.github` on.
 
+### `selfbuild.wishes`
+
+What Kurooto wishes it could do, while it thinks on its own, may become a plugin it makes for itself.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to have plugins only when you ask for one. Those it made stay.
+- **Costs and what leaves this computer:** A plan and a build with your AI for each, at the back of the queue. One at a
+  time.
+- **Depends on:** Build plugins, and Alive with Let it think on.
+
+### `selfbuild.add_itself`
+
+Add a plugin it made for itself without your tap, when it needs nothing but its own sandbox: no internet, no programs,
+none of your files.
+
+- **Values:** On or off. **Default:** off.
+- **When to change it:** On by itself at Alive's level MAX. Set it to on for the other levels, or to off to always be
+  asked.
+- **Costs and what leaves this computer:** You're told each time, with Undo. Anything that needs more, and putting it on
+  GitHub, always waits for your tap.
+- **Depends on:** A Linux computer where bubblewrap (`bwrap`) works; without it, it always asks.
+
 ### `selfbuild.switch_off`
 
 Switch a plugin built here off when it fails three times within an hour, and offer to fix it.
@@ -11803,6 +11825,15 @@ At MAX, the limits that only kept Kurooto quiet or small are lifted. On Normal o
 - **Costs and what leaves this computer:** More messages, and more requests from your AIs' limits: its own work may use
   up to 90% of a day's limit instead of 70%.
 - **Depends on:** How much it speaks up: MAX.
+
+### `alive.asks`
+
+While it thinks, it may ask you for something it would like and only you can give: an answer, a feature turned on, an
+account.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you don't want questions of that kind. What it can make itself, it still makes.
+- **Depends on:** Let it think by itself.
 
 ### `alive.share`
 

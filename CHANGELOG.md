@@ -10,6 +10,11 @@
 - **Your requests can run side by side** at MAX, and one chat always stays in order.
 - **Fixed: a worry nobody saw counted as said.** One that Kurooto's own gate threw away used up the day.
 - Ring mode seats up to 8 (was 5), Compare takes up to 5 AIs (was 3), "quiz me" links up to 20 questions.
+- **It wants things for itself, and makes them.** Thinking on its own can now end in something it would like. What it can
+  make, it makes as a small plugin that runs in a sandbox for good: no internet, no programs, none of your files. At MAX it
+  adds such a one without asking and tells you, with Undo; anything more, and GitHub, waits for your tap. What only you can
+  give, it asks for once, with its reason; a no stays a no. `/wants`, the Alive page; `selfbuild.wishes`,
+  `selfbuild.add_itself`, `alive.asks`. On Linux with bubblewrap; elsewhere it always asks.
 - **The voice is there sooner.** Live's connection opens the moment you start to speak and stays, silent, for a while after
   a talk. It was opened when your face came into view, closed after 30 seconds, and was mostly gone when you spoke.
 - **Fixed: your words waited for the local model** that judges whether you meant Kurooto, up to six seconds.

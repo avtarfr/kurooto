@@ -19,6 +19,7 @@ T = dt.datetime(2026, 3, 4, 11, 0)
 def seen(env, monkeypatch):
     """The senses, each set by hand: desk, phone, moving, gone (the phone left a place) and asleep."""
     env.on("mind", "alive")
+    (env.app.paths.state / state.FILE).unlink(missing_ok=True)  # run at night, switching it on already read "asleep"
     s = {"desk": None, "phone": None, "moving": "", "gone": None, "asleep": False}
     monkeypatch.setattr(presence_forecast, "at_desk", lambda app, t=None: s["desk"])
     monkeypatch.setattr(presence_forecast, "_phone_seen", lambda app, t: s["phone"])

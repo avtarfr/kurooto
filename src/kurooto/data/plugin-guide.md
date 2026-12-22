@@ -31,6 +31,9 @@ What a Module can use:
   generic User-Agent such as "kurooto-plugin" and nothing about them.
 - subprocess.run([...]) with a list and a timeout, for a program on its card.
 
+One Kurooto makes for itself runs in a sandbox of its own instead: no hosts, no programs, no self.app.jobs or
+self.app.ask, and every intent needs examples.
+
 Its words: short and plain, sentence case, no emoji, no exclamation marks. An error says what to do next.
 Never put anyone's name, address, email, key, home folder or school in any file: use "Sam" and example.org.
 

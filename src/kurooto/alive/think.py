@@ -18,6 +18,8 @@ requests first, the part of each limit kept for you, battery, a pause).
 What never goes in: health, money, mood, chat exports, other people's details. A question that looks like one is
 dropped (clean()), the requests say so too, and searches may not name you.
 
+    wish             (0.15.0) now and then it looks at itself instead: what would it like? (wants.py)
+
     tick(app)        a step, if it's time and nothing is in the way
     line(app, text)  "what have you been thinking about?": the last thoughts, for your AI to answer from
     on_mind(app)     (0.14.1, alive.share) the latest of them, a line each, for every chat and call
@@ -36,7 +38,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from kurooto import alive
-from kurooto.alive import loop
+from kurooto.alive import loop, wants
 from kurooto.core import limits
 from kurooto.core.integrate_ai import parse_json
 from kurooto.core.state import jload, jsave
@@ -115,7 +117,7 @@ Answer with ONE JSON object and nothing else: {{"found": "what this step showed,
 source's address if there is one", "take": "what you make of it so far, one plain sentence, the way you'd say it to a \
 friend", "new": true or false (does it add anything to the list above?), "done": true or false (can the question be \
 settled now?), "conclusion": "only when done: the answer in at most three sentences", "today": "only if it changes \
-something they should do today: what, in one sentence; else empty"}}"""
+something they should do today: what, in one sentence; else empty"{want}}}"""
 CHECK = """Someone concluded this. You're a fresh reader: try to break it.
 
 Question: {q}
@@ -266,6 +268,9 @@ def tick(app: App) -> str:
         _submit(app, prompt, "Looking for something to think about", {"do": "ask"})
         _change(app, lambda x: x.update(asked=time.time()))
         return "ask"
+    if t is None and wants.due(app):  # (0.15.0) a look at itself: what would it like to have, or be able to do?
+        _submit(app, wants.prompt(app), "Wondering what it would like for itself", {"do": "wish"})
+        return "wish"
     t = t or min(d["open"], key=lambda x: float(x.get("at") or 0))
     if t.get("conclusion"):
         other = next((b for b in brains if b != t.get("brain")), "") if not t.get("held") else ""
@@ -273,7 +278,8 @@ def tick(app: App) -> str:
         _submit(app, prompt, f"Checking a thought: {t['q']}", {"do": "check", "id": t["id"]}, other)
         return "check"
     brain = brains[len(t["steps"]) % len(brains)] if brains else ""  # the AIs take turns on a thread
-    prompt = STEP.format(q=t["q"], why=t.get("why") or "-", found=_found(t), rules=RULES)
+    prompt = STEP.format(q=t["q"], why=t.get("why") or "-", found=_found(t), rules=RULES,
+                         want=wants.in_step(app))  # fmt: skip
     _submit(app, prompt, f"Thinking: {t['q']}", {"do": "step", "id": t["id"], "brain": brain}, brain)
     return "step"
 
@@ -308,6 +314,12 @@ def answered(app: App, job, result, p: dict) -> None:
     elif do == "step":
         most = limits.of(app, "alive.think:STEPS_MAX"), limits.of(app, "alive.think:IDLE_MAX")
         _change(app, lambda d: _step(d, str(p.get("id")), got, str(p.get("brain") or ""), *most))
+        if got.get("want"):
+            d = _load(app)
+            q = next((x["q"] for x in [*d["open"], *d["done"]] if x["id"] == p.get("id")), "")
+            wants.heard(app, got, by=q)
+    elif do == "wish":
+        wants.heard(app, got)
     elif do == "check":
         t = _change(app, lambda d: _checked(d, str(p.get("id")), got))
         if t is not None and t.get("state") == "settled":
@@ -452,7 +464,8 @@ def on_mind(app: App, n: int = 3) -> list[str]:
         out.append(f"{t['q']} {'You settled it' if ended else 'So far'}: {say[:260]}")
     if not out and d["open"]:
         out = [f"{t['q']} You only just picked this up: nothing found yet." for t in d["open"][-1:]]
-    return out
+    want = wants.line(app)
+    return [*out, want] if want else out
 
 
 def mind_text(app: App, lane: str = "you") -> str:

@@ -63,6 +63,11 @@ SETTINGS: dict[str, tuple[Any, str, str]] = {
     "threads.a_day": (100, "Project threads a day", "n"),
     "threads.ai_a_day": (300, "AI requests a project makes a day", "n"),
     "brain.timeout_min": ({"medium": 30, "high": 60}, "Longest request: usual, hard", "min"),
+    "selfbuild.add_itself": (
+        True,
+        "Adds a plugin it made for itself without a tap, when it needs only its sandbox",
+        "yes",
+    ),
     # notes, research and mail
     "integrate.share_pct": (80, "Share of your AI's window for reading at night", "pct"),
     "integrate.garden_per_day": (120, "Notes linked a day", "n"),
@@ -93,6 +98,9 @@ FIXED: dict[str, tuple[Any, str, str]] = {
     "alive.think:IDLE_MAX": (4, "Steps with nothing new before it lets go", "n"),
     "alive.think:SHARE_S": (60 * DAY, "How long a thought stays on its mind", "s"),
     "alive.think:TELLS": (True, "It tells you when it settles a question of its own", "yes"),
+    "alive.wants:WISH_S": (4 * 3600, "Between two looks at what it would like for itself", "s"),
+    "alive.wants:OPEN_MAX": (4, "Things it wants at once", "n"),
+    "alive.wants:MADE_MAX": (25, "Plugins of its own", "n"),
     "mind.play:PER_SESSION": (20, "Questions it explores a night", "n"),
     "mind.play:REPEAT_DAYS": (3, "Days before it explores the same one again", "n"),
     "mind.dream:LESSONS_MAX": (8, "Lessons from a day", "n"),

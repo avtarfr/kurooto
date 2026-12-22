@@ -11,6 +11,7 @@ Ask for something Kurooto can't do, and your AI writes it as a plugin of yours:
 - [Private, public or only here](#private-public-or-only-here)
 - [Changing one](#changing-one)
 - [When one breaks](#when-one-breaks)
+- [What it makes for itself](#what-it-makes-for-itself)
 - [What keeps it safe, and what doesn't](#what-keeps-it-safe-and-what-doesnt)
 - [Commands and settings](#commands-and-settings)
 - [When something looks wrong](#when-something-looks-wrong)
@@ -58,13 +59,29 @@ then. If the change needs a new site or program, its card comes first.
 A plugin built here that fails three times within an hour is switched off, and you get the error with **Fix it** and
 **Switch it on**. `selfbuild.switch_off` off leaves it on.
 
+## What it makes for itself
+
+*New in 0.15.0. It needs [Alive](alive.md) with Let it think on.* While it thinks on its own, Kurooto may come to want
+something it can't do, and make it: one at a time, at the back of the queue, so your requests go first.
+
+- **One that needs nothing runs in a sandbox of its own, for good:** a separate process with no internet, no programs and
+  none of your files, notes or settings. It can have commands, AI tools, timed jobs, messages to you and a file of its own.
+- **At Alive's level MAX it adds such a one without asking,** and tells you: "I made myself something", with **Undo** and
+  **Put it on my GitHub**. On Normal and Quiet you get a card first, unless you turn `selfbuild.add_itself` on.
+- **Anything more is always a card first:** a site, a program, or something of yours it would read.
+- One that keeps failing it mends once by itself. One neither of you used for a month goes again, with **Bring it back**.
+- Without a working sandbox (Linux with bubblewrap), it always asks.
+
+What it would like, and what came of it: `/wants`, or the Alive page. The Plugins page says "Made itself" beside each.
+
 ## What keeps it safe, and what doesn't
 
 - It's tried in a sandbox that can't see your files, settings or keys, and has no network unless its card names sites.
   On Linux that's bubblewrap; without a sandbox it isn't tried, and the card says so.
 - Once added, it reaches only the sites and starts only the programs on its card, as any [plugin](add-ons.md).
-- The AI can only make a plan. Building, adding and pushing each need your tap.
-- **It still runs inside Kurooto, as you.** The card stops mistakes, not code written to do harm. Read the code if
+- The AI can only make a plan. Building, adding and pushing each need your tap. The one exception is what Kurooto
+  [makes for itself](#what-it-makes-for-itself) and keeps in a sandbox; pushing always needs the tap.
+- **One you asked for runs inside Kurooto, as you.** The card stops mistakes, not code written to do harm. Read the code if
   anything about it surprises you.
 - It can't change Kurooto itself. That takes a signed release.
 
@@ -74,12 +91,15 @@ A plugin built here that fails three times within an hour is switched off, and y
 |---|---|
 | `/build <what>` | plan something new |
 | `/built` | the plugins built here, and how far each is |
+| `/wants` | what Kurooto would like for itself |
 
 | Setting | What it does |
 |---|---|
 | `selfbuild.folder` | where the repositories are |
 | `selfbuild.github` | keep them on your GitHub too (on) |
 | `selfbuild.repo_name` | what its repository there is called (`kurooto-{name}`) |
+| `selfbuild.wishes` | it may make things for itself (on, with Let it think) |
+| `selfbuild.add_itself` | add those without a tap when they need only their sandbox (off; on at MAX) |
 | `selfbuild.switch_off` | switch one off that keeps failing (on) |
 
 ## When something looks wrong

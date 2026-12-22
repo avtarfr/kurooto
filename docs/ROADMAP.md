@@ -148,7 +148,8 @@ Three skeptics checked the panel's ideas for a public release and looked for set
 - ~~**Routines for people who aren't students**: gym, shifts, standups, tuition; they hold calls like a class does.~~
   (0.5.9: Commitments, `/busy`, also set up from what you say)
 - **Never without a tap**: setting or moving an alarm, placing calls, reading new mail senders, sending anything out,
-  attaching a code repository to a project. Repositories are never searched for on the disk.
+  attaching a code repository to a project. Repositories are never searched for on the disk. (0.15.0) A plugin that
+  reaches anything needs a tap too; one Kurooto made for itself that never leaves its sandbox doesn't.
 
 ## Human-like (2026-10-23)
 - ~~**Gists before forgetting.** Conversations settle instead of vanishing: one line of what each call, request or chat

@@ -562,8 +562,9 @@ def drop(p: Paths, token: str) -> None:
     _rmtree(root(p) / ".staging" / token)
 
 
-def install(p: Paths, token: str, yes: bool, via: str = "typed") -> tuple[bool, str]:
-    """Your answer to a card. Yes: it's added (or updated) at that commit; no: dropped, nothing kept."""
+def install(p: Paths, token: str, yes: bool, via: str = "typed", boxed: bool = False) -> tuple[bool, str]:
+    """Your answer to a card. Yes: it's added (or updated) at that commit; no: dropped, nothing kept.
+    boxed: (0.15.0) one Kurooto made for itself, which only ever runs in its sandbox (selfbuild/box.py)."""
     if not re.fullmatch(r"[0-9a-f]{12}", token or ""):
         return False, "That card isn't waiting any more: look again."
     if not yes:
@@ -605,6 +606,7 @@ def install(p: Paths, token: str, yes: bool, via: str = "typed") -> tuple[bool, 
             "added": (before or {}).get("added") or t,
             "updated": t,
             "consent": {"at": t, "via": via, "code": bool(_code(dest))},
+            **({"boxed": True} if boxed else {}),
         }
         _save(p, d)
     verb = "Updated" if before else "Added"
@@ -715,6 +717,6 @@ def listing(p: Paths) -> list[dict]:
         off = official.match(rec["url"], rec["commit"], name=rec["name"])
         up = official.update_for(rec)
         out.append({**{k: rec[k] for k in ("name", "url", "ref", "commit", "added", "updated")},
-                    "title": rec["manifest"]["title"], "problem": problem, "card": c,
+                    "title": rec["manifest"]["title"], "problem": problem, "card": c, "boxed": bool(rec.get("boxed")),
                     "official": off["tag"] if off else "", "official_update": up["tag"] if up else ""})  # fmt: skip
     return out

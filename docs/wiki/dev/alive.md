@@ -14,6 +14,7 @@ goes through `app.notify` (Brain's gate and door, Calm), `Calls.place` or `Voice
 | `current.py` | the last five things dealt with; a line in a chat turn that points at something, a call's brief |
 | `character.py` | who it is: the lines in `headless_context`, and first in `Calls.config_template` (0.14.1; `call_context` no longer has them); `feelings.say/vocal` keep quiet with it on, and `persona.card_text` uses `CARD_HEAD_SELF`, which doesn't say it has no life of its own |
 | `think.py` | the open questions: ask, step, check, all background jobs with `then=alive_think`; `on_mind()` gives the latest to chats (`mind_text`), the call's instructions (`Calls.config_template`: a brief is gone after its first turn) and the tool `my_thoughts` (`alive.share`, 0.14.1) |
+| `wants.py` | (0.15.0) what it would like for itself: `due`/`prompt` (a "wish" step of `think.tick`), `heard` (also a step's `want`), then `selfbuild.make.wish` or one `app.ask`; `moved` follows the build, `tick` starts the next and lets go of the unused |
 
 **To raise something new**, build a `Thing` and call `loop.bring_up(app, thing)`. The id says it's the same thing
 again, so put what would make it new in it (the new date, not the time now). Stake is what's lost if they never hear of
