@@ -223,6 +223,7 @@ def build_app(src: Path, keystore: Path, password: str) -> Path:
     """android/build.sh in the unpacked release, signing with the release keystore. The password only reaches it in
     its environment (build.sh hands apksigner env:KUROOTO_KEYSTORE_PASS); it's never printed, logged or written."""
     env = {**os.environ, "KUROOTO_KEYSTORE": str(keystore), "KUROOTO_KEYSTORE_PASS": password}
+    env.pop("KUROOTO_RELEASE_PASSPHRASE", None)  # the release key's own: the app's build has no business with it
     r = subprocess.run(["bash", str(src / "android" / "build.sh")], cwd=src, env=env, capture_output=True, text=True)
     if r.returncode:
         said = r.stdout + r.stderr

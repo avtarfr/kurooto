@@ -33,6 +33,7 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$KUROOTO_KEYSTORE" ] || { echo "no keystore" >&2; exit 1; }
 [ "$KUROOTO_KEYSTORE_PASS" = "$FAKE_WANT_PASS" ] || { echo "keystore password was $KUROOTO_KEYSTORE_PASS" >&2; exit 1; }
+[ -z "${KUROOTO_RELEASE_PASSPHRASE:-}" ] || { echo "the release key's passphrase got here" >&2; exit 1; }
 V=$(sed -n 's/^version = "\(.*\)"/\1/p' "$HERE/../pyproject.toml")
 NAME=${FAKE_APK_VERSION:-$V}
 IFS=. read -r MA MI PA <<< "$NAME"
@@ -76,6 +77,7 @@ def rel(tmp_path, monkeypatch):
     monkeypatch.setenv("KUROOTO_EXTRA_UPDATE_KEY", PUB)
     monkeypatch.setenv("ANDROID_HOME", str(tmp_path / "sdk"))
     monkeypatch.setenv("KUROOTO_KEYSTORE_PASS", PASSWORD)
+    monkeypatch.setenv("KUROOTO_RELEASE_PASSPHRASE", "not-for-the-build")  # noqa: S105
     monkeypatch.setenv("FAKE_WANT_PASS", PASSWORD)
     monkeypatch.setenv("FAKE_CERT", CERT)
     monkeypatch.delenv("FAKE_APK_VERSION", raising=False)
