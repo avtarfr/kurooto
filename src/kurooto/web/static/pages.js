@@ -211,6 +211,10 @@ window.KPages = (() => {
     kp.querySelector(".kp-count").textContent = count;
     const lst = kp.querySelector(".kp-list"), at = lst.scrollTop; lst.innerHTML = listHtml; lst.scrollTop = at;
     const as = kp.querySelector(".kp-aside"), pat = as.scrollTop, had = as.firstElementChild; as.innerHTML = panelHtml; if (had && panelHtml) as.scrollTop = pat;
+    if (tipAt && !tipAt.isConnected) { // the rows were drawn again: the tooltip goes with its "i", or closes when that's gone
+      const now = tipAt.dataset.tipb && host.querySelector('[data-tipb="' + CSS.escape(tipAt.dataset.tipb) + '"]');
+      if (now) { tipAt = now; now.setAttribute("aria-expanded", "true"); now.setAttribute("aria-describedby", "kp-tip"); } else hideTip();
+    }
     as.classList.toggle("still", !!had); kp.classList.toggle("open", !!panelHtml);
     spy(kp);
   }
