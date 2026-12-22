@@ -64,6 +64,7 @@ register_defaults(
 # Settings: each setting's guide line under it, which opens its whole entry, and a search through the entries (0.8.10)
 register_defaults("look", {"settings_guide": True})
 register_defaults("look", {"new_pages": True})  # (0.10.9) the Features, Plugins and Settings pages of static/pages.js
+register_defaults("look", {"sort": "az"})  # (0.10.9) their lists' order: az, or topic (as they're laid out in pages.js)
 register_defaults(
     "dashboard",
     {

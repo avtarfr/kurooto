@@ -18,6 +18,7 @@ CHOICES: dict[str, list[list[str]]] = {
         ["three", "three: NOTES, SYSTEMS and BRAIN on top, STATUS and TERMINAL below"],
         ["classic", "classic: STATUS down the left (before 0.8.3)"],
     ],
+    "look.sort": [["az", "az: A to Z"], ["topic", "topic: by topic"]],
     "look.being_theme": [["void", "void: white light on black"], ["theme", "theme: the page's palette"]],
     "look.brain_monitor": [
         ["shown", "shown: the part monitor stays beside the model"],

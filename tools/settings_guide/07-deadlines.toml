@@ -11,10 +11,12 @@ tip = "Hours each kind of deadline takes, used to work out when to start it."
 
 [s."deadlines.ping_h"]
 tip = "Hours before a deadline that its first nudge comes (one message, with Done / Not mine / Snooze)."
+values = "Any whole number above 0. 0 counts as 24, the default."
 when = "Raise it to hear about deadlines earlier; lower it if a day's notice is too early to act."
 
 [s."deadlines.urgent_h"]
 tip = "Hours before a deadline that it's urgent: a call (with Phone calls) or an urgent message."
+values = "Any whole number above 0. 0 counts as 6, the default."
 when = "Raise it if six hours isn't enough to finish things; lower it if the urgent nudge comes too early."
 
 [s."deadlines.call"]
@@ -24,6 +26,7 @@ needs = "Phone calls."
 
 [s."deadlines.plan_h"]
 tip = "How far ahead \"due soon\" looks, in hours: the morning plan, /status and calls."
+values = "Any whole number above 0. 0 counts as 72, the default."
 when = "Raise it to see the week's deadlines every morning; lower it to see only the next day or two."
 
 [s."deadlines.overdue_check"]
@@ -43,11 +46,13 @@ when = "Turn it off if your notes' dated tasks aren't deadlines you want chased.
 [s."deadlines.skip_notes"]
 tip = "Notes or folders the deadline scan leaves alone."
 values = "A list of note paths or folders inside your notes."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"archive/\", \"courses/old.md\"]`."
 when = "Add an ideas list or an archive whose dates aren't due dates."
 needs = "`deadlines.scan_notes`."
 
 [s."deadlines.max_files"]
 tip = "The most notes read when looking for deadlines (notes over 1 MB are skipped)."
+values = "Any whole number above 0. 0 counts as 3000, the default."
 when = "Raise it if you have a very large notes folder and some tasks are missed; lower it on a slow computer."
 needs = "`deadlines.scan_notes`."
 
@@ -72,11 +77,13 @@ when = "Turn it off if you don't keep a recurring quizzes table."
 
 [s."deadlines.horizon_days"]
 tip = "How far ahead recurring quizzes become dated deadlines, in days."
+values = "Any whole number above 0. 0 counts as 30, the default."
 when = "Lower it to keep the list short; raise it to see a whole term ahead."
 needs = "`deadlines.recurring`."
 
 [s."deadlines.exam_mode_days"]
 tip = "Days before a quiz or exam that exam mode starts (more practice, revision); 0 turns it off."
+values = "Any whole number from 0 up."
 when = "Raise it if you start revising earlier; 0 if you don't want exam mode."
 needs = "Quiz for the practice it brings."
 
@@ -89,12 +96,14 @@ needs = "Help with your project, with meetings logged in a project note."
 
 [s."startby.horizon_days"]
 tip = "Deadlines due this far ahead (in days) get a start-by date."
+values = "Any whole number above 0. 0 counts as 35, the default."
 when = "Raise it to plan big deadlines further ahead."
 needs = "Start-by dates."
 
 [s."startby.window"]
 tip = "The hours of each day that count as free time for planning deadlines."
 values = "`HH:MM-HH:MM`; an end before the start runs past midnight."
+format = "`HH:MM-HH:MM`, 24-hour, such as `09:00-22:00`."
 when = "Set it to the hours you actually work. A window you set is never moved by the learning."
 needs = "Start-by dates."
 
@@ -105,6 +114,7 @@ needs = "Start-by dates."
 
 [s."startby.share"]
 tip = "The share of your free time (in %) that goes to deadlines; the rest is for everything else."
+values = "1 to 100."
 when = "Raise it if start-by dates come too late for you; lower it if they come too early."
 needs = "Start-by dates."
 
@@ -142,31 +152,37 @@ needs = "`startby.learned_line`'s data: the Study tracker and two done deadlines
 
 [s."startby.min_gap_min"]
 tip = "Gaps between classes and events shorter than this (minutes) don't count as free time."
+values = "Any whole number from 0 up."
 when = "Lower it if you do get work done in short gaps."
 needs = "Start-by dates."
 
 [s."startby.sizes.problem_set"]
 tip = "Hours a problem set or homework takes."
+values = "Any whole number above 0."
 when = "Change it if your problem sets take more or less than an evening. A size you tap in \"Time to start\" overrides it for that one."
 needs = "Start-by dates."
 
 [s."startby.sizes.report"]
 tip = "Hours a report, essay, project or presentation takes."
+values = "Any whole number above 0."
 when = "Change it to how long such work really takes you."
 needs = "Start-by dates."
 
 [s."startby.sizes.quiz"]
 tip = "Hours to prepare for a quiz."
+values = "Any whole number above 0."
 when = "Change it to how long you really revise for a quiz."
 needs = "Start-by dates."
 
 [s."startby.sizes.exam"]
 tip = "Hours to prepare for an exam, unless its subject has its own."
+values = "Any whole number above 0."
 when = "Change it, or set per subject in `startby.exam_by_subject` (the first exam of a subject asks you)."
 needs = "Start-by dates."
 
 [s."startby.sizes.other"]
 tip = "Hours any other deadline takes."
+values = "Any whole number above 0."
 when = "Change it if your other deadlines are usually bigger or smaller."
 needs = "Start-by dates."
 
@@ -193,6 +209,7 @@ needs = "Start-by dates."
 
 [s."startby.crunch_weeks"]
 tip = "Weeks the Sunday summary looks ahead for crunch weeks (more work due than free time); 0: none."
+values = "Any whole number from 0 up. 0: no crunch weeks."
 when = "Raise it to see trouble further ahead; 0 to drop the crunch-week line."
 needs = "Start-by dates and the Weekly summary."
 

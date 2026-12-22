@@ -8,6 +8,7 @@ needs = "The Quiz feature (Exam season is a feature of its own)."
 
 [s."quiz.per_session"]
 tip = "Questions in one quiz."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Raise it for longer sessions; lower it for a quick daily habit."
 
 [s."quiz.learning_now"]
@@ -20,6 +21,7 @@ needs = "Quiz, Brain's model of what you know (`mind.tom.on`), and a feature tha
 
 [s."quiz.exam_per_session"]
 tip = "Questions in one quiz while exam mode is on."
+values = "Any whole number above 0. 0 counts as 3."
 when = "Raise it if you want heavier practice close to exams."
 needs = "Exam mode (`deadlines.exam_mode_days`)."
 
@@ -41,6 +43,7 @@ needs = "Phone calls."
 
 [s."quiz.call_min"]
 tip = "Minutes a quiz call is meant to take."
+values = "Any whole number above 0. 0 counts as 10, the default."
 when = "Change it to fit how long you like to be quizzed."
 needs = "`quiz.by_call`."
 
@@ -57,6 +60,7 @@ when = "Pick times you're usually free for a minute."
 
 [s."quiz.links_per_day"]
 tip = "The most link cards in a day (at most 5)."
+values = "0 to 5."
 when = "Lower it if they feel like too many."
 needs = "`quiz.links`."
 
@@ -83,6 +87,7 @@ needs = "Exam season."
 
 [s."exam_season.exam_min"]
 tip = "How long an exam lasts, in minutes (no calls then; the debrief comes half an hour after)."
+values = "Any whole number above 0."
 when = "Set it to your exams' usual length."
 needs = "Exam season."
 
@@ -113,6 +118,7 @@ needs = "Exam season."
 
 [s."exam_season.leave_min"]
 tip = "Minutes before the exam the leave alarm goes, unless you say a time (\"leave 8:10\")."
+values = "Any whole number from 0 up."
 when = "Set it to your travel time plus a margin."
 needs = "`exam_season.leave_alarm`."
 
@@ -150,16 +156,19 @@ needs = "Exam season; free time comes from Start-by dates."
 
 [s."exam_season.revision_days"]
 tip = "Days before each exam that the revision plan starts."
+values = "Any whole number from 0 up."
 when = "Raise it to spread revision out; lower it for a shorter run-up."
 needs = "`exam_season.revision`."
 
 [s."exam_season.revision_share"]
 tip = "The share of your free time (in %) revision blocks may take."
+values = "1 to 100."
 when = "Raise it in heavy exam weeks; lower it if the plan crowds out everything else."
 needs = "`exam_season.revision`."
 
 [s."exam_season.block_min"]
 tip = "Minutes in one revision block (one topic each)."
+values = "Any whole number from 15 up."
 when = "Shorten it if you focus better in short bursts."
 needs = "`exam_season.revision`."
 

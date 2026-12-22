@@ -4094,7 +4094,8 @@ for it until you look again.
 **New Features, Plugins and Settings pages (0.10.9).** Sections on the left, short rows with a switch, a search box, and
 everything about each thing in its tooltip (rest the pointer on its name, or tap its **i**). Settings have plain names
 and controls that fit them, and **Changed by you** lists what differs from the defaults, each with **Reset**. Plugins
-have their own page (Alt+L). *Undo:* turn off `look.new_pages`: the old pages come back (kept for one release).
+have their own page (Alt+L). Tooltips list the values a setting takes and its format; lists run A to Z, or by topic
+(`look.sort`). *Undo:* turn off `look.new_pages`: the old pages come back (kept for one release).
 
 **Two designs** (Settings → Look → `look.design`, or the **classic look** / **new look** button). **new** (the default
 since 0.5.19) sets the page in a sans-serif typeface, Public Sans, that comes with Kurooto (nothing is fetched from the

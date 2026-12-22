@@ -102,6 +102,7 @@ needs = "Chat with your AI on, and `checkins.by_call`."
 [s."weekly.when"]
 tip = "When the week's summary comes."
 values = "`weekly <day> HH:MM`, e.g. `weekly sun 19:00`."
+format = "`weekly sun HH:MM`, 24-hour, such as `weekly sun 19:00`."
 when = "Move it to when you plan your week."
 cost = "Nothing leaves: counted from the local event log."
 needs = "The Weekly summary."
@@ -126,6 +127,7 @@ needs = "First-week quests (they run for the first `quests.days` days)."
 
 [s."quests.days"]
 tip = "How many days the first-week quests run."
+values = "Any whole number above 0. 0 counts as 7, the default."
 when = "Shorten it if you've found your way around already; `/quests stop` ends them at once."
 cost = "Nothing leaves: no AI."
 needs = "First-week quests."

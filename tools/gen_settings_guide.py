@@ -51,7 +51,7 @@ HELP = SRC / "data" / "settings-help.json"
 FULL = SRC / "web" / "static" / "settings-guide.js"  # a script: the dashboard serves .js, not .json
 APP = ROOT / "android" / "assets" / "settings-help.json"
 SITE = "https://avtarfr.github.io/kurooto/wiki/user/settings-guide.html"  # update/updater.py's PAGES + the page
-FIELDS = ("tip", "what", "values", "when", "cost", "needs", "default", "pending")
+FIELDS = ("tip", "what", "values", "format", "when", "cost", "needs", "default", "pending")
 NAMES_FILE = "names.toml"  # in GUIDE_SRC: every setting's and box's plain name, for the Settings page
 NAME_FIELDS = ("name", "unit", "input", "options", "many")
 INPUTS = ("time", "date", "path", "folder", "color", "secret", "longtext", "code")
@@ -381,6 +381,8 @@ def _choices() -> dict:
 
 
 SCHEDULE = re.compile(r"(daily|weekly|every|hourly)\b")
+TIME = r"\d{1,2}:\d{2}"
+IN_UNIT = re.compile(r"(minutes|hours|days|weeks|seconds|MB|GB|pixels|characters|tokens|dots per inch|US dollars.*)")
 
 
 def auto_values(key: str, v: object, choices: dict) -> str:
@@ -398,14 +400,59 @@ def auto_values(key: str, v: object, choices: dict) -> str:
     if isinstance(v, float):
         return "A number."
     if isinstance(v, str) and SCHEDULE.match(v):
-        return "A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`."
+        return "A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours."
     if isinstance(v, str) and re.fullmatch(r"\d{1,2}:\d{2}", v):
-        return "A time of day, 24-hour `HH:MM`."
+        return "A time of day."
     if isinstance(v, list):
-        return "A list, typed as JSON."
+        return "A list, or nothing."
     if isinstance(v, dict):
-        return "A JSON object."
+        return "Names, each with its value."
     return "Text."
+
+
+def auto_format(v: object, e: dict) -> str:
+    """How a value is written, when that isn't plain from its control: shown under "Format". `e` has the entry's values
+    and its input, unit and options from names.toml; "" where there's nothing to get wrong (a switch, a choice, words)."""
+    said, many = e["values"], isinstance(v, list)
+    if isinstance(v, bool) or e.get("options") or said.startswith("One of:") or said == "On or off.":
+        return ""
+    each = " Add them one at a time." if many else ""
+    if e.get("input") == "time":
+        if many and len(v) == 2:
+            return "Two times, `HH:MM` and `HH:MM`, 24-hour, such as `03:00` and `05:00`."
+        return f"`HH:MM`, 24-hour, such as `{v if isinstance(v, str) and re.fullmatch(TIME, v) else '07:30'}`."
+    if e.get("input") == "date":
+        return f"`YYYY-MM-DD`, such as `2026-12-25`.{each}"
+    if e.get("input") in ("path", "folder"):
+        what = "folder" if e["input"] == "folder" else "file"
+        return f"The {what}'s full path, such as `/srv/notes` or `D:\\notes`.{each}".replace(
+            "/srv/notes` or `D:\\notes",
+            "/srv/notes` or `D:\\notes" if what == "folder" else "/srv/a.txt` or `D:\\a.txt",
+        )
+    if e.get("input") == "color":
+        return "`#rrggbb`, such as `#9cc46b`."
+    if isinstance(v, str) and SCHEDULE.match(v):
+        return (
+            "`daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or "
+            "`every 3h`. Times are 24-hour."
+        )
+    if "HH:MM-HH:MM" in said:
+        return "`HH:MM-HH:MM`, 24-hour, such as `23:00-07:00`."
+    if isinstance(v, (int, float)):
+        kind = "A whole number" if isinstance(v, int) else "A number, with a point for decimals"
+        return f"{kind}{', in ' + e['unit'] if IN_UNIT.fullmatch(e.get('unit', '')) else ''}, such as `{v or 1}`."
+    if many:
+        eg = re.search(r"`(\[\".+?\])`", said)
+        eg = eg[1] if eg else json.dumps(v[:3], ensure_ascii=False) if v and isinstance(v[0], str) else '["one", "two"]'
+        return f"One entry at a time here. In commands and files, a JSON list: `{eg}`."
+    if isinstance(v, dict):
+        eg = re.search(r"`(\{.+?\})`(?!\w)", said)
+        return (
+            f"JSON: `{eg[1] if eg else '{' + chr(34) + 'name' + chr(34) + ': ' + chr(34) + 'value' + chr(34) + '}'}`."
+        )
+    if isinstance(v, str) and v.startswith("https://"):
+        return f"A web address with its `https://`, such as `{v}`."
+    return ""
 
 
 def say_default(v: object) -> str:
@@ -460,6 +507,7 @@ def build() -> tuple[list[dict], dict[str, dict], list[str]]:
                 "tip": " ".join(str(e.get("tip", "")).split()),
                 "what": " ".join(str(e.get("what", "")).split()),
                 "values": " ".join(str(e.get("values") or auto_values(key, v, choices)).split()),
+                "format": " ".join(str(e.get("format", "")).split()),
                 "default": " ".join(str(e["default"]).split()) if "default" in e else say_default(v),
                 "when": " ".join(str(e.get("when", "")).split()),
                 "cost": " ".join(str(e.get("cost") or g["cost"]).split()),
@@ -487,6 +535,8 @@ def build() -> tuple[list[dict], dict[str, dict], list[str]]:
     problems += check_names(names, defaults, boxes, choices)
     for key, e in entries.items():
         e.update({f: v for f, v in names.get(key, {}).items() if f in NAME_FIELDS})
+        if not e["format"] and defaults[key] is not UNKNOWN:
+            e["format"] = auto_format(defaults[key], e)
     return groups, entries, problems
 
 
@@ -545,6 +595,8 @@ def wiki() -> str:
             if e["what"]:
                 out += [e["what"], ""]
             out.append(f"- **Values:** {e['values']} **Default:** {e['default']}.")
+            if e["format"]:
+                out.append(f"- **Format:** {e['format']}")
             out.append(f"- **When to change it:** {e['when']}")
             if e["cost"] and e["cost"] != cost:
                 out.append(f"- **Costs and what leaves this computer:** {e['cost']}")

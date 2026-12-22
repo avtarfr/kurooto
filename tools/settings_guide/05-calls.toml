@@ -37,6 +37,7 @@ when = "When you'd like a different voice. Takes effect on the next call."
 [s."calls.voice_by_model"]
 tip = "A voice for each Live model, where a model doesn't know the one in `calls.voice`."
 values = "A JSON object, model → voice name."
+format = "JSON: `{\"gemini-3.8-live\": \"Kore\"}`."
 when = "Only if a fallback model refuses your chosen voice."
 
 [s."calls.turn_brain"]
@@ -51,6 +52,7 @@ when = "When a cheaper or faster model suits you, or this one is retired."
 
 [s."calls.persona"]
 tip = "Your own words on how calls should sound, such as \"be brief and a bit cheeky\"."
+values = "Any text, or empty."
 when = "When calls feel too chatty or too stiff. Your persona card applies to calls too; this adds call-only wording."
 
 [s."calls.line_warn_min"]
@@ -66,11 +68,13 @@ when = "Turn it off if this computer shouldn't make noise, for example where you
 
 [s."calls.ring_s"]
 tip = "Seconds a call rings before it counts as missed (a wake-up call rings 5 minutes)."
+values = "Any whole number above 0. 0 counts as 60, the default."
 when = "Raise it if you often reach the phone just too late."
 
 [s."calls.realert_min"]
 tip = "Minutes after the first ring that an unanswered call rings again."
 values = "A list of minutes, e.g. `[3, 6]`; `[]` rings once."
+format = "Whole numbers, in minutes, one at a time, such as `3`, then `6`."
 when = "Empty it if one ring is enough; add a later one if you sleep through calls you asked for."
 
 [s."calls.hold_moving"]
@@ -87,6 +91,7 @@ needs = "A phone app that reports being in another call."
 
 [s."calls.later_min"]
 tip = "Minutes until it calls back after you tap Later on a ringing call."
+values = "Any whole number above 0. 0 counts as 30, the default."
 when = "Set it to how long you're usually busy when you tap Later."
 
 [s."calls.review"]
@@ -109,12 +114,14 @@ needs = "`calls.review`."
 
 [s."calls.lessons_max"]
 tip = "How many lessons from past calls every call is told; a repeat replaces the older one."
+values = "Any whole number above 0. 0 counts as 12, the default."
 when = "Lower it if calls feel weighed down by old rules; raise it if useful lessons drop off."
 needs = "`calls.review`."
 
 [s."calls.notes_repo"]
 tip = "Your notes' repository on GitHub, so calls can read whole notes while this computer is off."
 values = "`owner/repo`; set by Notes sync."
+format = "`owner/name`, such as `sam/notes`."
 when = "Set for you by Notes sync. Empty it if calls shouldn't read your notes from GitHub."
 cost = "Your call line reads notes from that repository with Notes sync's token, only during a call."
 needs = "Notes sync, and `notes_sync.share_with_calls`."
@@ -139,24 +146,29 @@ needs = "Phone calls and a paired Android phone."
 
 [s."calls.views_notes"]
 tip = "The most notes on the phone's Notes map (best linked first)."
+values = "Any whole number from 50 up."
 when = "Lower it if the map is slow on your phone."
 needs = "`calls.views`."
 
 [s."calls.views_links"]
 tip = "The most links on the phone's Notes map (a book's \"Seen in\" links go first)."
+values = "Any whole number from 50 up."
 when = "Lower it if the map is slow or cluttered on your phone."
 needs = "`calls.views`."
 
 [s."calls.worker.url"]
 tip = "Your call line's address (set when it's deployed)."
+values = "Set by Set up: the call line's address."
 when = "Never by hand: deploying the call line sets it."
 
 [s."calls.worker.name"]
 tip = "Your call line's name on Cloudflare (set when it's deployed)."
+values = "Set by Set up: the call line's name."
 when = "Never by hand: deploying the call line sets it."
 
 [s."calls.worker.version"]
 tip = "The version of your call line that's deployed (set by Kurooto)."
+values = "Set by Set up."
 when = "Never by hand: Kurooto updates the call line and writes it here."
 
 [s."calls.chat_sessions"]
@@ -231,7 +243,6 @@ when = "Turn it off if you'd rather the Brain's decisions and plans never travel
 cost = "A sealed copy of what the Brain logged (decisions, plans, beliefs: never health or money) passes through your call line while you watch it."
 needs = "Phone views (`calls.views`) and Brain on, with the Brain console (`mind.console.on`)."
 
-
 [s."calls.views_being"]
 tip = "Show the being in the phone app's Views: the dashboard's own body of Kurooto, drawn on the phone from a sealed copy."
 values = "`true` (each Systems copy carries the being's block: features on or off, AI requests and their titles, what's scheduled, the coil's readings, Voice's state, event kinds and times, the panels' settings), `false` (the Being choice says it's off)."
@@ -268,6 +279,7 @@ needs = "The features that give the tools (concept graph, Books, Learns from its
 [s."calls.read_tools"]
 tip = "One feature's read-only tools left off calls, e.g. {\"books\": false}."
 values = "A JSON object, feature → `false`."
+format = "JSON: `{\"books\": false}`."
 when = "When one feature's tools aren't useful on calls but the others are."
 needs = "`calls.read_agent_tools`."
 
@@ -291,6 +303,7 @@ needs = "Voice speaking and listening, and Face presence seeing you at the desk.
 
 [s."calls.desk_first_s"]
 tip = "How long the desk offer waits for your yes before the phone rings (seconds, at least 10)."
+values = "Any whole number from 10 up."
 when = "Raise it if you need longer to answer; lower it if the phone should ring sooner."
 
 [s."calls.today_plan"]

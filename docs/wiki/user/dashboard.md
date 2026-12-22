@@ -687,7 +687,9 @@ switch, a list, a number with its unit, a time, a folder. The sections on the le
 Study, What it knows and Kurooto.
 
 - **What a setting does:** rest the pointer on its name, or tap its **i**. The tooltip holds the whole entry: what it
-  does, the choices, the default, when you'd change it, what it costs or sends out, what it needs, and its raw name.
+  does, every value it takes (with its limits), the format when there's one to keep to (`HH:MM`, a full path, JSON), the
+  default, when you'd change it, what it costs or sends out, what it needs, and its raw name.
+- **The order** is A to Z. The box at the top right changes it to by topic, for Features and Plugins too (`look.sort`).
 - **Search** looks through names, raw names and the whole entries, in every section at once.
 - **Changed by you** lists everything that differs from how Kurooto comes, each with its default and **Reset**.
 - A feature's settings show once it's on.

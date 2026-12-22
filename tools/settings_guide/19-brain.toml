@@ -91,6 +91,7 @@ tip = "Check-ins that come early when the day departs from Brain's forecast."
 
 [s."mind.anchor_every"]
 tip = "How often (in records) Brain notes where its log has got to, besides once a day."
+values = "Any whole number above 0. 0 counts as 1000, the default."
 when = "Leave it. Lower it for more anchors on a very busy log."
 
 [s."mind.hardened"]
@@ -103,21 +104,25 @@ when = "Turn it off to have messages go exactly as before Brain. `/mind gate` sh
 
 [s."mind.gate.max_per_day"]
 tip = "Messages a day that may come by themselves (Calm's limit applies too: the smaller wins)."
+values = "Any whole number from 0 up."
 when = "Lower it for a quieter day. Your reminders, the alarm and close deadlines are never held."
 needs = "`mind.gate.on`."
 
 [s."mind.gate.max_per_hour"]
 tip = "Messages an hour that may come by themselves."
+values = "Any whole number from 0 up."
 when = "Lower it if messages bunch up."
 needs = "`mind.gate.on`."
 
 [s."mind.gate.touches_per_day"]
 tip = "Small human touches a day in all (an absence note, a lighter-day line, a feeling)."
+values = "Any whole number from 0 up."
 when = "Lower it, or 0, if you'd rather have none."
 needs = "`mind.gate.on`."
 
 [s."mind.gate.feelings_per_week"]
 tip = "How often Brain may say how it feels about something unasked, per week."
+values = "Any whole number from 0 up."
 when = "Lower it, or 0, to hear its feelings only when you ask."
 needs = "`mind.gate.on` and `mind.feelings.express`."
 
@@ -132,6 +137,7 @@ when = "Turn it off if you don't want it; `/mood` → Off also asks whether to d
 
 [s."mind.read.asks_per_week"]
 tip = "How many times a week, at most, it may ask whether the week felt heavier than usual."
+values = "Any whole number from 0 up."
 when = "Lower it, or 0, to never be asked."
 needs = "`mind.read.on`."
 
@@ -163,6 +169,7 @@ needs = "`mind.budget.on`."
 
 [s."mind.values.shadow_days"]
 tip = "Days learned values are only counted, never used for a choice."
+values = "14 to 60."
 when = "Raise it to watch longer before values count."
 needs = "`mind.values.on`."
 
@@ -232,11 +239,13 @@ needs = "`mind.sleep.on`; the phone part needs the screen, light and charging se
 [s."mind.sleep.window"]
 tip = "Set Kurooto's sleep by hand, like 00:30-08:00 (empty: follow your night)."
 values = "Empty, or two times `HH:MM-HH:MM` (it may run past midnight)."
+format = "`HH:MM-HH:MM`, 24-hour, such as `23:00-07:00`."
 when = "Set it if your nights don't match the night hours and you don't use the alarm."
 needs = "`mind.sleep.on`."
 
 [s."mind.sleep.wake_minutes"]
 tip = "Woken by its name or a message at night, it dozes off again after this many quiet minutes."
+values = "Any whole number above 0. 0 counts as 20, the default."
 when = "Raise it if you often talk with it a while at night."
 needs = "`mind.sleep.on`."
 
@@ -288,6 +297,7 @@ needs = "`mind.autonomy.on` and Wrong button and test cases."
 
 [s."mind.autonomy.shadow_days"]
 tip = "Days its trust verdicts are only counted and shown, not used."
+values = "Any whole number above 0. 0 counts as 21, the default."
 when = "Raise it to watch longer before anything changes."
 needs = "`mind.autonomy.on`."
 
@@ -310,11 +320,14 @@ needs = "`mind.journal.on`."
 
 [s."mind.journal.in_notes_folder"]
 tip = "The folder inside your notes the journal note goes in; empty is the top."
+values = "A folder inside your notes, or empty."
+format = "A path inside your notes, such as `journal`."
 needs = "`mind.journal.in_notes`."
 when = "Pick a folder to keep it out of the way."
 
 [s."mind.journal.in_notes_file"]
 tip = "The journal note's file name (`.md` is added if missing)."
+values = "A file name ending in `.md`."
 needs = "`mind.journal.in_notes`."
 when = "Rename it to suit your notes."
 
@@ -324,11 +337,13 @@ when = "Turn it off and nothing it decides by salience gates messages any more. 
 
 [s."mind.workspace.capacity"]
 tip = "How many things can be on Brain's mind at once (1 to 3)."
+values = "1 to 3."
 when = "Lower it for a more single-minded Brain."
 needs = "`mind.workspace.on`."
 
 [s."mind.workspace.cycle_s"]
 tip = "The least gap in seconds between two cycles (events poke it sooner)."
+values = "Any whole number from 0 up."
 when = "Raise it to save a little work on a slow computer."
 needs = "`mind.workspace.on`."
 
@@ -346,6 +361,7 @@ needs = "`mind.workspace.arbiter`."
 
 [s."mind.workspace.max_hold_min"]
 tip = "The longest a winner waits for a break, in minutes (unless Kurooto is asleep)."
+values = "Any whole number from 0 up."
 when = "Lower it if things come too late; raise it for longer stretches undisturbed."
 needs = "`mind.workspace.breaks`."
 
@@ -361,11 +377,13 @@ needs = "`mind.workspace.arbiter` and `mind.workspace.breaks`, and an add-on tha
 
 [s."mind.workspace.break_after_min"]
 tip = "Minutes in one window before switching to another counts as a natural break."
+values = "Any whole number from 0 up."
 when = "Lower it if your stretches are short; raise it so only long ones count."
 needs = "`mind.workspace.breaks` and the activity sense (`mind.senses.activity`)."
 
 [s."mind.workspace.fold_h"]
 tip = "Hours a message may keep losing at the door before it goes into the evening bundle instead."
+values = "Any whole number above 0. 0 counts as 6, the default."
 when = "Lower it to clear the door sooner; nothing is ever dropped, only moved to the bundle."
 needs = "`mind.workspace.arbiter` and Calm (`notify.calm.on`); with Calm off it simply goes."
 
@@ -426,6 +444,7 @@ when = "Turn it on if you'd like fewer repeat questions. It can never unlock any
 
 [s."mind.precedents.threshold"]
 tip = "How alike two situations must be (0 to 1) for a precedent to be followed."
+values = "Above 0, up to 1."
 when = "Raise it to be asked more often; lower it to follow precedents more widely."
 needs = "`mind.precedents.on`."
 
@@ -436,6 +455,7 @@ cost = "Runs on this computer, on the charger with the lid open and the computer
 
 [s."mind.play.minutes_per_night"]
 tip = "Minutes of play a night, on the charger only."
+values = "Any whole number above 0. 0 counts as 20, the default."
 when = "Lower it to save the battery and your AI."
 needs = "`mind.play.on`."
 
@@ -445,26 +465,31 @@ when = "Leave it on; off, faded items rank as fresh and old misses can come up a
 
 [s."mind.forget.half_lives.default"]
 tip = "Days for a remembered item to fade to half, when its kind has no own setting."
+values = "Any whole number above 0."
 when = "Raise it to keep things in use longer."
 needs = "`mind.forget.on`."
 
 [s."mind.forget.half_lives.fact"]
 tip = "Days for a fact about you to fade to half."
+values = "Any whole number above 0."
 when = "Raise it if facts fade too soon."
 needs = "`mind.forget.on`."
 
 [s."mind.forget.half_lives.gist"]
 tip = "Days for a conversation's gist to fade to half."
+values = "Any whole number above 0."
 when = "Raise it to keep older conversations in use."
 needs = "`mind.forget.on`."
 
 [s."mind.forget.half_lives.project"]
 tip = "Days for a project fact to fade to half."
+values = "Any whole number above 0."
 when = "Raise it for long projects."
 needs = "`mind.forget.on`."
 
 [s."mind.forget.misses_weeks"]
 tip = "After this many weeks, a past miss is no longer brought up."
+values = "Any whole number from 0 up."
 when = "Lower it to be reminded of misses for less time."
 needs = "`mind.forget.on`."
 
@@ -474,11 +499,13 @@ when = "Turn it off if you don't use `/plan`."
 
 [s."mind.plans.rollouts"]
 tip = "How many simulated futures a plan runs."
+values = "Any whole number above 0. 0 counts as 1000, the default."
 when = "Lower it on a slow computer (rougher odds)."
 needs = "`mind.plans.on`."
 
 [s."mind.plans.weeks"]
 tip = "How far ahead (weeks) the simulated futures look."
+values = "Any whole number above 0. 0 counts as 6, the default."
 when = "Raise it for long projects."
 needs = "`mind.plans.on`."
 
@@ -514,6 +541,7 @@ cost = "Nothing leaves. Raw events last 7 days, then only totals."
 [s."mind.senses.phone"]
 tip = "Each of your phone's sensors, off until you switch it on (here and in the phone app)."
 values = "A JSON object, sensor → on/off: `screen`, `charging`, `motion`, `light`, `places`, `headphones`, `dnd`, `alarm`."
+format = "JSON: `{\"screen\": true, \"light\": false}`."
 default = "every sensor off"
 when = "Switch on the ones you're happy to share; both here and on the phone must be on."
 cost = "Readings are sealed on the phone and travel through your call line, which can't read them."
@@ -558,17 +586,20 @@ when = "Pick a night the computer is plugged in."
 
 [s."mind.finetune.base"]
 tip = "The local model's name in Ollama to build the adapter into; empty is the helper model."
+values = "An Ollama model name, or empty."
 needs = "`mind.finetune.on`."
 when = "Only if you want another base model."
 
 [s."mind.finetune.base_hf"]
 tip = "The Hugging Face name of the base model, which the trainer loads."
+values = "A Hugging Face model's name, or empty."
 needs = "`mind.finetune.on`."
 when = "Set it when you set `mind.finetune.base`."
 cost = "The base weights are downloaded from Hugging Face once."
 
 [s."mind.finetune.min_examples"]
 tip = "With fewer checked examples than this, it skips the week."
+values = "Any whole number above 0. 0 counts as 30, the default."
 needs = "`mind.finetune.on`."
 when = "Raise it for steadier adapters."
 
@@ -579,6 +610,7 @@ when = "Turn it off to train only on your own checked work."
 
 [s."mind.finetune.probe_words"]
 tip = "Words of a forgotten prompt kept to check a new adapter forgot it (3 or more)."
+values = "Any whole number from 3 up."
 needs = "`mind.finetune.on`."
 when = "Leave it unless the check is too strict or too loose."
 
@@ -589,6 +621,7 @@ cost = "Runs on this computer with its own rules (no AI requests), on the charge
 
 [s."mind.harness.rotate_days"]
 tip = "The hidden tasks are made new this often (days), so old ones can't be memorised."
+values = "Any whole number from 1 up."
 needs = "`mind.harness.on`."
 when = "Leave it."
 
@@ -606,16 +639,19 @@ cost = "Runs on this computer, on the charger, with no network."
 [s."mind.lab.projects"]
 tip = "Folders (or repository projects' names) the lab may run experiments on."
 values = "A list; `/lab add <folder>` adds one."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"/srv/my-model\"]`."
 when = "Add a project with a number you want to move."
 needs = "`mind.lab.on`."
 
 [s."mind.lab.max_per_night"]
 tip = "The most configurations in one night's batch."
+values = "Any whole number above 0. 0 counts as 40, the default."
 needs = "`mind.lab.on`."
 when = "Lower it for shorter nights."
 
 [s."mind.lab.run_wall_s"]
 tip = "Seconds one lab run may take before it's stopped."
+values = "Any whole number above 0. 0 counts as 1800, the default."
 needs = "`mind.lab.on`."
 when = "Raise it for slow experiments."
 
@@ -626,11 +662,13 @@ when = "Turn it on for GPU-bound projects."
 
 [s."mind.lab.gpu_hours_per_night"]
 tip = "The most graphics-card hours the lab uses in a night."
+values = "Any whole number above 0. 0 counts as 2, the default."
 needs = "`mind.lab.gpu`."
 when = "Lower it to keep the card free."
 
 [s."mind.lab.seed"]
 tip = "A fixed seed for the sampled configurations; 0 draws a new sample each day."
+values = "Any whole number. 0 picks a new one each day."
 needs = "`mind.lab.on`."
 when = "Set one to repeat a batch exactly."
 
@@ -662,6 +700,7 @@ cost = "The story goes with each AI request (at most `mind.story.tokens`)."
 
 [s."mind.story.tokens"]
 tip = "The life story's summary is at most this many tokens (about 4 characters each)."
+values = "Any whole number above 0. 0 counts as 800, the default."
 needs = "`mind.story.on`."
 when = "Lower it to send less with each request."
 cost = "That many tokens go with each AI request."
@@ -735,6 +774,7 @@ needs = "`mind.tom.on` and Quiz."
 
 [s."mind.dream.cards_max"]
 tip = "The most dream cards a night (1 to 3)."
+values = "1 to 3."
 when = "Lower it for fewer cards to look at in the morning."
 needs = "`mind.dream.cards`."
 
@@ -772,11 +812,13 @@ needs = "Deadlines (a deadline with a subject); Study and Quiz add their numbers
 [s."mind.study_push.when"]
 tip = "When the morning line comes."
 values = "A schedule like `daily 07:55`."
+format = "`daily HH:MM`, 24-hour, such as `daily 07:55`."
 when = "Keep it before Start-by's morning pass (`startby.when`), so its message is folded."
 needs = "`mind.study_push.on`."
 
 [s."mind.study_push.minutes"]
 tip = "How long a study stretch the morning line offers."
+values = "5 to 180."
 when = "Change it to the length you'd actually start with."
 needs = "`mind.study_push.on`."
 
@@ -787,6 +829,7 @@ needs = "`mind.study_push.on` and Brain's model of what you know (`mind.tom.on`)
 
 [s."mind.study_push.horizon_days"]
 tip = "How far ahead a deadline can be for Brain to be uneasy about it."
+values = "Any whole number above 0."
 when = "Lower it to hear only about what's close."
 needs = "`mind.study_push.on`."
 
@@ -880,6 +923,7 @@ needs = "`mind.presence_forecast.on`."
 
 [s."mind.presence_forecast.within_min"]
 tip = "How far (minutes) a check-in or a call may move to a likelier hour."
+values = "0 to 240."
 when = "Lower it to keep them close to their times; 0 never moves them."
 needs = "`mind.presence_forecast.prefer`."
 

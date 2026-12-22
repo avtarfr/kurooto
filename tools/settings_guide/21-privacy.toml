@@ -14,6 +14,7 @@ when = "Look at `/egress` for a while on `record`, allow what you trust, then sw
 [s."privacy.allow_hosts"]
 tip = "More hosts Kurooto may reach, besides its list and the addresses you set up yourself."
 values = "A list of host names: `[\"feeds.example.org\"]`; `.example.org` allows all of it."
+format = "A host's name without `https://`, such as `feeds.example.org`. A leading dot allows all of it: `.example.org`. Add them one at a time."
 when = "Add a host `/egress` shows as not on the list and that you trust, before turning on `enforce`."
 cost = "Kurooto may reach those hosts."
 
@@ -28,6 +29,7 @@ when = "Turn it off to keep nothing once the words are gone."
 
 [s."privacy.gist_days"]
 tip = "Gists are deleted after this many days; 0 keeps them until you `/forget all`."
+values = "Any whole number from 0 up."
 when = "Set it if even one-line gists shouldn't be kept for long."
 needs = "`privacy.keep_gist`."
 
