@@ -828,6 +828,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `look.panes` | `[]` | Hidden panes | Panes hidden from the dense board: status, systems, brain, notes, terminal. ([guide](wiki/user/settings-guide.md#lookpanes)) |
 | `look.projects` | `[]` | Repositories in Projects box | Folders of git repositories the PROJECTS box shows; empty uses Research's repositories. ([guide](wiki/user/settings-guide.md#lookprojects)) |
 | `look.settings_guide` | `true` | Explain each setting | On the Settings page, a line under each setting that says what it does and opens its whole guide entry. ([guide](wiki/user/settings-guide.md#looksettingsguide)) |
+| `look.sort` | `"az"` | Order of these lists | The order of the lists on the Features, Plugins and Settings pages: A to Z, or by topic. ([guide](wiki/user/settings-guide.md#looksort)) |
 | `look.study_extras` | `true` | Study pane extras | The Study pane's Open box: the subject's open doubts, and the concept Brain thinks you're ready to learn next. ([guide](wiki/user/settings-guide.md#lookstudyextras)) |
 | `look.study_mode` | `false` | Study view of dashboard | The dashboard in Study mode: the notes map, the study timer and what's due (Alt+M, `/study mode`). ([guide](wiki/user/settings-guide.md#lookstudymode)) |
 | `look.talk_box` | `true` | Plain-English talk box | A small box over the board to talk to Kurooto in plain English (Alt+K). ([guide](wiki/user/settings-guide.md#looktalkbox)) |

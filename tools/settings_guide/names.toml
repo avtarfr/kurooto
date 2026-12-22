@@ -1164,6 +1164,7 @@
 "dashboard.chat_voice" = { name = "Speak your message" }
 "dashboard.chat_speak" = { name = "Read spoken answers aloud" }
 "look.new_pages" = { name = "New Settings and Features pages" }
+"look.sort" = { name = "Order of these lists" }
 "look.settings_guide" = { name = "Explain each setting" }
 "look.today_class_actions" = { name = "Skip buttons on classes" }
 "look.study_extras" = { name = "Study pane extras" }

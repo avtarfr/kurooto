@@ -24,10 +24,12 @@ when = "Change the words if \"Wake-up call\" isn't how you'd put it; it shows on
 
 [s."alarm.retries"]
 tip = "How many more times the alarm rings if you don't answer (5 minutes apart)."
+values = "Any whole number from 0 up."
 when = "Raise it if you sleep through it; 0 rings once."
 
 [s."alarm.snooze_min"]
 tip = "Minutes a snoozed alarm waits before it rings again."
+values = "Any whole number above 0. 0 counts as 10, the default."
 when = "Shorten it if you fall back asleep; Later on the ringing call uses it."
 
 [s."alarm.bedtime"]

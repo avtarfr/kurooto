@@ -89,12 +89,14 @@ needs = "`voice.listen.on`."
 
 [s."voice.listen.wake_threshold"]
 tip = "How sure the wake-word model must be (0 to 1)."
+values = "Above 0, up to 1."
 when = "Raise it if it wakes by mistake; lower it if it misses you."
 needs = "`voice.listen.wake_word`."
 
 [s."voice.listen.name_variants"]
 tip = "More spellings of its name to accept (the common mishearings of Kurooto are built in)."
 values = "A list of spellings."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"kuroto\", \"kurota\"]`."
 when = "Add the way the transcriber writes the name you gave it, if it keeps missing it."
 needs = "`voice.listen.on`."
 
@@ -106,16 +108,19 @@ needs = "`voice.listen.on` and Local AI models."
 
 [s."voice.listen.threshold"]
 tip = "How sure the local model must be (0 to 1) that speech is said to Kurooto."
+values = "0 to 1."
 when = "Raise it if it answers conversations not meant for it; lower it if it ignores you."
 needs = "`voice.listen.model_judge`."
 
 [s."voice.listen.after_speak_s"]
 tip = "Seconds after it spoke during which a question counts as an answer to it."
+values = "Any whole number above 0. 0 counts as 6, the default."
 when = "Raise it if you think before answering."
 needs = "`voice.listen.on`."
 
 [s."voice.listen.close_s"]
 tip = "Seconds of nothing said to it before the spoken conversation closes."
+values = "Any whole number above 0. 0 counts as 8, the default."
 when = "Raise it for slower back-and-forth."
 needs = "`voice.listen.on`."
 
@@ -144,6 +149,7 @@ needs = "`voice.listen.on`."
 [s."voice.listen.language"]
 tip = "The language you speak, e.g. `en` or `hi`; empty works it out each time."
 values = "A language code, or empty."
+format = "A two-letter language code, such as `en` or `hi`."
 when = """Set it if it guesses your language wrong, or misses its name: worked out on each short clip, an accent is
 often taken for another language (English for Hindi or Urdu) and the name never comes out right."""
 needs = "`voice.listen.on`."
@@ -211,6 +217,7 @@ needs = "Voice notes, and a Gemini key."
 [s."voice_notes.api_base"]
 tip = "Another address for the voice-note model; empty is Google's."
 values = "A web address, or empty."
+format = "A web address with its `https://` or `http://`."
 when = "Only for a proxy or a compatible server of your own."
 cost = "Voice notes go to that address."
 needs = "Voice notes."
@@ -243,6 +250,7 @@ needs = "For `local`, Local AI models with a chat model."
 
 [s."voice.speaker_id.guest_per_hour"]
 tip = "At most this many answers to other voices an hour."
+values = "Any whole number from 0 up."
 when = "Lower it if guests use up your AI's quota."
 
 [s."voice.speaker_id.tell_guests"]
@@ -256,14 +264,17 @@ when = "Strict if a lot of people are around; relaxed if it keeps asking you aga
 
 [s."voice.speaker_id.threshold"]
 tip = "0: worked out from your own samples when you train. A number overrides it, held to 0.30 to 0.95."
+values = "0 to 1. 0 uses the one worked out from your voice."
 when = "Leave it at 0 unless the Test step on the Your voice page shows it gets it wrong."
 
 [s."voice.speaker_id.margin"]
 tip = "The 'not sure' band just below the threshold, at most 0.2 wide. Not sure always counts as not you."
+values = "0 to 1."
 when = "Widen it to be safer; narrow it if you're asked to repeat yourself too often."
 
 [s."voice.speaker_id.min_speech_s"]
 tip = "Speech shorter than this is too short to tell who it is, so it counts as not sure."
+values = "Any number above 0."
 when = "Raise it if quick one-word sounds get mistaken; lower it if your short answers are often 'not sure'."
 
 [s."voice.speaker_id.carry"]
@@ -272,6 +283,7 @@ when = "Turn it off (or use strict) if guests could answer 'yes' for you."
 
 [s."voice.speaker_id.carry_s"]
 tip = "The window, in seconds, in which a quick reply after you spoke still counts as you."
+values = "Any whole number from 0 up."
 when = "Shorten it in a shared room; lengthen it if your quick follow-ups get refused."
 
 [s."voice.speaker_id.adapt"]
@@ -281,10 +293,12 @@ when = "Turn it on if your voice changes (a cold, a new mic) and you'd rather it
 
 [s."voice.speaker_id.adapt_max"]
 tip = "At most this many learned turns are kept in your voice print (the oldest are replaced)."
+values = "Any whole number from 0 up."
 when = "Lower it to keep your voice print closer to the samples you trained with."
 
 [s."voice.speaker_id.adapt_per_day"]
 tip = "A daily cap on how many of your turns may be added to your voice print."
+values = "Any whole number from 0 up."
 when = "Lower it to make the voice print change more slowly."
 
 [s."voice.speaker_id.model"]
@@ -331,11 +345,14 @@ needs = "Voice ID (it knows which voice is yours)."
 
 [s."voice.listen.conversation_s"]
 tip = "Seconds after the other person last spoke before Kurooto stops staying out of the conversation."
+values = "Any whole number above 0. 0 counts as 60, the default."
 when = "Lengthen it if Kurooto joins in too soon after the other person stops talking."
 
 [s."voice.listen.conversation_follow_s"]
 tip = "In conversation mode, a reply to what Kurooto just said counts only this soon after it."
+values = "Any whole number above 0. 0 counts as 4, the default."
 when = "Lengthen it if your replies to Kurooto in a conversation get ignored."
+
 [s."voice.listen.careful_name"]
 tip = "When someone else may be talking, its name wakes Kurooto only said first, as a call (\"Kurooto, what's ...\")."
 what = """Someone else may be talking when Voice ID isn't sure the voice is yours (or knows it isn't), when people talked
@@ -347,6 +364,7 @@ when = "Leave it on if Kurooto joins your conversations when you mention it; tur
 
 [s."voice.listen.chatter_s"]
 tip = "Speech here that wasn't to Kurooto (any voice) this many seconds ago makes it careful with its name."
+values = "Any whole number above 0. 0 counts as 60, the default."
 when = "Lengthen it if it still jumps into a conversation that paused for a while."
 
 [s."voice.listen.follow_s"]
@@ -541,6 +559,7 @@ After a look, its name first or last spelled any way (a near miss too) is enough
 drop what you said."""
 when = "Turn it off to have a look count, in company, only before a question or a request."
 needs = "`voice.listen.look_to_talk`."
+
 [s."voice.listen.look_gaze_yaw_deg"]
 tip = "By the eyes: how close to the camera's lens your gaze must be, left or right (an estimate in degrees)."
 values = "Degrees, 3 to 30 (default 10)."
@@ -794,14 +813,17 @@ needs = "Room modes and Voice ID."
 
 [s."voice.room_modes.company_h"]
 tip = "Company mode ends by itself after this many hours."
+values = "Above 0, up to 24."
 when = "Make it longer for a long visit; /room company 5h sets one length only."
 
 [s."voice.room_modes.silent_h"]
 tip = "Silent mode ends by itself after this many hours."
+values = "Above 0, up to 24."
 when = "Make it longer if you're often in a library or a meeting for longer."
 
 [s."voice.room_modes.night_h"]
 tip = "Night mode ends at the end of your night hours, or after this many hours without them."
+values = "Above 0, up to 24."
 when = "Set it to your usual night if you haven't set night hours."
 
 [s."voice.room_modes.night_db"]

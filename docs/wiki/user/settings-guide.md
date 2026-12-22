@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 50 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 51 settings
 - [Add-ons](#add-ons): 7 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
@@ -81,6 +81,7 @@ Your time zone, for every time Kurooto keeps; empty follows this computer's cloc
 Reminders, check-ins, the alarm, night hours and every schedule are worked out in this zone.
 
 - **Values:** An IANA zone name such as `Asia/Kolkata` or `Europe/Berlin`, or empty. **Default:** empty.
+- **Format:** `Area/City`, such as `Asia/Kolkata`.
 - **When to change it:** When this computer's clock is set to another zone than the one you live in (a server, a travel
   laptop). The schedule reads it when Kurooto starts, so restart it after a change; times already set keep their
   wall-clock time in the new zone.
@@ -93,6 +94,7 @@ Everything Kurooto writes (journal, course notes, book notes, its own blocks) go
 is.
 
 - **Values:** A full folder path, or empty for `Documents/Kurooto`. **Default:** empty.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`.
 - **When to change it:** Set it at setup to the folder you already keep notes in. Changing it later points Kurooto at
   the new folder from its next start; nothing is moved, so move your notes yourself first.
 - **Depends on:** Read when Kurooto starts: restart after changing it. Notes sync, the notes brain and the sorter all
@@ -218,6 +220,7 @@ Which AI takes over when your main one can't answer, in order.
 
 - **Values:** One AI's id, a list in order such as `["agy", "gemini"]`, or empty for the automatic order: at a limit,
   the other agent program, then a Gemini key. **Default:** empty.
+- **Format:** An AI's id, such as `gemini`, or a JSON list in order: `["agy", "gemini"]`.
 - **When to change it:** When you have a second AI you'd rather use as the stand-in, or none you want used. Empty is
   right for most people.
 - **Costs and what leaves this computer:** A request that falls back sends the same words to the stand-in's service.
@@ -247,7 +250,8 @@ Who decides how hard a request is (and so how much effort it gets).
 
 Minutes a quick request may run before it's stopped.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number above 0. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Raise it if quick requests get cut off on a slow connection; lower it to give up sooner on
   stuck ones.
 
@@ -255,14 +259,16 @@ Minutes a quick request may run before it's stopped.
 
 Minutes a normal request may run before it's stopped.
 
-- **Values:** A whole number. **Default:** `15`.
+- **Values:** Any whole number above 0. **Default:** `15`.
+- **Format:** A whole number, in minutes, such as `15`.
 - **When to change it:** Raise it if ordinary requests (reading a few notes, a short write-up) get cut off.
 
 ### `brain.timeout_min.high`
 
 Minutes a hard request may run before it's stopped.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. **Default:** `30`.
+- **Format:** A whole number, in minutes, such as `30`.
 - **When to change it:** Raise it for long jobs (a whole chapter, a big project change) that get cut off; a stopped
   request says so and can be asked again.
 
@@ -272,6 +278,7 @@ Which model each AI uses at each effort level, where you want other than its pre
 
 - **Values:** A JSON object per AI, e.g. `{"custom": {"low": "...", "medium": "...", "high": "..."}}` or `{"claude":
   {"high": "opus"}}`. **Default:** none.
+- **Format:** JSON: `{"custom": {"low": "...", "medium": "...", "high": "..."}}`.
 - **When to change it:** When you want a cheaper or stronger model at one level. Settings doesn't show it: the AI step
   on the setup page and `kurooto ai` set it, with a test.
 
@@ -280,6 +287,7 @@ Which model each AI uses at each effort level, where you want other than its pre
 Another address for an AI's service, in place of its preset.
 
 - **Values:** A JSON object, e.g. `{"custom": "http://localhost:8000/v1"}`. **Default:** none.
+- **Format:** JSON: `{"custom": "http://localhost:8000/v1"}`.
 - **When to change it:** Only for `custom` (an OpenAI-style server of your own) or a proxy. Set through the setup page's
   AI step, which tests it.
 - **Costs and what leaves this computer:** Requests go to the address you give, so make sure it's one you trust.
@@ -289,6 +297,7 @@ Another address for an AI's service, in place of its preset.
 Your extra Claude accounts, each its own AI you can pick (`claude:<name>`).
 
 - **Values:** Set by Kurooto when you add an account: `{"work": {"name": "Work"}}`. **Default:** none.
+- **Format:** JSON: `{"work": {"name": "Work"}}`.
 - **When to change it:** Add one on the setup page (AI → Claude Code → Add another Claude account) or with `kurooto ai
   add-claude NAME`; rename or remove it in Settings → Claude accounts. Don't edit it by hand.
 
@@ -297,6 +306,7 @@ Your extra Claude accounts, each its own AI you can pick (`claude:<name>`).
 Effort changes Dreaming learned for your requests, e.g. low ones run at medium.
 
 - **Values:** A JSON object from one effort to another: `{"low": "medium"}`. **Default:** none.
+- **Format:** JSON: `{"low": "medium"}`.
 - **When to change it:** Set by Dreaming's nightly replay, one change at a time with Undo. Empty it to go back to the
   efforts as rated.
 - **Depends on:** Dreaming with `dreaming.tune_effort` on.
@@ -339,7 +349,8 @@ How long a Claude Code run waits for your Allow or Deny before taking no answer 
 
 Minutes, 10 by default. The question expires then.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number above 0. 0 counts as 10, the default. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Raise it if you often answer late; lower it if a waiting run holds up your queue.
 
 ### `brain.claude.session`
@@ -364,6 +375,7 @@ Kurooto stops; if it fails, that message is answered by a fresh run.
 Minutes a kept Claude Code waits for your next message before it closes.
 
 - **Values:** Minutes, more than 0. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Longer keeps it for slow conversations; shorter frees its memory sooner.
 - **Costs and what leaves this computer:** Nothing is sent; a waiting program uses memory.
 - **Depends on:** `brain.claude.session`.
@@ -377,6 +389,7 @@ dashboard's chat header, the phone's AI sheet); nothing changes until you pick o
 quick requests and Sonnet for the rest.
 
 - **Values:** A list, `["haiku", "sonnet", "opus"]` by default. **Default:** `["haiku", "sonnet", "opus"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["haiku", "sonnet", "opus"]`.
 - **When to change it:** Take Opus out if you never want it offered; add a model id to have it listed. You can also type
   any model name in a chat. `@opus`, `@sonnet` or `@haiku` at the start of a message sends that one message to Claude
   Code with that model.
@@ -427,6 +440,7 @@ Your own requests never wait.
 The share of an AI's daily limit background work may use before it waits for the reset.
 
 - **Values:** A percentage, 0 to 100. **Default:** `70`.
+- **Format:** A whole number, such as `70`.
 - **When to change it:** Lower it if you run out before evening; raise it if background work waits while you hardly use
   the AI yourself.
 - **Costs and what leaves this computer:** Nothing: counts and times only, in quota.json on this computer.
@@ -437,6 +451,7 @@ The share of an AI's daily limit background work may use before it waits for the
 Your own daily limits per AI, which win over the ones Kurooto learned.
 
 - **Values:** A JSON object: `{"agy": 900, "gemini:gemini-flash-latest": 250}`. **Default:** none.
+- **Format:** JSON: `{"agy": 900, "gemini:gemini-flash-latest": 250}`.
 - **When to change it:** When you know your plan's real limit and the learned one is wrong. Kurooto then keeps its
   reserve against your number.
 - **Costs and what leaves this computer:** Nothing: counts and times only, in quota.json on this computer.
@@ -504,7 +519,8 @@ How many of your own requests run at once.
 
 With 2 or 3, compare's AIs, or a long request and a quick question, run side by side instead of one after another.
 
-- **Values:** A whole number. **Default:** `1`.
+- **Values:** 1 to 4. **Default:** `1`.
+- **Format:** A whole number, such as `1`.
 - **When to change it:** Raise it when your AIs and their limits allow several at once; agy and a local model on one GPU
   often don't.
 
@@ -514,7 +530,8 @@ How many automatic background requests (digests, the concept graph) run at once.
 
 Background work never holds up your own requests: they have their own lane.
 
-- **Values:** A whole number. **Default:** `1`.
+- **Values:** 1 to 4. **Default:** `1`.
+- **Format:** A whole number, such as `1`.
 - **When to change it:** Leave it at 1 unless a lot of automatic work queues up.
 
 ### `jobs.parallel.chk`
@@ -523,7 +540,8 @@ How many of the second kind of automatic work (checks) run at once.
 
 A second lane, so two AI programs can each have automatic work running.
 
-- **Values:** A whole number. **Default:** `1`.
+- **Values:** 1 to 4. **Default:** `1`.
+- **Format:** A whole number, such as `1`.
 - **When to change it:** Leave it at 1 unless checks queue up.
 
 ### `jobs.per_brain`
@@ -532,7 +550,8 @@ At most this many requests at once on one AI, across lanes, e.g. {"agy": 1}.
 
 A request for an AI at its limit waits for one of them to finish. An AI not named has no limit of its own.
 
-- **Values:** A JSON object. **Default:** none.
+- **Values:** AI ids, each with a whole number from 1 up. **Default:** none.
+- **Format:** JSON: `{"agy": 1}`.
 - **When to change it:** When an AI can't run two at once (agy's session, Ollama's one model in memory).
 
 ### `jobs.compact_tools`
@@ -543,7 +562,8 @@ When the messages of one request grow past this, the oldest tool results (all bu
 000 characters with a line saying so; the AI can call the tool again for the rest. Agent programs (agy, Claude Code)
 manage their own context.
 
-- **Values:** A whole number. **Default:** `120000`.
+- **Values:** Any whole number from 0 up. **Default:** `120000`.
+- **Format:** A whole number, in characters, such as `120000`.
 - **When to change it:** Lower it for a model with a small context window; raise it for one with a big one. 0 keeps
   every result whole.
 - **Costs and what leaves this computer:** Nothing leaves: it only sends less.
@@ -574,7 +594,9 @@ Kurooto's secrets store. Each server's tool list is kept from the last time it w
 and once at start), so a request never waits for a server to start; a program starts the first time one of its tools is
 used and ends after 30 minutes unused.
 
-- **Values:** A JSON object. **Default:** none.
+- **Values:** Server names, each with its command or its address. **Default:** none.
+- **Format:** JSON: `{"name": {"command": ["npx", "-y", "some-server"]}}` or `{"name": {"url":
+  "https://example.org/mcp"}}`.
 - **When to change it:** /mcp add, /mcp remove, /mcp on|off <name>, /mcp read-only <name> on|off.
 - **Depends on:** `mcp.on`.
 
@@ -582,7 +604,8 @@ used and ends after 30 minutes unused.
 
 A tool call waits this many seconds for its MCP server.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in seconds, such as `60`.
 - **When to change it:** Raise it for a slow server (one that searches or builds).
 - **Depends on:** `mcp.on`.
 
@@ -617,7 +640,8 @@ secrets. The AI gets what it printed and the files it made. Without bubblewrap (
 
 The Python run_python runs; empty: the system's python3. Point it at an environment with numpy and matplotlib.
 
-- **Values:** Text. **Default:** empty.
+- **Values:** A Python program's path, or empty. **Default:** empty.
+- **Format:** The program's full path, such as `/srv/envs/dev/bin/python`.
 - **When to change it:** e.g. a conda environment's bin/python.
 - **Depends on:** `code.on`.
 
@@ -625,7 +649,8 @@ The Python run_python runs; empty: the system's python3. Point it at an environm
 
 A run_python run is stopped after this many seconds.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in seconds, such as `60`.
 - **When to change it:** Raise it for a slow simulation; lower it to keep runs short.
 - **Depends on:** `code.on`.
 
@@ -646,7 +671,7 @@ you sent). Each is saved in your files folder's inbox as made-<time>.png and sen
 
 Which Gemini image model makes your pictures (e.g. gemini-2.5-flash-image).
 
-- **Values:** Text. **Default:** `gemini-2.5-flash-image`.
+- **Values:** A Gemini model name that makes pictures. **Default:** `gemini-2.5-flash-image`.
 - **When to change it:** Change it when Google renames its image models.
 - **Depends on:** `images.on`.
 
@@ -666,7 +691,8 @@ Each gets one JSON object on standard input: before_tool {tool, args, job}, afte
 what the AI reads instead. match: tool names (or, for job_end, AI ids), | between choices, * and ? as wildcards. Each
 has 10 seconds; one that fails is logged and never blocks.
 
-- **Values:** A list, typed as JSON. **Default:** none.
+- **Values:** A list of hooks: when each runs, what it matches and its command. **Default:** none.
+- **Format:** JSON: `[{"when": "job_end", "match": "agy", "run": ["notify-send", "Done"]}]`.
 - **When to change it:** Run your formatter after the AI edits a note, refuse writes you don't want, log every request
   to a file.
 - **Costs and what leaves this computer:** Your commands run on this computer, as you; nothing leaves unless they send
@@ -706,6 +732,7 @@ Stop: a report of what was done and what's left, with Continue.
 The most rounds of work one /loop may run before it stops and offers Continue.
 
 - **Values:** A number, 4 by default. **Default:** `4`.
+- **Format:** A whole number, such as `4`.
 - **When to change it:** Raise it for big goals, lower it to keep a loop short.
 - **Costs and what leaves this computer:** Each round is a request, plus a check.
 - **Depends on:** `jobs.loop`.
@@ -715,6 +742,7 @@ The most rounds of work one /loop may run before it stops and offers Continue.
 The most minutes one /loop may run before it stops and offers Continue (counted from Go).
 
 - **Values:** A number, 30 by default. **Default:** `30`.
+- **Format:** A whole number, in minutes, such as `30`.
 - **When to change it:** Lower it so a loop can't go on while you're away.
 - **Depends on:** `jobs.loop`.
 
@@ -724,6 +752,7 @@ Who makes a loop's plan: an AI, with an optional model and effort.
 
 - **Values:** `<AI>[:<model>][@<effort>]`, e.g. `claude:opus@medium` (default), `agy`, `claude:sonnet@high`. An AI that
   isn't set up is replaced by your main one. **Default:** `claude:opus@medium`.
+- **Format:** `AI`, `AI:model` or `AI:model@effort`, such as `claude:opus@medium`.
 - **When to change it:** Change it to plan with another AI or model.
 - **Depends on:** `jobs.loop`.
 
@@ -733,6 +762,7 @@ Who does a loop's work in each round: an AI, with an optional model and effort.
 
 - **Values:** `<AI>[:<model>][@<effort>]`, e.g. `claude:sonnet@high` (default), `agy`. An AI that isn't set up is
   replaced by your main one. **Default:** `claude:sonnet@high`.
+- **Format:** `AI`, `AI:model` or `AI:model@effort`, such as `claude:sonnet@high`.
 - **When to change it:** Change it to work with another AI or model; the driver is the one that changes files.
 - **Depends on:** `jobs.loop`.
 
@@ -745,6 +775,7 @@ changes nothing. A different model from the driver's is the point: it's not the 
 
 - **Values:** `<AI>[:<model>][@<effort>]`, e.g. `claude:opus@medium` (default). An AI that isn't set up is replaced by
   your main one. **Default:** `claude:opus@medium`.
+- **Format:** `AI`, `AI:model` or `AI:model@effort`, such as `claude:opus@medium`.
 - **When to change it:** Use the same as the driver to save limit; a stronger one for harder goals.
 - **Depends on:** `jobs.loop`.
 
@@ -834,7 +865,8 @@ Only when your last requests of the same kind took more than about 20 seconds. N
 
 Minutes a request may sit with no AI at work and no program running before the watchdog stops it.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number above 0. 0 counts as 10, the default. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Raise it if long-thinking requests are stopped while they're still fine; lower it to free a
   stuck queue sooner. A stopped request says so.
 - **Costs and what leaves this computer:** Nothing.
@@ -881,6 +913,7 @@ A prefix put before every skill copied into your other AI programs, e.g. `k-` fo
 Scripts of your own the AI programs may run during a request (full paths).
 
 - **Values:** A list of full paths. **Default:** none.
+- **Format:** The file's full path, such as `/srv/a.txt` or `D:\a.txt`. Add them one at a time.
 - **When to change it:** When you want a request to be able to use a tool you wrote (say, `make-figures`). Everything
   else stays refused; add only scripts you trust to run unattended.
 - **Costs and what leaves this computer:** The scripts run as you on this computer when the AI calls them; what they do
@@ -914,7 +947,8 @@ Which Ollama model the offline helper uses; empty picks the standard small one.
 
 Seconds a quick decision waits for the helper before the rules decide instead.
 
-- **Values:** A whole number. **Default:** `4`.
+- **Values:** Any whole number above 0. **Default:** `4`.
+- **Format:** A whole number, in seconds, such as `4`.
 - **When to change it:** Raise it on a slow computer if the helper keeps timing out; the rules are always the fallback.
 - **Costs and what leaves this computer:** Nothing.
 - **Depends on:** `local_helper.on`.
@@ -923,7 +957,8 @@ Seconds a quick decision waits for the helper before the rules decide instead.
 
 How fast the helper must answer in its speed test (seconds), or it stays off.
 
-- **Values:** A number. **Default:** `1.5`.
+- **Values:** Any number above 0. **Default:** `1.5`.
+- **Format:** A number, with a point for decimals, in seconds, such as `1.5`.
 - **When to change it:** Raise it to let a slower computer use the helper anyway; decisions will feel slower.
 - **Costs and what leaves this computer:** Nothing.
 - **Depends on:** `local_helper.on`.
@@ -943,7 +978,8 @@ silently.
 
 Hours a request waits for the internet before it gives up and says so.
 
-- **Values:** A whole number. **Default:** `24`.
+- **Values:** Any whole number above 0. **Default:** `24`.
+- **Format:** A whole number, in hours, such as `24`.
 - **When to change it:** Lower it if old requests coming back much later would be useless; raise it for long trips
   offline.
 - **Costs and what leaves this computer:** Nothing.
@@ -1061,7 +1097,7 @@ the AI cites. With fetch_url it can then read a page.
 
 The Gemini model that does web_search's searching.
 
-- **Values:** Text. **Default:** `gemini-flash-latest`.
+- **Values:** A Gemini model name. **Default:** `gemini-flash-latest`.
 - **When to change it:** Change it when Google renames its models or you want a bigger one.
 - **Depends on:** `chat.web_search` and the Gemini key.
 
@@ -1106,7 +1142,8 @@ Calm: each message Kurooto sends by itself says why, has Why? and Less of this, 
 
 How many messages a day may come by themselves; the rest wait for the evening bundle.
 
-- **Values:** A whole number. **Default:** `6`.
+- **Values:** Any whole number from 0 up. **Default:** `6`.
+- **Format:** A whole number, such as `6`.
 - **When to change it:** Raise it if useful things keep waiting until evening; lower it for a quieter day. The first
   time a day the limit holds one, a line says so with Send them as they come today / Raise to 12 / Fine.
 - **Depends on:** `notify.calm.on`.
@@ -1116,6 +1153,7 @@ How many messages a day may come by themselves; the rest wait for the evening bu
 A limit on the calls a day that come by themselves; empty (the default): no limit.
 
 - **Values:** A whole number; 0: none by themselves; null: no limit. **Default:** none.
+- **Format:** A whole number, such as `2`.
 - **When to change it:** Set a number if calls get too many (`/calm calls 2`; `/calm calls off` removes it). Only calls
   you answer use it up, and the day turns at `checkins.day_starts`. A call past it waits in the evening bundle as a call
   link. The alarm, calls you asked for and deadlines under 12 hours away never count.
@@ -1134,7 +1172,8 @@ A call of Kurooto's own that you decline doesn't ring again about the same thing
 
 When the evening bundle comes with everything that waited today.
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `20:00`.
+- **Values:** A time of day. **Default:** `20:00`.
+- **Format:** `HH:MM`, 24-hour, such as `20:00`.
 - **When to change it:** Move it to when you usually look at your phone in the evening. After this time, messages come
   as they are.
 - **Depends on:** `notify.calm.on`.
@@ -1158,6 +1197,7 @@ Kinds of message that always wait for the evening bundle.
 
 - **Values:** A list of message kinds, e.g. `["research", "weekly"]`; filled by Less of this → Another time.
   **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["research", "weekly"]`.
 - **When to change it:** Usually set by tapping Less of this → Another time. Remove a kind to get it as it happens
   again.
 - **Depends on:** `notify.calm.on`.
@@ -1167,6 +1207,7 @@ Kinds of message that always wait for the evening bundle.
 Kinds of message limited to a number a day; more wait for the evening.
 
 - **Values:** A JSON object, kind → number: `{"quiz": 1}`; filled by Less of this → Fewer. **Default:** none.
+- **Format:** JSON: `{"quiz": 1}`.
 - **When to change it:** Usually set by tapping Less of this → Fewer. Raise or remove a kind's number to get more of it.
 - **Depends on:** `notify.calm.on`.
 
@@ -1175,6 +1216,7 @@ Kinds of message limited to a number a day; more wait for the evening.
 After this many of a kind go unanswered in a row, they wait for the evening until you answer one.
 
 - **Values:** A JSON object, kind → number; set by Dreaming, with Undo. **Default:** none.
+- **Format:** JSON: `{"quiz": 3}`.
 - **When to change it:** Dreaming fills it in from what you leave unanswered. Remove a kind to have it always come as it
   happens.
 - **Depends on:** `notify.calm.on`; Dreaming tunes it.
@@ -1184,6 +1226,7 @@ After this many of a kind go unanswered in a row, they wait for the evening unti
 Hours a kind of message may come in; outside them it waits for the evening bundle.
 
 - **Values:** A JSON object, kind → `"10:00-18:00"`; set by Dreaming, with Undo. **Default:** none.
+- **Format:** JSON: `{"quiz": "10:00-18:00"}`. Times are 24-hour.
 - **When to change it:** Dreaming sets it from when you actually answer; edit or remove a kind to change its hours.
 - **Depends on:** `notify.calm.on`; Dreaming tunes it.
 
@@ -1192,6 +1235,7 @@ Hours a kind of message may come in; outside them it waits for the evening bundl
 Kinds of message you stopped with Less of this → Stop.
 
 - **Values:** A list of kinds. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["quiz", "research"]`.
 - **When to change it:** Remove a kind to start getting it again (or use Undo on the message that stopped it).
 - **Depends on:** `notify.calm.on`. Used only for kinds whose feature has no switch of its own.
 
@@ -1261,6 +1305,7 @@ night it waits for the morning.
 How long Kurooto must be away before going offline or coming back is worth a message.
 
 - **Values:** Minutes, at least 1. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Raise it if short sleeps and network blips cause messages you don't need.
 - **Depends on:** `notify.presence.on`.
 
@@ -1404,7 +1449,8 @@ effort).
 
 Hours an unanswered question stays open before it expires (unless its asker set another time).
 
-- **Values:** A whole number. **Default:** `48`.
+- **Values:** Any whole number above 0. 0 counts as 48, the default. **Default:** `48`.
+- **Format:** A whole number, in hours, such as `48`.
 - **When to change it:** Raise it if you often answer days later; lower it so old questions stop lingering.
 - **Costs and what leaves this computer:** Nothing.
 
@@ -1413,6 +1459,7 @@ Hours an unanswered question stays open before it expires (unless its asker set 
 Days answered and expired questions are kept before they're forgotten.
 
 - **Values:** Days; 0 follows `privacy.keep_days`, and if that's 0 too, 30 days. **Default:** `0`.
+- **Format:** A whole number, in days, such as `1`.
 - **When to change it:** Lower it to forget your answers sooner; raise it if the weekly look back should see more of
   them.
 - **Costs and what leaves this computer:** Nothing: kept in the state folder on this computer.
@@ -1439,7 +1486,7 @@ Kinds of message sent to Telegram without a sound.
 
 Your chat with the bot (set when you pair; don't change by hand).
 
-- **Values:** Text. **Default:** none.
+- **Values:** Your chat's number, set when you connect Telegram. **Default:** none.
 - **When to change it:** Never by hand: pairing sets it. Pair again (`kurooto telegram`) to move to another chat.
 - **Depends on:** Telegram. Not shown on the dashboard.
 
@@ -1448,6 +1495,7 @@ Your chat with the bot (set when you pair; don't change by hand).
 The Telegram accounts that may use your bot (set when you pair).
 
 - **Values:** A list of Telegram user ids. **Default:** none.
+- **Format:** Whole numbers, one at a time.
 - **When to change it:** Set by pairing. Anyone not on it is ignored, so don't add accounts you don't own.
 - **Depends on:** Telegram. Not shown on the dashboard.
 
@@ -1455,7 +1503,8 @@ The Telegram accounts that may use your bot (set when you pair).
 
 Telegram's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://api.telegram.org`.
+- **Values:** A web address. **Default:** `https://api.telegram.org`.
+- **Format:** A web address with its `https://`, such as `https://api.telegram.org`.
 - **When to change it:** Only for tests or a Bot API server of your own.
 - **Costs and what leaves this computer:** Every Telegram message goes to this address.
 - **Depends on:** Telegram. Not shown on the dashboard.
@@ -1521,7 +1570,8 @@ No calls during the night hours.
 
 When the night hours start.
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `23:30`.
+- **Values:** A time of day. **Default:** `23:30`.
+- **Format:** `HH:MM`, 24-hour, such as `23:30`.
 - **When to change it:** Set it to when you usually go to sleep. Kurooto may move it for you
   (`availability.learn_night`) unless you set it here yourself.
 
@@ -1529,7 +1579,8 @@ When the night hours start.
 
 When the night hours end.
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `07:00`.
+- **Values:** A time of day. **Default:** `07:00`.
+- **Format:** `HH:MM`, 24-hour, such as `07:00`.
 - **When to change it:** Set it to when you're usually up. Once you set it, the learning leaves it alone.
 
 ### `availability.night.alarm_only`
@@ -1578,6 +1629,7 @@ an hour after, Time to start an hour after.
 After this many days with nothing from you, one gentle "all good?" message.
 
 - **Values:** Days; 0: never. **Default:** `2`.
+- **Format:** A whole number, in days, such as `2`.
 - **When to change it:** Set 0 if you often go quiet for days on purpose. It's never repeated, never a call, and Busy
   gives you a quiet week.
 - **Costs and what leaves this computer:** One message, through Calm.
@@ -1613,6 +1665,8 @@ Your regular commitments (the gym, a shift, a standup), each on its days and hou
 
 - **Values:** A list of `{"name": "gym", "days": ["mon", "wed"], "start": "18:00", "end": "19:00", "calls": true}`.
   **Default:** none.
+- **Format:** JSON: `[{"name": "gym", "days": ["mon", "wed"], "start": "18:00", "end": "19:00", "calls": true}]`.
+  Easier: `/busy add gym mon,wed 18:00-19:00`.
 - **When to change it:** Easier with `/busy add gym mon,wed 18:00-19:00` or by saying "every Tuesday at 7pm I go to the
   gym". Edit here to fix a time.
 - **Depends on:** The Commitments feature.
@@ -1631,6 +1685,7 @@ No calls while a commitment is on.
 Words of yours that start a hold: "gym" alone holds calls for 90 minutes.
 
 - **Values:** A list of `{"word": "gym", "hold": "calls" or "all", "minutes": 90}`. **Default:** none.
+- **Format:** JSON: `[{"word": "gym", "hold": "calls", "minutes": 90}]`.
 - **When to change it:** Set by saying "when I say gym, hold calls 90 min"; `/hooks drop gym` forgets one. A hook never
   sets an alarm or sends anything.
 - **Depends on:** The Commitments feature.
@@ -1664,6 +1719,7 @@ The voice mode for one kind of call, e.g. the alarm always on the phone's speech
 - **Values:** A JSON object, kind → mode: `{"alarm": "phone", "checkins:evening": "live"}`. Kinds: a feature (`alarm`,
   `checkins`, `weekly`, `quiz`, `deadlines`, `research`), one of its calls (`checkins:night`), `reminder`, `outgoing`.
   **Default:** none.
+- **Format:** JSON: `{"alarm": "phone", "checkins:evening": "live"}`.
 - **When to change it:** When one kind of call works better another way (a sleepy alarm call on the plainer phone
   speech, say). The more exact kind wins over `calls.voice_mode`.
 
@@ -1681,6 +1737,8 @@ Other Live models to try, in order, when the first one is down.
 
 - **Values:** A list of model names; `[]` keeps to `calls.live_model`. **Default:** `["gemini-3.1-flash-live-preview",
   "gemini-2.5-flash-native-audio-latest"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["gemini-3.1-flash-live-preview",
+  "gemini-2.5-flash-native-audio-latest"]`.
 - **When to change it:** Add a model you know works on your key; empty it if you'd rather fall back to turn by turn than
   to an older model.
 
@@ -1696,6 +1754,7 @@ Which Gemini Live voice calls speak in; empty is Google's default.
 A voice for each Live model, where a model doesn't know the one in `calls.voice`.
 
 - **Values:** A JSON object, model → voice name. **Default:** none.
+- **Format:** JSON: `{"gemini-3.8-live": "Kore"}`.
 - **When to change it:** Only if a fallback model refuses your chosen voice.
 
 ### `calls.turn_brain`
@@ -1719,7 +1778,7 @@ The Gemini model that answers turn-by-turn calls (here, or on your call line whi
 
 Your own words on how calls should sound, such as "be brief and a bit cheeky".
 
-- **Values:** Text. **Default:** empty.
+- **Values:** Any text, or empty. **Default:** empty.
 - **When to change it:** When calls feel too chatty or too stiff. Your persona card applies to calls too; this adds
   call-only wording.
 
@@ -1731,6 +1790,7 @@ One desktop notice and a banner on the dashboard, and one line when it's back wi
 Messages for the phone wait and go out then.
 
 - **Values:** Minutes; 0 turns the notice and the banner off. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Raise it if your network often drops for a while; 0 if you'd rather not be told.
 
 ### `calls.line_down_ring`
@@ -1746,7 +1806,8 @@ A pop-up and two beeps repeated for 20 seconds, when your phone may not get the 
 
 Seconds a call rings before it counts as missed (a wake-up call rings 5 minutes).
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in seconds, such as `60`.
 - **When to change it:** Raise it if you often reach the phone just too late.
 
 ### `calls.realert_min`
@@ -1754,6 +1815,7 @@ Seconds a call rings before it counts as missed (a wake-up call rings 5 minutes)
 Minutes after the first ring that an unanswered call rings again.
 
 - **Values:** A list of minutes, e.g. `[3, 6]`; `[]` rings once. **Default:** `[3, 6]`.
+- **Format:** Whole numbers, in minutes, one at a time, such as `3`, then `6`.
 - **When to change it:** Empty it if one ring is enough; add a later one if you sleep through calls you asked for.
 
 ### `calls.hold_moving`
@@ -1782,7 +1844,8 @@ listening and the greeting go on unless `voice.listen.phone_call` is on.
 
 Minutes until it calls back after you tap Later on a ringing call.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, in minutes, such as `30`.
 - **When to change it:** Set it to how long you're usually busy when you tap Later.
 
 ### `calls.review`
@@ -1818,7 +1881,8 @@ How hard the look back after a call thinks.
 
 How many lessons from past calls every call is told; a repeat replaces the older one.
 
-- **Values:** A whole number. **Default:** `12`.
+- **Values:** Any whole number above 0. 0 counts as 12, the default. **Default:** `12`.
+- **Format:** A whole number, such as `12`.
 - **When to change it:** Lower it if calls feel weighed down by old rules; raise it if useful lessons drop off.
 - **Depends on:** `calls.review`.
 
@@ -1827,6 +1891,7 @@ How many lessons from past calls every call is told; a repeat replaces the older
 Your notes' repository on GitHub, so calls can read whole notes while this computer is off.
 
 - **Values:** `owner/repo`; set by Notes sync. **Default:** empty.
+- **Format:** `owner/name`, such as `sam/notes`.
 - **When to change it:** Set for you by Notes sync. Empty it if calls shouldn't read your notes from GitHub.
 - **Costs and what leaves this computer:** Your call line reads notes from that repository with Notes sync's token, only
   during a call.
@@ -1837,6 +1902,7 @@ Your notes' repository on GitHub, so calls can read whole notes while this compu
 The push server the phone app listens on. Change it only if you run your own.
 
 - **Values:** A web address. **Default:** `https://ntfy.sh`.
+- **Format:** A web address with its `https://`, such as `https://ntfy.sh`.
 - **When to change it:** Only if you host your own ntfy server. Pair the phone again afterwards.
 - **Costs and what leaves this computer:** Wake-up pushes (no content) go through this server.
 
@@ -1865,7 +1931,8 @@ Systems and the Notes map in the phone app: your notes' titles and links, and ea
 
 The most notes on the phone's Notes map (best linked first).
 
-- **Values:** A whole number. **Default:** `5000`.
+- **Values:** Any whole number from 50 up. **Default:** `5000`.
+- **Format:** A whole number, such as `5000`.
 - **When to change it:** Lower it if the map is slow on your phone.
 - **Depends on:** `calls.views`.
 
@@ -1873,7 +1940,8 @@ The most notes on the phone's Notes map (best linked first).
 
 The most links on the phone's Notes map (a book's "Seen in" links go first).
 
-- **Values:** A whole number. **Default:** `20000`.
+- **Values:** Any whole number from 50 up. **Default:** `20000`.
+- **Format:** A whole number, such as `20000`.
 - **When to change it:** Lower it if the map is slow or cluttered on your phone.
 - **Depends on:** `calls.views`.
 
@@ -1881,21 +1949,21 @@ The most links on the phone's Notes map (a book's "Seen in" links go first).
 
 Your call line's address (set when it's deployed).
 
-- **Values:** Text. **Default:** empty.
+- **Values:** Set by Set up: the call line's address. **Default:** empty.
 - **When to change it:** Never by hand: deploying the call line sets it.
 
 ### `calls.worker.name`
 
 Your call line's name on Cloudflare (set when it's deployed).
 
-- **Values:** Text. **Default:** empty.
+- **Values:** Set by Set up: the call line's name. **Default:** empty.
 - **When to change it:** Never by hand: deploying the call line sets it.
 
 ### `calls.worker.version`
 
 The version of your call line that's deployed (set by Kurooto).
 
-- **Values:** Text. **Default:** empty.
+- **Values:** Set by Set up. **Default:** empty.
 - **When to change it:** Never by hand: Kurooto updates the call line and writes it here.
 
 ### `calls.chat_sessions`
@@ -1963,6 +2031,7 @@ Only the dashboard's talk box: the kurooto command, the terminal tab and setup s
 How far ahead your call line holds reminders and the morning line, in hours.
 
 - **Values:** 12 to 24. **Default:** `24`.
+- **Format:** A whole number, in hours, such as `24`.
 - **When to change it:** Lower it to keep less on the call line; 24 covers a whole night and day away.
 - **Costs and what leaves this computer:** Your call line keeps each item as a time, an id and ciphertext it can't read.
 - **Depends on:** Reminders with the lid shut, Phone calls and an Android phone.
@@ -1990,7 +2059,8 @@ A morning line on your phone with the day's first class and what's due, even wit
 
 When the morning line comes if no wake-up alarm is set.
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `07:30`.
+- **Values:** A time of day. **Default:** `07:30`.
+- **Format:** `HH:MM`, 24-hour, such as `07:30`.
 - **When to change it:** Set it to when you're usually up. With the alarm set, it comes with the alarm.
 - **Costs and what leaves this computer:** Sealed for each Android phone; your call line holds ciphertext only.
 - **Depends on:** `lidsafe.today`.
@@ -2074,6 +2144,7 @@ Only tools that only read (never one that writes, sends or needs your tap). Gues
 One feature's read-only tools left off calls, e.g. {"books": false}.
 
 - **Values:** A JSON object, feature → `false`. **Default:** none.
+- **Format:** JSON: `{"books": false}`.
 - **When to change it:** When one feature's tools aren't useful on calls but the others are.
 - **Depends on:** `calls.read_agent_tools`.
 
@@ -2115,7 +2186,8 @@ silence: the phone rings, as before.
 
 How long the desk offer waits for your yes before the phone rings (seconds, at least 10).
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number from 10 up. **Default:** `30`.
+- **Format:** A whole number, in seconds, such as `30`.
 - **When to change it:** Raise it if you need longer to answer; lower it if the phone should ring sooner.
 
 ### `calls.today_plan`
@@ -2177,6 +2249,7 @@ For every setting in this group, unless its entry says otherwise:
 A wake-up time that rings every day (on the days below) unless you set another for that morning.
 
 - **Values:** A time `HH:MM`, or none (off). **Default:** none.
+- **Format:** `HH:MM`, 24-hour, such as `07:30`.
 - **When to change it:** Set it if you get up at the same time most days; "no alarm tomorrow" skips one day and it's
   back after. `/alarm daily 7:00` and `/alarm daily off` change it too.
 
@@ -2199,14 +2272,16 @@ What the wake-up call says it's for.
 
 How many more times the alarm rings if you don't answer (5 minutes apart).
 
-- **Values:** A whole number. **Default:** `2`.
+- **Values:** Any whole number from 0 up. **Default:** `2`.
+- **Format:** A whole number, such as `2`.
 - **When to change it:** Raise it if you sleep through it; 0 rings once.
 
 ### `alarm.snooze_min`
 
 Minutes a snoozed alarm waits before it rings again.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number above 0. 0 counts as 10, the default. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Shorten it if you fall back asleep; Later on the ringing call uses it.
 
 ### `alarm.bedtime`
@@ -2214,6 +2289,7 @@ Minutes a snoozed alarm waits before it rings again.
 With an alarm set, no calls from this time until it rings; none uses the night hours' start.
 
 - **Values:** A time `HH:MM`, or none. **Default:** none.
+- **Format:** `HH:MM`, 24-hour, such as `07:30`.
 - **When to change it:** Set it if you go to bed earlier than your night hours start on nights you've set an alarm.
 
 ### `alarm.prep_min`
@@ -2221,6 +2297,7 @@ With an alarm set, no calls from this time until it rings; none uses the night h
 Minutes before the alarm that your AI drafts the day's plan into today's daily note.
 
 - **Values:** Minutes; 0: no plan. **Default:** `20`.
+- **Format:** A whole number, in minutes, such as `20`.
 - **When to change it:** Set 0 if you don't want a drafted plan; raise it if the plan isn't ready when the alarm rings.
 - **Costs and what leaves this computer:** One AI request each morning with an alarm; it reads your calendar, deadlines
   and notes for the day.
@@ -2302,14 +2379,16 @@ For every setting in this group, unless its entry says otherwise:
 
 Hours before a deadline that its first nudge comes (one message, with Done / Not mine / Snooze).
 
-- **Values:** A whole number. **Default:** `24`.
+- **Values:** Any whole number above 0. 0 counts as 24, the default. **Default:** `24`.
+- **Format:** A whole number, in hours, such as `24`.
 - **When to change it:** Raise it to hear about deadlines earlier; lower it if a day's notice is too early to act.
 
 ### `deadlines.urgent_h`
 
 Hours before a deadline that it's urgent: a call (with Phone calls) or an urgent message.
 
-- **Values:** A whole number. **Default:** `6`.
+- **Values:** Any whole number above 0. 0 counts as 6, the default. **Default:** `6`.
+- **Format:** A whole number, in hours, such as `6`.
 - **When to change it:** Raise it if six hours isn't enough to finish things; lower it if the urgent nudge comes too
   early.
 
@@ -2325,7 +2404,8 @@ The urgent nudge is a call, when Phone calls is on (a message when no call fits 
 
 How far ahead "due soon" looks, in hours: the morning plan, /status and calls.
 
-- **Values:** A whole number. **Default:** `72`.
+- **Values:** Any whole number above 0. 0 counts as 72, the default. **Default:** `72`.
+- **Format:** A whole number, in hours, such as `72`.
 - **When to change it:** Raise it to see the week's deadlines every morning; lower it to see only the next day or two.
 
 ### `deadlines.overdue_check`
@@ -2356,6 +2436,7 @@ Find deadlines in your notes: dated `- [ ]` tasks.
 Notes or folders the deadline scan leaves alone.
 
 - **Values:** A list of note paths or folders inside your notes. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["archive/", "courses/old.md"]`.
 - **When to change it:** Add an ideas list or an archive whose dates aren't due dates.
 - **Depends on:** `deadlines.scan_notes`.
 
@@ -2363,7 +2444,8 @@ Notes or folders the deadline scan leaves alone.
 
 The most notes read when looking for deadlines (notes over 1 MB are skipped).
 
-- **Values:** A whole number. **Default:** `3000`.
+- **Values:** Any whole number above 0. 0 counts as 3000, the default. **Default:** `3000`.
+- **Format:** A whole number, such as `3000`.
 - **When to change it:** Raise it if you have a very large notes folder and some tasks are missed; lower it on a slow
   computer.
 - **Depends on:** `deadlines.scan_notes`.
@@ -2403,7 +2485,8 @@ Recurring quizzes (from kurooto/recurring.md in your notes) become dated deadlin
 
 How far ahead recurring quizzes become dated deadlines, in days.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, in days, such as `30`.
 - **When to change it:** Lower it to keep the list short; raise it to see a whole term ahead.
 - **Depends on:** `deadlines.recurring`.
 
@@ -2411,7 +2494,8 @@ How far ahead recurring quizzes become dated deadlines, in days.
 
 Days before a quiz or exam that exam mode starts (more practice, revision); 0 turns it off.
 
-- **Values:** A whole number. **Default:** `14`.
+- **Values:** Any whole number from 0 up. **Default:** `14`.
+- **Format:** A whole number, in days, such as `14`.
 - **When to change it:** Raise it if you start revising earlier; 0 if you don't want exam mode.
 - **Depends on:** Quiz for the practice it brings.
 
@@ -2420,6 +2504,8 @@ Days before a quiz or exam that exam mode starts (more practice, revision); 0 tu
 The evening before a meeting with a project's person: a short brief of where things stand.
 
 - **Values:** A schedule such as `daily 20:00`; empty: off. **Default:** `daily 20:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when you prepare for the next day; empty it to stop the briefs.
 - **Costs and what leaves this computer:** One AI request per brief, with that project's notes.
 - **Depends on:** Help with your project, with meetings logged in a project note.
@@ -2428,7 +2514,8 @@ The evening before a meeting with a project's person: a short brief of where thi
 
 Deadlines due this far ahead (in days) get a start-by date.
 
-- **Values:** A whole number. **Default:** `35`.
+- **Values:** Any whole number above 0. 0 counts as 35, the default. **Default:** `35`.
+- **Format:** A whole number, in days, such as `35`.
 - **When to change it:** Raise it to plan big deadlines further ahead.
 - **Depends on:** Start-by dates.
 
@@ -2437,6 +2524,7 @@ Deadlines due this far ahead (in days) get a start-by date.
 The hours of each day that count as free time for planning deadlines.
 
 - **Values:** `HH:MM-HH:MM`; an end before the start runs past midnight. **Default:** `09:00-22:00`.
+- **Format:** `HH:MM-HH:MM`, 24-hour, such as `09:00-22:00`.
 - **When to change it:** Set it to the hours you actually work. A window you set is never moved by the learning.
 - **Depends on:** Start-by dates.
 
@@ -2452,7 +2540,8 @@ Once a week, move the window to when you're actually up, with one line and Undo.
 
 The share of your free time (in %) that goes to deadlines; the rest is for everything else.
 
-- **Values:** A whole number. **Default:** `40`.
+- **Values:** 1 to 100. **Default:** `40`.
+- **Format:** A whole number, such as `40`.
 - **When to change it:** Raise it if start-by dates come too late for you; lower it if they come too early.
 - **Depends on:** Start-by dates.
 
@@ -2515,7 +2604,8 @@ Use that learned time by itself in place of the guessed size (never a size you s
 
 Gaps between classes and events shorter than this (minutes) don't count as free time.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number from 0 up. **Default:** `30`.
+- **Format:** A whole number, in minutes, such as `30`.
 - **When to change it:** Lower it if you do get work done in short gaps.
 - **Depends on:** Start-by dates.
 
@@ -2523,7 +2613,8 @@ Gaps between classes and events shorter than this (minutes) don't count as free 
 
 Hours a problem set or homework takes.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. **Default:** `3`.
+- **Format:** A whole number, in hours, such as `3`.
 - **When to change it:** Change it if your problem sets take more or less than an evening. A size you tap in "Time to
   start" overrides it for that one.
 - **Depends on:** Start-by dates.
@@ -2532,7 +2623,8 @@ Hours a problem set or homework takes.
 
 Hours a report, essay, project or presentation takes.
 
-- **Values:** A whole number. **Default:** `12`.
+- **Values:** Any whole number above 0. **Default:** `12`.
+- **Format:** A whole number, in hours, such as `12`.
 - **When to change it:** Change it to how long such work really takes you.
 - **Depends on:** Start-by dates.
 
@@ -2540,7 +2632,8 @@ Hours a report, essay, project or presentation takes.
 
 Hours to prepare for a quiz.
 
-- **Values:** A whole number. **Default:** `2`.
+- **Values:** Any whole number above 0. **Default:** `2`.
+- **Format:** A whole number, in hours, such as `2`.
 - **When to change it:** Change it to how long you really revise for a quiz.
 - **Depends on:** Start-by dates.
 
@@ -2548,7 +2641,8 @@ Hours to prepare for a quiz.
 
 Hours to prepare for an exam, unless its subject has its own.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number above 0. **Default:** `10`.
+- **Format:** A whole number, in hours, such as `10`.
 - **When to change it:** Change it, or set per subject in `startby.exam_by_subject` (the first exam of a subject asks
   you).
 - **Depends on:** Start-by dates.
@@ -2557,7 +2651,8 @@ Hours to prepare for an exam, unless its subject has its own.
 
 Hours any other deadline takes.
 
-- **Values:** A whole number. **Default:** `2`.
+- **Values:** Any whole number above 0. **Default:** `2`.
+- **Format:** A whole number, in hours, such as `2`.
 - **When to change it:** Change it if your other deadlines are usually bigger or smaller.
 - **Depends on:** Start-by dates.
 
@@ -2566,6 +2661,7 @@ Hours any other deadline takes.
 Hours to prepare for a subject's exams, where it differs from the usual.
 
 - **Values:** A JSON object, subject → hours: `{"linear-algebra": 25}`. **Default:** none.
+- **Format:** JSON: `{"linear-algebra": 25}`.
 - **When to change it:** Answer the question at a subject's first exam, or use `/startby exam la 2-3 days`.
 - **Depends on:** Start-by dates.
 
@@ -2581,8 +2677,10 @@ The first time a subject has an exam, ask how long its exams take you to prepare
 
 When the day's "Time to start" messages come (they wait out quiet hours).
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 08:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when you plan your day.
 - **Depends on:** Start-by dates.
 
@@ -2598,7 +2696,8 @@ A message on a deadline's start-by day (only when that's two days or more before
 
 Weeks the Sunday summary looks ahead for crunch weeks (more work due than free time); 0: none.
 
-- **Values:** A whole number. **Default:** `4`.
+- **Values:** Any whole number from 0 up. 0: no crunch weeks. **Default:** `4`.
+- **Format:** A whole number, in weeks, such as `4`.
 - **When to change it:** Raise it to see trouble further ahead; 0 to drop the crunch-week line.
 - **Depends on:** Start-by dates and the Weekly summary.
 
@@ -2674,6 +2773,7 @@ During a Study mode focus, your reminders wait for its break; a pause or reset b
 An event you tap Add on (from a photo, mail or a shared calendar) is reminded this long before.
 
 - **Values:** Minutes. **Default:** `60`.
+- **Format:** A whole number, in minutes, such as `60`.
 - **When to change it:** Change it to how much warning you like for such events.
 - **Depends on:** Reminders.
 
@@ -2750,6 +2850,7 @@ For every setting in this group, unless its entry says otherwise:
 When the evening check-in comes: the day in review.
 
 - **Values:** A time `HH:MM`, or none (off). **Default:** `22:00`.
+- **Format:** `HH:MM`, 24-hour, such as `22:00`.
 - **When to change it:** Move it to when your day winds down; none turns the evening check-in off.
 
 ### `checkins.times.night`
@@ -2757,6 +2858,7 @@ When the evening check-in comes: the day in review.
 When the night check-in comes, just before bed (off unless you set a time).
 
 - **Values:** A time `HH:MM` such as `23:15`, or none (off). **Default:** none.
+- **Format:** `HH:MM`, 24-hour, such as `07:30`.
 - **When to change it:** Set it if you want a last line in your journal before sleeping.
 
 ### `checkins.times.midday`
@@ -2764,6 +2866,7 @@ When the night check-in comes, just before bed (off unless you set a time).
 When the midday check-in comes (off unless you set a time).
 
 - **Values:** A time `HH:MM` such as `13:00`, or none (off). **Default:** none.
+- **Format:** `HH:MM`, 24-hour, such as `07:30`.
 - **When to change it:** Set it if you'd like to re-plan the afternoon halfway through the day.
 
 ### `checkins.questions.evening`
@@ -2799,7 +2902,8 @@ Each check-in's answer goes into your journal.
 
 When a check-in day begins, so a night check-in at 00:30 still counts for the evening before.
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `05:00`.
+- **Values:** A time of day. **Default:** `05:00`.
+- **Format:** `HH:MM`, 24-hour, such as `05:00`.
 - **When to change it:** Move it if you often stay up past 5. Kurooto moves it with your learned hours unless you set
   it.
 
@@ -2893,6 +2997,7 @@ After a check-in call, your AI writes your journal and study logs from what you 
 When the week's summary comes.
 
 - **Values:** `weekly <day> HH:MM`, e.g. `weekly sun 19:00`. **Default:** `weekly sun 19:00`.
+- **Format:** `weekly sun HH:MM`, 24-hour, such as `weekly sun 19:00`.
 - **When to change it:** Move it to when you plan your week.
 - **Costs and what leaves this computer:** Nothing leaves: counted from the local event log.
 - **Depends on:** The Weekly summary.
@@ -2921,8 +3026,10 @@ A Sunday review call after the summary: the week, what went well, next week's pr
 
 When the day's first-week quest comes.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 18:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to a time you'll have a minute to try something.
 - **Costs and what leaves this computer:** Nothing leaves: no AI.
 - **Depends on:** First-week quests (they run for the first `quests.days` days).
@@ -2931,7 +3038,8 @@ When the day's first-week quest comes.
 
 How many days the first-week quests run.
 
-- **Values:** A whole number. **Default:** `7`.
+- **Values:** Any whole number above 0. 0 counts as 7, the default. **Default:** `7`.
+- **Format:** A whole number, in days, such as `7`.
 - **When to change it:** Shorten it if you've found your way around already; `/quests stop` ends them at once.
 - **Costs and what leaves this computer:** Nothing leaves: no AI.
 - **Depends on:** First-week quests.
@@ -2953,7 +3061,8 @@ For every setting in this group, unless its entry says otherwise:
 
 Your subjects: each one's name, short names and notes folder.
 
-- **Values:** A list, typed as JSON; `/subject add` fills it in. **Default:** none.
+- **Values:** A list; `/subject add` fills it in. **Default:** none.
+- **Format:** JSON, filled in by `/subject add Linear Algebra (la)`.
 - **When to change it:** Use `/subject` to add or rename one; edit here only to fix a folder or short name.
 
 ### `subjects.timetable`
@@ -2962,6 +3071,7 @@ Your weekly classes: subject, day, start and end.
 
 - **Values:** A list, typed as JSON; `/class` fills it in, and so do a term note and "every Monday at 9 I have a lab".
   **Default:** none.
+- **Format:** JSON, filled in by `/class`. Times inside are `HH:MM`, 24-hour.
 - **When to change it:** Use `/class` or say it; edit here only to fix a time.
 
 ### `subjects.term_note`
@@ -2969,6 +3079,7 @@ Your weekly classes: subject, day, start and end.
 The note that holds your term's dates and timetable, read whenever it changes.
 
 - **Values:** A note's path, a pattern, `auto` (find it), or empty (off). **Default:** empty.
+- **Format:** A path inside your notes, such as `courses/term.md`, or `auto`.
 - **When to change it:** Set it if your college gives a term calendar you keep as a note; its key dates join the
   deadline list.
 
@@ -2977,6 +3088,7 @@ The note that holds your term's dates and timetable, read whenever it changes.
 The last day of classes; no classes are expected after it.
 
 - **Values:** A date `YYYY-MM-DD`, or empty. **Default:** empty.
+- **Format:** `YYYY-MM-DD`, such as `2026-12-25`.
 - **When to change it:** Set it each term (`/term ends 2026-12-04`) so calls aren't held for classes that are over.
 
 ### `subjects.holidays`
@@ -2984,6 +3096,7 @@ The last day of classes; no classes are expected after it.
 Days with no classes.
 
 - **Values:** A list of dates: `["2026-12-25"]`. **Default:** none.
+- **Format:** `YYYY-MM-DD`, such as `2026-12-25`. Add them one at a time.
 - **When to change it:** Add holidays your timetable should skip (the term note's and a holiday calendar's count too).
 
 ### `subjects.exam_periods`
@@ -2991,6 +3104,7 @@ Days with no classes.
 Exam periods: no classes then, exams instead.
 
 - **Values:** A list of `["start", "end"]` date pairs; `/term exams` fills it in. **Default:** none.
+- **Format:** JSON: pairs of dates as `YYYY-MM-DD`, such as `[["2026-11-20", "2026-12-02"]]`.
 - **When to change it:** Set them each term; Exam season and staged updates use them too.
 
 ### `subjects.no_calls_in_class`
@@ -3004,7 +3118,8 @@ No calls while a class is on.
 
 Minutes around a class when calls already wait (walking in, settling down).
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** Any whole number from 0 up. **Default:** `5`.
+- **Format:** A whole number, in minutes, such as `5`.
 - **When to change it:** Raise it if calls catch you on the way to class.
 - **Depends on:** `subjects.no_calls_in_class`.
 
@@ -3029,7 +3144,8 @@ The phone arriving at a place you saved during a class asks "went to it?"; Went 
 
 Minutes after a class ends before it asks what happened in it.
 
-- **Values:** A whole number. **Default:** `2`.
+- **Values:** Any whole number above 0. 0 counts as 2, the default. **Default:** `2`.
+- **Format:** A whole number, in minutes, such as `2`.
 - **When to change it:** Raise it if the question comes while you're still packing up.
 - **Depends on:** After-class notes.
 
@@ -3038,6 +3154,7 @@ Minutes after a class ends before it asks what happened in it.
 Ask only after these subjects' classes; empty asks after every subject.
 
 - **Values:** A list of subject short names: `["la", "stats"]`. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["la", "stats"]`.
 - **When to change it:** Narrow it to the classes where a note is worth it.
 - **Depends on:** After-class notes.
 
@@ -3046,6 +3163,7 @@ Ask only after these subjects' classes; empty asks after every subject.
 Never ask after these subjects' classes.
 
 - **Values:** A list of subject short names: `["pe"]`. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["pe"]`.
 - **When to change it:** Add classes where there's nothing to write down.
 - **Depends on:** After-class notes.
 
@@ -3062,7 +3180,8 @@ Your AI turns your after-class answer into a lecture note.
 
 Open doubts for a subject come this many minutes before its next class.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, in minutes, such as `30`.
 - **When to change it:** Raise it if you want time to look them over before class.
 - **Depends on:** The Doubt queue.
 
@@ -3087,7 +3206,8 @@ Open doubts go with a hint request for that subject, and in the brief of a call 
 
 How many hours before a class a call carries its open doubts.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, in hours, such as `3`.
 - **When to change it:** Raise it if your calls before class come earlier in the day.
 - **Depends on:** `doubts.share`.
 
@@ -3095,7 +3215,8 @@ How many hours before a class a call carries its open doubts.
 
 A doubt that names no subject is filed under the class that's on, or ended this many hours ago.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number from 0 up. **Default:** `3`.
+- **Format:** A whole number, in hours, such as `3`.
 - **When to change it:** Lower it if doubts land under the wrong class.
 - **Depends on:** The Doubt queue.
 
@@ -3116,22 +3237,26 @@ For every setting in this group, unless its entry says otherwise:
 
 How many days ahead Kurooto reads your calendar.
 
-- **Values:** A whole number. **Default:** `14`.
+- **Values:** Any whole number above 0. 0 counts as 14, the default. **Default:** `14`.
+- **Format:** A whole number, in days, such as `14`.
 - **When to change it:** Raise it to see deadlines and exams further ahead; lower it on a very busy calendar.
 
 ### `calendar.refresh`
 
 How often the calendar is read again.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `every 15m`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Shorten it if events you add late don't show up in time; lengthen it to fetch less.
 
 ### `calendar.remind_min`
 
 Minutes before each timed event for a reminder; 0 is off.
 
-- **Values:** A whole number. **Default:** `0`.
+- **Values:** Any whole number from 0 up. **Default:** `0`.
+- **Format:** A whole number, in minutes, such as `1`.
 - **When to change it:** Set it (say, 10) if you want a nudge before every event.
 
 ### `calendar.no_calls_in_events`
@@ -3171,6 +3296,7 @@ An event with this word in its title or description is private.
 Calendars whose events are classes: they hold calls and get the after-class question.
 
 - **Values:** Names (any part, any case): `["Timetable"]`; `/cal classes Timetable` sets it. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["Timetable"]`.
 - **When to change it:** Set it if your timetable lives in a calendar instead of `/class`.
 
 ### `calendar.holiday_calendars`
@@ -3178,6 +3304,7 @@ Calendars whose events are classes: they hold calls and get the after-class ques
 Calendars whose all-day events are holidays (no classes).
 
 - **Values:** Names (any part, any case): `["Holidays"]`. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["Holidays"]`.
 - **When to change it:** Set it to your college's holiday calendar so no classes are expected on those days.
 
 ### `calendar.shared_offer`
@@ -3192,6 +3319,7 @@ A subscribed calendar's deadlines and exams are offered with an Add button each.
 Google calendars to leave out, by any part of their name.
 
 - **Values:** A list: `["Birthdays"]`. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["Birthdays"]`.
 - **When to change it:** Leave out calendars you don't want read (birthdays, a shared family calendar).
 - **Costs and what leaves this computer:** Calendars you skip are never read.
 - **Depends on:** The Google Calendar feature.
@@ -3212,7 +3340,8 @@ For every setting in this group, unless its entry says otherwise:
 
 Questions in one quiz.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Raise it for longer sessions; lower it for a quick daily habit.
 
 ### `quiz.learning_now`
@@ -3231,7 +3360,8 @@ already answered today isn't picked.
 
 Questions in one quiz while exam mode is on.
 
-- **Values:** A whole number. **Default:** `6`.
+- **Values:** Any whole number above 0. 0 counts as 3. **Default:** `6`.
+- **Format:** A whole number, such as `6`.
 - **When to change it:** Raise it if you want heavier practice close to exams.
 - **Depends on:** Exam mode (`deadlines.exam_mode_days`).
 
@@ -3240,6 +3370,7 @@ Questions in one quiz while exam mode is on.
 The evening before a quiz or exam, practice is offered from this time; empty: never.
 
 - **Values:** A time `HH:MM`, or empty. **Default:** `19:00`.
+- **Format:** `HH:MM`, 24-hour, such as `19:00`.
 - **When to change it:** Move it to when you'd study; empty it to stop the offer.
 
 ### `quiz.exam_daily`
@@ -3247,6 +3378,7 @@ The evening before a quiz or exam, practice is offered from this time; empty: ne
 In exam mode, a practice check-in every day at this time; empty: never.
 
 - **Values:** A time `HH:MM`, or empty. **Default:** empty.
+- **Format:** `HH:MM`, 24-hour, such as `07:30`.
 - **When to change it:** Set it (say, `18:00`) for a daily habit in the weeks before exams.
 - **Depends on:** Exam mode.
 
@@ -3262,7 +3394,8 @@ In exam mode, a practice check-in every day at this time; empty: never.
 
 Minutes a quiz call is meant to take.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number above 0. 0 counts as 10, the default. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Change it to fit how long you like to be quizzed.
 - **Depends on:** `quiz.by_call`.
 
@@ -3280,8 +3413,10 @@ A card asks how two linked concepts relate. `/card` gives one any time.
 
 When a link card may come (never during a class, focus time or the night).
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 11:00,16:00,20:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Pick times you're usually free for a minute.
 - **Depends on:** `quiz.links`.
 
@@ -3289,7 +3424,8 @@ When a link card may come (never during a class, focus time or the night).
 
 The most link cards in a day (at most 5).
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** 0 to 5. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it if they feel like too many.
 - **Depends on:** `quiz.links`.
 
@@ -3330,7 +3466,8 @@ Hold every call while an exam is on.
 
 How long an exam lasts, in minutes (no calls then; the debrief comes half an hour after).
 
-- **Values:** A whole number. **Default:** `180`.
+- **Values:** Any whole number above 0. **Default:** `180`.
+- **Format:** A whole number, in minutes, such as `180`.
 - **When to change it:** Set it to your exams' usual length.
 - **Depends on:** Exam season.
 
@@ -3346,7 +3483,8 @@ Every night of the exam period: will tomorrow's alarm ring?
 
 When the nightly alarm check runs.
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `21:30`.
+- **Values:** A time of day. **Default:** `21:30`.
+- **Format:** `HH:MM`, 24-hour, such as `21:30`.
 - **When to change it:** Set it before you usually go to bed.
 - **Depends on:** `exam_season.alarm_check`.
 
@@ -3362,7 +3500,8 @@ The evening before an exam, a checklist: where it is, your seat, calculator, ID 
 
 When the evening-before question can come.
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `18:00`.
+- **Values:** A time of day. **Default:** `18:00`.
+- **Format:** `HH:MM`, 24-hour, such as `18:00`.
 - **When to change it:** Move it to when you pack your bag.
 - **Depends on:** `exam_season.eve`.
 
@@ -3378,7 +3517,8 @@ On an exam day, an alarm to leave (a call with Phone calls, else a message).
 
 Minutes before the exam the leave alarm goes, unless you say a time ("leave 8:10").
 
-- **Values:** A whole number. **Default:** `45`.
+- **Values:** Any whole number from 0 up. **Default:** `45`.
+- **Format:** A whole number, in minutes, such as `45`.
 - **When to change it:** Set it to your travel time plus a margin.
 - **Depends on:** `exam_season.leave_alarm`.
 
@@ -3413,7 +3553,8 @@ The debrief waits until you're back at your desk or the phone arrives at the pla
 
 When a quiz call you picked rings the evening before an exam.
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `19:00`.
+- **Values:** A time of day. **Default:** `19:00`.
+- **Format:** `HH:MM`, 24-hour, such as `19:00`.
 - **When to change it:** Move it to when you'd revise.
 - **Depends on:** Exam season and Phone calls.
 
@@ -3438,7 +3579,8 @@ A revision plan before each exam: its topics ranked and fitted into your free ti
 
 Days before each exam that the revision plan starts.
 
-- **Values:** A whole number. **Default:** `14`.
+- **Values:** Any whole number from 0 up. **Default:** `14`.
+- **Format:** A whole number, in days, such as `14`.
 - **When to change it:** Raise it to spread revision out; lower it for a shorter run-up.
 - **Depends on:** `exam_season.revision`.
 
@@ -3446,7 +3588,8 @@ Days before each exam that the revision plan starts.
 
 The share of your free time (in %) revision blocks may take.
 
-- **Values:** A whole number. **Default:** `50`.
+- **Values:** 1 to 100. **Default:** `50`.
+- **Format:** A whole number, such as `50`.
 - **When to change it:** Raise it in heavy exam weeks; lower it if the plan crowds out everything else.
 - **Depends on:** `exam_season.revision`.
 
@@ -3454,7 +3597,8 @@ The share of your free time (in %) revision blocks may take.
 
 Minutes in one revision block (one topic each).
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number from 15 up. **Default:** `60`.
+- **Format:** A whole number, in minutes, such as `60`.
 - **When to change it:** Shorten it if you focus better in short bursts.
 - **Depends on:** `exam_season.revision`.
 
@@ -3512,7 +3656,8 @@ The evening before a quiz or exam, a revision pack: ask first, build it, or neve
 
 Revision packs aren't offered before this time of day (12 to 36 hours before the exam).
 
-- **Values:** A time of day, 24-hour `HH:MM`. **Default:** `16:00`.
+- **Values:** A time of day. **Default:** `16:00`.
+- **Format:** `HH:MM`, 24-hour, such as `16:00`.
 - **When to change it:** Move it to when you'd look at one.
 - **Depends on:** `skills.auto_pack`.
 
@@ -3544,6 +3689,7 @@ any other book pages and past the usual 250, up to this many pages for all the b
 
 - **Values:** A number of pages for all the books together; `0`: off (cited pages share the usual 250 and come only with
   a topic, as before 0.8.13). **Default:** `400`.
+- **Format:** A whole number, such as `400`.
 - **When to change it:** Lower it if the other AI can't hold that much; raise it for a long syllabus. INDEX.md lists
   each citation and the pages it became.
 - **Costs and what leaves this computer:** Nothing leaves: the pages go into the zip you send yourself.
@@ -3623,6 +3769,7 @@ For every setting in this group, unless its entry says otherwise:
 Your own folder for books, with a subfolder per subject.
 
 - **Values:** A full folder path; empty: `files.folder`, else Kurooto's own. **Default:** empty.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`.
 - **When to change it:** Point it at where you already keep your PDFs; `/books folder` says where to drop them.
 - **Depends on:** Books and PDFs.
 
@@ -3630,8 +3777,10 @@ Your own folder for books, with a subfolder per subject.
 
 When the night's book reading begins (on the charger).
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 01:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to after you've gone to bed; it reads only on the charger.
 - **Depends on:** Books and PDFs.
 
@@ -3640,6 +3789,7 @@ When the night's book reading begins (on the charger).
 When the night's reading stops; it carries on the next night from that page.
 
 - **Values:** A time `HH:MM`. **Default:** `07:00`.
+- **Format:** `HH:MM`, 24-hour, such as `07:00`.
 - **When to change it:** Move it earlier if the computer's fan wakes you; later for big backlogs.
 - **Depends on:** Books and PDFs.
 
@@ -3657,7 +3807,8 @@ Only while the turn lasts; the night's end moves by the wait, so every page stil
 
 PDFs bigger than this (MB) are left alone.
 
-- **Values:** A whole number. **Default:** `400`.
+- **Values:** Any whole number above 0. 0 counts as 400, the default. **Default:** `400`.
+- **Format:** A whole number, in MB, such as `400`.
 - **When to change it:** Raise it for big scanned books; they take several nights.
 - **Depends on:** Books and PDFs.
 
@@ -3676,6 +3827,7 @@ Who reads scanned pages: Tesseract, a vision model on this computer, either, or 
 Tesseract's languages for scanned pages, e.g. `eng+deu`.
 
 - **Values:** Tesseract language codes joined by `+`; each needs its language data installed. **Default:** `eng`.
+- **Format:** Three-letter codes joined by `+`, such as `eng+deu`.
 - **When to change it:** Add the languages your books are in.
 - **Depends on:** `books.ocr` using Tesseract.
 
@@ -3691,7 +3843,8 @@ Which pages the vision model reads for LaTeX: only ones whose maths came out in 
 
 How sharp the page pictures are for reading scanned pages.
 
-- **Values:** A whole number. **Default:** `200`.
+- **Values:** Any whole number above 0. 0 counts as 200, the default. **Default:** `200`.
+- **Format:** A whole number, in dots per inch, such as `200`.
 - **When to change it:** Raise it for small print (slower, more disk while reading); lower it for speed.
 - **Depends on:** Books and PDFs.
 
@@ -3743,6 +3896,7 @@ A book that's the same file as one already read is linked to it, not read again.
 A command of yours run after each book is read, with its subject and id added.
 
 - **Values:** A command as a list: `["prog", "-x"]`. **Default:** none.
+- **Format:** A program and its arguments, one entry each: `notify-send`, then `Book read`.
 - **When to change it:** When you want to do something with each new book (copy it, index it elsewhere). It runs as you.
 - **Depends on:** Books and PDFs.
 
@@ -3752,6 +3906,7 @@ How much each kind of source counts in answers: your notes, books, class materia
 
 - **Values:** A JSON object of shares adding up to 1: `{"own": 0.4, "book": 0.3, "classroom": 0.3}`. **Default:** own
   0.4, book 0.3, classroom 0.3.
+- **Format:** JSON: `{"own": 0.4, "book": 0.3, "classroom": 0.3}`.
 - **When to change it:** Give books more weight for theory-heavy subjects, your own notes more where you trust them
   most. `/books mix` sets it.
 - **Costs and what leaves this computer:** Changes only what goes into a request, not how much.
@@ -3771,7 +3926,8 @@ An order of sources instead of the mix: the first counts most.
 
 The most characters from books in one answer.
 
-- **Values:** A whole number. **Default:** `12000`.
+- **Values:** Any whole number from 0 up. **Default:** `12000`.
+- **Format:** A whole number, in characters, such as `12000`.
 - **When to change it:** Lower it if book text crowds out your notes; raise it for book-led subjects.
 - **Depends on:** Nothing: core. It shapes every request that draws on your notes, books and class material (skills that
   write course notes, answers that cite them).
@@ -3780,7 +3936,8 @@ The most characters from books in one answer.
 
 The most characters from class material in one answer.
 
-- **Values:** A whole number. **Default:** `10000`.
+- **Values:** Any whole number from 0 up. **Default:** `10000`.
+- **Format:** A whole number, in characters, such as `10000`.
 - **When to change it:** Lower it if slides crowd out the rest.
 - **Depends on:** Nothing: core. It shapes every request that draws on your notes, books and class material (skills that
   write course notes, answers that cite them).
@@ -3789,7 +3946,8 @@ The most characters from class material in one answer.
 
 The most characters from your own notes in one answer.
 
-- **Values:** A whole number. **Default:** `12000`.
+- **Values:** Any whole number from 0 up. **Default:** `12000`.
+- **Format:** A whole number, in characters, such as `12000`.
 - **When to change it:** Raise it if answers miss what you wrote yourself.
 - **Depends on:** Nothing: core. It shapes every request that draws on your notes, books and class material (skills that
   write course notes, answers that cite them).
@@ -3798,7 +3956,8 @@ The most characters from your own notes in one answer.
 
 Characters of notes, books and class material in all, per answer.
 
-- **Values:** A whole number. **Default:** `24000`.
+- **Values:** Any whole number from 0 up. **Default:** `24000`.
+- **Format:** A whole number, in characters, such as `24000`.
 - **When to change it:** Raise it for deeper answers (more of your AI's limit per request); lower it to keep requests
   small.
 - **Costs and what leaves this computer:** More characters means more of your notes go to your AI with each request that
@@ -3811,6 +3970,7 @@ Characters of notes, books and class material in all, per answer.
 A different mix or order for one subject.
 
 - **Values:** A JSON object: `{"linear-algebra": {"mix": {"book": 0.6, "own": 0.4}}}`. **Default:** none.
+- **Format:** JSON: `{"linear-algebra": {"mix": {"book": 0.6, "own": 0.4}}}`.
 - **When to change it:** Use `/books mix` for a subject whose best material is different.
 - **Depends on:** Nothing: core. It shapes every request that draws on your notes, books and class material (skills that
   write course notes, answers that cite them).
@@ -3819,7 +3979,8 @@ A different mix or order for one subject.
 
 Minutes without activity before study time stops counting.
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** Any whole number above 0. 0 counts as 5, the default. **Default:** `5`.
+- **Format:** A whole number, in minutes, such as `5`.
 - **When to change it:** Raise it if reading on screen without touching anything counts as away.
 - **Depends on:** The Study tracker.
 
@@ -3827,7 +3988,8 @@ Minutes without activity before study time stops counting.
 
 Seconds between looks at the window you're working in.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, in seconds, such as `30`.
 - **When to change it:** Raise it to look less often (rounder counts); lower it for exact minutes.
 - **Depends on:** The Study tracker.
 
@@ -3836,6 +3998,7 @@ Seconds between looks at the window you're working in.
 Extra words per subject that count a window for it.
 
 - **Values:** A JSON object: `{"linear-algebra": ["matrix", "eigen"]}`. **Default:** none.
+- **Format:** JSON: `{"linear-algebra": ["matrix", "eigen"]}`.
 - **When to change it:** Add words that show up in your windows for a subject but aren't its name.
 - **Depends on:** The Study tracker.
 
@@ -3844,6 +4007,7 @@ Extra words per subject that count a window for it.
 Words or folders whose windows count as Research time.
 
 - **Values:** A list of words or folder names. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["thesis", "climate-model"]`.
 - **When to change it:** Add your project folders so time there isn't lost.
 - **Depends on:** The Study tracker.
 
@@ -3852,6 +4016,7 @@ Words or folders whose windows count as Research time.
 When the day's study hours go into your daily note; none: never.
 
 - **Values:** A time `HH:MM`, or none. **Default:** `23:45`.
+- **Format:** `HH:MM`, 24-hour, such as `23:45`.
 - **When to change it:** Move it to just before you stop for the day.
 - **Depends on:** The Study tracker.
 
@@ -3859,7 +4024,8 @@ When the day's study hours go into your daily note; none: never.
 
 Study mode's timer: minutes of focus (calls and messages wait, the time is logged).
 
-- **Values:** A whole number. **Default:** `25`.
+- **Values:** 1 to 240. **Default:** `25`.
+- **Format:** A whole number, in minutes, such as `25`.
 - **When to change it:** Set it to the length you focus well for.
 - **Depends on:** The Study tracker; Study mode on the dashboard.
 
@@ -3867,7 +4033,8 @@ Study mode's timer: minutes of focus (calls and messages wait, the time is logge
 
 Minutes of break the Study mode timer gives after each focus session.
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** 1 to 240. **Default:** `5`.
+- **Format:** A whole number, in minutes, such as `5`.
 - **When to change it:** Set it to the break you actually take.
 - **Depends on:** The Study tracker; Study mode on the dashboard.
 
@@ -3914,6 +4081,7 @@ Arriving at a place you saved in the phone app offers a study session there; lea
 The places (their names in the phone app) where an arrival offers a session; empty: any you saved.
 
 - **Values:** A list of names, e.g. library, lab. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["library", "lab"]`.
 - **When to change it:** Set it so home doesn't offer a session.
 - **Depends on:** study.places.
 
@@ -3933,6 +4101,7 @@ Undo works for study.undo_days.
 How many days a deleted study time can be put back.
 
 - **Values:** A number of days, 1 or more. **Default:** `7`.
+- **Format:** A whole number, in days, such as `7`.
 - **When to change it:** Raise it if you'd want something back after more than a week.
 - **Depends on:** study.edit.
 
@@ -3955,6 +4124,7 @@ to the course's files folder with a source note linking them, never the notes' t
 Where scans of handwritten pages land to be read.
 
 - **Values:** A full folder path; empty: `handwritten-inbox` in your notes (or your files folder). **Default:** empty.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`.
 - **When to change it:** Point it at the folder your scanner app saves into.
 - **Depends on:** Handwritten notes.
 
@@ -3963,6 +4133,7 @@ Where scans of handwritten pages land to be read.
 Where the written-out notes go, inside your notes folder.
 
 - **Values:** A folder inside your notes; empty: your layout's `handwritten/`. **Default:** empty.
+- **Format:** A path inside your notes, such as `handwritten`.
 - **When to change it:** Pick the folder you want them in.
 - **Depends on:** Handwritten notes.
 
@@ -3970,8 +4141,10 @@ Where the written-out notes go, inside your notes folder.
 
 How often the handwritten-notes folder is checked for new scans.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `every 15m`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Shorten it if you want notes sooner after scanning.
 - **Depends on:** Handwritten notes.
 
@@ -4016,6 +4189,7 @@ Which Gemini model reads handwriting when it's used.
 When the model on this computer reads PDFs (on the charger); empty: any time.
 
 - **Values:** `HH:MM-HH:MM`, or empty. **Default:** `23:00-07:00`.
+- **Format:** `HH:MM-HH:MM`, 24-hour, such as `23:00-07:00`.
 - **When to change it:** Empty it if you want PDFs read straight away and the computer can take it.
 - **Depends on:** `handwritten.local`.
 
@@ -4023,7 +4197,8 @@ When the model on this computer reads PDFs (on the charger); empty: any time.
 
 The most pages written out per PDF.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, such as `60`.
 - **When to change it:** Raise it for long notebooks.
 - **Depends on:** Handwritten notes.
 
@@ -4031,7 +4206,8 @@ The most pages written out per PDF.
 
 How sharp the pictures of handwritten pages are when they're read.
 
-- **Values:** A whole number. **Default:** `110`.
+- **Values:** Any whole number above 0. 0 counts as 110, the default. **Default:** `110`.
+- **Format:** A whole number, in dots per inch, such as `110`.
 - **When to change it:** Raise it if small handwriting is misread; lower it for speed.
 - **Depends on:** Handwritten notes.
 
@@ -4072,6 +4248,7 @@ and a "New here" list. Only Kurooto's parts of the new note change.
 Only these courses' handwritten notes are checked for overlap; empty: every course.
 
 - **Values:** A list of courses (slug, name or short name), or empty. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["linear-algebra"]`.
 - **When to change it:** List the courses where a friend's notes repeat yours, so the rest cost nothing.
 - **Depends on:** `handwritten.overlap`; a note's course comes from linking (or `course:` in its header).
 
@@ -4111,6 +4288,7 @@ Your own place for a kind of note, over the layout's.
 
 - **Values:** A JSON object, kind → path: `{"daily": "journal/{date}.md", "doubts": "school/doubts.md"}`. **Default:**
   none.
+- **Format:** JSON: `{"daily": "journal/{date}.md", "doubts": "school/doubts.md"}`.
 - **When to change it:** When one kind of note should live somewhere else than the layout puts it. New notes of that
   kind go there.
 
@@ -4127,6 +4305,7 @@ How Kurooto links notes: `[[wikilinks]]` or Markdown links.
 The program that opens a note from the dashboard; empty uses the system's.
 
 - **Values:** A command, with `{path}` for the note: `kitty nvim {path}`. **Default:** empty.
+- **Format:** A command with `{path}` where the note goes, such as `kitty nvim {path}`.
 - **When to change it:** Set it to open notes in your own editor.
 
 ### `files.to_app`
@@ -4147,6 +4326,7 @@ while the chat gets Kurooto's messages (`notify.app_chat`); without Telegram fil
 A folder for files outside your notes (course files, PDFs); empty keeps them inside the notes.
 
 - **Values:** A full folder path, or empty. **Default:** empty.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`.
 - **When to change it:** Set it to keep big files out of your notes (and out of Notes sync's repository).
 
 ### `files.chat_first`
@@ -4162,6 +4342,7 @@ A photo or file you send goes to Chat: the AI reads it and answers what you wrot
 How far back /file looks for the file you meant, when you send it with nothing attached.
 
 - **Values:** A number of minutes. **Default:** `120`.
+- **Format:** A whole number, in minutes, such as `120`.
 - **When to change it:** Raise it if you often file a file long after sending it.
 - **Depends on:** Files into notes.
 
@@ -4178,6 +4359,7 @@ How notes link to files outside the notes folder.
 The private GitHub repository your notes sync to.
 
 - **Values:** `owner/name`. Kurooto refuses a public repository. **Default:** empty.
+- **Format:** `owner/name`, such as `sam/notes`.
 - **When to change it:** Set during Notes sync's setup, with a token for just that repository.
 - **Costs and what leaves this computer:** Your whole notes folder is copied to that private repository on GitHub, and
   kept in step.
@@ -4187,8 +4369,10 @@ The private GitHub repository your notes sync to.
 
 How often your notes sync.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `every 10m`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Shorten it if you edit on several devices; lengthen it to sync less often.
 - **Costs and what leaves this computer:** Changed notes go up to GitHub each time.
 - **Depends on:** Notes sync.
@@ -4197,7 +4381,8 @@ How often your notes sync.
 
 Minutes after an AI request finishes that the notes it wrote go up; 0 waits for the timer.
 
-- **Values:** A whole number. **Default:** `2`.
+- **Values:** Any whole number from 0 up. 0 waits for the timer. **Default:** `2`.
+- **Format:** A whole number, in minutes, such as `2`.
 - **When to change it:** Set 0 to sync only on the timer.
 - **Depends on:** Notes sync.
 
@@ -4214,7 +4399,7 @@ When a note changed in two places at once: keep both versions, or stop and wait 
 
 The branch your notes sync to (filled in from the repository).
 
-- **Values:** Text. **Default:** `main`.
+- **Values:** A git branch's name. **Default:** `main`.
 - **When to change it:** Only if you keep notes on another branch than the repository's default.
 - **Depends on:** Notes sync.
 
@@ -4231,7 +4416,8 @@ Let your call line read notes from your repository during a call while this comp
 
 The Git host's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://api.github.com`.
+- **Values:** A web address. **Default:** `https://api.github.com`.
+- **Format:** A web address with its `https://`, such as `https://api.github.com`.
 - **When to change it:** Only for GitHub Enterprise or tests.
 - **Costs and what leaves this computer:** Sync talks to this address.
 - **Depends on:** Notes sync.
@@ -4240,7 +4426,8 @@ The Git host's API address. Leave it alone.
 
 For tests only: a local repository instead of GitHub.
 
-- **Values:** Text. **Default:** empty.
+- **Values:** A git address, or empty. **Default:** empty.
+- **Format:** `https://github.com/owner/name.git` or `git@github.com:owner/name.git`.
 - **When to change it:** Never in normal use.
 - **Depends on:** Notes sync.
 
@@ -4249,6 +4436,7 @@ For tests only: a local repository instead of GitHub.
 The scratch folder inside your notes: what lands here is sorted into place.
 
 - **Values:** A folder inside your notes. **Default:** `inbox`.
+- **Format:** A path inside your notes, such as `inbox`.
 - **When to change it:** Point it at the folder you already dump notes into.
 - **Depends on:** The Notes sorter.
 
@@ -4256,8 +4444,10 @@ The scratch folder inside your notes: what lands here is sorted into place.
 
 When the nightly sorting pass runs (`/sort now` runs one any time).
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 03:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when the computer is on and you're not writing.
 - **Depends on:** The Notes sorter.
 
@@ -4265,7 +4455,8 @@ When the nightly sorting pass runs (`/sort now` runs one any time).
 
 The most notes the sorter moves in one day.
 
-- **Values:** A whole number. **Default:** `20`.
+- **Values:** Any whole number above 0. 0 counts as 20, the default. **Default:** `20`.
+- **Format:** A whole number, such as `20`.
 - **When to change it:** Raise it to clear a big backlog; lower it to keep each morning's list short.
 - **Depends on:** The Notes sorter.
 
@@ -4273,7 +4464,8 @@ The most notes the sorter moves in one day.
 
 How sure a guess must be (0 to 1) before a note is moved; below it, you get Move buttons.
 
-- **Values:** A number. **Default:** `0.75`.
+- **Values:** Above 0, up to 1. **Default:** `0.75`.
+- **Format:** A number, with a point for decimals, such as `0.75`.
 - **When to change it:** Raise it if notes land in the wrong place; lower it if too many wait for you.
 - **Depends on:** The Notes sorter.
 
@@ -4291,7 +4483,8 @@ Ask your AI about a note the rules can't place; off, rules only.
 
 A note touched in the last this-many minutes is left alone (you may still be writing it).
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number from 0 up. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Raise it if notes get moved while you're writing.
 - **Depends on:** The Notes sorter.
 
@@ -4340,7 +4533,8 @@ Documents dropped in the scratch folder (PDF, Word, slides, text) become notes.
 
 The biggest file the sorter reads, in MB.
 
-- **Values:** A whole number. **Default:** `25`.
+- **Values:** Any whole number above 0. 0 counts as 25, the default. **Default:** `25`.
+- **Format:** A whole number, in MB, such as `25`.
 - **When to change it:** Raise it for big documents.
 - **Depends on:** `sorter.read_files`.
 
@@ -4349,6 +4543,7 @@ The biggest file the sorter reads, in MB.
 The folders Find files indexes and searches (`/find add <folder>` adds one).
 
 - **Values:** A list of full paths (`~` allowed). **Default:** none.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`. Add them one at a time.
 - **When to change it:** Add folders you look for files in. Keys, passwords and hidden folders are never read.
 - **Costs and what leaves this computer:** Nothing leaves: the index stays on this computer. A file is sent only when
   you tap Send (to you, in chat).
@@ -4358,7 +4553,8 @@ The folders Find files indexes and searches (`/find add <folder>` adds one).
 
 The most files Find files indexes.
 
-- **Values:** A whole number. **Default:** `60000`.
+- **Values:** Any whole number above 0. 0 counts as 60000, the default. **Default:** `60000`.
+- **Format:** A whole number, such as `60000`.
 - **When to change it:** Raise it for big folders; lower it to keep the index small.
 - **Depends on:** Find files.
 
@@ -4366,7 +4562,8 @@ The most files Find files indexes.
 
 Files bigger than this (MB) have their name indexed but not their text.
 
-- **Values:** A whole number. **Default:** `20`.
+- **Values:** Any whole number above 0. 0 counts as 20, the default. **Default:** `20`.
+- **Format:** A whole number, in MB, such as `20`.
 - **When to change it:** Raise it to search inside bigger PDFs (slower indexing).
 - **Depends on:** Find files.
 
@@ -4409,8 +4606,10 @@ How the notes brain makes its search-by-meaning index: a model here, Google's, o
 
 How often your notes are read into the notes brain.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `every 15m`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Shorten it if new notes take too long to show up in search; lengthen it on a slow computer.
 
 ### `gbrain.timelines`
@@ -4458,8 +4657,10 @@ Which upkeep steps run (GBrain's own phase names); empty: the light ones.
 
 When the brain's nightly timelines and upkeep run.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 03:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when the computer is on and charging.
 
 ### `gbrain.checkup_line`
@@ -4480,8 +4681,10 @@ A weekly checkup of the brain; a message only when something needs a look.
 
 When the weekly checkup runs.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `weekly sun 19:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when you'd deal with a finding.
 - **Depends on:** `gbrain.checkup`.
 
@@ -4491,6 +4694,7 @@ Checkup findings starting with these words aren't reported.
 
 - **Values:** A list of words. **Default:** `["backup_", "mcp_", "chronicle", "auto_chronicle", "uninstalled_",
   "publish_skills_off", "writeback_consent", "versio…`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["backup_", "mcp_", "chronicle"]`.
 - **When to change it:** Add a finding's first word if it keeps coming up and doesn't matter to you.
 - **Depends on:** `gbrain.checkup`.
 
@@ -4516,6 +4720,7 @@ Kurooto runs its own notes brain; off, it uses a GBrain you already run.
 Your own GBrain: your gbrain program; empty uses the one on your PATH.
 
 - **Values:** A full path, or empty. **Default:** empty.
+- **Format:** The file's full path, such as `/srv/a.txt` or `D:\a.txt`.
 - **When to change it:** Set it if your gbrain isn't on PATH.
 - **Depends on:** `gbrain.managed` off.
 
@@ -4524,6 +4729,7 @@ Your own GBrain: your gbrain program; empty uses the one on your PATH.
 Your own GBrain: its GBRAIN_HOME folder; empty uses GBrain's default.
 
 - **Values:** A full path, or empty. **Default:** empty.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`.
 - **When to change it:** Set it if your brain lives somewhere other than GBrain's default.
 - **Depends on:** `gbrain.managed` off.
 
@@ -4580,8 +4786,10 @@ What's read into the graph: books, Classroom files, handwritten notes, repositor
 
 When the night's reading starts (it carries on batch after batch).
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 01:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to after you've stopped using your AI for the day.
 
 ### `integrate.per_night`
@@ -4589,20 +4797,23 @@ When the night's reading starts (it carries on batch after batch).
 How many batches a night: fitted to your AI's plan, or a number you set as a hard ceiling.
 
 - **Values:** `auto`, or a whole number. **Default:** `auto`.
+- **Format:** `auto`, or a whole number such as `40`.
 - **When to change it:** Set a number if the reading uses more of your AI than you like.
 
 ### `integrate.share_pct`
 
 The most of a subscription's usage window (or a free key's day) the reading may take, in %.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** 1 to 100. **Default:** `60`.
+- **Format:** A whole number, such as `60`.
 - **When to change it:** Lower it if you run short of your AI the next morning; raise it to get through books faster.
 
 ### `integrate.max_cost_per_night`
 
 With a paid API key: the most a night's reading may cost, in US dollars.
 
-- **Values:** A number. **Default:** `0.5`.
+- **Values:** Any number from 0 up. **Default:** `0.5`.
+- **Format:** A number, with a point for decimals, in US dollars, such as `0.5`.
 - **When to change it:** Raise it to read faster; lower it to spend less.
 - **Costs and what leaves this computer:** This is money on your API key's bill, as the service reports it.
 
@@ -4610,21 +4821,24 @@ With a paid API key: the most a night's reading may cost, in US dollars.
 
 An API key that reports no cost: its price per million input tokens (USD), for the estimate.
 
-- **Values:** A number. **Default:** `2.0`.
+- **Values:** Any number from 0 up. **Default:** `2.0`.
+- **Format:** A number, with a point for decimals, in US dollars per million tokens, such as `2.0`.
 - **When to change it:** Set it to your key's real price so the night's budget is right.
 
 ### `integrate.price_per_mtok.out`
 
 An API key that reports no cost: its price per million output tokens (USD), for the estimate.
 
-- **Values:** A number. **Default:** `8.0`.
+- **Values:** Any number from 0 up. **Default:** `8.0`.
+- **Format:** A number, with a point for decimals, in US dollars per million tokens, such as `8.0`.
 - **When to change it:** Set it to your key's real price so the night's budget is right.
 
 ### `integrate.batch_pages`
 
 About how many pages go into one request.
 
-- **Values:** A whole number. **Default:** `12`.
+- **Values:** Any whole number above 0. 0 counts as 12, the default. **Default:** `12`.
+- **Format:** A whole number, such as `12`.
 - **When to change it:** Lower it if requests time out or answers get sloppy; raise it to read faster.
 
 ### `integrate.roles.bulk`
@@ -4648,6 +4862,7 @@ The AI that takes the second look at doubtful answers; empty is chosen for you.
 Subjects to read first.
 
 - **Values:** A list of subject short names: `["deep-learning"]`. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["deep-learning"]`.
 - **When to change it:** Put the subject you're studying now first.
 
 ### `integrate.order`
@@ -4668,8 +4883,10 @@ A daily second pass that links the notes the reading touched and notes nothing l
 
 When the daily second pass runs (`/graph garden` runs it now).
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 06:20`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to a time your AI is free.
 - **Depends on:** `integrate.garden`.
 
@@ -4677,7 +4894,8 @@ When the daily second pass runs (`/graph garden` runs it now).
 
 The most notes in the daily second pass.
 
-- **Values:** A whole number. **Default:** `40`.
+- **Values:** Any whole number above 0. 0 counts as 40, the default. **Default:** `40`.
+- **Format:** A whole number, such as `40`.
 - **When to change it:** Lower it to spend less of your AI's limit.
 - **Depends on:** `integrate.garden`.
 
@@ -4740,7 +4958,8 @@ Each morning, also look for notes of any kind that are copies of each other, old
 
 How many pairs of copied notes it takes up in a day, at most.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it to have fewer taken up each day.
 
 ### `integrate.auto_merge`
@@ -4754,7 +4973,8 @@ Look-alike concept notes that are clearly one concept merge by themselves (Undo 
 
 How alike two notes must be (0.92 to 1) to merge without asking.
 
-- **Values:** A number. **Default:** `0.97`.
+- **Values:** 0.92 to 1. **Default:** `0.97`.
+- **Format:** A number, with a point for decimals, such as `0.97`.
 - **When to change it:** Raise it if merges surprise you; it never goes below 0.92.
 - **Depends on:** `integrate.auto_merge`.
 
@@ -4791,6 +5011,7 @@ For every setting in this group, unless its entry says otherwise:
 The names of your signed-in Google accounts; "main" is the one you signed in with first.
 
 - **Values:** A list of short names: `["main", "school"]`. **Default:** `["main"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["main", "school"]`.
 - **When to change it:** Add an account on the Google card (or `/google add school`) to use, say, a school account for
   Classroom.
 
@@ -4799,6 +5020,7 @@ The names of your signed-in Google accounts; "main" is the one you signed in wit
 Which of your Google accounts each feature uses; unset means main.
 
 - **Values:** A JSON object: `{"mail_digest": "school", "calendar_read": ["main", "school"]}`. **Default:** none.
+- **Format:** JSON: `{"mail_digest": "school", "calendar_read": ["main", "school"]}`.
 - **When to change it:** Pick per feature on its card, or `/google use mail school`.
 
 ### `google.classroom`
@@ -4823,8 +5045,10 @@ A call's brief gets the titles of the last day's Classroom posts.
 
 How often Classroom is checked for new deadlines.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `every 3h`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Shorten it in busy weeks; lengthen it to check less.
 - **Depends on:** `google.classroom`.
 
@@ -4896,57 +5120,66 @@ Permission to put files you send yourself into a Kurooto folder in Drive (its ow
 
 Google's sign-in address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://accounts.google.com/o/oauth2/v2/auth`.
+- **Values:** A web address. **Default:** `https://accounts.google.com/o/oauth2/v2/auth`.
+- **Format:** A web address with its `https://`, such as `https://accounts.google.com/o/oauth2/v2/auth`.
 - **When to change it:** Only for tests or a proxy.
 
 ### `google.endpoints.token`
 
 Google's token address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://oauth2.googleapis.com/token`.
+- **Values:** A web address. **Default:** `https://oauth2.googleapis.com/token`.
+- **Format:** A web address with its `https://`, such as `https://oauth2.googleapis.com/token`.
 - **When to change it:** Only for tests or a proxy.
 
 ### `google.endpoints.calendar`
 
 Google Calendar's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://www.googleapis.com/calendar/v3`.
+- **Values:** A web address. **Default:** `https://www.googleapis.com/calendar/v3`.
+- **Format:** A web address with its `https://`, such as `https://www.googleapis.com/calendar/v3`.
 - **When to change it:** Only for tests or a proxy.
 
 ### `google.endpoints.classroom`
 
 Google Classroom's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://classroom.googleapis.com/v1`.
+- **Values:** A web address. **Default:** `https://classroom.googleapis.com/v1`.
+- **Format:** A web address with its `https://`, such as `https://classroom.googleapis.com/v1`.
 - **When to change it:** Only for tests or a proxy.
 
 ### `google.endpoints.gmail`
 
 Gmail's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://gmail.googleapis.com/gmail/v1`.
+- **Values:** A web address. **Default:** `https://gmail.googleapis.com/gmail/v1`.
+- **Format:** A web address with its `https://`, such as `https://gmail.googleapis.com/gmail/v1`.
 - **When to change it:** Only for tests or a proxy.
 
 ### `google.endpoints.drive`
 
 Google Drive's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://www.googleapis.com/drive/v3`.
+- **Values:** A web address. **Default:** `https://www.googleapis.com/drive/v3`.
+- **Format:** A web address with its `https://`, such as `https://www.googleapis.com/drive/v3`.
 - **When to change it:** Only for tests or a proxy.
 
 ### `google.endpoints.drive_upload`
 
 Google Drive's upload address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://www.googleapis.com/upload/drive/v3`.
+- **Values:** A web address. **Default:** `https://www.googleapis.com/upload/drive/v3`.
+- **Format:** A web address with its `https://`, such as `https://www.googleapis.com/upload/drive/v3`.
 - **When to change it:** Only for tests or a proxy.
 
 ### `classroom_notes.at`
 
 When new Classroom posts are fetched into your notes.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 07:00,13:00,19:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Add or move times to match when your teachers usually post.
 - **Depends on:** Classroom → notes.
 
@@ -4963,7 +5196,8 @@ Download the Drive files attached to posts and read their text into your notes.
 
 Attached files bigger than this (MB) are only linked, not downloaded.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, in MB, such as `30`.
 - **When to change it:** Raise it for big lecture recordings or scans.
 - **Depends on:** `classroom_notes.files`.
 
@@ -4973,6 +5207,7 @@ Which notes folder each course goes into, where Kurooto's own pick is wrong.
 
 - **Values:** A JSON object, a course's exact name → folder: `{"MA101 Linear Algebra (2026)": "linear-algebra"}`.
   **Default:** none.
+- **Format:** JSON: `{"MA101 Linear Algebra (2026)": "linear-algebra"}`.
 - **When to change it:** Set it when a course lands in the wrong folder.
 - **Depends on:** Classroom → notes.
 
@@ -4981,6 +5216,7 @@ Which notes folder each course goes into, where Kurooto's own pick is wrong.
 Courses to leave out, by words from their names (`/classnotes skip` fills it).
 
 - **Values:** A list of words. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["orientation", "library"]`.
 - **When to change it:** Add clubs and old courses you don't want in your notes.
 - **Depends on:** Classroom → notes.
 
@@ -4988,7 +5224,8 @@ Courses to leave out, by words from their names (`/classnotes skip` fills it).
 
 How far back (days) it looks; older posts not edited since are left alone.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in days, such as `60`.
 - **When to change it:** Raise it once to bring in a whole term's material.
 - **Depends on:** Classroom → notes.
 
@@ -4996,8 +5233,10 @@ How far back (days) it looks; older posts not edited since are left alone.
 
 When the mail digest checks your Gmail.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 08:00,18:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Set the times you'd like a summary of your mail.
 - **Depends on:** The Mail digest.
 
@@ -5007,6 +5246,7 @@ What the AI may read for the digest: senders, @domains or Gmail labels you chose
 
 - **Values:** A list: `["label:Courses", "sam@example.org", "@school.example"]`; `/mail read` fills it. **Default:**
   none.
+- **Format:** `label:Name`, a whole address, or `@domain`, such as `@school.example`. Add them one at a time.
 - **When to change it:** Add the senders and labels that matter. Everything else is only counted, never summarised.
 - **Costs and what leaves this computer:** Mail matching these goes to your AI to be summarised.
 - **Depends on:** The Mail digest.
@@ -5016,6 +5256,7 @@ What the AI may read for the digest: senders, @domains or Gmail labels you chose
 Senders, @domains or labels the digest never reads, even if chosen elsewhere.
 
 - **Values:** A list; `/mail never` fills it. **Default:** none.
+- **Format:** A whole address, `@domain`, or `label:Name`, such as `@shop.example`. Add them one at a time.
 - **When to change it:** Add anything that must never reach the AI (a bank, a doctor).
 - **Depends on:** The Mail digest.
 
@@ -5033,6 +5274,7 @@ On a school or work account, mail from your own organisation's domain is read to
 A Gmail search: mail it matches is read too, e.g. everything but Promotions and Social.
 
 - **Values:** Gmail search words, e.g. `-category:promotions -category:social`; empty: none. **Default:** empty.
+- **Format:** Gmail's search words, such as `-category:promotions`.
 - **When to change it:** Use it to widen what's read without listing senders. Personal mail is still only counted.
 - **Costs and what leaves this computer:** Matching mail goes to your AI.
 - **Depends on:** The Mail digest.
@@ -5051,7 +5293,8 @@ A call's brief gets the last digest's "Needs you" line, so the call can bring it
 
 How far back (days) the first digest looks.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, in days, such as `3`.
 - **When to change it:** Raise it once if you want older mail in the first digest.
 - **Depends on:** The Mail digest.
 
@@ -5059,7 +5302,8 @@ How far back (days) the first digest looks.
 
 The most mails looked at per check.
 
-- **Values:** A whole number. **Default:** `200`.
+- **Values:** Any whole number above 0. 0 counts as 200, the default. **Default:** `200`.
+- **Format:** A whole number, such as `200`.
 - **When to change it:** Raise it for a busy inbox; mails over the limit wait for the next check.
 - **Depends on:** The Mail digest.
 
@@ -5086,6 +5330,7 @@ The markings that make a mail confidential (in its subject, text or a label).
 - **Values:** A list of regular expressions, any case; a space matches any run of spaces or line breaks. **Default:**
   `["confidential", "do not forward", "restricted", "private and confidential", "privileged and confidential",
   "propriet…`.
+- **Format:** Regular expressions, such as `do not forward`. Add them one at a time.
 - **When to change it:** Add your organisation's own marking if it uses another phrase.
 - **Depends on:** `mail_digest.skip_confidential`.
 
@@ -5130,6 +5375,7 @@ A Gmail label whose mail goes into your notes too, from anyone.
 Your other email addresses that may send mail into your notes (your own always can).
 
 - **Values:** A list of email addresses. **Default:** none.
+- **Format:** Whole email addresses, such as `sam@example.org`. Add them one at a time.
 - **When to change it:** Add your phone's or work's address if you forward from there.
 - **Depends on:** `mail_digest.mail_in`.
 
@@ -5145,8 +5391,10 @@ Mail to +kurooto from anyone goes in. A stranger could then write into your note
 
 How often Gmail is checked for mail you sent in.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `every 10m`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Shorten it if you want forwarded mail filed sooner.
 - **Depends on:** `mail_digest.mail_in`.
 
@@ -5154,7 +5402,8 @@ How often Gmail is checked for mail you sent in.
 
 The most reply drafts written in a day.
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** Any whole number above 0. 0 counts as 5, the default. **Default:** `5`.
+- **Format:** A whole number, such as `5`.
 - **When to change it:** Raise it for a busy inbox; lower it to spend less of your AI.
 - **Costs and what leaves this computer:** Each draft is an AI request with the mail it answers.
 - **Depends on:** Email reply drafts.
@@ -5163,7 +5412,8 @@ The most reply drafts written in a day.
 
 Days the Send / Edit / Discard question on a draft stays open.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, in days, such as `3`.
 - **When to change it:** Shorten it so old drafts stop lingering.
 - **Depends on:** Email reply drafts.
 
@@ -5179,7 +5429,8 @@ The name of Kurooto's own calendar for the time blocks it plans with you.
 
 Minutes before each planned block for Google's pop-up reminder; 0: none.
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** Any whole number from 0 up. **Default:** `5`.
+- **Format:** A whole number, in minutes, such as `5`.
 - **When to change it:** Set 0 if Kurooto's own reminders are enough.
 - **Depends on:** The Agent plan calendar.
 
@@ -5232,7 +5483,8 @@ The Google Drive folder files go to.
 
 Days an upload of a file over 50 MB is kept in your Drive before it's deleted; 0 keeps them.
 
-- **Values:** A whole number. **Default:** `7`.
+- **Values:** Any whole number from 0 up. 0 keeps the files. **Default:** `7`.
+- **Format:** A whole number, in days, such as `7`.
 - **When to change it:** Set 0 to keep every upload; raise it if you need the links longer.
 - **Depends on:** Drive upload.
 
@@ -5263,6 +5515,7 @@ Where papers come from: arXiv categories with keywords, RSS feeds, and more.
 
 - **Values:** A list such as `[{"type": "arxiv", "categories": ["cs.LG"], "keywords": []}, {"type": "rss", "url":
   "..."}]`. **Default:** none.
+- **Format:** JSON: `[{"type": "arxiv", "categories": ["cs.LG"]}, {"type": "rss", "url": "https://example.org/feed"}]`.
 - **When to change it:** Add the arXiv categories and journal feeds you follow; `/feeds` helps.
 - **Costs and what leaves this computer:** Kurooto fetches from those services and feeds.
 
@@ -5271,6 +5524,7 @@ Where papers come from: arXiv categories with keywords, RSS feeds, and more.
 Old-style keywords searched across all of arXiv; `research.feeds` is the newer way.
 
 - **Values:** A list of keywords. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["subgrid", "ice sheet"]`.
 - **When to change it:** Use `research.feeds` instead for anything new; `/topics` edits this list.
 - **Costs and what leaves this computer:** Searches go to arXiv.
 
@@ -5279,20 +5533,23 @@ Old-style keywords searched across all of arXiv; `research.feeds` is the newer w
 When the paper digest comes.
 
 - **Values:** `daily HH:MM` or `weekly <day> HH:MM`. **Default:** `weekly mon 08:00`.
+- **Format:** `daily HH:MM` or `weekly mon HH:MM`, 24-hour.
 - **When to change it:** Pick weekly for a calm field, daily for a fast one.
 
 ### `research.max_papers`
 
 The most papers in one digest (1 to 30).
 
-- **Values:** A whole number. **Default:** `8`.
+- **Values:** 1 to 30. **Default:** `8`.
+- **Format:** A whole number, such as `8`.
 - **When to change it:** Lower it for a shorter read; raise it to miss less.
 
 ### `research.window_days`
 
 How far back each digest looks, in days.
 
-- **Values:** A whole number. **Default:** `7`.
+- **Values:** Any whole number above 0. 0 counts as 7, the default. **Default:** `7`.
+- **Format:** A whole number, in days, such as `7`.
 - **When to change it:** Match it to how often the digest comes (7 for weekly).
 
 ### `research.rank`
@@ -5334,6 +5591,7 @@ Notes that link a paper you put in Zotero get a link to its Zotero item.
 Your code repositories on this computer, for project logs and quiet-project questions.
 
 - **Values:** A list of full paths. **Default:** none.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`. Add them one at a time.
 - **When to change it:** Add the repositories you work in.
 - **Costs and what leaves this computer:** Nothing leaves: read on this computer.
 
@@ -5342,6 +5600,7 @@ Your code repositories on this computer, for project logs and quiet-project ques
 Which project each repository belongs to (its notes go in research/<project>/).
 
 - **Values:** A JSON object, repository folder → project name; unset uses the folder's name. **Default:** none.
+- **Format:** JSON: `{"/srv/my-model": "Climate model"}`.
 - **When to change it:** Set it when a repository's folder name isn't the project's name.
 - **Costs and what leaves this computer:** Nothing leaves.
 
@@ -5349,8 +5608,10 @@ Which project each repository belongs to (its notes go in research/<project>/).
 
 When the day's commits and runs are written into your project logs.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 23:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to after you usually stop working.
 - **Costs and what leaves this computer:** Nothing leaves.
 
@@ -5366,7 +5627,8 @@ The folder in each repository where your scripts keep their runs (its index.csv)
 
 After this many days without commits, ask about a project; 0: never.
 
-- **Values:** A whole number. **Default:** `4`.
+- **Values:** Any whole number from 0 up. **Default:** `4`.
+- **Format:** A whole number, in days, such as `4`.
 - **When to change it:** Raise it for slow projects; 0 if you don't want to be asked.
 - **Costs and what leaves this computer:** One message, through Calm.
 
@@ -5374,8 +5636,10 @@ After this many days without commits, ask about a project; 0: never.
 
 When the quiet-project check runs.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 18:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when you'd answer.
 - **Depends on:** `research.idle_days` above 0.
 
@@ -5391,21 +5655,24 @@ When the quiet-project check runs.
 
 arXiv's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://export.arxiv.org/api/query`.
+- **Values:** A web address. **Default:** `https://export.arxiv.org/api/query`.
+- **Format:** A web address with its `https://`, such as `https://export.arxiv.org/api/query`.
 - **When to change it:** Only for tests or a mirror.
 
 ### `research.endpoints.biorxiv`
 
 bioRxiv's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://api.biorxiv.org/details`.
+- **Values:** A web address. **Default:** `https://api.biorxiv.org/details`.
+- **Format:** A web address with its `https://`, such as `https://api.biorxiv.org/details`.
 - **When to change it:** Only for tests or a mirror.
 
 ### `research.endpoints.pubmed`
 
 PubMed's API address. Leave it alone.
 
-- **Values:** Text. **Default:** `https://eutils.ncbi.nlm.nih.gov/entrez/eutils`.
+- **Values:** A web address. **Default:** `https://eutils.ncbi.nlm.nih.gov/entrez/eutils`.
+- **Format:** A web address with its `https://`, such as `https://eutils.ncbi.nlm.nih.gov/entrez/eutils`.
 - **When to change it:** Only for tests or a mirror.
 
 ### `research_addon.run_compare`
@@ -5431,6 +5698,7 @@ The LaTeX tracker: a nightly build of the documents you attach with `/latex add`
 The LaTeX documents you attached with `/latex add`.
 
 - **Values:** A list of `{"path": folder, "main": "main.tex"}`. **Default:** none.
+- **Format:** JSON: `[{"path": "/srv/thesis", "main": "main.tex"}]`.
 - **When to change it:** Use `/latex add` and `/latex remove` rather than editing it.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** `research_addon.latex`.
@@ -5439,8 +5707,10 @@ The LaTeX documents you attached with `/latex add`.
 
 When your attached LaTeX documents are built each night.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 03:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when the computer is on and idle.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** `research_addon.latex`.
@@ -5449,8 +5719,10 @@ When your attached LaTeX documents are built each night.
 
 When the morning line comes (only when a build broke or you wrote something).
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 08:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when you start work.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** `research_addon.latex`.
@@ -5459,7 +5731,8 @@ When the morning line comes (only when a build broke or you wrote something).
 
 Minutes a build may take before it's stopped and counted as an error.
 
-- **Values:** A whole number. **Default:** `15`.
+- **Values:** Any whole number above 0. 0 counts as 15, the default. **Default:** `15`.
+- **Format:** A whole number, in minutes, such as `15`.
 - **When to change it:** Raise it for long documents.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** `research_addon.latex`.
@@ -5486,7 +5759,8 @@ Set a project up from its repository: `/project add` and "set up my project from
 
 The most of a cloned repository's files that are checked out to be read, in MB (history isn't counted).
 
-- **Values:** A whole number. **Default:** `50`.
+- **Values:** Any whole number above 0. 0 counts as 50, the default. **Default:** `50`.
+- **Format:** A whole number, in MB, such as `50`.
 - **When to change it:** Raise it for documentation-heavy repositories.
 - **Costs and what leaves this computer:** Disk on this computer.
 - **Depends on:** `repo_projects.on`.
@@ -5513,8 +5787,10 @@ Each night, watched repositories are looked at again: README, docs, releases, mi
 
 When the nightly repository refresh runs.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 04:20`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when the computer is on.
 - **Depends on:** `repo_projects.refresh`.
 
@@ -5523,6 +5799,7 @@ When the nightly repository refresh runs.
 The projects your AI may help with (none until you say so).
 
 - **Values:** A list of project names; `/project help on <name>` adds one. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["Thesis"]`.
 - **When to change it:** Add a project you want help on; remove it to stop.
 - **Costs and what leaves this computer:** Help requests send that project's files to your AI; it works in a scratch
   copy, never in your folder.
@@ -5533,6 +5810,7 @@ The projects your AI may help with (none until you say so).
 More project folders of yours, by name.
 
 - **Values:** A JSON object, project name → folder. **Default:** none.
+- **Format:** JSON: `{"Thesis": "/srv/thesis"}`.
 - **When to change it:** Add a project that isn't a repository Kurooto knows. `/project add` keeps its own list.
 - **Costs and what leaves this computer:** Nothing by itself.
 - **Depends on:** Help with your project.
@@ -5542,6 +5820,7 @@ More project folders of yours, by name.
 A command that checks a project (its tests, a LaTeX build), run after the AI's changes.
 
 - **Values:** A JSON object, project → command. **Default:** none.
+- **Format:** JSON: `{"Thesis": "latexmk -pdf main.tex"}`.
 - **When to change it:** Set one so proposals come with a pass or fail. It runs in the scratch folder, with a time limit
   and no network.
 - **Costs and what leaves this computer:** Runs on this computer, in the scratch copy.
@@ -5551,7 +5830,8 @@ A command that checks a project (its tests, a LaTeX build), run after the AI's c
 
 Seconds a project check may run before it's stopped.
 
-- **Values:** A whole number. **Default:** `300`.
+- **Values:** Any whole number above 0. 0 counts as 300, the default. **Default:** `300`.
+- **Format:** A whole number, in seconds, such as `300`.
 - **When to change it:** Raise it for slow test suites.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** `projects.checks`.
@@ -5596,7 +5876,8 @@ Where a project's text files go: your notes (small ones), or only the files fold
 
 A text file bigger than this many KB stays in the files folder, not your notes.
 
-- **Values:** A whole number. **Default:** `512`.
+- **Values:** Any whole number from 0 up. **Default:** `512`.
+- **Format:** A whole number, such as `512`.
 - **When to change it:** Raise it to keep bigger text files in your notes; lower it to keep the notes light.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** `projects.chat.on`, and `projects.files_to_notes` set to `text`.
@@ -5608,7 +5889,8 @@ A project's files go into each request in full while they fit this many characte
 Pinned files first, then the smallest text files. Every other file is listed with its name, size and one-line summary,
 and the AI reads on with search_project and read_project_file.
 
-- **Values:** A whole number. **Default:** `24000`.
+- **Values:** Any whole number from 0 up. **Default:** `24000`.
+- **Format:** A whole number, in characters, such as `24000`.
 - **When to change it:** Lower it to spend less of your AI's limit on each request; raise it for a project of a few
   small files you want always in view.
 - **Costs and what leaves this computer:** These characters go with every request made in the project, to the AI you
@@ -5619,7 +5901,8 @@ and the AI reads on with search_project and read_project_file.
 
 At most this many characters of a project's instructions go with each request.
 
-- **Values:** A whole number. **Default:** `6000`.
+- **Values:** Any whole number from 0 up. **Default:** `6000`.
+- **Format:** A whole number, in characters, such as `6000`.
 - **When to change it:** Raise it if your instructions are long; the rest of the file is left out with a note.
 - **Costs and what leaves this computer:** These characters go with every request made in the project.
 - **Depends on:** `projects.chat.on`.
@@ -5644,7 +5927,8 @@ At most this many characters of a project's memory go with each request.
 
 The lines that share words with your message first, then the newest.
 
-- **Values:** A whole number. **Default:** `2000`.
+- **Values:** Any whole number from 0 up. **Default:** `2000`.
+- **Format:** A whole number, in characters, such as `2000`.
 - **When to change it:** Raise it for a project with a lot of kept decisions; lower it to keep requests short.
 - **Costs and what leaves this computer:** These characters go with every request made in the project.
 - **Depends on:** `projects.memory.on`.
@@ -5722,7 +6006,8 @@ branch. Only your tap (or /proposals pr <id>) does it.
 
 Days an unanswered proposal is kept, with its scratch folder.
 
-- **Values:** A whole number. **Default:** `7`.
+- **Values:** Any whole number above 0. 0 counts as 7, the default. **Default:** `7`.
+- **Format:** A whole number, in days, such as `7`.
 - **When to change it:** Raise it if you review proposals weekly.
 - **Costs and what leaves this computer:** Disk on this computer.
 - **Depends on:** Nothing: core.
@@ -5731,7 +6016,8 @@ Days an unanswered proposal is kept, with its scratch folder.
 
 A bigger change than this (KB) isn't proposed: ask for a smaller part.
 
-- **Values:** A whole number. **Default:** `400`.
+- **Values:** Any whole number above 0. 0 counts as 400, the default. **Default:** `400`.
+- **Format:** A whole number, such as `400`.
 - **When to change it:** Raise it if you work on big documents.
 - **Costs and what leaves this computer:** Nothing.
 - **Depends on:** Nothing: core.
@@ -5740,7 +6026,8 @@ A bigger change than this (KB) isn't proposed: ask for a smaller part.
 
 A change touching more files than this isn't proposed.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, such as `60`.
 - **When to change it:** Raise it for project-wide changes.
 - **Costs and what leaves this computer:** Nothing.
 - **Depends on:** Nothing: core.
@@ -5749,7 +6036,8 @@ A change touching more files than this isn't proposed.
 
 A change up to this many lines is shown inside the message; a bigger one comes as a file.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, such as `30`.
 - **When to change it:** Raise it to read more diffs inline.
 - **Costs and what leaves this computer:** The diff travels with the message (in chat).
 - **Depends on:** Nothing: core.
@@ -5758,8 +6046,10 @@ A change up to this many lines is shown inside the message; a bigger one comes a
 
 When the night's proposals are told, if Dreaming is off (else in Dreaming's message).
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 07:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when you'd review them.
 - **Costs and what leaves this computer:** One message.
 - **Depends on:** Nothing: core.
@@ -5777,7 +6067,8 @@ Notes you send after a meeting with a project's person become minutes, through y
 
 Hours after a meeting's start that a voice note or long note counts as notes from it.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, in hours, such as `3`.
 - **When to change it:** Raise it if you write up meetings later in the day.
 - **Costs and what leaves this computer:** Nothing.
 - **Depends on:** `meetings.minutes`.
@@ -5786,7 +6077,8 @@ Hours after a meeting's start that a voice note or long note counts as notes fro
 
 The most comments "Check my draft" puts on one draft.
 
-- **Values:** A whole number. **Default:** `15`.
+- **Values:** Any whole number above 0. 0 counts as 15, the default. **Default:** `15`.
+- **Format:** A whole number, such as `15`.
 - **When to change it:** Lower it for only the main points.
 - **Costs and what leaves this computer:** The draft goes to your AI to be checked.
 - **Depends on:** Check my draft (part of the Research add-on).
@@ -5804,7 +6096,8 @@ For checked notes, the comments also go into a block in the matching lecture not
 
 "Check this" right after you sent a file checks that file, if it came this recently (minutes).
 
-- **Values:** A whole number. **Default:** `15`.
+- **Values:** Any whole number above 0. 0 counts as 15, the default. **Default:** `15`.
+- **Format:** A whole number, in minutes, such as `15`.
 - **When to change it:** Raise it if you send the file and ask later.
 - **Costs and what leaves this computer:** Nothing more leaves.
 - **Depends on:** Check my draft.
@@ -5899,7 +6192,8 @@ One pass over your chats and journal for such sentences: once when first on, the
 
 How far back (days) the first pass over your chats and journal reads.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, in days, such as `30`.
 - **When to change it:** Raise it to catch more of your past; lower it for a lighter first pass.
 - **Depends on:** `infer.sweep`.
 
@@ -5928,7 +6222,8 @@ Only when your message points at the past or an open thread; gists only, never t
 
 At most about this much of what's remembered goes with one reply or call (about 4 characters a token).
 
-- **Values:** A whole number. **Default:** `600`.
+- **Values:** Any whole number from 0 up. **Default:** `600`.
+- **Format:** A whole number, in tokens, such as `600`.
 - **When to change it:** Raise it for richer recall; lower it to send less.
 - **Costs and what leaves this computer:** More tokens means more remembered text goes to your AI.
 - **Depends on:** `memory.recall`.
@@ -5959,7 +6254,8 @@ last Thursday?" and your AI's memory can use it (one-line items, like gists).
 
 Days an untouched open thread waits before it closes by itself.
 
-- **Values:** A whole number. **Default:** `7`.
+- **Values:** Any whole number from 0 up. **Default:** `7`.
+- **Format:** A whole number, in days, such as `7`.
 - **When to change it:** Raise it if your tasks run long.
 - **Depends on:** `memory.threads`.
 
@@ -5987,7 +6283,8 @@ No.
 
 A kept line that hasn't come up in this many days gets one "Still true?"; 0: never.
 
-- **Values:** A whole number. **Default:** `90`.
+- **Values:** Any whole number from 0 up. **Default:** `90`.
+- **Format:** A whole number, in days, such as `90`.
 - **When to change it:** Raise it to be asked less; 0 to never be asked. Lines you wrote yourself are never touched.
 - **Depends on:** Remember.
 
@@ -6013,7 +6310,8 @@ A request that took many steps can become a skill, or improve the one that does 
 
 How many tool uses a request needs before it's considered for a new skill.
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** Any whole number above 0. 0 counts as 5, the default. **Default:** `5`.
+- **Format:** A whole number, such as `5`.
 - **When to change it:** Raise it to learn only from big tasks.
 - **Depends on:** `learning.skills`.
 
@@ -6060,7 +6358,8 @@ retired by itself.
 
 The most facts kept in a night.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number from 0 up. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it if it keeps too much.
 - **Depends on:** `learning.remember`.
 
@@ -6093,7 +6392,8 @@ Keep short requests no instant request understood, to learn from later.
 
 Cases you didn't make test cases are forgotten after this many days (0: `privacy.keep_days`, else 30).
 
-- **Values:** A whole number. **Default:** `0`.
+- **Values:** Any whole number from 0 up. 0 follows `privacy.keep_days`. **Default:** `0`.
+- **Format:** A whole number, in days, such as `1`.
 - **When to change it:** Lower it to forget sooner. Test cases stay.
 - **Depends on:** Wrong button and test cases.
 
@@ -6140,8 +6440,10 @@ Only that it happened and which kind of answer it was; nothing in your notes is 
 
 When the monthly list of most common not-understood phrasings may come.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `weekly sun 19:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when you have a few minutes.
 - **Depends on:** Wrong button and test cases.
 
@@ -6149,7 +6451,8 @@ When the monthly list of most common not-understood phrasings may come.
 
 Days at least between two such lists.
 
-- **Values:** A whole number. **Default:** `28`.
+- **Values:** Any whole number above 0. 0 counts as 28, the default. **Default:** `28`.
+- **Format:** A whole number, in days, such as `28`.
 - **When to change it:** Raise it to see the list less often.
 - **Depends on:** Wrong button and test cases.
 
@@ -6157,7 +6460,8 @@ Days at least between two such lists.
 
 Phrasings in one list.
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** Any whole number above 0. 0 counts as 5, the default. **Default:** `5`.
+- **Format:** A whole number, such as `5`.
 - **When to change it:** Lower it for a shorter list.
 - **Depends on:** Wrong button and test cases.
 
@@ -6165,8 +6469,10 @@ Phrasings in one list.
 
 When the nightly look back runs; `weekly sun 21:00` looks back over the whole week instead.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 23:50`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Pick weekly if a nightly look back is too much.
 - **Costs and what leaves this computer:** One AI request with the day's records (and transcripts and journal, if
   allowed below).
@@ -6176,7 +6482,8 @@ When the nightly look back runs; `weekly sun 21:00` looks back over the whole we
 
 The most changes one look back proposes.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it for fewer suggestions.
 - **Depends on:** The Nightly look back.
 
@@ -6184,7 +6491,8 @@ The most changes one look back proposes.
 
 How long Observe longer (and `/observe` without a length) watches, in days.
 
-- **Values:** A whole number. **Default:** `7`.
+- **Values:** 1 to 60. **Default:** `7`.
+- **Format:** A whole number, in days, such as `7`.
 - **When to change it:** Raise it to gather more before deciding.
 - **Depends on:** The Nightly look back.
 
@@ -6192,7 +6500,8 @@ How long Observe longer (and `/observe` without a length) watches, in days.
 
 How long a No keeps an idea away, in days.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, in days, such as `30`.
 - **When to change it:** Raise it if the same ideas come back too soon.
 - **Depends on:** The Nightly look back.
 
@@ -6226,7 +6535,8 @@ Propose a routine it sees in your records (the same thing at the same time, 3+ w
 
 On how many different weeks something must happen before it's a routine.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, in weeks, such as `3`.
 - **When to change it:** Raise it for fewer, surer suggestions.
 - **Depends on:** `retro.routines`.
 
@@ -6255,8 +6565,10 @@ discarded, as counts.
 
 When the morning message comes ("While you slept"), covering everything since the last one.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 07:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when you're up. It follows your learned hours unless you set it.
 - **Costs and what leaves this computer:** Nothing: it gathers what the night did; no AI.
 - **Depends on:** Dreaming.
@@ -6313,7 +6625,8 @@ Each night, adjust Start-by's sizes to how long your deadlines really took.
 
 How much better a change must score in the replay than leaving things as they are.
 
-- **Values:** A number. **Default:** `3.0`.
+- **Values:** Any number from 0 up. **Default:** `3.0`.
+- **Format:** A number, with a point for decimals, such as `3.0`.
 - **When to change it:** Raise it for fewer, surer changes.
 - **Depends on:** Dreaming's tuning switches.
 
@@ -6323,6 +6636,8 @@ Kinds of message it never tunes (besides the alarm, your reminders and calls, de
 
 - **Values:** A list of message kinds. **Default:** `["deadlines.reminder", "deadlines.call", "health.now", "ai.limit",
   "google.signin", "kurooto.crash", "dreaming.morning"]`.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["deadlines.reminder", "deadlines.call",
+  "health.now"]`.
 - **When to change it:** Add a kind whose timing you never want moved.
 - **Depends on:** `dreaming.tune_messages`.
 
@@ -6372,7 +6687,8 @@ A second opinion on near misses: a model here, your AI, or none.
 
 The most such questions in one morning message; the rest wait.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it for a shorter message.
 - **Depends on:** `dreaming.consolidate`.
 
@@ -6406,7 +6722,8 @@ name.
 
 The most of those suggestions in one morning, besides `dreaming.fold_max`.
 
-- **Values:** A whole number. **Default:** `1`.
+- **Values:** Any whole number from 0 up. **Default:** `1`.
+- **Format:** A whole number, such as `1`.
 - **When to change it:** Raise it to catch up faster; 0 offers none.
 - **Depends on:** `dreaming.fold_inferred`.
 
@@ -6414,7 +6731,8 @@ The most of those suggestions in one morning, besides `dreaming.fold_max`.
 
 The most profile suggestions in one morning message.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it for a shorter message.
 - **Depends on:** `dreaming.fold`.
 
@@ -6435,7 +6753,8 @@ For every setting in this group, unless its entry says otherwise:
 
 How often (in records) Brain notes where its log has got to, besides once a day.
 
-- **Values:** A whole number. **Default:** `1000`.
+- **Values:** Any whole number above 0. 0 counts as 1000, the default. **Default:** `1000`.
+- **Format:** A whole number, such as `1000`.
 - **When to change it:** Leave it. Lower it for more anchors on a very busy log.
 
 ### `mind.hardened`
@@ -6458,7 +6777,8 @@ Brain's gate on everything Kurooto sends by itself: only ever quieter, honest fe
 
 Messages a day that may come by themselves (Calm's limit applies too: the smaller wins).
 
-- **Values:** A whole number. **Default:** `12`.
+- **Values:** Any whole number from 0 up. **Default:** `12`.
+- **Format:** A whole number, such as `12`.
 - **When to change it:** Lower it for a quieter day. Your reminders, the alarm and close deadlines are never held.
 - **Depends on:** `mind.gate.on`.
 
@@ -6466,7 +6786,8 @@ Messages a day that may come by themselves (Calm's limit applies too: the smalle
 
 Messages an hour that may come by themselves.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number from 0 up. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it if messages bunch up.
 - **Depends on:** `mind.gate.on`.
 
@@ -6474,7 +6795,8 @@ Messages an hour that may come by themselves.
 
 Small human touches a day in all (an absence note, a lighter-day line, a feeling).
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number from 0 up. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it, or 0, if you'd rather have none.
 - **Depends on:** `mind.gate.on`.
 
@@ -6482,7 +6804,8 @@ Small human touches a day in all (an absence note, a lighter-day line, a feeling
 
 How often Brain may say how it feels about something unasked, per week.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number from 0 up. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it, or 0, to hear its feelings only when you ask.
 - **Depends on:** `mind.gate.on` and `mind.feelings.express`.
 
@@ -6505,7 +6828,8 @@ Brain's read of how you're doing, from numbers about your days; in shadow mode i
 
 How many times a week, at most, it may ask whether the week felt heavier than usual.
 
-- **Values:** A whole number. **Default:** `2`.
+- **Values:** Any whole number from 0 up. **Default:** `2`.
+- **Format:** A whole number, such as `2`.
 - **When to change it:** Lower it, or 0, to never be asked.
 - **Depends on:** `mind.read.on`.
 
@@ -6522,6 +6846,7 @@ Each evening at 21:00, what Brain expects of tomorrow, scored the next evening.
 The share of days a planned action is held back on purpose, to measure what it does.
 
 - **Values:** A share between 0 and 1 (0.1 is one day in ten). **Default:** `0.1`.
+- **Format:** A number, with a point for decimals, such as `0.1`.
 - **When to change it:** Leave it: it's how Brain can tell whether its actions help.
 - **Depends on:** `mind.forecast.on`.
 
@@ -6553,7 +6878,8 @@ Brain learns which kinds of things help (values), never affecting a choice in th
 
 Days learned values are only counted, never used for a choice.
 
-- **Values:** A whole number. **Default:** `21`.
+- **Values:** 14 to 60. **Default:** `21`.
+- **Format:** A whole number, in days, such as `21`.
 - **When to change it:** Raise it to watch longer before values count.
 - **Depends on:** `mind.values.on`.
 
@@ -6670,6 +6996,7 @@ Its sleep follows yours: bedtime to the alarm, refined by your phone (screen off
 Set Kurooto's sleep by hand, like 00:30-08:00 (empty: follow your night).
 
 - **Values:** Empty, or two times `HH:MM-HH:MM` (it may run past midnight). **Default:** empty.
+- **Format:** `HH:MM-HH:MM`, 24-hour, such as `23:00-07:00`.
 - **When to change it:** Set it if your nights don't match the night hours and you don't use the alarm.
 - **Depends on:** `mind.sleep.on`.
 
@@ -6677,7 +7004,8 @@ Set Kurooto's sleep by hand, like 00:30-08:00 (empty: follow your night).
 
 Woken by its name or a message at night, it dozes off again after this many quiet minutes.
 
-- **Values:** A whole number. **Default:** `20`.
+- **Values:** Any whole number above 0. 0 counts as 20, the default. **Default:** `20`.
+- **Format:** A whole number, in minutes, such as `20`.
 - **When to change it:** Raise it if you often talk with it a while at night.
 - **Depends on:** `mind.sleep.on`.
 
@@ -6711,6 +7039,7 @@ back to the desk doesn't wake it (only /wake, a message, a tap or a call); after
 With desk_holds: how many minutes after you leave the desk its sleep starts.
 
 - **Values:** Minutes, at least 1 (default 15). **Default:** `15`.
+- **Format:** A whole number, in minutes, such as `15`.
 - **When to change it:** Raise it if it falls asleep while you've only stepped out for a while.
 - **Depends on:** `mind.sleep.desk_holds`.
 
@@ -6764,7 +7093,8 @@ its trust.
 
 Days its trust verdicts are only counted and shown, not used.
 
-- **Values:** A whole number. **Default:** `21`.
+- **Values:** Any whole number above 0. 0 counts as 21, the default. **Default:** `21`.
+- **Format:** A whole number, in days, such as `21`.
 - **When to change it:** Raise it to watch longer before anything changes.
 - **Depends on:** `mind.autonomy.on`.
 
@@ -6773,6 +7103,7 @@ Days its trust verdicts are only counted and shown, not used.
 Your own trust bars per class of action, over the defaults.
 
 - **Values:** A JSON object, class → bar between 0 and 1: `{"R1": 0.8}`. **Default:** none.
+- **Format:** JSON: `{"R1": 0.8}`.
 - **When to change it:** Raise a class's bar to make it harder to earn acting on its own.
 - **Depends on:** `mind.autonomy.on`.
 
@@ -6797,7 +7128,8 @@ Also keep Brain's journal as a block in a note of yours.
 
 The folder inside your notes the journal note goes in; empty is the top.
 
-- **Values:** Text. **Default:** empty.
+- **Values:** A folder inside your notes, or empty. **Default:** empty.
+- **Format:** A path inside your notes, such as `journal`.
 - **When to change it:** Pick a folder to keep it out of the way.
 - **Depends on:** `mind.journal.in_notes`.
 
@@ -6805,7 +7137,7 @@ The folder inside your notes the journal note goes in; empty is the top.
 
 The journal note's file name (`.md` is added if missing).
 
-- **Values:** Text. **Default:** `Kurooto journal.md`.
+- **Values:** A file name ending in `.md`. **Default:** `Kurooto journal.md`.
 - **When to change it:** Rename it to suit your notes.
 - **Depends on:** `mind.journal.in_notes`.
 
@@ -6820,7 +7152,8 @@ A small "now" stage that parts compete to enter; only what wins may start a mess
 
 How many things can be on Brain's mind at once (1 to 3).
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** 1 to 3. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it for a more single-minded Brain.
 - **Depends on:** `mind.workspace.on`.
 
@@ -6828,7 +7161,8 @@ How many things can be on Brain's mind at once (1 to 3).
 
 The least gap in seconds between two cycles (events poke it sooner).
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number from 0 up. **Default:** `30`.
+- **Format:** A whole number, in seconds, such as `30`.
 - **When to change it:** Raise it to save a little work on a slow computer.
 - **Depends on:** `mind.workspace.on`.
 
@@ -6863,7 +7197,8 @@ none of those on, there's nothing to wait for and winners go at once.
 
 The longest a winner waits for a break, in minutes (unless Kurooto is asleep).
 
-- **Values:** A whole number. **Default:** `90`.
+- **Values:** Any whole number from 0 up. **Default:** `90`.
+- **Format:** A whole number, in minutes, such as `90`.
 - **When to change it:** Lower it if things come too late; raise it for longer stretches undisturbed.
 - **Depends on:** `mind.workspace.breaks`.
 
@@ -6884,7 +7219,8 @@ break. Alarms, your reminders, calls, approvals, close deadlines, urgent things 
 
 Minutes in one window before switching to another counts as a natural break.
 
-- **Values:** A whole number. **Default:** `25`.
+- **Values:** Any whole number from 0 up. **Default:** `25`.
+- **Format:** A whole number, in minutes, such as `25`.
 - **When to change it:** Lower it if your stretches are short; raise it so only long ones count.
 - **Depends on:** `mind.workspace.breaks` and the activity sense (`mind.senses.activity`).
 
@@ -6892,7 +7228,8 @@ Minutes in one window before switching to another counts as a natural break.
 
 Hours a message may keep losing at the door before it goes into the evening bundle instead.
 
-- **Values:** A whole number. **Default:** `6`.
+- **Values:** Any whole number above 0. 0 counts as 6, the default. **Default:** `6`.
+- **Format:** A whole number, in hours, such as `6`.
 - **When to change it:** Lower it to clear the door sooner; nothing is ever dropped, only moved to the bundle.
 - **Depends on:** `mind.workspace.arbiter` and Calm (`notify.calm.on`); with Calm off it simply goes.
 
@@ -7009,7 +7346,8 @@ Judgement calls between your values are asked once, then followed (off until you
 
 How alike two situations must be (0 to 1) for a precedent to be followed.
 
-- **Values:** A number. **Default:** `0.75`.
+- **Values:** Above 0, up to 1. **Default:** `0.75`.
+- **Format:** A number, with a point for decimals, such as `0.75`.
 - **When to change it:** Raise it to be asked more often; lower it to follow precedents more widely.
 - **Depends on:** `mind.precedents.on`.
 
@@ -7026,7 +7364,8 @@ A little nightly time to explore its own questions on your topics (off until you
 
 Minutes of play a night, on the charger only.
 
-- **Values:** A whole number. **Default:** `20`.
+- **Values:** Any whole number above 0. 0 counts as 20, the default. **Default:** `20`.
+- **Format:** A whole number, in minutes, such as `20`.
 - **When to change it:** Lower it to save the battery and your AI.
 - **Depends on:** `mind.play.on`.
 
@@ -7041,7 +7380,8 @@ Old things fade from use, old misses stop coming up, and `/forget` goes everywhe
 
 Days for a remembered item to fade to half, when its kind has no own setting.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. **Default:** `60`.
+- **Format:** A whole number, in days, such as `60`.
 - **When to change it:** Raise it to keep things in use longer.
 - **Depends on:** `mind.forget.on`.
 
@@ -7049,7 +7389,8 @@ Days for a remembered item to fade to half, when its kind has no own setting.
 
 Days for a fact about you to fade to half.
 
-- **Values:** A whole number. **Default:** `90`.
+- **Values:** Any whole number above 0. **Default:** `90`.
+- **Format:** A whole number, in days, such as `90`.
 - **When to change it:** Raise it if facts fade too soon.
 - **Depends on:** `mind.forget.on`.
 
@@ -7057,7 +7398,8 @@ Days for a fact about you to fade to half.
 
 Days for a conversation's gist to fade to half.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. **Default:** `30`.
+- **Format:** A whole number, in days, such as `30`.
 - **When to change it:** Raise it to keep older conversations in use.
 - **Depends on:** `mind.forget.on`.
 
@@ -7065,7 +7407,8 @@ Days for a conversation's gist to fade to half.
 
 Days for a project fact to fade to half.
 
-- **Values:** A whole number. **Default:** `180`.
+- **Values:** Any whole number above 0. **Default:** `180`.
+- **Format:** A whole number, in days, such as `180`.
 - **When to change it:** Raise it for long projects.
 - **Depends on:** `mind.forget.on`.
 
@@ -7073,7 +7416,8 @@ Days for a project fact to fade to half.
 
 After this many weeks, a past miss is no longer brought up.
 
-- **Values:** A whole number. **Default:** `6`.
+- **Values:** Any whole number from 0 up. **Default:** `6`.
+- **Format:** A whole number, in weeks, such as `6`.
 - **When to change it:** Lower it to be reminded of misses for less time.
 - **Depends on:** `mind.forget.on`.
 
@@ -7088,7 +7432,8 @@ Plans over weeks: which milestones are at risk, from simulated futures. A sugges
 
 How many simulated futures a plan runs.
 
-- **Values:** A whole number. **Default:** `1000`.
+- **Values:** Any whole number above 0. 0 counts as 1000, the default. **Default:** `1000`.
+- **Format:** A whole number, such as `1000`.
 - **When to change it:** Lower it on a slow computer (rougher odds).
 - **Depends on:** `mind.plans.on`.
 
@@ -7096,7 +7441,8 @@ How many simulated futures a plan runs.
 
 How far ahead (weeks) the simulated futures look.
 
-- **Values:** A whole number. **Default:** `6`.
+- **Values:** Any whole number above 0. 0 counts as 6, the default. **Default:** `6`.
+- **Format:** A whole number, in weeks, such as `6`.
 - **When to change it:** Raise it for long projects.
 - **Depends on:** `mind.plans.on`.
 
@@ -7160,6 +7506,7 @@ Each of your phone's sensors, off until you switch it on (here and in the phone 
 
 - **Values:** A JSON object, sensor → on/off: `screen`, `charging`, `motion`, `light`, `places`, `headphones`, `dnd`,
   `alarm`. **Default:** every sensor off.
+- **Format:** JSON: `{"screen": true, "light": false}`.
 - **When to change it:** Switch on the ones you're happy to share; both here and on the phone must be on.
 - **Costs and what leaves this computer:** Readings are sealed on the phone and travel through your call line, which
   can't read them.
@@ -7237,7 +7584,7 @@ The night of the week it trains.
 
 The local model's name in Ollama to build the adapter into; empty is the helper model.
 
-- **Values:** Text. **Default:** empty.
+- **Values:** An Ollama model name, or empty. **Default:** empty.
 - **When to change it:** Only if you want another base model.
 - **Depends on:** `mind.finetune.on`.
 
@@ -7245,7 +7592,7 @@ The local model's name in Ollama to build the adapter into; empty is the helper 
 
 The Hugging Face name of the base model, which the trainer loads.
 
-- **Values:** Text. **Default:** empty.
+- **Values:** A Hugging Face model's name, or empty. **Default:** empty.
 - **When to change it:** Set it when you set `mind.finetune.base`.
 - **Costs and what leaves this computer:** The base weights are downloaded from Hugging Face once.
 - **Depends on:** `mind.finetune.on`.
@@ -7254,7 +7601,8 @@ The Hugging Face name of the base model, which the trainer loads.
 
 With fewer checked examples than this, it skips the week.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, such as `30`.
 - **When to change it:** Raise it for steadier adapters.
 - **Depends on:** `mind.finetune.on`.
 
@@ -7270,7 +7618,8 @@ Include the harness' practice tasks in training.
 
 Words of a forgotten prompt kept to check a new adapter forgot it (3 or more).
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** Any whole number from 3 up. **Default:** `5`.
+- **Format:** A whole number, such as `5`.
 - **When to change it:** Leave it unless the check is too strict or too loose.
 - **Depends on:** `mind.finetune.on`.
 
@@ -7286,7 +7635,8 @@ Nightly on the charger: how it does on tasks it has never seen, and checks of Br
 
 The hidden tasks are made new this often (days), so old ones can't be memorised.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number from 1 up. **Default:** `30`.
+- **Format:** A whole number, in days, such as `30`.
 - **When to change it:** Leave it.
 - **Depends on:** `mind.harness.on`.
 
@@ -7312,6 +7662,7 @@ Overnight pre-registered experiments on the projects you list (Linux and macOS, 
 Folders (or repository projects' names) the lab may run experiments on.
 
 - **Values:** A list; `/lab add <folder>` adds one. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["/srv/my-model"]`.
 - **When to change it:** Add a project with a number you want to move.
 - **Depends on:** `mind.lab.on`.
 
@@ -7319,7 +7670,8 @@ Folders (or repository projects' names) the lab may run experiments on.
 
 The most configurations in one night's batch.
 
-- **Values:** A whole number. **Default:** `40`.
+- **Values:** Any whole number above 0. 0 counts as 40, the default. **Default:** `40`.
+- **Format:** A whole number, such as `40`.
 - **When to change it:** Lower it for shorter nights.
 - **Depends on:** `mind.lab.on`.
 
@@ -7327,7 +7679,8 @@ The most configurations in one night's batch.
 
 Seconds one lab run may take before it's stopped.
 
-- **Values:** A whole number. **Default:** `1800`.
+- **Values:** Any whole number above 0. 0 counts as 1800, the default. **Default:** `1800`.
+- **Format:** A whole number, in seconds, such as `1800`.
 - **When to change it:** Raise it for slow experiments.
 - **Depends on:** `mind.lab.on`.
 
@@ -7343,7 +7696,8 @@ Let lab runs use the graphics card (off: CPU only).
 
 The most graphics-card hours the lab uses in a night.
 
-- **Values:** A whole number. **Default:** `2`.
+- **Values:** Any whole number above 0. 0 counts as 2, the default. **Default:** `2`.
+- **Format:** A whole number, in hours, such as `2`.
 - **When to change it:** Lower it to keep the card free.
 - **Depends on:** `mind.lab.gpu`.
 
@@ -7351,7 +7705,8 @@ The most graphics-card hours the lab uses in a night.
 
 A fixed seed for the sampled configurations; 0 draws a new sample each day.
 
-- **Values:** A whole number. **Default:** `0`.
+- **Values:** Any whole number. 0 picks a new one each day. **Default:** `0`.
+- **Format:** A whole number, such as `1`.
 - **When to change it:** Set one to repeat a batch exactly.
 - **Depends on:** `mind.lab.on`.
 
@@ -7404,7 +7759,8 @@ One life story every part of Kurooto reads first: a fixed core, then its recent 
 
 The life story's summary is at most this many tokens (about 4 characters each).
 
-- **Values:** A whole number. **Default:** `800`.
+- **Values:** Any whole number above 0. 0 counts as 800, the default. **Default:** `800`.
+- **Format:** A whole number, in tokens, such as `800`.
 - **When to change it:** Lower it to send less with each request.
 - **Costs and what leaves this computer:** That many tokens go with each AI request.
 - **Depends on:** `mind.story.on`.
@@ -7530,7 +7886,8 @@ Quiz, first due about a day after it was written. /mind shows your recall on the
 
 The most dream cards a night (1 to 3).
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** 1 to 3. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it for fewer cards to look at in the morning.
 - **Depends on:** `mind.dream.cards`.
 
@@ -7594,6 +7951,7 @@ reminder, "Overdue?" and the evening-before practice offer still come.
 When the morning line comes.
 
 - **Values:** A schedule like `daily 07:55`. **Default:** `daily 07:55`.
+- **Format:** `daily HH:MM`, 24-hour, such as `daily 07:55`.
 - **When to change it:** Keep it before Start-by's morning pass (`startby.when`), so its message is folded.
 - **Depends on:** `mind.study_push.on`.
 
@@ -7601,7 +7959,8 @@ When the morning line comes.
 
 How long a study stretch the morning line offers.
 
-- **Values:** A whole number. **Default:** `25`.
+- **Values:** 5 to 180. **Default:** `25`.
+- **Format:** A whole number, in minutes, such as `25`.
 - **When to change it:** Change it to the length you'd actually start with.
 - **Depends on:** `mind.study_push.on`.
 
@@ -7617,7 +7976,8 @@ Between subjects it's equally uneasy about, the one with concepts you're ready f
 
 How far ahead a deadline can be for Brain to be uneasy about it.
 
-- **Values:** A whole number. **Default:** `7`.
+- **Values:** Any whole number above 0. **Default:** `7`.
+- **Format:** A whole number, in days, such as `7`.
 - **When to change it:** Lower it to hear only about what's close.
 - **Depends on:** `mind.study_push.on`.
 
@@ -7782,7 +8142,8 @@ anything.
 
 How far (minutes) a check-in or a call may move to a likelier hour.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** 0 to 240. **Default:** `60`.
+- **Format:** A whole number, in minutes, such as `60`.
 - **When to change it:** Lower it to keep them close to their times; 0 never moves them.
 - **Depends on:** `mind.presence_forecast.prefer`.
 
@@ -8002,6 +8363,7 @@ Which Kokoro voice it speaks in; empty is `af_heart`.
 How fast it speaks: 1.0 is normal, 0.8 slower, 1.2 faster.
 
 - **Values:** A number around 0.5 to 2. **Default:** `1.0`.
+- **Format:** A number, with a point for decimals, such as `1.0`.
 - **When to change it:** Slow it down for long answers, speed it up if you're used to it.
 - **Depends on:** `voice.speak.on`.
 
@@ -8018,6 +8380,7 @@ What's read aloud: answers to what you said aloud, every AI answer, or nothing.
 How much of a long answer is read aloud before it says "the rest is on screen".
 
 - **Values:** Characters. **Default:** `800`.
+- **Format:** A whole number, in characters, such as `800`.
 - **When to change it:** Raise it to hear long answers in full.
 - **Depends on:** `voice.speak.on`.
 
@@ -8061,6 +8424,7 @@ Listen through the microphone, all on this computer; only what's said to Kurooto
 A wake-word model of your own (an openWakeWord `.onnx` path); empty: its name wakes it.
 
 - **Values:** A full path, or empty. **Default:** empty.
+- **Format:** The file's full path, such as `/srv/a.txt` or `D:\a.txt`.
 - **When to change it:** Only if you trained your own wake word.
 - **Depends on:** `voice.listen.on`.
 
@@ -8068,7 +8432,8 @@ A wake-word model of your own (an openWakeWord `.onnx` path); empty: its name wa
 
 How sure the wake-word model must be (0 to 1).
 
-- **Values:** A number. **Default:** `0.5`.
+- **Values:** Above 0, up to 1. **Default:** `0.5`.
+- **Format:** A number, with a point for decimals, such as `0.5`.
 - **When to change it:** Raise it if it wakes by mistake; lower it if it misses you.
 - **Depends on:** `voice.listen.wake_word`.
 
@@ -8077,6 +8442,7 @@ How sure the wake-word model must be (0 to 1).
 More spellings of its name to accept (the common mishearings of Kurooto are built in).
 
 - **Values:** A list of spellings. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["kuroto", "kurota"]`.
 - **When to change it:** Add the way the transcriber writes the name you gave it, if it keeps missing it.
 - **Depends on:** `voice.listen.on`.
 
@@ -8093,7 +8459,8 @@ When the rules can't tell whether you're talking to it, the model on this comput
 
 How sure the local model must be (0 to 1) that speech is said to Kurooto.
 
-- **Values:** A number. **Default:** `0.7`.
+- **Values:** 0 to 1. **Default:** `0.7`.
+- **Format:** A number, with a point for decimals, such as `0.7`.
 - **When to change it:** Raise it if it answers conversations not meant for it; lower it if it ignores you.
 - **Depends on:** `voice.listen.model_judge`.
 
@@ -8101,7 +8468,8 @@ How sure the local model must be (0 to 1) that speech is said to Kurooto.
 
 Seconds after it spoke during which a question counts as an answer to it.
 
-- **Values:** A whole number. **Default:** `6`.
+- **Values:** Any whole number above 0. 0 counts as 6, the default. **Default:** `6`.
+- **Format:** A whole number, in seconds, such as `6`.
 - **When to change it:** Raise it if you think before answering.
 - **Depends on:** `voice.listen.on`.
 
@@ -8109,7 +8477,8 @@ Seconds after it spoke during which a question counts as an answer to it.
 
 Seconds of nothing said to it before the spoken conversation closes.
 
-- **Values:** A whole number. **Default:** `8`.
+- **Values:** Any whole number above 0. 0 counts as 8, the default. **Default:** `8`.
+- **Format:** A whole number, in seconds, such as `8`.
 - **When to change it:** Raise it for slower back-and-forth.
 - **Depends on:** `voice.listen.on`.
 
@@ -8151,6 +8520,7 @@ How big the speech-to-text model is: tiny (75 MB), base (145 MB) or small (484 M
 The language you speak, e.g. `en` or `hi`; empty works it out each time.
 
 - **Values:** A language code, or empty. **Default:** empty.
+- **Format:** A two-letter language code, such as `en` or `hi`.
 - **When to change it:** Set it if it guesses your language wrong, or misses its name: worked out on each short clip, an
   accent is often taken for another language (English for Hindi or Urdu) and the name never comes out right.
 - **Depends on:** `voice.listen.on`.
@@ -8193,6 +8563,7 @@ How far above the room's noise speech must be to count, in dB.
 
 - **Values:** A number of dB, 0 or more (default 6). Higher is stricter in a noisy room; 0 lets any speech through.
   **Default:** `6`.
+- **Format:** A whole number, such as `6`.
 - **When to change it:** Raise it if far-off talk or a TV starts stretches; lower it if you're missed when you speak
   softly.
 - **Depends on:** `voice.listen.auto_gain`.
@@ -8243,6 +8614,7 @@ Which Gemini model writes out your voice notes.
 Another address for the voice-note model; empty is Google's.
 
 - **Values:** A web address, or empty. **Default:** empty.
+- **Format:** A web address with its `https://` or `http://`.
 - **When to change it:** Only for a proxy or a compatible server of your own.
 - **Costs and what leaves this computer:** Voice notes go to that address.
 - **Depends on:** Voice notes.
@@ -8290,7 +8662,8 @@ Who answers other voices: your AI (none of your data, no tools) or the model on 
 
 At most this many answers to other voices an hour.
 
-- **Values:** A whole number. **Default:** `20`.
+- **Values:** Any whole number from 0 up. **Default:** `20`.
+- **Format:** A whole number, such as `20`.
 - **When to change it:** Lower it if guests use up your AI's quota.
 
 ### `voice.speaker_id.tell_guests`
@@ -8311,21 +8684,24 @@ How sure it must be that it's you: relaxed, normal or strict (strict turns you a
 
 0: worked out from your own samples when you train. A number overrides it, held to 0.30 to 0.95.
 
-- **Values:** A number. **Default:** `0.0`.
+- **Values:** 0 to 1. 0 uses the one worked out from your voice. **Default:** `0.0`.
+- **Format:** A number, with a point for decimals, such as `1`.
 - **When to change it:** Leave it at 0 unless the Test step on the Your voice page shows it gets it wrong.
 
 ### `voice.speaker_id.margin`
 
 The 'not sure' band just below the threshold, at most 0.2 wide. Not sure always counts as not you.
 
-- **Values:** A number. **Default:** `0.05`.
+- **Values:** 0 to 1. **Default:** `0.05`.
+- **Format:** A number, with a point for decimals, such as `0.05`.
 - **When to change it:** Widen it to be safer; narrow it if you're asked to repeat yourself too often.
 
 ### `voice.speaker_id.min_speech_s`
 
 Speech shorter than this is too short to tell who it is, so it counts as not sure.
 
-- **Values:** A number. **Default:** `1.0`.
+- **Values:** Any number above 0. **Default:** `1.0`.
+- **Format:** A number, with a point for decimals, in seconds, such as `1.0`.
 - **When to change it:** Raise it if quick one-word sounds get mistaken; lower it if your short answers are often 'not
   sure'.
 
@@ -8340,7 +8716,8 @@ A short reply right after a turn it knew was you counts as you (not when the voi
 
 The window, in seconds, in which a quick reply after you spoke still counts as you.
 
-- **Values:** A whole number. **Default:** `15`.
+- **Values:** Any whole number from 0 up. **Default:** `15`.
+- **Format:** A whole number, in seconds, such as `15`.
 - **When to change it:** Shorten it in a shared room; lengthen it if your quick follow-ups get refused.
 
 ### `voice.speaker_id.adapt`
@@ -8354,14 +8731,16 @@ Improve over time: turns it was very sure were you refine your voice print, slow
 
 At most this many learned turns are kept in your voice print (the oldest are replaced).
 
-- **Values:** A whole number. **Default:** `40`.
+- **Values:** Any whole number from 0 up. **Default:** `40`.
+- **Format:** A whole number, such as `40`.
 - **When to change it:** Lower it to keep your voice print closer to the samples you trained with.
 
 ### `voice.speaker_id.adapt_per_day`
 
 A daily cap on how many of your turns may be added to your voice print.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number from 0 up. **Default:** `10`.
+- **Format:** A whole number, such as `10`.
 - **When to change it:** Lower it to make the voice print change more slowly.
 
 ### `voice.speaker_id.model`
@@ -8430,14 +8809,16 @@ While another voice is here, Kurooto stays out of people talking: only its name 
 
 Seconds after the other person last spoke before Kurooto stops staying out of the conversation.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in seconds, such as `60`.
 - **When to change it:** Lengthen it if Kurooto joins in too soon after the other person stops talking.
 
 ### `voice.listen.conversation_follow_s`
 
 In conversation mode, a reply to what Kurooto just said counts only this soon after it.
 
-- **Values:** A whole number. **Default:** `4`.
+- **Values:** Any whole number above 0. 0 counts as 4, the default. **Default:** `4`.
+- **Format:** A whole number, in seconds, such as `4`.
 - **When to change it:** Lengthen it if your replies to Kurooto in a conversation get ignored.
 
 ### `voice.listen.careful_name`
@@ -8457,7 +8838,8 @@ model on this computer decide. With you alone, its name first or last still wake
 
 Speech here that wasn't to Kurooto (any voice) this many seconds ago makes it careful with its name.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in seconds, such as `60`.
 - **When to change it:** Lengthen it if it still jumps into a conversation that paused for a while.
 
 ### `voice.listen.follow_s`
@@ -8471,6 +8853,7 @@ stays open at least this long after an answer.
 
 - **Values:** Seconds; `20` (default), `0` (off: only questions and requests within voice.listen.close_s count).
   **Default:** `20`.
+- **Format:** A whole number, in seconds, such as `20`.
 - **When to change it:** Shorten it (or 0) if it takes what you say to someone else right after its answer; lengthen it
   if it stops listening while you think.
 
@@ -8570,6 +8953,7 @@ Your usual height comes from Face presence's recent sightings of you at the desk
 face at least face.recognise.min_face_px tall counts.
 
 - **Values:** A number from 0.1 to 1. **Default:** `0.5`.
+- **Format:** A number, with a point for decimals, such as `0.5`.
 - **When to change it:** Lower it if it ignores you when you lean back or sit further away; raise it if it answers
   people across the room.
 - **Depends on:** `voice.listen.need_face`.
@@ -8579,6 +8963,7 @@ face at least face.recognise.min_face_px tall counts.
 How directly someone must face the camera: turned at most this many degrees away (an estimate).
 
 - **Values:** Degrees, 10 to 80. **Default:** `35`.
+- **Format:** A whole number, such as `35`.
 - **When to change it:** Raise it if it ignores you when you glance at a second screen; lower it if it answers people
   talking side-on.
 - **Depends on:** `voice.listen.need_face`.
@@ -8625,6 +9010,7 @@ How long you look at the camera before it starts listening: a glance shorter tha
 Face presence looks about once a second (every 3 seconds on battery), so the wait is this long or a little more.
 
 - **Values:** Seconds, 0 to 10 (default 1). **Default:** `1.0`.
+- **Format:** A number, with a point for decimals, in seconds, such as `1.0`.
 - **When to change it:** Raise it if passing glances open it; lower it to have it react sooner.
 - **Depends on:** `voice.listen.look_to_talk`.
 
@@ -8633,6 +9019,7 @@ Face presence looks about once a second (every 3 seconds on battery), so the wai
 How straight at the camera your head must point, left or right: at most this many degrees (an estimate).
 
 - **Values:** Degrees, 5 to 35 (default 15). **Default:** `15`.
+- **Format:** A whole number, such as `15`.
 - **When to change it:** Raise it if looking at the camera doesn't open it; lower it if looking at the screen next to it
   does.
 - **Depends on:** `voice.listen.look_to_talk`.
@@ -8645,6 +9032,7 @@ Measured from the front step of your Face presence enrolment (where you looked s
 record, only the left-right angle counts.
 
 - **Values:** Degrees, 5 to 35 (default 15). **Default:** `15`.
+- **Format:** A whole number, such as `15`.
 - **When to change it:** Raise it if it misses you when the camera sits above the screen; lower it if looking down at
   the keyboard opens it.
 - **Depends on:** `voice.listen.look_to_talk`.
@@ -8654,6 +9042,7 @@ record, only the left-right angle counts.
 Looking away this long, before you've said anything, closes it again.
 
 - **Values:** Seconds, 0 to 30 (default 3). **Default:** `3.0`.
+- **Format:** A number, with a point for decimals, in seconds, such as `3.0`.
 - **When to change it:** Raise it if it closes while you glance at your notes before asking.
 - **Depends on:** `voice.listen.look_to_talk`.
 
@@ -8684,6 +9073,7 @@ the conversation (Face presence looks up to 5 times a second while Voice listens
 calibration, voice.listen.look_dwell_s applies instead.
 
 - **Values:** Seconds, 0 to 5 (default 0). **Default:** `0.0`.
+- **Format:** A number, with a point for decimals, in seconds, such as `1`.
 - **When to change it:** Raise it a little (0.3) if a passing glance at the camera opens it.
 - **Depends on:** `voice.listen.look_gaze` and a calibration.
 
@@ -8728,6 +9118,7 @@ name first or last spelled any way (a near miss too) is enough, so a garbled tra
 By the eyes: how close to the camera's lens your gaze must be, left or right (an estimate in degrees).
 
 - **Values:** Degrees, 3 to 30 (default 10). **Default:** `10`.
+- **Format:** A whole number, such as `10`.
 - **When to change it:** Raise it if looking at the camera doesn't open it; lower it if looking at a screen beside it
   does. The Face page shows your last look's angles while Voice listens.
 - **Depends on:** `voice.listen.look_gaze` and a calibration.
@@ -8737,6 +9128,7 @@ By the eyes: how close to the camera's lens your gaze must be, left or right (an
 By the eyes: how close to the camera's lens your gaze must be, up or down (an estimate in degrees).
 
 - **Values:** Degrees, 3 to 30 (default 10). **Default:** `10`.
+- **Format:** A whole number, such as `10`.
 - **When to change it:** Raise it if it misses you; lower it if looking at the screen just below the camera opens it.
 - **Depends on:** `voice.listen.look_gaze` and a calibration.
 
@@ -8802,6 +9194,7 @@ microphone until its guard stopped it for good).
 At most this many face-proven turns a day are kept for a microphone's own print.
 
 - **Values:** A whole number; default `10`. **Default:** `10`.
+- **Format:** A whole number, such as `10`.
 - **When to change it:** Lower it to keep fewer of your turns; the print is then built more slowly.
 
 ### `voice.speaker_id.claim`
@@ -8823,6 +9216,7 @@ before (voice.listen.tap_to_talk).
 How long after a "not sure" turn a tap can still claim it (seconds).
 
 - **Values:** Seconds; default `10`. **Default:** `10`.
+- **Format:** A whole number, in seconds, such as `10`.
 - **When to change it:** Shorter if you want a turn's sound gone from memory sooner; longer if the tap often comes late.
 
 ### `voice.speaker_id.claim_per_day`
@@ -8830,6 +9224,7 @@ How long after a "not sure" turn a tap can still claim it (seconds).
 At most this many "that was me" claims a day.
 
 - **Values:** A whole number; default `5`. **Default:** `5`.
+- **Format:** A whole number, such as `5`.
 - **When to change it:** Lower it if claims are being used more than you expect.
 
 ### `voice.speak.ack`
@@ -9086,21 +9481,24 @@ sure of, is told to type /room. With Voice ID off it never sets a mode by voice.
 
 Company mode ends by itself after this many hours.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Above 0, up to 24. **Default:** `3`.
+- **Format:** A whole number, in hours, such as `3`.
 - **When to change it:** Make it longer for a long visit; /room company 5h sets one length only.
 
 ### `voice.room_modes.silent_h`
 
 Silent mode ends by itself after this many hours.
 
-- **Values:** A whole number. **Default:** `2`.
+- **Values:** Above 0, up to 24. **Default:** `2`.
+- **Format:** A whole number, in hours, such as `2`.
 - **When to change it:** Make it longer if you're often in a library or a meeting for longer.
 
 ### `voice.room_modes.night_h`
 
 Night mode ends at the end of your night hours, or after this many hours without them.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Above 0, up to 24. **Default:** `10`.
+- **Format:** A whole number, in hours, such as `10`.
 - **When to change it:** Set it to your usual night if you haven't set night hours.
 
 ### `voice.room_modes.night_db`
@@ -9108,6 +9506,7 @@ Night mode ends at the end of your night hours, or after this many hours without
 At night every sound Kurooto plays is this much quieter (decibels).
 
 - **Values:** -30 (much quieter) to 0 (the same) **Default:** `-12`.
+- **Format:** A whole number, such as `-12`.
 - **When to change it:** Lower it if night mode is still too loud; 0 keeps night's quiet about your things but not the
   volume.
 
@@ -9164,6 +9563,7 @@ sent: it says "Sorry, I lost you there. Say that again?" and listens on, so you 
 never hands the turn to another AI. /voice turns shows such a turn as "lost".
 
 - **Values:** Seconds; `0` (default) is off. About 8 is a good value. **Default:** `0`.
+- **Format:** A whole number, in seconds, such as `1`.
 - **When to change it:** Set it when you've had answers arrive long after you asked.
 - **Costs and what leaves this computer:** Nothing leaves this computer.
 - **Depends on:** `voice.listen.on`.
@@ -9267,6 +9667,7 @@ Past that many seconds of Live's sound, it stops at the next sentence end (worke
 them), and the rest of the answer is shown, not said.
 
 - **Values:** Seconds; `0` (default) is off. About 12 is a good value. **Default:** `0`.
+- **Format:** A whole number, in seconds, such as `1`.
 - **When to change it:** Set it if Live gives long spoken answers at the desk.
 - **Depends on:** `voice.listen.live`.
 
@@ -9296,6 +9697,8 @@ Count every request Kurooto makes on the internet, also refuse hosts not on the 
 More hosts Kurooto may reach, besides its list and the addresses you set up yourself.
 
 - **Values:** A list of host names: `["feeds.example.org"]`; `.example.org` allows all of it. **Default:** none.
+- **Format:** A host's name without `https://`, such as `feeds.example.org`. A leading dot allows all of it:
+  `.example.org`. Add them one at a time.
 - **When to change it:** Add a host `/egress` shows as not on the list and that you trust, before turning on `enforce`.
 - **Costs and what leaves this computer:** Kurooto may reach those hosts.
 
@@ -9304,6 +9707,7 @@ More hosts Kurooto may reach, besides its list and the addresses you set up your
 Transcripts, AI requests and answers, chats and logs are deleted after this many days; 0 keeps them.
 
 - **Values:** Days; 0: kept until you `/forget`. **Default:** `0`.
+- **Format:** A whole number, in days, such as `1`.
 - **When to change it:** Set it (say, 30) if you don't want old conversations kept. Other features' own retention
   follows it where they say so.
 
@@ -9318,7 +9722,8 @@ As a conversation's words fade, it settles into one line of what it decided (`/g
 
 Gists are deleted after this many days; 0 keeps them until you `/forget all`.
 
-- **Values:** A whole number. **Default:** `0`.
+- **Values:** Any whole number from 0 up. **Default:** `0`.
+- **Format:** A whole number, in days, such as `1`.
 - **When to change it:** Set it if even one-line gists shouldn't be kept for long.
 - **Depends on:** `privacy.keep_gist`.
 
@@ -9358,6 +9763,7 @@ How updates happen: by themselves at night, after asking you, or not at all.
 The hours an automatic update may switch versions.
 
 - **Values:** A pair of times: `["03:00", "05:00"]`. **Default:** `["03:00", "05:00"]`.
+- **Format:** Two times, `HH:MM` and `HH:MM`, 24-hour, such as `03:00` and `05:00`.
 - **When to change it:** Move it to hours the computer is on and you're not using it.
 - **Depends on:** `updates.mode` = `night`.
 
@@ -9382,7 +9788,8 @@ Wait until a release has been out a while (and not during exams) before installi
 
 Hours a new version must have been out before it's installed.
 
-- **Values:** A whole number. **Default:** `48`.
+- **Values:** Any whole number from 0 up. **Default:** `48`.
+- **Format:** A whole number, in hours, such as `48`.
 - **When to change it:** Raise it to wait longer.
 - **Depends on:** `updates.staged`.
 
@@ -9399,6 +9806,7 @@ Nothing installs in an exam period or within a day of a quiz or exam.
 Where the backup zips go: an external drive or a cloud-synced folder.
 
 - **Values:** A full folder path. **Default:** empty.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`.
 - **When to change it:** Set it to a drive that isn't this computer's own disk, so a dead disk doesn't take the backup
   with it.
 - **Costs and what leaves this computer:** If the folder is synced by a cloud service, the zips go there.
@@ -9408,8 +9816,10 @@ Where the backup zips go: an external drive or a cloud-synced folder.
 
 When the automatic backup runs.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 03:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when the computer is on and the drive is plugged in.
 - **Depends on:** Backups.
 
@@ -9417,7 +9827,8 @@ When the automatic backup runs.
 
 How many backup zips to keep; Kurooto removes only its own older zips.
 
-- **Values:** A whole number. **Default:** `7`.
+- **Values:** Any whole number above 0. 0 counts as 7, the default. **Default:** `7`.
+- **Format:** A whole number, such as `7`.
 - **When to change it:** Raise it to go back further; lower it to save space.
 - **Depends on:** Backups.
 
@@ -9469,6 +9880,7 @@ Include confidential mail summarised on this computer (the Mail digest's local m
 Your private GitHub repository for Profile sync; empty uses the one Notes sync uses.
 
 - **Values:** `owner/name`, or empty. **Default:** empty.
+- **Format:** `owner/name`, such as `sam/kurooto-profile`.
 - **When to change it:** Set it to keep your profile apart from your notes' repository.
 - **Depends on:** Profile sync.
 
@@ -9476,8 +9888,10 @@ Your private GitHub repository for Profile sync; empty uses the one Notes sync u
 
 When your profile is saved each day.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 04:40`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when the computer is usually on.
 - **Depends on:** Profile sync.
 
@@ -9485,7 +9899,8 @@ When your profile is saved each day.
 
 Minutes after you change a setting (or turn a feature on or off) that the profile is saved.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Any whole number above 0. 0 counts as 10, the default. **Default:** `10`.
+- **Format:** A whole number, in minutes, such as `10`.
 - **When to change it:** Lower it to save sooner after changes.
 - **Depends on:** Profile sync.
 
@@ -9493,7 +9908,7 @@ Minutes after you change a setting (or turn a feature on or off) that the profil
 
 The branch your saved profile lives on (set by Kurooto).
 
-- **Values:** Text. **Default:** `kurooto-profile`.
+- **Values:** A git branch's name. **Default:** `kurooto-profile`.
 - **When to change it:** Never by hand.
 - **Depends on:** Profile sync.
 
@@ -9501,7 +9916,8 @@ The branch your saved profile lives on (set by Kurooto).
 
 For tests only: a local repository instead of GitHub.
 
-- **Values:** Text. **Default:** empty.
+- **Values:** A git address, or empty. **Default:** empty.
+- **Format:** `https://github.com/owner/name.git` or `git@github.com:owner/name.git`.
 - **When to change it:** Never in normal use.
 - **Depends on:** Profile sync.
 
@@ -9509,8 +9925,10 @@ For tests only: a local repository instead of GitHub.
 
 When the Space keeper clears Kurooto's own leftovers by itself.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `weekly sun 04:30`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Move it to when the computer is on. `/space` cleans now.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** The Space keeper.
@@ -9519,7 +9937,8 @@ When the Space keeper clears Kurooto's own leftovers by itself.
 
 Downloads, made zips and cut-off downloads older than this (days) go.
 
-- **Values:** A whole number. **Default:** `14`.
+- **Values:** Any whole number above 0. 0 counts as 14, the default. **Default:** `14`.
+- **Format:** A whole number, in days, such as `14`.
 - **When to change it:** Lower it on a small disk.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** The Space keeper.
@@ -9528,7 +9947,8 @@ Downloads, made zips and cut-off downloads older than this (days) go.
 
 A log file bigger than this (MB) is cut to its newest part.
 
-- **Values:** A whole number. **Default:** `20`.
+- **Values:** Any whole number above 0. 0 counts as 20, the default. **Default:** `20`.
+- **Format:** A whole number, in MB, such as `20`.
 - **When to change it:** Raise it to keep more history for troubleshooting.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** The Space keeper.
@@ -9537,7 +9957,8 @@ A log file bigger than this (MB) is cut to its newest part.
 
 Finished AI requests older than this (days) are forgotten.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in days, such as `60`.
 - **When to change it:** Raise it if you search old requests with `/history`.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** The Space keeper.
@@ -9546,7 +9967,8 @@ Finished AI requests older than this (days) are forgotten.
 
 The concept graph's before-copies and unfinished work files older than this (days) go.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, in days, such as `30`.
 - **When to change it:** Raise it to keep Undo for the concept graph longer.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** The Space keeper.
@@ -9555,7 +9977,8 @@ The concept graph's before-copies and unfinished work files older than this (day
 
 The most the backup zips may take in all (GB); 0: no limit. The newest is never removed.
 
-- **Values:** A number. **Default:** `3.0`.
+- **Values:** Any number from 0 up. **Default:** `3.0`.
+- **Format:** A number, with a point for decimals, in GB, such as `3.0`.
 - **When to change it:** Set it to fit your backup drive.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** The Space keeper and Backups.
@@ -9564,7 +9987,8 @@ The most the backup zips may take in all (GB); 0: no limit. The newest is never 
 
 Backup zips older than this (days) go; 0: no limit (`backups.keep` still applies).
 
-- **Values:** A whole number. **Default:** `0`.
+- **Values:** Any whole number from 0 up. **Default:** `0`.
+- **Format:** A whole number, in days, such as `1`.
 - **When to change it:** Set it if you only care about recent backups.
 - **Costs and what leaves this computer:** Nothing leaves.
 - **Depends on:** The Space keeper and Backups.
@@ -9582,8 +10006,10 @@ The daily health pass: it checks what matters and tells you only when something 
 
 When the daily health pass runs; tonight's alarm is checked then.
 
-- **Values:** A schedule: `daily HH:MM` (several: `daily 07:00,13:00`), `weekly sun 19:00`, `hourly` or `every 15m`.
+- **Values:** A schedule: at one or more times every day, once a week, hourly, or every so many minutes or hours.
   **Default:** `daily 21:00`.
+- **Format:** `daily HH:MM` (several times: `daily 07:00,13:00`), `weekly sun HH:MM`, `hourly`, `every 15m` or `every
+  3h`. Times are 24-hour.
 - **When to change it:** Keep it before bedtime so a broken alarm is found in time.
 - **Depends on:** `health.on`.
 
@@ -9612,6 +10038,7 @@ For every setting in this group, unless its entry says otherwise:
 The features that are on. The Features page changes it.
 
 - **Values:** A list of feature ids. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["chat", "reminders"]`.
 - **When to change it:** Use the Features page (or `kurooto enable`/`disable`), which sets each feature up properly;
   editing this list by hand skips that.
 
@@ -9656,6 +10083,7 @@ Use another hardware profile's models than the one detected for this computer.
 Ollama models of your own to install, past what suits this computer.
 
 - **Values:** A list of Ollama model names: `["gemma4:12b"]`. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["gemma4:12b"]`.
 - **When to change it:** Add a model you want to use (in `brain.models` or elsewhere).
 - **Costs and what leaves this computer:** Each one is downloaded from Ollama's registry, and takes disk space.
 - **Depends on:** Local AI models.
@@ -9674,6 +10102,7 @@ Other programs Kurooto should install for you, by id.
 The dashboard's port on this computer (read when Kurooto starts).
 
 - **Values:** A port number. **Default:** `8770`.
+- **Format:** A whole number, such as `8770`.
 - **When to change it:** Change it only if another program uses 8770. Restart Kurooto afterwards; bookmarks need the new
   port.
 
@@ -9788,6 +10217,7 @@ Void's background: a few tiny specks that twinkle (about fifty, one pixel each).
 A colours file of your own (a kitty theme, or matugen or pywal JSON) instead of the desktop's.
 
 - **Values:** A full path, or empty. **Default:** empty.
+- **Format:** The file's full path, such as `/srv/a.txt` or `D:\a.txt`.
 - **When to change it:** Set it if your desktop's colours come from a file; it switches the palette to `system`. Empty
   it to stop.
 
@@ -10077,6 +10507,16 @@ Off, the three are as they were before 0.10.9: one long page each, with plugins 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if the new pages get in your way. The old ones stay for one release.
 
+### `look.sort`
+
+The order of the lists on the Features, Plugins and Settings pages: A to Z, or by topic.
+
+By topic keeps things that belong together next to each other, the ones used most first. The list at the top of each
+page changes it too.
+
+- **Values:** One of: `az` (A to Z); `topic` (by topic). **Default:** `az`.
+- **When to change it:** Pick by topic to browse; A to Z finds a name faster.
+
 ### `look.settings_guide`
 
 On the Settings page, a line under each setting that says what it does and opens its whole guide entry.
@@ -10146,6 +10586,7 @@ The dashboard in Study mode: the notes map, the study timer and what's due (Alt+
 Folders of git repositories the PROJECTS box shows; empty uses Research's repositories.
 
 - **Values:** A list of full paths. **Default:** none.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`. Add them one at a time.
 - **When to change it:** Set it if your projects aren't in Research's list.
 
 ### `look.hidden_features`
@@ -10153,6 +10594,7 @@ Folders of git repositories the PROJECTS box shows; empty uses Research's reposi
 Features hidden from the Features list (they still run if they're on).
 
 - **Values:** A list of feature ids. **Default:** none.
+- **Format:** One entry at a time here. In commands and files, a JSON list: `["telegram"]`.
 - **When to change it:** Usually set by hiding a card on the Features page; a search there still finds hidden ones.
 
 ### `look.links_in`
@@ -10190,7 +10632,8 @@ Which shell the terminal runs: fish if you have it, else yours, or one you name.
 
 The Kurooto Terminal's font size.
 
-- **Values:** A whole number. **Default:** `11`.
+- **Values:** 6 to 40. **Default:** `11`.
+- **Format:** A whole number, such as `11`.
 - **When to change it:** Raise it on a high-resolution screen.
 - **Depends on:** Kurooto Terminal.
 
@@ -10257,6 +10700,7 @@ For every setting in this group, unless its entry says otherwise:
 The full path of your add-ons folder.
 
 - **Values:** A full folder path. **Default:** empty.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`.
 - **When to change it:** Point it at the folder with your modules, skills, prompts and settings.json. Read when Kurooto
   starts.
 - **Depends on:** Your add-ons.
@@ -10274,6 +10718,7 @@ Also run the Python add-ons in its modules/ folder (off: only skills, prompts an
 Where the plugins you had built keep their code, one git repository each. Empty: Kurooto's own data folder.
 
 - **Values:** A full folder path, or empty. **Default:** empty.
+- **Format:** The folder's full path, such as `/srv/notes` or `D:\notes`.
 - **When to change it:** Set it to your projects folder if you want to open and edit them yourself. Ones already built
   stay where they are.
 - **Depends on:** Build plugins.
@@ -10413,6 +10858,7 @@ Open bedside mode by itself while charging between the hours you set.
 When bedside mode may start opening by itself.
 
 - **Values:** A time `HH:MM`. **Default:** `22:00`.
+- **Format:** `HH:MM`, 24-hour, such as `22:00`.
 - **When to change it:** Set it to when you go to bed.
 - **Depends on:** `app.bedsideAuto`.
 
@@ -10421,6 +10867,7 @@ When bedside mode may start opening by itself.
 When bedside mode stops opening by itself.
 
 - **Values:** A time `HH:MM`. **Default:** `07:00`.
+- **Format:** `HH:MM`, 24-hour, such as `07:00`.
 - **When to change it:** Set it to when you get up.
 - **Depends on:** `app.bedsideAuto`.
 
@@ -10582,7 +11029,8 @@ Notice when you leave the desk and come back.
 
 No sign of you (your face or the keyboard) this long means you've left, in minutes.
 
-- **Values:** A whole number. **Default:** `5`.
+- **Values:** Any whole number above 0. 0 counts as 5, the default. **Default:** `5`.
+- **Format:** A whole number, in minutes, such as `5`.
 - **When to change it:** Lengthen it if it decides you've left while you're reading.
 
 ### `face.away.use_places`
@@ -10663,14 +11111,15 @@ Hold desktop pop-ups and spoken answers until you're back at the desk.
 
 The longest a call waits while you're away, in minutes.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in minutes, such as `60`.
 - **When to change it:** Shorten it for things that can't wait long.
 
 ### `face.camera.device`
 
 The camera to use: empty for the first ordinary one (infrared ones are skipped), or a number or part of its name.
 
-- **Values:** Text. **Default:** empty.
+- **Values:** A camera's name or number, or empty for the usual one. **Default:** empty.
 - **When to change it:** Set it if you have several cameras and it picks the wrong one (`kurooto face test-camera` lists
   them).
 
@@ -10678,14 +11127,16 @@ The camera to use: empty for the first ordinary one (infrared ones are skipped),
 
 The picture width asked of the camera (it may give another).
 
-- **Values:** A whole number. **Default:** `640`.
+- **Values:** Any whole number above 0. 0 counts as 640, the default. **Default:** `640`.
+- **Format:** A whole number, in pixels, such as `640`.
 - **When to change it:** Lower it on a slow computer; recognition needs only a small picture.
 
 ### `face.camera.height`
 
 The picture height asked of the camera.
 
-- **Values:** A whole number. **Default:** `480`.
+- **Values:** Any whole number above 0. 0 counts as 480, the default. **Default:** `480`.
+- **Format:** A whole number, in pixels, such as `480`.
 - **When to change it:** Change it together with the width.
 
 ### `face.greet.on`
@@ -10700,21 +11151,24 @@ Greet you by voice when you arrive at the desk.
 
 Greet you only after you've been away at least this long, in minutes.
 
-- **Values:** A whole number. **Default:** `20`.
+- **Values:** Any whole number above 0. 0 counts as 20, the default. **Default:** `20`.
+- **Format:** A whole number, in minutes, such as `20`.
 - **When to change it:** Raise it if it greets you after short breaks.
 
 ### `face.greet.gap_min`
 
 The fewest minutes between two greetings.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in minutes, such as `60`.
 - **When to change it:** Raise it if the greetings feel too frequent.
 
 ### `face.greet.per_day`
 
 A daily cap on greetings.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** Any whole number above 0. 0 counts as 3, the default. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Lower it to one for just a morning greeting.
 
 ### `face.greet.say`
@@ -10725,7 +11179,7 @@ Parts: next, waiting, deadline, held, and (0.9.0) answers: how many answers were
 yes right after reads them). (0.9.1) missed_call, never on by default: a check-in call that went unanswered today; a yes
 takes it here, at the desk.
 
-- **Values:** A list, typed as JSON. **Default:** `["next", "waiting", "deadline", "answers"]`.
+- **Values:** A list, or nothing. **Default:** `["next", "waiting", "deadline", "answers"]`.
 - **When to change it:** Trim it to what you want to hear first when you sit down.
 
 ### `face.greet.tell_ai`
@@ -10778,7 +11232,8 @@ After the greeting, listen for a reply without its name being said.
 
 How long that conversation stays open with nothing said, in seconds.
 
-- **Values:** A whole number. **Default:** `12`.
+- **Values:** Any whole number above 0. 0 counts as 12, the default. **Default:** `12`.
+- **Format:** A whole number, in seconds, such as `12`.
 - **When to change it:** Shorten it if it keeps listening longer than you'd like.
 
 ### `face.greet.with_others`
@@ -10838,7 +11293,8 @@ anything Kurooto starts by itself, so it waits for a natural moment. Your own nu
 
 Minutes at the desk in one stretch before the break suggestion (at least 15).
 
-- **Values:** A whole number. **Default:** `90`.
+- **Values:** Any whole number from 15 up. **Default:** `90`.
+- **Format:** A whole number, in minutes, such as `90`.
 - **When to change it:** Lower it for more frequent breaks.
 - **Depends on:** `face.desk_break`.
 
@@ -10863,7 +11319,8 @@ How many times a second it looks for faces while following them (1 to 15).
 Only finding faces runs this often; recognising you stays at face.watch.fps. On a slow computer it lowers itself when a
 look takes too long.
 
-- **Values:** A whole number. **Default:** `10`.
+- **Values:** Above 0, up to 15. **Default:** `10`.
+- **Format:** A whole number, such as `10`.
 - **When to change it:** Lower it to save processor time; raise it for a livelier eye.
 - **Costs and what leaves this computer:** Each look a second costs about 1% of one processor core.
 - **Depends on:** face.track.on.
@@ -10919,21 +11376,24 @@ learned from, with the same spacing, cap and Undo.
 
 At most one new sample this often, in hours.
 
-- **Values:** A whole number. **Default:** `6`.
+- **Values:** Any whole number above 0. 0 counts as 6, the default. **Default:** `6`.
+- **Format:** A whole number, in hours, such as `6`.
 - **When to change it:** Raise it to make the template change more slowly.
 
 ### `face.learn.margin`
 
 How far above your threshold a frame's score must be before it may refine your template.
 
-- **Values:** A number. **Default:** `0.08`.
+- **Values:** Above 0, up to 1. **Default:** `0.08`.
+- **Format:** A number, with a point for decimals, such as `0.08`.
 - **When to change it:** Raise it to learn only from the surest frames.
 
 ### `face.learn.max`
 
 At most this many learned samples (the oldest goes first); the enrolled ones are never replaced.
 
-- **Values:** A whole number. **Default:** `30`.
+- **Values:** Any whole number above 0. 0 counts as 30, the default. **Default:** `30`.
+- **Format:** A whole number, such as `30`.
 - **When to change it:** Lower it to keep the template closer to your enrolment.
 
 ### `face.looks.on`
@@ -10954,7 +11414,8 @@ stop counting (they stay in your model until you remove them, and count again wh
 
 Recognised in this many of the last 4 frames means you're here.
 
-- **Values:** A whole number. **Default:** `3`.
+- **Values:** 1 to 4. **Default:** `3`.
+- **Format:** A whole number, such as `3`.
 - **When to change it:** Raise it if it thinks you've arrived when you only passed by.
 
 ### `face.recognise.min_face_px`
@@ -10963,7 +11424,8 @@ Faces smaller than this many pixels are ignored: too far away to judge.
 
 Pixels of a 640x480 (or 480x640) picture; a sharper camera scales it (2.25 times at 1080x1440).
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in pixels, such as `60`.
 - **When to change it:** Lower it if you sit far from the camera.
 
 ### `face.recognise.strictness`
@@ -10977,21 +11439,24 @@ How rarely a stranger may pass: loose (1 in 100 frames), normal (1 in 1,000) or 
 
 0 uses the calibrated threshold; a score from 0 to 1 overrides it (never below 0.363).
 
-- **Values:** A number. **Default:** `0.0`.
+- **Values:** 0 to 1. 0 uses the one worked out from your face. **Default:** `0.0`.
+- **Format:** A number, with a point for decimals, such as `1`.
 - **When to change it:** Leave it at 0 unless the live test on the Face page shows it gets it wrong.
 
 ### `face.watch.fps`
 
 How many pictures a second it checks while waiting for you (0.2 to 2).
 
-- **Values:** A number. **Default:** `1.0`.
+- **Values:** 0.2 to 2. **Default:** `1.0`.
+- **Format:** A number, with a point for decimals, such as `1.0`.
 - **When to change it:** Lower it to save processor time; raise it if it's slow to notice you.
 
 ### `face.watch.fps_battery`
 
 Frames a second while the computer is on battery.
 
-- **Values:** A number. **Default:** `0.33`.
+- **Values:** 0.2 to 2. **Default:** `0.33`.
+- **Format:** A number, with a point for decimals, such as `0.33`.
 - **When to change it:** Lower it (or to 0) to save battery.
 
 ### `face.watch.look_fps`
@@ -11003,6 +11468,7 @@ voice.listen.look_gaze_dwell_s), so a faster rate makes it react sooner. It appl
 listen; otherwise face.watch.fps does. At most 5; a slow computer halves it as it does face.watch.fps.
 
 - **Values:** Frames a second, 0 to 5 (default 5; 0 keeps face.watch.fps). **Default:** `5.0`.
+- **Format:** A number, with a point for decimals, such as `5.0`.
 - **When to change it:** Lower it to save processor time; raise it if a look is slow to open it.
 - **Costs and what leaves this computer:** A frame takes about 50 ms of one processor core at 1080x1440 (finding faces
   14, recognising you 29, your eyes 7; a Ryzen 7 laptop), so 5 a second is about a quarter of one core while Voice
@@ -11013,7 +11479,8 @@ listen; otherwise face.watch.fps does. At most 5; a slow computer halves it as i
 
 Seconds with no keyboard or mouse before the camera looks; while you type it doesn't need to.
 
-- **Values:** A whole number. **Default:** `60`.
+- **Values:** Any whole number above 0. 0 counts as 60, the default. **Default:** `60`.
+- **Format:** A whole number, in seconds, such as `60`.
 - **When to change it:** Raise it to keep the camera off more of the time.
 
 ### `face.watch.night`
@@ -11060,6 +11527,7 @@ talk, by the head's turn and by the eyes alike, onto the spot. An add-on with su
 is in use and clear it after.
 
 - **Values:** -30 to 30 degrees; 0 (the default) is the lens itself. **Default:** `0.0`.
+- **Format:** A number, with a point for decimals, such as `1`.
 - **When to change it:** Set it if looking at the place you're meant to look rarely opens a conversation and looking at
   the lens does: about 7 degrees for 7 cm at 60 cm.
 
@@ -11128,6 +11596,7 @@ Let what happens make it call you, when it can't wait and you can do something a
 How long you usually need to get to an event with a place. Kurooto tells you 10 minutes before you have to go.
 
 - **Values:** Minutes; `0` never tells you. Online meetings and events without a place are left out. **Default:** `0`.
+- **Format:** A whole number, in minutes, such as `1`.
 - **When to change it:** Set it to your usual way to work or campus, e.g. 20.
 - **Depends on:** Calendar.
 
@@ -11193,5 +11662,6 @@ Let it follow up to five questions of its own, one step at a time, day and night
 At least this many minutes between two steps of its own thinking.
 
 - **Values:** Minutes, 5 or more. **Default:** `20`.
+- **Format:** A whole number, in minutes, such as `20`.
 - **When to change it:** Raise it when you often reach your AI's limit.
 - **Depends on:** Let it think by itself.

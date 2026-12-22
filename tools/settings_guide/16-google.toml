@@ -77,30 +77,37 @@ needs = "Drive upload."
 
 [s."google.endpoints.auth"]
 tip = "Google's sign-in address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a proxy."
 
 [s."google.endpoints.token"]
 tip = "Google's token address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a proxy."
 
 [s."google.endpoints.calendar"]
 tip = "Google Calendar's API address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a proxy."
 
 [s."google.endpoints.classroom"]
 tip = "Google Classroom's API address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a proxy."
 
 [s."google.endpoints.gmail"]
 tip = "Gmail's API address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a proxy."
 
 [s."google.endpoints.drive"]
 tip = "Google Drive's API address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a proxy."
 
 [s."google.endpoints.drive_upload"]
 tip = "Google Drive's upload address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a proxy."
 
 [s."classroom_notes.at"]
@@ -116,6 +123,7 @@ needs = "Classroom → notes."
 
 [s."classroom_notes.max_file_mb"]
 tip = "Attached files bigger than this (MB) are only linked, not downloaded."
+values = "Any whole number above 0. 0 counts as 30, the default."
 when = "Raise it for big lecture recordings or scans."
 needs = "`classroom_notes.files`."
 
@@ -128,11 +136,13 @@ needs = "Classroom → notes."
 [s."classroom_notes.skip"]
 tip = "Courses to leave out, by words from their names (`/classnotes skip` fills it)."
 values = "A list of words."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"orientation\", \"library\"]`."
 when = "Add clubs and old courses you don't want in your notes."
 needs = "Classroom → notes."
 
 [s."classroom_notes.backfill_days"]
 tip = "How far back (days) it looks; older posts not edited since are left alone."
+values = "Any whole number above 0. 0 counts as 60, the default."
 when = "Raise it once to bring in a whole term's material."
 needs = "Classroom → notes."
 
@@ -144,6 +154,7 @@ needs = "The Mail digest."
 [s."mail_digest.read"]
 tip = "What the AI may read for the digest: senders, @domains or Gmail labels you chose."
 values = "A list: `[\"label:Courses\", \"sam@example.org\", \"@school.example\"]`; `/mail read` fills it."
+format = "`label:Name`, a whole address, or `@domain`, such as `@school.example`. Add them one at a time."
 when = "Add the senders and labels that matter. Everything else is only counted, never summarised."
 cost = "Mail matching these goes to your AI to be summarised."
 needs = "The Mail digest."
@@ -151,6 +162,7 @@ needs = "The Mail digest."
 [s."mail_digest.never_read"]
 tip = "Senders, @domains or labels the digest never reads, even if chosen elsewhere."
 values = "A list; `/mail never` fills it."
+format = "A whole address, `@domain`, or `label:Name`, such as `@shop.example`. Add them one at a time."
 when = "Add anything that must never reach the AI (a bank, a doctor)."
 needs = "The Mail digest."
 
@@ -163,6 +175,7 @@ needs = "The Mail digest."
 [s."mail_digest.query"]
 tip = "A Gmail search: mail it matches is read too, e.g. everything but Promotions and Social."
 values = "Gmail search words, e.g. `-category:promotions -category:social`; empty: none."
+format = "Gmail's search words, such as `-category:promotions`."
 when = "Use it to widen what's read without listing senders. Personal mail is still only counted."
 cost = "Matching mail goes to your AI."
 needs = "The Mail digest."
@@ -175,11 +188,13 @@ needs = "The Mail digest and Phone calls."
 
 [s."mail_digest.first_days"]
 tip = "How far back (days) the first digest looks."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Raise it once if you want older mail in the first digest."
 needs = "The Mail digest."
 
 [s."mail_digest.max_messages"]
 tip = "The most mails looked at per check."
+values = "Any whole number above 0. 0 counts as 200, the default."
 when = "Raise it for a busy inbox; mails over the limit wait for the next check."
 needs = "The Mail digest."
 
@@ -196,6 +211,7 @@ needs = "The Mail digest."
 [s."mail_digest.confidential_words"]
 tip = "The markings that make a mail confidential (in its subject, text or a label)."
 values = "A list of regular expressions, any case; a space matches any run of spaces or line breaks."
+format = "Regular expressions, such as `do not forward`. Add them one at a time."
 when = "Add your organisation's own marking if it uses another phrase."
 needs = "`mail_digest.skip_confidential`."
 
@@ -228,6 +244,7 @@ needs = "`mail_digest.mail_in`."
 [s."mail_digest.mail_in_senders"]
 tip = "Your other email addresses that may send mail into your notes (your own always can)."
 values = "A list of email addresses."
+format = "Whole email addresses, such as `sam@example.org`. Add them one at a time."
 when = "Add your phone's or work's address if you forward from there."
 needs = "`mail_digest.mail_in`."
 
@@ -243,12 +260,14 @@ needs = "`mail_digest.mail_in`."
 
 [s."reply_drafts.per_day"]
 tip = "The most reply drafts written in a day."
+values = "Any whole number above 0. 0 counts as 5, the default."
 when = "Raise it for a busy inbox; lower it to spend less of your AI."
 cost = "Each draft is an AI request with the mail it answers."
 needs = "Email reply drafts."
 
 [s."reply_drafts.ask_days"]
 tip = "Days the Send / Edit / Discard question on a draft stays open."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Shorten it so old drafts stop lingering."
 needs = "Email reply drafts."
 
@@ -260,6 +279,7 @@ needs = "The Agent plan calendar."
 
 [s."agent_plan.remind_min"]
 tip = "Minutes before each planned block for Google's pop-up reminder; 0: none."
+values = "Any whole number from 0 up."
 when = "Set 0 if Kurooto's own reminders are enough."
 needs = "The Agent plan calendar."
 
@@ -293,5 +313,6 @@ needs = "Drive upload."
 
 [s."drive_upload.temp_days"]
 tip = "Days an upload of a file over 50 MB is kept in your Drive before it's deleted; 0 keeps them."
+values = "Any whole number from 0 up. 0 keeps the files."
 when = "Set 0 to keep every upload; raise it if you need the links longer."
 needs = "Drive upload."

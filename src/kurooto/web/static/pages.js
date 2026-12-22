@@ -128,6 +128,16 @@ window.KPages = (() => {
   addEventListener("pointerdown", (e) => { if (tip && tip.matches(":popover-open") && !tip.contains(e.target) && !e.target.closest("[data-tipb]")) hideTip(); }, true);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && tip && tip.matches(":popover-open")) { e.preventDefault(); e.stopImmediatePropagation(); hideTip(); } }, true);
   addEventListener("wheel", (e) => { if (tip && tip.matches(":popover-open") && !tip.contains(e.target)) hideTip(); }, { passive: true, capture: true });
+  // The lists' order (look.sort): A to Z, or by topic as they were laid out. "On" and "Changed by you" stay first.
+  let AZ = true;
+  const setOrder = (sections) => { const l = (sections || []).find((s) => s.section === "look"); AZ = !l || l.values.sort !== "topic"; };
+  const byName = (list, name) => (AZ ? [...list].sort((a, b) => String(name(a)).localeCompare(String(name(b)), undefined, { sensitivity: "base", numeric: true })) : list);
+  const inOrder = (rows) => { // a group's own rows stay under it
+    if (!AZ) return rows;
+    const here = new Set(rows), kids = new Map(); for (const r of rows) { const u = here.has(r.under) ? r.under : null; if (!kids.has(u)) kids.set(u, []); kids.get(u).push(r); }
+    const walk = (u) => byName(kids.get(u) || [], (r) => r.name).flatMap((r) => [r, ...walk(r)]);
+    return walk(null);
+  };
   const dl = (rows) => "<dl>" + rows.filter(([, t]) => t).map(([h, t]) => "<dt>" + esc(h) + "</dt><dd>" + t + "</dd>").join("") + "</dl>";
 
   // --------------------------------------------------------------------------------------------------- Features
@@ -179,7 +189,7 @@ window.KPages = (() => {
     const seen = ms.filter((m) => (ws.length ? hit(featHay(m), ws) : !hid(m)));
     const known = new Set(PURPOSE.flatMap(([, , ids]) => ids)), order = (ids) => ids.map((id) => seen.find((m) => m.id === id)).filter(Boolean);
     const groups = [["on", "On", PURPOSE.flatMap(([, , ids]) => order(ids)).concat(seen.filter((m) => !known.has(m.id))).filter((m) => m.on)],
-      ...PURPOSE.map(([id, t, ids]) => [id, t, order(ids).filter((m) => !m.on)]), ["more", "More", seen.filter((m) => !known.has(m.id) && !m.on)]].filter(([, , l]) => l.length);
+      ...byName(PURPOSE, ([, t]) => t).map(([id, t, ids]) => [id, t, order(ids).filter((m) => !m.on)]), ["more", "More", seen.filter((m) => !known.has(m.id) && !m.on)]].map(([id, t, l]) => [id, t, byName(l, (m) => m.title)]).filter(([, , l]) => l.length);
     return { groups, total: ms.length, on: ms.filter((m) => m.on).length, hidden: ms.filter(hid) };
   }
   function drawFeatures(host, first) {
@@ -199,18 +209,23 @@ window.KPages = (() => {
     if (first || !kp || host.dataset.kp !== page) {
       hideTip();
       host.dataset.kp = page;
-      host.innerHTML = '<div class="kp kp-' + page + '"><div class="kp-side"></div><div class="kp-main"><div class="kp-top">' + findHtml + '<span class="kp-count" aria-live="polite"></span></div><div class="kp-list"></div></div><div class="kp-aside"></div></div>';
+      host.innerHTML = '<div class="kp kp-' + page + '"><div class="kp-side"></div><div class="kp-main"><div class="kp-top">' + findHtml + '<span class="kp-count" aria-live="polite"></span><select class="kp-sort" aria-label="Order of the list"><option value="az">A to Z</option><option value="topic">By topic</option></select></div><div class="kp-list"></div></div><div class="kp-aside"></div></div>';
       kp = host.querySelector(".kp");
       const inp = kp.querySelector(".find-in");
       inp.oninput = () => { const S = { features: F, plugins: P, settings: G }[page]; S.q = inp.value; DRAW[page](host); kp.querySelector(".kp-list").scrollTop = 0; };
       inp.onkeydown = (e) => { if (e.key === "Escape" && inp.value) { e.preventDefault(); e.stopPropagation(); inp.value = ""; inp.oninput(); } };
+      kp.querySelector(".kp-sort").onchange = async (e) => { e.stopPropagation(); AZ = e.target.value === "az"; DRAW[page](host); await api("settings", { key: "look.sort", value: e.target.value }); if (page === "settings") { await loadSettings(); if (live(host, page)) drawSettings(host); } };
       tipWire(host);
       kp.querySelector(".kp-list").addEventListener("scroll", () => spy(kp), { passive: true });
     }
     const side = kp.querySelector(".kp-side"), top = side.scrollTop; side.innerHTML = railHtml; side.scrollTop = top;
-    kp.querySelector(".kp-count").textContent = count;
+    kp.querySelector(".kp-count").textContent = count; kp.querySelector(".kp-sort").value = AZ ? "az" : "topic";
     const lst = kp.querySelector(".kp-list"), at = lst.scrollTop; lst.innerHTML = listHtml; lst.scrollTop = at;
     const as = kp.querySelector(".kp-aside"), pat = as.scrollTop, had = as.firstElementChild; as.innerHTML = panelHtml; if (had && panelHtml) as.scrollTop = pat;
+    if (tipAt && !tipAt.isConnected) { // the rows were drawn again: the tooltip goes with its "i", or closes when that's gone
+      const now = tipAt.dataset.tipb && host.querySelector('[data-tipb="' + CSS.escape(tipAt.dataset.tipb) + '"]');
+      if (now) { tipAt = now; now.setAttribute("aria-expanded", "true"); now.setAttribute("aria-describedby", "kp-tip"); } else hideTip();
+    }
     as.classList.toggle("still", !!had); kp.classList.toggle("open", !!panelHtml);
     spy(kp);
   }
@@ -222,7 +237,7 @@ window.KPages = (() => {
   }
   async function loadFeatures() {
     const [st, sets, health] = await Promise.all([api("state"), api("settings").catch(() => ({ sections: [] })), api("health").catch(() => ({}))]);
-    F.st = st; F.sets = sets.sections || []; F.health = health;
+    F.st = st; F.sets = sets.sections || []; F.health = health; setOrder(F.sets);
     const look = F.sets.find((x) => x.section === "look");
     F.hidden = new Set((look && look.values.hidden_features) || []);
     HIDDEN_F = new Set(F.hidden); setupLeft(st.setup);
@@ -322,7 +337,7 @@ window.KPages = (() => {
     await (all ? loadPlugins() : loadBuilds()); const box = host.querySelector("[data-build] textarea"); if (all && !(box && box.value)) { P.log = ""; drawPlugins(host); return; } // the counts too
     const el = host.querySelector(".kp-builds"), log = host.querySelector("#kp-log"); if (el) el.innerHTML = P.bl.on ? buildRows() : ""; if (log) log.innerHTML = P.log = "";
   }
-  async function loadPlugins() { const [st, al, sets] = await Promise.all([api("state"), api("addons").catch(() => ({ linked: [], kept: [], official: [] })), api("settings").catch(() => ({ sections: [] })), loadBuilds()]); P.st = F.st = st; P.al = al; F.sets = sets.sections || []; const look = F.sets.find((x) => x.section === "look"); F.hidden = new Set((look && look.values.hidden_features) || []); }
+  async function loadPlugins() { const [st, al, sets] = await Promise.all([api("state"), api("addons").catch(() => ({ linked: [], kept: [], official: [] })), api("settings").catch(() => ({ sections: [] })), loadBuilds()]); P.st = F.st = st; P.al = al; F.sets = sets.sections || []; setOrder(F.sets); const look = F.sets.find((x) => x.section === "look"); F.hidden = new Set((look && look.values.hidden_features) || []); }
   const local = (url) => /^(\/|~|[a-z]:[\\/]|file:)/i.test(String(url || "")); // added from a folder of this computer
   const mine = (name) => ((P.bl || {}).builds || []).some((b) => b.name === name && b.status === "added");
   const short = (url) => String(url || "").replace(/^https?:\/\//, "").replace(/\.git$/, "");
@@ -358,7 +373,7 @@ window.KPages = (() => {
       + (c.card && c.card.code && c.card.code.length ? '<label class="kp-trust"><input type="checkbox" data-alcode><span>I trust this code. It runs inside Kurooto, with its access to this computer.</span></label>' : "") + '<div class="kp-log" id="kp-log" aria-live="polite">' + P.log + '</div><div class="kp-act"><button type="button" class="kp-b go" data-aladd="' + esc(c.token) + '">' + (c.kind === "update" ? "Update" : "Add it") + '</button><button type="button" class="kp-b" data-aldrop="' + esc(c.token) + '">Don\'t add</button></div></div></aside>';
   }
   function drawPlugins(host, first) {
-    const { installed, official } = plugList(), all = [...installed, ...official], ws = split(P.q), ov = P.st.modules.find((m) => m.id === "overlay");
+    const pl = plugList(), installed = byName(pl.installed, (p) => p.title), official = byName(pl.official, (p) => p.title), all = [...installed, ...official], ws = split(P.q), ov = P.st.modules.find((m) => m.id === "overlay");
     if (!P.view) P.view = installed.length ? "installed" : "official";
     const show = (l) => l.filter((p) => !ws.length || hit([p.title, p.line, p.from, p.id].join("\n").toLowerCase(), ws)), rows = (l) => '<div class="kp-rows">' + l.map(plugRow).join("") + "</div>";
     const kept = (P.al.kept || []).map((k) => '<p class="kp-foot">' + esc(k.name) + (k.why === "removed" && !installed.some((p) => p.id === k.name) ? " was removed." : ": the version before this one is kept.") + ' <button type="button" class="kp-link" data-alundo="' + esc(k.name) + '">Undo</button></p>').join("");
@@ -417,10 +432,13 @@ window.KPages = (() => {
     const raw = c.replace(/&quot;|&#39;|"/g, ""), o = (r.choices || []).find(([id]) => String(id) === raw && raw), e = !o && raw.includes(".") && entry(raw);
     return o ? "<b>" + esc(tidy(o[1])) + "</b>" : e && e.name ? "<b>" + esc(e.name) + "</b> (<code>" + esc(raw) + "</code>)" : "<code>" + c + "</code>";
   });
+  // Every value it takes: a list's choices by name with what a command calls each, else the guide's words
+  const takes = (r, e) => { const ch = r.choices || [], v = e.values || ""; if (!ch.length || (!v.startsWith("One of:") && ch.every(([id]) => v.includes(String(id))))) return said(r, v);
+    return (Array.isArray(r.v) ? "Any of: " : "One of: ") + ch.map(([id, l]) => "<b>" + esc(tidy(l)) + "</b>" + (tidy(l).toLowerCase() === String(id).toLowerCase() ? "" : " (<code>" + esc(id === "" ? "empty" : id) + "</code>)")).join(", ") + "."; };
   function setTip(r) {
     const e = entry(r.key) || SHOWN[r.sec.section] || {}, kids = e.children || [];
     return "<h4>" + esc(r.name) + "</h4><p>" + said(r, e.tip || r.tip) + "</p>" + (e.what ? "<p>" + said(r, e.what) + "</p>" : "") + dl([
-      ["Choices", said(r, e.values)], ["Default", r.def !== undefined && !r.group && (!e.default || /^`[^`]*`$/.test(e.default)) ? esc(words(label(r, r.def))) : said(r, e.default)], ["When to change it", said(r, e.when)], ["What it costs or sends", said(r, e.cost)], ["Needs", said(r, e.needs)],
+      ["Values", takes(r, e)], ["Format", r.choices ? "" : said(r, e.format)], ["Default", r.def !== undefined && !r.group && (!e.default || /^`[^`]*`$/.test(e.default)) ? esc(words(label(r, r.def))) : said(r, e.default)], ["When to change it", said(r, e.when)], ["What it costs or sends", said(r, e.cost)], ["Needs", said(r, e.needs)],
       ["Inside it", kids.map((k) => "<b>" + esc(nameOf(k)) + "</b>: " + text((entry(k) || {}).tip)).join("<br>")],
     ]) + '<p class="raw">Its name in commands and files: <code>' + esc(r.key) + "</code>" + (G.guide.page && e.anchor ? ' <a href="' + esc(G.guide.page + "#" + e.anchor) + '" target="_blank" rel="noopener">In the settings guide</a>' : "") + "</p>";
   }
@@ -462,17 +480,17 @@ window.KPages = (() => {
       + (r.changed ? '<p class="kp-chg">Changed. The default is ' + esc(label(r, r.def)) + '. <button type="button" class="kp-link" data-reset="' + esc(r.key) + '">Reset</button></p>' : "") + (said ? '<p class="' + (said[0] ? "kp-ok" : "kp-bad") + '" role="status">' + esc(said[1]) + "</p>" : "") + "</div>" + (r.group ? "" : '<div class="kp-ctl">' + ctl(r) + "</div>") + "</div>"; };
   function setBody(rows) { // under their feature's name when a section holds more than one
     const bySec = new Map(); for (const r of rows) { if (!bySec.has(r.sec)) bySec.set(r.sec, []); bySec.get(r.sec).push(r); }
-    return [...bySec].map(([s, l]) => (bySec.size > 1 ? "<h4>" + esc(s.title) + "</h4>" : "") + '<div class="kp-sets">' + l.map(setRow).join("") + "</div>").join("");
+    return byName([...bySec], ([s]) => s.title).map(([s, l]) => (bySec.size > 1 ? "<h4>" + esc(s.title) + "</h4>" : "") + '<div class="kp-sets">' + inOrder(l).map(setRow).join("") + "</div>").join("");
   }
   function drawSettings(host, first) {
     const all = G.secs.flatMap(rowsOf), real = all.filter((r) => !r.group), gs = new Map(G.guide.groups.map((g) => [g.id, { ...g, rows: [] }]));
     for (const r of all) { if (!gs.has(r.g)) gs.set(r.g, { id: r.g, title: words(r.g), intro: "", rows: [] }); gs.get(r.g).rows.push(r); }
-    const has = [...gs.values()].filter((g) => g.rows.length), chg = (g) => g.rows.filter((r) => r.changed).length;
+    const has = byName([...gs.values()].filter((g) => g.rows.length), (g) => g.title), chg = (g) => g.rows.filter((r) => r.changed).length;
     if (G.jump) { const r = all.find((x) => x.sec.section === G.jump); if (r) { G.sec = r.g; G.q = ""; } G.jump = ""; }
     if (G.sec !== "changed" && !has.some((g) => g.id === G.sec)) G.sec = (has.find((g) => g.id === "you") || has[0]).id;
     const placed = new Set(CLUSTER.flatMap(([, ids]) => ids)), item = (g) => ({ id: g.id, t: g.title, n: chg(g) || "", mark: true, nt: chg(g) + " changed from the default" });
     const nch = real.filter((r) => r.changed).length;
-    const items = [{ id: "changed", t: "Changed by you", n: nch }, ...CLUSTER.flatMap(([h, ids]) => { const l = ids.map((i) => has.find((g) => g.id === i)).filter(Boolean); return l.length ? [{ h }, ...l.map(item)] : []; }), ...has.filter((g) => !placed.has(g.id)).map(item)];
+    const items = [{ id: "changed", t: "Changed by you", n: nch }, ...byName(CLUSTER, ([h]) => h).flatMap(([h, ids]) => { const l = byName(ids.map((i) => has.find((g) => g.id === i)).filter(Boolean), (g) => g.title); return l.length ? [{ h }, ...l.map(item)] : []; }), ...has.filter((g) => !placed.has(g.id)).map(item)];
     const ws = split(G.q), keep = (rows) => { const ok = new Set(rows.filter((r) => hit(r.hay, ws))); for (const r of rows) if (ok.has(r) && r.under) ok.add(r.under); return rows.filter((r) => ok.has(r)); };
     const got = ws.length ? has.map((g) => ({ ...g, rows: keep(g.rows) })).filter((g) => g.rows.length) : [], cur = has.find((g) => g.id === G.sec);
     // what the words name comes before what only mentions them
@@ -480,14 +498,14 @@ window.KPages = (() => {
     for (const g of got) { const a = g.rows.filter((r) => near(r) || (r.group && g.rows.some((x) => x.under === r && near(x)))), b = g.rows.filter((r) => !a.includes(r)); if (a.length) best.push({ ...g, rows: a }); if (b.length) rest.push({ ...g, rows: b }); }
     const found = [...best, ...(best.length && rest.length ? [{ also: true, rows: [] }] : []), ...rest];
     const list = ws.length ? (found.length ? found.map((g) => g.also ? '<p class="kp-also">These only mention it</p>' : '<section class="kp-g"><h3>' + esc(g.title) + "</h3>" + setBody(g.rows) + "</section>").join("") : '<p class="kp-none">No setting matches "' + esc(G.q) + '". A feature that\'s off keeps its settings out of here until you turn it on.</p>')
-      : G.sec === "changed" ? '<section class="kp-g"><h3>Changed by you</h3>' + (nch ? '<p class="kp-intro">Everything that differs from how Kurooto comes.</p>' + has.map((g) => ({ g, l: g.rows.filter((r) => r.changed) })).filter((x) => x.l.length).map(({ g, l }) => "<h4>" + esc(g.title) + '</h4><div class="kp-sets">' + l.map((r) => setRow({ ...r, depth: 0, name: r.under ? r.under.name + ": " + r.name.toLowerCase() : r.name })).join("") + "</div>").join("") : '<p class="kp-none">Nothing yet. Every setting is as it came.</p>') + "</section>"
+      : G.sec === "changed" ? '<section class="kp-g"><h3>Changed by you</h3>' + (nch ? '<p class="kp-intro">Everything that differs from how Kurooto comes.</p>' + has.map((g) => ({ g, l: g.rows.filter((r) => r.changed) })).filter((x) => x.l.length).map(({ g, l }) => "<h4>" + esc(g.title) + '</h4><div class="kp-sets">' + byName(l.map((r) => ({ ...r, depth: 0, name: r.under ? r.under.name + ": " + r.name.toLowerCase() : r.name })), (r) => r.name).map(setRow).join("") + "</div>").join("") : '<p class="kp-none">Nothing yet. Every setting is as it came.</p>') + "</section>"
         : '<section class="kp-g"><h3>' + esc(cur.title) + "</h3>" + (cur.intro ? '<p class="kp-intro">' + text(cur.intro) + "</p>" : "") + setBody(cur.rows) + (cur.id === "notes" ? '<p class="kp-foot"><a href="/setup#notes">Fit Kurooto to your notes</a>: it proposes where each kind of note goes and moves its own there, with Undo.</p>' : "") + "</section>";
     paint(host, "settings", first, rail(items, ws.length ? "" : G.sec), search("settings", "settings by name or by what they do", G.q), ws.length ? found.reduce((n, g) => n + g.rows.filter((r) => !r.group).length, 0) + " of " + real.length : real.length + " settings", list, "");
   }
   async function loadSettings() {
     const [{ sections }, guide] = await Promise.all([api("settings"), settingsGuide()]);
     const look = sections.find((s) => s.section === "look"); G.lines = !look || look.values.settings_guide !== false; // off: names only, the tooltips stay
-    G.secs = sections; G.guide = { groups: [], parents: {}, ...guide }; G.row = {}; G.bySec = {};
+    setOrder(sections); G.secs = sections; G.guide = { groups: [], parents: {}, ...guide }; G.row = {}; G.bySec = {};
     for (const [k, e] of Object.entries(G.guide.settings)) G.bySec[k.split(".")[0]] ??= e.g;
     Object.assign(G.bySec, { autostart: "computer", quick_ask: "computer", claude_accounts: "ai" });
   }

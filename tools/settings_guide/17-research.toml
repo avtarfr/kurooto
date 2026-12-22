@@ -18,26 +18,31 @@ cost = "It goes to your AI with each digest's ranking request."
 [s."research.feeds"]
 tip = "Where papers come from: arXiv categories with keywords, RSS feeds, and more."
 values = "A list such as `[{\"type\": \"arxiv\", \"categories\": [\"cs.LG\"], \"keywords\": []}, {\"type\": \"rss\", \"url\": \"...\"}]`."
+format = "JSON: `[{\"type\": \"arxiv\", \"categories\": [\"cs.LG\"]}, {\"type\": \"rss\", \"url\": \"https://example.org/feed\"}]`."
 when = "Add the arXiv categories and journal feeds you follow; `/feeds` helps."
 cost = "Kurooto fetches from those services and feeds."
 
 [s."research.topics"]
 tip = "Old-style keywords searched across all of arXiv; `research.feeds` is the newer way."
 values = "A list of keywords."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"subgrid\", \"ice sheet\"]`."
 when = "Use `research.feeds` instead for anything new; `/topics` edits this list."
 cost = "Searches go to arXiv."
 
 [s."research.papers"]
 tip = "When the paper digest comes."
 values = "`daily HH:MM` or `weekly <day> HH:MM`."
+format = "`daily HH:MM` or `weekly mon HH:MM`, 24-hour."
 when = "Pick weekly for a calm field, daily for a fast one."
 
 [s."research.max_papers"]
 tip = "The most papers in one digest (1 to 30)."
+values = "1 to 30."
 when = "Lower it for a shorter read; raise it to miss less."
 
 [s."research.window_days"]
 tip = "How far back each digest looks, in days."
+values = "Any whole number above 0. 0 counts as 7, the default."
 when = "Match it to how often the digest comes (7 for weekly)."
 
 [s."research.rank"]
@@ -71,6 +76,7 @@ cost = "Nothing leaves: read on this computer."
 [s."research.projects"]
 tip = "Which project each repository belongs to (its notes go in research/<project>/)."
 values = "A JSON object, repository folder → project name; unset uses the folder's name."
+format = "JSON: `{\"/srv/my-model\": \"Climate model\"}`."
 when = "Set it when a repository's folder name isn't the project's name."
 cost = "Nothing leaves."
 
@@ -87,6 +93,7 @@ cost = "Nothing leaves."
 
 [s."research.idle_days"]
 tip = "After this many days without commits, ask about a project; 0: never."
+values = "Any whole number from 0 up."
 when = "Raise it for slow projects; 0 if you don't want to be asked."
 cost = "One message, through Calm."
 
@@ -102,14 +109,17 @@ needs = "Phone calls."
 
 [s."research.endpoints.arxiv"]
 tip = "arXiv's API address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a mirror."
 
 [s."research.endpoints.biorxiv"]
 tip = "bioRxiv's API address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a mirror."
 
 [s."research.endpoints.pubmed"]
 tip = "PubMed's API address. Leave it alone."
+values = "A web address."
 when = "Only for tests or a mirror."
 
 [s."research_addon.run_compare"]
@@ -127,6 +137,7 @@ needs = "The Research add-on, and a LaTeX installation."
 [s."research_addon.latex_repos"]
 tip = "The LaTeX documents you attached with `/latex add`."
 values = "A list of `{\"path\": folder, \"main\": \"main.tex\"}`."
+format = "JSON: `[{\"path\": \"/srv/thesis\", \"main\": \"main.tex\"}]`."
 when = "Use `/latex add` and `/latex remove` rather than editing it."
 cost = "Nothing leaves."
 needs = "`research_addon.latex`."
@@ -145,6 +156,7 @@ needs = "`research_addon.latex`."
 
 [s."research_addon.latex_timeout_min"]
 tip = "Minutes a build may take before it's stopped and counted as an error."
+values = "Any whole number above 0. 0 counts as 15, the default."
 when = "Raise it for long documents."
 cost = "Nothing leaves."
 needs = "`research_addon.latex`."
@@ -163,6 +175,7 @@ cost = "A GitHub address is cloned to this computer; your AI reads its README an
 
 [s."repo_projects.max_mb"]
 tip = "The most of a cloned repository's files that are checked out to be read, in MB (history isn't counted)."
+values = "Any whole number above 0. 0 counts as 50, the default."
 when = "Raise it for documentation-heavy repositories."
 cost = "Disk on this computer."
 needs = "`repo_projects.on`."
@@ -187,6 +200,7 @@ needs = "`repo_projects.refresh`."
 [s."projects.help"]
 tip = "The projects your AI may help with (none until you say so)."
 values = "A list of project names; `/project help on <name>` adds one."
+format = "One entry at a time here. In commands and files, a JSON list: `[\"Thesis\"]`."
 when = "Add a project you want help on; remove it to stop."
 cost = "Help requests send that project's files to your AI; it works in a scratch copy, never in your folder."
 needs = "Help with your project."
@@ -194,6 +208,7 @@ needs = "Help with your project."
 [s."projects.folders"]
 tip = "More project folders of yours, by name."
 values = "A JSON object, project name → folder."
+format = "JSON: `{\"Thesis\": \"/srv/thesis\"}`."
 when = "Add a project that isn't a repository Kurooto knows. `/project add` keeps its own list."
 cost = "Nothing by itself."
 needs = "Help with your project."
@@ -201,12 +216,14 @@ needs = "Help with your project."
 [s."projects.checks"]
 tip = "A command that checks a project (its tests, a LaTeX build), run after the AI's changes."
 values = "A JSON object, project → command."
+format = "JSON: `{\"Thesis\": \"latexmk -pdf main.tex\"}`."
 when = "Set one so proposals come with a pass or fail. It runs in the scratch folder, with a time limit and no network."
 cost = "Runs on this computer, in the scratch copy."
 needs = "Help with your project."
 
 [s."projects.check_timeout_s"]
 tip = "Seconds a project check may run before it's stopped."
+values = "Any whole number above 0. 0 counts as 300, the default."
 when = "Raise it for slow test suites."
 cost = "Nothing leaves."
 needs = "`projects.checks`."
@@ -241,6 +258,7 @@ needs = "`projects.chat.on`."
 
 [s."projects.notes_file_kb"]
 tip = "A text file bigger than this many KB stays in the files folder, not your notes."
+values = "Any whole number from 0 up."
 when = "Raise it to keep bigger text files in your notes; lower it to keep the notes light."
 cost = "Nothing leaves."
 needs = "`projects.chat.on`, and `projects.files_to_notes` set to `text`."
@@ -248,12 +266,14 @@ needs = "`projects.chat.on`, and `projects.files_to_notes` set to `text`."
 [s."projects.inline_chars"]
 tip = "A project's files go into each request in full while they fit this many characters; the rest is listed."
 what = "Pinned files first, then the smallest text files. Every other file is listed with its name, size and one-line summary, and the AI reads on with search_project and read_project_file."
+values = "Any whole number from 0 up."
 when = "Lower it to spend less of your AI's limit on each request; raise it for a project of a few small files you want always in view."
 cost = "These characters go with every request made in the project, to the AI you picked."
 needs = "`projects.chat.on`."
 
 [s."projects.instructions_chars"]
 tip = "At most this many characters of a project's instructions go with each request."
+values = "Any whole number from 0 up."
 when = "Raise it if your instructions are long; the rest of the file is left out with a note."
 cost = "These characters go with every request made in the project."
 needs = "`projects.chat.on`."
@@ -268,6 +288,7 @@ needs = "`projects.chat.on`."
 [s."projects.memory.budget_chars"]
 tip = "At most this many characters of a project's memory go with each request."
 what = "The lines that share words with your message first, then the newest."
+values = "Any whole number from 0 up."
 when = "Raise it for a project with a lot of kept decisions; lower it to keep requests short."
 cost = "These characters go with every request made in the project."
 needs = "`projects.memory.on`."
@@ -308,24 +329,28 @@ needs = "gh installed and signed in (gh auth login), and a remote called origin.
 
 [s."proposals.keep_days"]
 tip = "Days an unanswered proposal is kept, with its scratch folder."
+values = "Any whole number above 0. 0 counts as 7, the default."
 when = "Raise it if you review proposals weekly."
 cost = "Disk on this computer."
 needs = "Nothing: core."
 
 [s."proposals.max_kb"]
 tip = "A bigger change than this (KB) isn't proposed: ask for a smaller part."
+values = "Any whole number above 0. 0 counts as 400, the default."
 when = "Raise it if you work on big documents."
 cost = "Nothing."
 needs = "Nothing: core."
 
 [s."proposals.max_files"]
 tip = "A change touching more files than this isn't proposed."
+values = "Any whole number above 0. 0 counts as 60, the default."
 when = "Raise it for project-wide changes."
 cost = "Nothing."
 needs = "Nothing: core."
 
 [s."proposals.inline_lines"]
 tip = "A change up to this many lines is shown inside the message; a bigger one comes as a file."
+values = "Any whole number above 0. 0 counts as 30, the default."
 when = "Raise it to read more diffs inline."
 cost = "The diff travels with the message (in chat)."
 needs = "Nothing: core."
@@ -344,12 +369,14 @@ needs = "A project note with that person (Help with your project or Research)."
 
 [s."meetings.after_h"]
 tip = "Hours after a meeting's start that a voice note or long note counts as notes from it."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Raise it if you write up meetings later in the day."
 cost = "Nothing."
 needs = "`meetings.minutes`."
 
 [s."drafts.max_comments"]
 tip = "The most comments \"Check my draft\" puts on one draft."
+values = "Any whole number above 0. 0 counts as 15, the default."
 when = "Lower it for only the main points."
 cost = "The draft goes to your AI to be checked."
 needs = "Check my draft (part of the Research add-on)."
@@ -362,6 +389,7 @@ needs = "Check my draft."
 
 [s."drafts.recent_minutes"]
 tip = "\"Check this\" right after you sent a file checks that file, if it came this recently (minutes)."
+values = "Any whole number above 0. 0 counts as 15, the default."
 when = "Raise it if you send the file and ask later."
 cost = "Nothing more leaves."
 needs = "Check my draft."
