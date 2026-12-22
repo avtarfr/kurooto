@@ -16,6 +16,7 @@
 - `/thread`, threads on a schedule, by voice, and any chat copied into a project as a thread.
 - Every part has its switch, for all projects and most of them for one.
 - The call line keeps up to 200 chats (was 100).
+- **Fixed:** a project's memory kept passing requests ("wants two threads") as if they were facts about the project.
 
 ## 0.12.1 (unreleased)
 

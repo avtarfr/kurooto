@@ -309,6 +309,7 @@ def test_a_thread_that_changes_files_works_in_a_copy_and_proposes(w, tmp_path):
     assert len(p) == 1 and (folder / "main.tex").read_text(encoding="utf-8") == "old\n"
     assert w.states()["Title two"] == "waiting" and "needs you: a change to look at: " in w.said(boss)[-1]
     assert any("A better title" in t for t in w.said(sid))
+    assert proposals.discard(w.app, p[0]["id"]) and w.states()["Title two"] != "waiting"  # dealt with
 
 
 # ------------------------------------------------------------------------------------------------------------- limits

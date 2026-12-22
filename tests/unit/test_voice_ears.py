@@ -53,7 +53,7 @@ def test_a_lost_source_carries_on_from_the_laptop_mic(how):
     t = threading.Thread(target=lambda: got.extend(ears.frames()), daemon=True)
     t0 = time.monotonic()
     t.start()
-    assert wait_for(lambda: told == ["lost"], 3.0), told
+    assert wait_for(lambda: told == ["lost"] and len(tape.opened) == 2, 3.0), (told, tape.opened)
     took = time.monotonic() - t0
     assert ears.lost and ears.device == "" and tape.opened == [BODY, ""]
     assert took < 0.5 / 4 + 0.3 + 1.0 + 0.6  # the scene's sound, then the lost time (with the opening's grace)

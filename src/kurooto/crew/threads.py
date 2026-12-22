@@ -334,10 +334,11 @@ def finished(app: App, job, result, info: dict) -> None:
     if got is None or got[1] != "thread":
         return
     slug, _, sid = got
-    if result.ok:
+    p = _proposal(app, job.id) if result.ok else None
+    if p:  # view.rows has it waiting for as long as the change does
+        state, line = "ready", clip(p.get("title") or "A change to its files", 200)
+    elif result.ok:
         state, line = gist(result.text)
-        if p := _proposal(app, job.id):
-            state, line = "waiting", f"a change to look at: {p.get('title') or 'in its files'}"
     else:
         state, line = "failed", "It couldn't finish: " + clip(result.detail or "its AI gave no answer", 160)
     asked = job.id in crew.load(app, slug)["threads"].get(sid, {}).get("jobs", [])
@@ -348,6 +349,8 @@ def finished(app: App, job, result, info: dict) -> None:
     if boss and _calls(app).sessions.get(boss):
         name = (_calls(app).sessions.get(sid) or {}).get("title") or "A thread"
         word = {"waiting": " needs you", "failed": " stopped"}.get(state, " is done")
+        if p:
+            word, line = " needs you", f"a change to look at: {line}"
         _calls(app).chat.say(f"{name}{word}: {line}", session=boss, quiet=True)
 
 

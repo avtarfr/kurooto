@@ -1106,7 +1106,9 @@ def suggest_prompt(app: App, rec: dict, turns: list[dict]) -> str:
     return (
         f'A chat in their project "{rec["title"]}" has gone quiet. Pick at most {SUGGEST_LINES} short lines from it '
         "worth keeping for later chats in this project: decisions made, facts about the project, their preferences for "
-        "it. Leave out what's kept already, passing details, and anything about health, money or passwords. Answer "
+        "it. Each must still be true and useful in a month. Leave out what they asked for and what was done about it, "
+        "threads and how they run, what's kept already, passing details, and anything about health, money or "
+        "passwords. Most chats have nothing worth keeping. Answer "
         'with the lines only, each on its own line starting with "- ", or with NONE when nothing is worth keeping.\n\n'
         f"Kept already:\n{have}\n\nThe chat:\n{said.strip()}"
     )
