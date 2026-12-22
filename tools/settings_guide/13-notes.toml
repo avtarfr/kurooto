@@ -24,6 +24,7 @@ when = "Pick `markdown` if you read your notes outside Obsidian (GitHub, a stati
 [s."notes.open_with"]
 tip = "The program that opens a note from the dashboard; empty uses the system's."
 values = "A command, with `{path}` for the note: `kitty nvim {path}`."
+format = "A command with `{path}` where the note goes, such as `kitty nvim {path}`."
 when = "Set it to open notes in your own editor."
 
 [s."files.to_app"]
@@ -59,6 +60,7 @@ needs = "`files.folder`."
 [s."notes_sync.repo"]
 tip = "The private GitHub repository your notes sync to."
 values = "`owner/name`. Kurooto refuses a public repository."
+format = "`owner/name`, such as `sam/notes`."
 when = "Set during Notes sync's setup, with a token for just that repository."
 cost = "Your whole notes folder is copied to that private repository on GitHub, and kept in step."
 needs = "Notes sync."
@@ -71,6 +73,7 @@ needs = "Notes sync."
 
 [s."notes_sync.after_jobs"]
 tip = "Minutes after an AI request finishes that the notes it wrote go up; 0 waits for the timer."
+values = "Any whole number from 0 up. 0 waits for the timer."
 when = "Set 0 to sync only on the timer."
 needs = "Notes sync."
 
@@ -82,6 +85,7 @@ needs = "Notes sync."
 
 [s."notes_sync.branch"]
 tip = "The branch your notes sync to (filled in from the repository)."
+values = "A git branch's name."
 when = "Only if you keep notes on another branch than the repository's default."
 needs = "Notes sync."
 
@@ -93,18 +97,22 @@ needs = "Notes sync and Phone calls."
 
 [s."notes_sync.api"]
 tip = "The Git host's API address. Leave it alone."
+values = "A web address."
 when = "Only for GitHub Enterprise or tests."
 cost = "Sync talks to this address."
 needs = "Notes sync."
 
 [s."notes_sync.remote"]
 tip = "For tests only: a local repository instead of GitHub."
+values = "A git address, or empty."
+format = "`https://github.com/owner/name.git` or `git@github.com:owner/name.git`."
 when = "Never in normal use."
 needs = "Notes sync."
 
 [s."sorter.folder"]
 tip = "The scratch folder inside your notes: what lands here is sorted into place."
 values = "A folder inside your notes."
+format = "A path inside your notes, such as `inbox`."
 when = "Point it at the folder you already dump notes into."
 needs = "The Notes sorter."
 
@@ -115,11 +123,13 @@ needs = "The Notes sorter."
 
 [s."sorter.per_night"]
 tip = "The most notes the sorter moves in one day."
+values = "Any whole number above 0. 0 counts as 20, the default."
 when = "Raise it to clear a big backlog; lower it to keep each morning's list short."
 needs = "The Notes sorter."
 
 [s."sorter.min_conf"]
 tip = "How sure a guess must be (0 to 1) before a note is moved; below it, you get Move buttons."
+values = "Above 0, up to 1."
 when = "Raise it if notes land in the wrong place; lower it if too many wait for you."
 needs = "The Notes sorter."
 
@@ -131,6 +141,7 @@ needs = "The Notes sorter."
 
 [s."sorter.settle_min"]
 tip = "A note touched in the last this-many minutes is left alone (you may still be writing it)."
+values = "Any whole number from 0 up."
 when = "Raise it if notes get moved while you're writing."
 needs = "The Notes sorter."
 
@@ -161,6 +172,7 @@ needs = "The Notes sorter."
 
 [s."sorter.read_mb"]
 tip = "The biggest file the sorter reads, in MB."
+values = "Any whole number above 0. 0 counts as 25, the default."
 when = "Raise it for big documents."
 needs = "`sorter.read_files`."
 
@@ -173,11 +185,13 @@ needs = "Find files."
 
 [s."finder.max_files"]
 tip = "The most files Find files indexes."
+values = "Any whole number above 0. 0 counts as 60000, the default."
 when = "Raise it for big folders; lower it to keep the index small."
 needs = "Find files."
 
 [s."finder.read_mb"]
 tip = "Files bigger than this (MB) have their name indexed but not their text."
+values = "Any whole number above 0. 0 counts as 20, the default."
 when = "Raise it to search inside bigger PDFs (slower indexing)."
 needs = "Find files."
 

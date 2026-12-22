@@ -30,6 +30,7 @@ needs = "Nothing: core."
 
 [s."updates.wait_hours"]
 tip = "Hours a new version must have been out before it's installed."
+values = "Any whole number from 0 up."
 when = "Raise it to wait longer."
 needs = "`updates.staged`."
 
@@ -52,6 +53,7 @@ needs = "Backups."
 
 [s."backups.keep"]
 tip = "How many backup zips to keep; Kurooto removes only its own older zips."
+values = "Any whole number above 0. 0 counts as 7, the default."
 when = "Raise it to go back further; lower it to save space."
 needs = "Backups."
 
@@ -84,6 +86,7 @@ needs = "Backups, and `mail_digest.confidential` = `local`."
 [s."profile.repo"]
 tip = "Your private GitHub repository for Profile sync; empty uses the one Notes sync uses."
 values = "`owner/name`, or empty."
+format = "`owner/name`, such as `sam/kurooto-profile`."
 when = "Set it to keep your profile apart from your notes' repository."
 needs = "Profile sync."
 
@@ -94,17 +97,21 @@ needs = "Profile sync."
 
 [s."profile.after_changes"]
 tip = "Minutes after you change a setting (or turn a feature on or off) that the profile is saved."
+values = "Any whole number above 0. 0 counts as 10, the default."
 when = "Lower it to save sooner after changes."
 needs = "Profile sync."
 
 [s."profile.branch"]
 tip = "The branch your saved profile lives on (set by Kurooto)."
+values = "A git branch's name."
 default = "`kurooto-profile`"
 when = "Never by hand."
 needs = "Profile sync."
 
 [s."profile.remote"]
 tip = "For tests only: a local repository instead of GitHub."
+values = "A git address, or empty."
+format = "`https://github.com/owner/name.git` or `git@github.com:owner/name.git`."
 when = "Never in normal use."
 needs = "Profile sync."
 
@@ -116,36 +123,42 @@ needs = "The Space keeper."
 
 [s."space.cache_days"]
 tip = "Downloads, made zips and cut-off downloads older than this (days) go."
+values = "Any whole number above 0. 0 counts as 14, the default."
 when = "Lower it on a small disk."
 cost = "Nothing leaves."
 needs = "The Space keeper."
 
 [s."space.log_mb"]
 tip = "A log file bigger than this (MB) is cut to its newest part."
+values = "Any whole number above 0. 0 counts as 20, the default."
 when = "Raise it to keep more history for troubleshooting."
 cost = "Nothing leaves."
 needs = "The Space keeper."
 
 [s."space.jobs_days"]
 tip = "Finished AI requests older than this (days) are forgotten."
+values = "Any whole number above 0. 0 counts as 60, the default."
 when = "Raise it if you search old requests with `/history`."
 cost = "Nothing leaves."
 needs = "The Space keeper."
 
 [s."space.undo_days"]
 tip = "The concept graph's before-copies and unfinished work files older than this (days) go."
+values = "Any whole number above 0. 0 counts as 30, the default."
 when = "Raise it to keep Undo for the concept graph longer."
 cost = "Nothing leaves."
 needs = "The Space keeper."
 
 [s."space.backups_max_gb"]
 tip = "The most the backup zips may take in all (GB); 0: no limit. The newest is never removed."
+values = "Any number from 0 up."
 when = "Set it to fit your backup drive."
 cost = "Nothing leaves."
 needs = "The Space keeper and Backups."
 
 [s."space.backups_max_age_days"]
 tip = "Backup zips older than this (days) go; 0: no limit (`backups.keep` still applies)."
+values = "Any whole number from 0 up."
 when = "Set it if you only care about recent backups."
 cost = "Nothing leaves."
 needs = "The Space keeper and Backups."

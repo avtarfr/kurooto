@@ -53,6 +53,7 @@ needs = "`infer.on`."
 
 [s."infer.sweep_days"]
 tip = "How far back (days) the first pass over your chats and journal reads."
+values = "Any whole number above 0. 0 counts as 30, the default."
 when = "Raise it to catch more of your past; lower it for a lighter first pass."
 needs = "`infer.sweep`."
 
@@ -71,6 +72,7 @@ needs = "Nothing: core."
 
 [s."memory.budget_tokens"]
 tip = "At most about this much of what's remembered goes with one reply or call (about 4 characters a token)."
+values = "Any whole number from 0 up."
 when = "Raise it for richer recall; lower it to send less."
 cost = "More tokens means more remembered text goes to your AI."
 needs = "`memory.recall`."
@@ -89,6 +91,7 @@ needs = "Nothing: core. It has something to say with Face presence, Study or Cla
 
 [s."memory.thread_days"]
 tip = "Days an untouched open thread waits before it closes by itself."
+values = "Any whole number from 0 up."
 when = "Raise it if your tasks run long."
 needs = "`memory.threads`."
 
@@ -104,6 +107,7 @@ needs = "Remember."
 
 [s."remember.recheck_days"]
 tip = "A kept line that hasn't come up in this many days gets one \"Still true?\"; 0: never."
+values = "Any whole number from 0 up."
 when = "Raise it to be asked less; 0 to never be asked. Lines you wrote yourself are never touched."
 needs = "Remember."
 
@@ -121,6 +125,7 @@ needs = "Learns from its own work and Skills."
 
 [s."learning.skill_min_steps"]
 tip = "How many tool uses a request needs before it's considered for a new skill."
+values = "Any whole number above 0. 0 counts as 5, the default."
 when = "Raise it to learn only from big tasks."
 needs = "`learning.skills`."
 
@@ -150,6 +155,7 @@ needs = "Learns from its own work, with Skills."
 
 [s."learning.remember_max"]
 tip = "The most facts kept in a night."
+values = "Any whole number from 0 up."
 when = "Lower it if it keeps too much."
 needs = "`learning.remember`."
 
@@ -172,6 +178,7 @@ needs = "Wrong button and test cases."
 
 [s."cases.keep_days"]
 tip = "Cases you didn't make test cases are forgotten after this many days (0: `privacy.keep_days`, else 30)."
+values = "Any whole number from 0 up. 0 follows `privacy.keep_days`."
 when = "Lower it to forget sooner. Test cases stay."
 needs = "Wrong button and test cases."
 
@@ -205,11 +212,13 @@ needs = "Wrong button and test cases."
 
 [s."cases.review_days"]
 tip = "Days at least between two such lists."
+values = "Any whole number above 0. 0 counts as 28, the default."
 when = "Raise it to see the list less often."
 needs = "Wrong button and test cases."
 
 [s."cases.review_max"]
 tip = "Phrasings in one list."
+values = "Any whole number above 0. 0 counts as 5, the default."
 when = "Lower it for a shorter list."
 needs = "Wrong button and test cases."
 
@@ -221,16 +230,19 @@ needs = "The Nightly look back."
 
 [s."retro.max_proposals"]
 tip = "The most changes one look back proposes."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Lower it for fewer suggestions."
 needs = "The Nightly look back."
 
 [s."retro.observe_days"]
 tip = "How long Observe longer (and `/observe` without a length) watches, in days."
+values = "1 to 60."
 when = "Raise it to gather more before deciding."
 needs = "The Nightly look back."
 
 [s."retro.no_days"]
 tip = "How long a No keeps an idea away, in days."
+values = "Any whole number above 0. 0 counts as 30, the default."
 when = "Raise it if the same ideas come back too soon."
 needs = "The Nightly look back."
 
@@ -253,6 +265,7 @@ needs = "The Nightly look back."
 
 [s."retro.routine_weeks"]
 tip = "On how many different weeks something must happen before it's a routine."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Raise it for fewer, surer suggestions."
 needs = "`retro.routines`."
 
@@ -306,6 +319,7 @@ needs = "Dreaming and Start-by dates."
 
 [s."dreaming.tune_margin"]
 tip = "How much better a change must score in the replay than leaving things as they are."
+values = "Any number from 0 up."
 when = "Raise it for fewer, surer changes."
 needs = "Dreaming's tuning switches."
 
@@ -344,6 +358,7 @@ needs = "`dreaming.consolidate`."
 
 [s."dreaming.consolidate_max"]
 tip = "The most such questions in one morning message; the rest wait."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Lower it for a shorter message."
 needs = "`dreaming.consolidate`."
 
@@ -365,10 +380,12 @@ needs = "`dreaming.fold`."
 
 [s."dreaming.fold_inferred_max"]
 tip = "The most of those suggestions in one morning, besides `dreaming.fold_max`."
+values = "Any whole number from 0 up."
 when = "Raise it to catch up faster; 0 offers none."
 needs = "`dreaming.fold_inferred`."
 
 [s."dreaming.fold_max"]
 tip = "The most profile suggestions in one morning message."
+values = "Any whole number above 0. 0 counts as 3, the default."
 when = "Lower it for a shorter message."
 needs = "`dreaming.fold`."

@@ -74,6 +74,36 @@ def test_every_setting_shown_has_a_whole_tooltip(env):
                 assert str(e.get(part) or "").strip(), f"{full}: its tooltip has no '{part}'"
 
 
+def test_what_needs_a_format_says_it(env):
+    """Times, dates, schedules, numbers, lists and JSON: "Format" says how to write one."""
+    g = guide()["settings"]
+    for s in Api(env.app)._settings()["sections"]:
+        picks = s.get("choices") or {}
+        for key, v in s["values"].items():
+            full = f"{s['section']}.{key}"
+            e = g.get(full)
+            if (
+                e is None
+                or isinstance(v, bool)
+                or key in picks
+                or e.get("options")
+                or e["values"].startswith("One of:")
+            ):
+                continue
+            shaped = isinstance(v, (int, float, list, dict)) or re.match(r"(\d\d:\d\d|daily |weekly |every )", str(v))
+            assert e.get("format") or not shaped, f"{full} doesn't say its format"
+            assert e["values"] not in ("Text.", "A number.", "A whole number."), f"{full}: say what it takes"
+    assert g["availability.night.from"]["format"] == "`HH:MM`, 24-hour, such as `23:30`."
+    assert g["quiz.links_per_day"]["values"] == "0 to 5."
+
+
+def test_the_lists_order_is_a_setting(env):
+    api = Api(env.app)
+    look = next(s for s in api._settings()["sections"] if s["section"] == "look")
+    assert look["values"]["sort"] == "az" and [c for c, _ in look["choices"]["sort"]] == ["az", "topic"]
+    assert api.post("settings", {"key": "look.sort", "value": "topic"})[0] == 200
+
+
 def test_sections_carry_their_defaults_and_reset_puts_one_back(env):
     api = Api(env.app)
     look = next(s for s in api._settings()["sections"] if s["section"] == "look")
