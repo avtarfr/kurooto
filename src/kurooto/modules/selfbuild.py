@@ -118,7 +118,7 @@ class SelfBuild(Module):
 
     # ------------------------------------------------------------------------------------------ asking for it
     def _build(self, msg: Incoming, arg_: str) -> str:
-        got = asked(f"build {arg_} into yourself") if arg_.strip() else None
+        got = (self._also(arg_) or asked(f"build {arg_} into yourself")) if arg_.strip() else None
         return self._start(msg, got or {"what": "", "public": False})
 
     def _start(self, msg: Incoming, s: dict) -> str:

@@ -146,6 +146,12 @@ def planned(app: App, job, result, payload: dict) -> None:
         store.change(app, b["id"], status="dropped", error="already there")
         _tell(app, b, f"I can do that already. {p['already']}", [("Build it anyway", "anyway")])
         return
+    if p.get("change"):  # they meant a plugin they have: plan that instead, on its own code
+        b = store.change(app, b["id"], name=p["change"], update=True) or b
+        _plan(app, b)
+        title = (store.built(app).get(p["change"]) or {}).get("title") or p["change"]
+        _tell(app, b, f"That changes {title}, so I'm planning it as a new version of it.")
+        return
     old = b.get("plan") or _now(app, b)
     b = store.change(app, b["id"], plan=p, name=p["name"], title=p["title"], status="card") or b
     if (b.get("sid") or b.get("update")) and old and not wider(old, p) and not p["ask"]:

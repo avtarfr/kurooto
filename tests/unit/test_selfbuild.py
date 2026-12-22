@@ -241,6 +241,27 @@ def test_a_change_keeps_the_old_one_until_update(world):
     assert len(make.rows(app)) == 1 and say(app, "/built").count("added") == 1
 
 
+def test_a_change_asked_for_as_something_new_is_still_a_change(world):
+    app = world.app
+    make.ask(app, "log how much water I drink")
+    assert '{"change"' in world.asked[-1][0]
+    world.planned({"change": "water-log"})  # nothing with that name yet: not a plan
+    assert store.every(app)[0]["status"] == "failed"
+    make.ask(app, "log how much water I drink")
+    world.planned()
+    world.tap("private")
+    world.written()
+    world.tap("add")
+    say(app, "/build make the water log also count coffee")
+    assert world.build()["update"] and world.build()["name"] == "water-log"
+    make.ask(app, "coffee in the log for water too")  # words only the AI can place
+    assert not world.build()["update"]
+    world.planned({"change": "water-log"})
+    b = world.build()
+    assert b["update"] and b["name"] == "water-log" and b["status"] == "planning" and "new version" in world.told[-1][0]
+    assert "This changes their plugin water-log" in world.asked[-1][0] and '{"change"' not in world.asked[-1][0]
+
+
 def test_a_change_that_reaches_further_shows_its_card(world):
     old = {"hosts": ["api.example.org"], "programs": []}
     assert not make.wider(old, {"hosts": ["api.example.org"], "programs": []})

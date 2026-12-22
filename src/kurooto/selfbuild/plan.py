@@ -8,6 +8,7 @@ import re
 from typing import TYPE_CHECKING
 
 from kurooto.core import addons
+from kurooto.selfbuild import store
 
 if TYPE_CHECKING:
     from kurooto.app import App
@@ -28,7 +29,7 @@ Plugins they already have:
 
 First decide whether something above already does what they ask. If it does, answer only
 {{"already": "one or two plain sentences: what does it, and how to use it or turn it on"}}
-
+{change}
 Otherwise plan the smallest plugin that does it well. Answer with one JSON object and nothing else:
 {{
  "name": "2 to 40 lowercase letters, digits and dashes, starting with a letter, e.g. water-log{keep}",
@@ -44,6 +45,12 @@ Otherwise plan the smallest plugin that does it well. Answer with one JSON objec
 
 Prefer no sites and no programs. Never plan something that needs a paid account, sends anything to other people, or
 reads keys and passwords. A command may not be one Kurooto has."""
+
+
+CHANGE = """
+If they ask to change or add to one of the plugins they already have, rather than for something new, answer only
+{"change": "that plugin's name, as in the brackets above"}
+"""
 
 
 def _features(app: App) -> str:
@@ -71,6 +78,7 @@ def prompt(app: App, request: str, name: str = "", said: str = "") -> str:
     """name: a plugin of yours this changes. said: what you want different about the last card, or your answer."""
     before = f"\nAbout your last plan they said: {said}\n" if said else ""
     keep = ""
+    change = "" if name else CHANGE
     if name:
         rec = addons.installed(app.paths).get(name) or {}
         try:
@@ -83,7 +91,9 @@ def prompt(app: App, request: str, name: str = "", said: str = "") -> str:
             'it, and don\'t answer "already" because of this plugin.\n'
         )
         keep = f"; it stays {name}"
-    return ASK.format(request=request, before=before, features=_features(app), plugins=_plugins(app), keep=keep)
+    return ASK.format(
+        request=request, before=before, features=_features(app), plugins=_plugins(app), keep=keep, change=change
+    )
 
 
 def taken(app: App, name: str = "") -> set[str]:
@@ -107,11 +117,14 @@ def _lines(raw, n: int, each: int) -> list[str]:
 
 
 def read(app: App, data: dict | None, name: str = "") -> tuple[dict | None, str]:
-    """The AI's answer as a checked plan, or (None, why it can't be used). {"already": ...} comes back as it is."""
+    """The AI's answer as a checked plan, or (None, why it can't be used). {"already": ...} comes back as it is, and
+    {"change": name} for a plugin made here."""
     if not isinstance(data, dict):
         return None, "the plan wasn't readable"
     if str(data.get("already") or "").strip():
         return {"already": " ".join(str(data["already"]).split())[:500]}, ""
+    if not name and str(data.get("change") or "").strip() in store.built(app):
+        return {"change": str(data["change"]).strip()}, ""
     slug = name or re.sub(r"[^a-z0-9]+", "-", str(data.get("name") or "").lower()).strip("-")[:40]
     if not addons.NAME.fullmatch(slug):
         return None, "the plan gave it no usable name"
