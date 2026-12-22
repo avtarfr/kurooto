@@ -57,6 +57,7 @@ object SettingHelp {
         val tip: String,
         val what: String,
         val values: String,
+        val format: String = "",  // (0.10.9) how it's typed, where that matters: HH:MM, a full path, JSON
         val default: String,
         val whenToChange: String,
         val cost: String,
@@ -110,6 +111,7 @@ object SettingHelp {
                 tip = e.optString("tip"),
                 what = e.optString("what"),
                 values = e.optString("values"),
+                format = e.optString("format"),
                 default = e.optString("default"),
                 whenToChange = e.optString("when"),
                 cost = e.optString("cost"),
@@ -165,6 +167,7 @@ fun SettingHelpSheet(guide: SettingHelp.Guide, entry: SettingHelp.Entry, onClose
                 Surface(shape = MaterialTheme.shapes.large, color = k.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         HelpRow("Values", entry.values)
+                        HelpRow("Format", entry.format)
                         HelpRow("Default", entry.default)
                         HelpRow("When to change it", entry.whenToChange)
                         HelpRow("What it costs or sends", entry.cost)
