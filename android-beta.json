@@ -1,17 +1,17 @@
 {
- "versionCode": 160009,
- "versionName": "0.16.0",
- "url": "https://avtarfr.github.io/kurooto/releases/0.16.0/kurooto.apk",
- "sha256": "59f95f28a6175f996ddfb2b1f36fa77e4af32671c7997a80f8eefb8e1b4fd1bc",
+ "versionCode": 160029,
+ "versionName": "0.16.2",
+ "url": "https://avtarfr.github.io/kurooto/releases/0.16.2/kurooto.apk",
+ "sha256": "9ee69a7c0b30e07df82c7c1b4ccd94ca783f4edcb3554c6c7a35dfcf0caefcab",
  "doc": {
-  "versionCode": 160009,
-  "versionName": "0.16.0",
-  "url": "https://avtarfr.github.io/kurooto/releases/0.16.0/kurooto.apk",
-  "sha256": "59f95f28a6175f996ddfb2b1f36fa77e4af32671c7997a80f8eefb8e1b4fd1bc",
-  "size": 7277151,
-  "manifest_url": "https://avtarfr.github.io/kurooto/releases/0.16.0/manifest.json",
+  "versionCode": 160029,
+  "versionName": "0.16.2",
+  "url": "https://avtarfr.github.io/kurooto/releases/0.16.2/kurooto.apk",
+  "sha256": "9ee69a7c0b30e07df82c7c1b4ccd94ca783f4edcb3554c6c7a35dfcf0caefcab",
+  "size": 7281247,
+  "manifest_url": "https://avtarfr.github.io/kurooto/releases/0.16.2/manifest.json",
   "channel": "beta",
-  "issued": 1797991137.122704
+  "issued": 1798009037.2192988
  },
- "sig": "qmrYIQaATCdIT3PsryQYdynvUcxfxg9XP8BtXhR0odJsW9x4v/lw03j9DqyWFnRu3w1nZUUfFjQXy3sNxOdJCQ=="
+ "sig": "idcX8LQAHiWU90dDUQaeZiKbG8EcBCCrt0ZcgC7rY05m0yk/8YUBJB4DQwIh8gb9fs1RQWDmSVwzh3gRFm8TCA=="
 }

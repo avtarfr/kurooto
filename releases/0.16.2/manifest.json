@@ -1,0 +1,25 @@
+{
+ "doc": {
+  "version": "0.16.2",
+  "notes": "Kurooto wanders through your notes and draws links nobody drew (/roam, /roams). Fixes: slow calls, voice gaps, calendar TypeError, unrelated notes merged on a wrong score, books counted again. Live captions, readable messages.",
+  "created": 1798001295.2801745,
+  "files": {
+   "kurooto-0.16.2.tar.gz": {
+    "url": "https://avtarfr.github.io/kurooto/releases/0.16.2/kurooto-0.16.2.tar.gz",
+    "sha256": "5e2ba0bb1fc10b9b6c703aeecd1e8f91588f53b79cf079ebc5c008c5edee16fa",
+    "size": 17297443
+   }
+  },
+  "android": {
+   "file": "kurooto.apk",
+   "url": "https://avtarfr.github.io/kurooto/releases/0.16.2/kurooto.apk",
+   "sha256": "9ee69a7c0b30e07df82c7c1b4ccd94ca783f4edcb3554c6c7a35dfcf0caefcab",
+   "size": 7281247,
+   "versionCode": 160029,
+   "versionName": "0.16.2",
+   "cert_sha256": "bad55b2e9de40d31a40d19767bf6e53ac372fb9e8e67e63d01d21e3d3ef8d325",
+   "source": "962c6bcf35c0fa1813f06fddef2668bb3e551a44ef9cc7b51d860a3493537a6a"
+  }
+ },
+ "sig": "5W3nR2cxKDK7BoqBVffgCVu6uV2bp7hNlL8/JIJRBdjKVItL9RkHakWTYXe7T8QCwkppPEv0OiMyxmh2l6j4Cw=="
+}
