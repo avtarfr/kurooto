@@ -1,0 +1,25 @@
+{
+ "doc": {
+  "version": "0.16.0",
+  "notes": "Kurooto has a life of its own: walks on the web, things it can't leave alone, views it stands by, small things it builds for fun, bets, a look at runs that died, and one telling per find. It watches videos, and on calls it can look something up while you talk.",
+  "created": 1797975552.0880883,
+  "files": {
+   "kurooto-0.16.0.tar.gz": {
+    "url": "https://avtarfr.github.io/kurooto/releases/0.16.0/kurooto-0.16.0.tar.gz",
+    "sha256": "e26bc505500dd13cd36ceb1292337e360fdaf06abcd071dd3aef5e18dbfb62c7",
+    "size": 17247686
+   }
+  },
+  "android": {
+   "file": "kurooto.apk",
+   "url": "https://avtarfr.github.io/kurooto/releases/0.16.0/kurooto.apk",
+   "sha256": "59f95f28a6175f996ddfb2b1f36fa77e4af32671c7997a80f8eefb8e1b4fd1bc",
+   "size": 7277151,
+   "versionCode": 160009,
+   "versionName": "0.16.0",
+   "cert_sha256": "bad55b2e9de40d31a40d19767bf6e53ac372fb9e8e67e63d01d21e3d3ef8d325",
+   "source": "020bc27c1483630fdb6ceba5a1e3986beb42d160f174545698cb89c9555e9762"
+  }
+ },
+ "sig": "alih/thiQN503JgeBjh4eP2HtRUX50qZxVWBAupTe/zEhbgkWzz7MgYAUSFoBGXOXUuh93czMMPWP+QgiaZJBw=="
+}
