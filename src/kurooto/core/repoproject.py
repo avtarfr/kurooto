@@ -1414,6 +1414,10 @@ def finish(app: App, key: str, info: dict, by: str, mode: str = "add", said: str
     if not rec.get("project"):
         rec["project"] = info.get("name") or rec["label"].rsplit("/", 1)[-1]
     name = rec["project"]
+    if mode == "add":
+        from kurooto.core import projectspace
+
+        projectspace.set_removed(app, projectspace.slug_of(name), False)
     rec["info"], rec["by"] = info, by
     pieces = rec.setdefault("pieces", {})
     via = rec.get("via") or "typed"

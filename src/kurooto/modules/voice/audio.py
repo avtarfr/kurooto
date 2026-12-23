@@ -152,7 +152,9 @@ def wav_bytes(pcm: bytes, sr: int) -> bytes:
 
 
 LINES = ("sounddevice", "pw-play", "paplay", "aplay")  # the ones that can stay open between pieces of speech
-AHEAD_S = 0.25  # (0.16.1) a piece of speech is taken this long before the one playing ends
+# (0.16.1) a piece of speech is taken this long before the one playing ends. (0.16.3) It was 0.25: Gemini Live's sound
+# comes hardly faster than it's said, up to 0.6 s apart, so anything slow here or on the way was a gap
+AHEAD_S = 0.6
 LINE_START_S = 0.05  # and a line just opened sounds about this much later
 
 

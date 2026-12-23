@@ -53,7 +53,7 @@ register_defaults(
     {
         "board": "being",  # the board: being (Kurooto as one body, 0.8.9), three (0.8.3) or classic (STATUS left)
         "brain_monitor": "shown",  # BRAIN's part monitor: shown beside the model, or a drawer behind a tab
-        "being_theme": "void",  # the being's colours: void (white on black) or theme (the page's palette)
+        "being_theme": "void",  # the being's colours: void (its own, faint, on black) or theme (the page's palette)
         "being_hints": True,  # the being's hints: what to click, what each part is (H on the board toggles it)
         "being_resting_sparks": True,  # the being's resting sparks: a trickle from what it does all the time
         "being_live_waveform": True,  # the being's YOU lane live from the microphone's levels (0.8.13)

@@ -230,6 +230,20 @@ def split_name(app: App, words: str) -> tuple[dict | None, str]:
     return find(app, first), rest.strip()
 
 
+def removed(app: App) -> set[str]:
+    """(0.16.3, a fix) The projects you removed that a source still names (a repository Research follows, a LaTeX
+    document): each came back as soon as it was removed. pm.sources() leaves them out until you add one again."""
+    return set(jload(_dir(app) / "trash" / "removed.json", []) or [])
+
+
+def set_removed(app: App, slug: str, gone: bool) -> None:
+    was = removed(app)
+    if gone != (slug in was):
+        f = _dir(app) / "trash" / "removed.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        jsave(f, sorted(was | {slug} if gone else was - {slug}))
+
+
 def ensure(app: App, rec: dict) -> dict:
     """The project's state file, made when a project that came from elsewhere first gets something of its own."""
     if _file(app, rec["slug"]).exists():
@@ -254,6 +268,7 @@ def create(app: App, name: str) -> tuple[dict | None, str]:
         d.update(title=name, created=now().isoformat(timespec="seconds"))
 
     update(app, slug, init)
+    set_removed(app, slug, False)
     try:
         from kurooto.modules import research
 
@@ -1516,6 +1531,10 @@ def delete_project(app: App, rec: dict) -> tuple[str, str]:
     jsave(keep, state)
     _file(app, slug).unlink(missing_ok=True)
     from kurooto import crew
+    from kurooto.modules import projects as pm
+
+    named = [str(folder) for name, folder in pm.sources(app).items() if slug_of(name) == slug]
+    set_removed(app, slug, True)
 
     crew.drop(app, slug)  # (0.13.0) its threads are plain chats again
     app.events.emit("project_deleted", files=moved, memory=n_mem)
@@ -1523,7 +1542,8 @@ def delete_project(app: App, rec: dict) -> tuple[str, str]:
         f"Removed the project {rec['title']}: {moved} file(s) in the files folder wait in a trash for {TRASH_DAYS} "
         "days "
         f"(Undo brings them back), {n_mem} memory line(s) are forgotten. Your notes are untouched: its note and "
-        "instructions.md stay where they are.",
+        "instructions.md stay where they are."
+        + (f" So is {named[0]}: if Research follows its commits, /repos remove {named[0]} ends that." if named else ""),
         keep.name,
     )
 
@@ -1538,6 +1558,7 @@ def undelete_project(app: App, ref: str) -> str:
     if _file(app, slug).exists():
         return "There's a project with that name again; nothing was changed."
     jsave(_file(app, slug), st)
+    set_removed(app, slug, False)
     n = 0
     for t in list(st.get("trash") or []):
         if restore_file(app, slug, t["id"]).startswith("Put "):

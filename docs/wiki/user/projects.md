@@ -143,7 +143,10 @@ would fit the notes, and Kurooto says so; it is listed to the AI but not put int
   page's editor, and the old version is kept beside it.
 - Taking a file or a project out is a tap or a typed command, and the files wait in a trash (a `.trash` folder beside
   the project's files, or in Kurooto's state for a copy in your notes) for 30 days with an **Undo**. A removed project
-  keeps your notes as they are.
+  keeps your notes as they are, and it stays removed (0.16.3): one that Research or a LaTeX document still named used to
+  come back by itself. Add it again, or follow its repository again, and it's listed again.
+- A repository that's no longer on this computer isn't listed as a project (0.16.3). Research's health line still says
+  it's missing; `/repos remove <folder>` ends that.
 
 ## Turning it off
 

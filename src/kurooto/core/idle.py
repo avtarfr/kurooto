@@ -12,7 +12,7 @@ Linux    in order, the first that answers:
          - otherwise (Hyprland, Sway and other Wayland desktops): watching for change between samples: the
            keyboard and touchpad interrupt counts, the cursor (Hyprland) and the focused window.
          Locked: logind's LockedHint, the screensaver saying it's active, or a screen locker running (hyprlock,
-         swaylock, ...).
+         swaylock, ...); on Hyprland the compositor has the last word on that one.
 """
 
 from __future__ import annotations
@@ -277,9 +277,17 @@ class IdleProbe:
                 out = self._dbus(dest, path, dest, "GetActive")
                 if re.search(r"\btrue\b", out):
                     return True
-            return bool(LOCKERS & self.procs())
+            return bool(LOCKERS & self.procs()) and self._hyprland_locked() is not False
         except Exception:
             return False
+
+    def _hyprland_locked(self) -> bool | None:
+        """(0.16.3, a fix) Hyprland's own word on it; None: another desktop, or one too old to say. A hyprlock that hung
+        as it closed stayed among the processes for a day, and the screen counted as locked all that time."""
+        if not self.env.get("HYPRLAND_INSTANCE_SIGNATURE"):
+            return None
+        m = re.search(r'"locked"\s*:\s*(true|false)', self.run(["hyprctl", "-j", "locked"]))
+        return m[1] == "true" if m else None
 
     def _windows_locked(self) -> bool:
         import ctypes

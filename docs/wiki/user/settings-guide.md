@@ -10386,10 +10386,12 @@ BRAIN's part monitor: shown beside the model, or in a drawer behind a tab.
 
 ### `look.being_theme`
 
-The being's colours: white light on black, or the page's palette.
+The being's colours: `void`, its own faint colours on black, or `theme`, the page's palette.
 
-- **Values:** One of: `void` (white light on black); `theme` (the page's palette). **Default:** `void`.
-- **When to change it:** Pick `theme` to have the being match your palette.
+- **Values:** One of: `void` (its own faint colours on black); `theme` (the page's palette (with the Void palette: plain
+  white on black)). **Default:** `void`.
+- **When to change it:** Pick `theme` to have the being match your palette. For plain white on black: `theme` here and
+  the Void palette.
 - **Depends on:** `look.board` = `being`.
 
 ### `look.being_hints`

@@ -248,9 +248,12 @@ at once when it hears you, and then:
 - **"Stop", "never mind", "not you"** and the like: it just stops and closes the conversation (as above).
 - **A question or a request** ("wait, what about Sunday?", "set it for six instead"): it stops and answers that, in the
   same conversation, so it knows what you were talking about.
-- **Anything else** ("mm", "okay", a cough, a word to someone else): it wasn't for it, so it carries on, saying the
-  sentence it was cut in from its start (0.8.17; before, it stopped for good and the rest of the answer went unsaid).
-  If it can't tell within about 12 seconds, it stops.
+- **"Wait", "hold on", "one second"** (0.16.3): it stops and listens; the conversation stays open. "No, what about
+  Sunday?" counts as a question too.
+- **Anything else** ("mm", "okay", a cough, a word to someone else): it wasn't for it, so it talks on without a break
+  (0.16.3). It used to go quiet to find out and then say the sentence again, which made it stop and start in a room
+  with other sounds. When it did go quiet for your voice and it turns out not to be for it, it says what was cut again
+  from its start. If it can't tell within about 12 seconds, it stops.
 - **When it was your voice** (0.9.4, `voice.listen.barge_owner_stops`, on): it never carries on. Over a phone or a
   loud speaker what's left of its echo can garble your "stop", so words it can't make out stop it too; the
   conversation stays open, so just say what you wanted, and with `voice.speak.ack` it plays the tone (`tone`) or says
@@ -262,7 +265,9 @@ It never takes its own voice coming back through the room for you. It counts as 
   print and is clearly closer to it than to Kurooto's own voice. Kurooto's own voice print is made once, in memory,
   from a phrase its voice says silently; it's never played or saved.
 - **Or you're clearly louder than its echo.** It knows what it's playing and when, and learns how loud its own voice
-  comes back to the microphone; speech well above that whose words, written out here, aren't what it's saying, counts.
+  comes back to the microphone; speech well above that whose words, written out here, aren't what it's saying, counts
+  when they'd change something: a question, a request, its name, "stop" or "wait". Its own words misheard through the
+  room ("modeling" for "modelling") are still its own.
 
 Limits:
 
@@ -531,6 +536,11 @@ How to set one:
   fetched. Without it, answers are on screen only. Kokoro is tried again ten minutes later.
 - **One output stage** (a fix, always on): every sound (the voice, the "heard you" sound, Gemini Live) is levelled to
   about the same loudness and held under -3 dBFS, so nothing it plays clips; night's quieter volume is applied there.
+  (0.16.3) The loudness is settled over the whole answer and moves slowly. In 0.16.1 and 0.16.2 each third of a second
+  was levelled alone, and the jumps between them were heard as crackling.
+- **When the sound comes late** (0.16.3, a fix, always on): Gemini Live's voice arrives hardly faster than it's spoken.
+  Kurooto now keeps 0.6 seconds in hand, and if that runs out it gathers a little before going on, so a slow moment is
+  one short pause instead of a string of clicks. `voice_gaps` in `events.jsonl` (the state folder) says when it happened.
 
 ## Sound: how it plays and records
 

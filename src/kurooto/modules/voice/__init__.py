@@ -91,7 +91,7 @@ from kurooto.core.state import jload, jsave
 from kurooto.modules.base import Command, Incoming, Module
 from kurooto.modules.voice import fast, outstage, trace
 from kurooto.modules.voice import shape as shape_mod
-from kurooto.modules.voice.barge import Barge
+from kurooto.modules.voice.barge import Barge, cut_in
 from kurooto.modules.voice.captions import Captions
 from kurooto.modules.voice.gate import (
     ADDRESSED,
@@ -103,7 +103,6 @@ from kurooto.modules.voice.gate import (
     Decision,
     Gate,
     Heard,
-    asks,
     told_off,
 )
 from kurooto.modules.voice.learn import NIGHT_AT, Learner
@@ -325,6 +324,7 @@ JOB_WAIT_S = 600
 RETRY_S = 60  # a microphone that failed is tried again after this long
 ONCE_MAX_S = 60.0  # listen_once waits at most this long for speech to start
 ONCE_WORK_S = 30.0  # and this long more for a stretch it took to be written out
+SAID_S = 4.0  # (0.16.3) this much of what it said last is kept while it speaks, to say a cut piece again whole
 HOLD_MAX_S = 12.0  # (barge-in) held this long without release() or stop(): it stops
 # voice.listen.need_face: who's in front of it
 FLAPS, FLAP_REST_S = 4, 600.0  # (0.15.0, mute) muted this often in a minute by an add-on: ignored for this long
@@ -380,6 +380,9 @@ class Speaker:
         self._out_lock = threading.Lock()  # registration only; never held while sound plays
         self.turn: dict | None = None  # (timing) the turn the next say() answers (Voice._portal_speak)
         self._turn: dict | None = None  # the turn being spoken now: its first sound made and playing are stamped
+        self.stage = outstage.Stage()  # (0.16.3) the output stage of the answer being said; drain() ends it
+        self._said = bytearray()  # (0.16.3) the answer's last SAID_S of sound, handed to this computer's player
+        self._unplayed = 0.0  # and how much of it hadn't sounded when hold() cut it
 
     def add_output(self, fn: Output) -> Callable[[], None]:
         entry = [fn, False]
@@ -508,10 +511,15 @@ class Speaker:
             self.v.publish("voice_speak", samples=shape_mod.from_pcm(pcm, sr), rate=shape_mod.RATE)
             if text:
                 self.v.captions.piece(text, len(pcm) / 2 / max(1, sr), self._lead(), again)
+            if not again:
+                self._said += pcm
+                del self._said[: max(0, len(self._said) - int(SAID_S * sr) * 2)]
             self._play(pcm, sr)
             again = True
             if self._cancel.is_set():
                 return False
+            if self._here and (n := int(self._unplayed * sr) * 2) > len(pcm):
+                pcm = bytes(self._said[-n:])  # (0.16.3) pieces before this one were still waiting: they were cut too
             piece = self._piece
             if not (self._held.is_set() and piece is not None and piece.is_set()):
                 return True  # played out (a hold that came after it is waited for before the next piece)
@@ -537,6 +545,11 @@ class Speaker:
         at a time, so a whole one is worth waiting for."""
         lead = getattr(self.player, "lead", None) if self._here else None
         return None if lead is None else max(0.02, lead() - 0.08)
+
+    def starved(self) -> bool:
+        """(0.16.3) Between two pieces of an answer, this computer's player has already run out of sound."""
+        lead = getattr(self.player, "lead", None) if self._here else None
+        return lead is not None and lead() <= 0.0
 
     def _play(self, pcm: bytes, sr: int) -> None:
         """One sentence: the newest output that takes it, else this computer's speakers. Runs inside _speak (busy),
@@ -620,6 +633,8 @@ class Speaker:
     def drain(self, max_s: float = 30.0) -> None:
         """(0.9.2) Wait for every piece handed ahead to a gapless output to have played (or been stopped): until then
         it is still speaking. (0.16.1) This computer's player too."""
+        self.stage = outstage.Stage()
+        self._said.clear()
         end = time.monotonic() + max_s
         for _stop, done, _res in list(self._ahead):
             done.wait(max(0.0, end - time.monotonic()))
@@ -640,6 +655,7 @@ class Speaker:
         if not self.busy:
             return
         self._go.clear()
+        self._unplayed = self._lead() if self._here else 0.0
         self._held.set()
         self._cut_piece()
 
@@ -831,7 +847,7 @@ class Voice(Module):
         try:
             if self.room.silent():
                 return b""
-            return outstage.process(pcm, sr, self.room.gain_db())
+            return self.speaker.stage.process(pcm, sr, self.room.gain_db())
         except Exception as e:  # a fix must never stop it speaking
             self.app.events.emit("voice_failed", part="output stage", error=f"{type(e).__name__}"[:100])
             return pcm
@@ -2163,7 +2179,9 @@ class Voice(Module):
             if who is not None:
                 self._here(who)
             mine = self._owner_cut(who)
-            d = self._timed_face_check(h, Decision(ADDRESSED, 0.9, "barged in"), turn) if said and asks(said) else None
+            means = cut_in(said)  # (0.16.3) "no, what about Sunday" is a question; "wait" stops it, a guest's aside
+            waits = means == "wait" and (who is None or who.decision != "guest")
+            d = self._timed_face_check(h, Decision(ADDRESSED, 0.9, "barged in"), turn) if means == "asks" else None
             if d is not None and not d.addressed:  # (need_face) nobody in front of it: chatter, it carries on
                 outcome = "no face"
                 self.speaker.stop() if mine else self.speaker.release()
@@ -2179,11 +2197,11 @@ class Voice(Module):
                                  who=who.word)  # fmt: skip
                 self.live.keep(pcm, who)
                 reply = self._take(h, Decision(ADDRESSED, 0.9, "barged in"), said, who, turn)
-            elif mine:  # (0.9.4) his voice, words it can't make out (echo left in them): stopped, his next words taken
-                outcome = "stopped"
+            elif mine or waits:  # (0.9.4) his voice, words it can't make out (echo left in them): stopped, his next
+                outcome = "stopped"  # words taken
                 self.speaker.stop()
                 h.text = ""
-                self.portal.listen_on("barged in", who.decision)
+                self.portal.listen_on("barged in", who.decision if who is not None else "")
                 self._barge_ack()
             else:  # not "stop", not a question or a request ("mm", a cough): it says the cut sentence again, on
                 outcome = "resumed" if self.speaker.held() else "listen"
@@ -3186,15 +3204,17 @@ class Voice(Module):
         text = ""
         try:
             text = self._write_out(pcm)
-            said = self.gate().matcher.uncall(text).strip()
-            if (self.setting("listen.told_off") and told_off(text, self.gate().matcher)) or (said and asks(said)):
+            means = cut_in(self.gate().matcher.uncall(text).strip())
+            if (self.setting("listen.told_off") and told_off(text, self.gate().matcher)) or means == "asks":
                 self.speaker.stop()
-            elif (
-                self.setting("listen.barge_owner_stops")
-                and (who := self._barge_who(pcm, _speech_s(flags, seconds), barge)) is not None
-            ):
+            elif (self.setting("listen.barge_owner_stops") or means) and (
+                who := self._barge_who(pcm, _speech_s(flags, seconds), barge)
+            ) is not None:
                 barge = {**barge, "who": who}  # (0.9.4) checked once: barge_turn takes this verdict
-                self.speaker.stop() if self._owner_cut(who) else self.speaker.release()
+                stops = self._owner_cut(who) or (means and who.decision != "guest")
+                self.speaker.stop() if stops else self.speaker.release()
+            elif means:  # (0.16.3) "wait"
+                self.speaker.stop()
             else:
                 self.speaker.release()
         except Exception as e:

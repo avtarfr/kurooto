@@ -101,6 +101,8 @@ def research_repos(app) -> dict[str, Path]:
         p = Path(str(repo)).expanduser()
         if Path(os.path.abspath(p)).is_relative_to(copies):  # a GitHub repository's copy: Kurooto's, read only
             continue
+        if not p.is_dir():  # (0.16.3) gone from this computer: no project (Research's health line says so)
+            continue
         name = next((str(v) for k, v in mapping.items() if v and Path(str(k)).expanduser() == p), p.name)
         out.setdefault(name, p)
     return out
@@ -139,10 +141,12 @@ SOURCES: list[Callable] = [own_folders, repo_projects, research_repos, latex_doc
 def sources(app) -> dict[str, Path]:
     """Every project Kurooto knows: name -> its folder (absolute)."""
     out: dict[str, Path] = {}
+    gone = projectspace.removed(app)
     for fn in SOURCES:
         try:
             for name, folder in fn(app).items():
-                out.setdefault(str(name), Path(os.path.abspath(folder)))
+                if projectspace.slug_of(str(name)) not in gone:
+                    out.setdefault(str(name), Path(os.path.abspath(folder)))
         except Exception as e:  # one source's mistake never hides the others
             app.events.emit("projects_source_failed", error=f"{type(e).__name__}: {e}"[:200])
     return out

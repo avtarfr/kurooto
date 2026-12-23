@@ -261,3 +261,42 @@ def test_the_tone_stays_soft():
 
     t = fast.tone(fast.ACK_RATE)
     assert outstage.process(t, fast.ACK_RATE) == t
+
+
+def test_an_answer_in_small_pieces_keeps_one_level():
+    """0.16.3: Gemini Live's 0.3 s pieces were each levelled by themselves: up to 6 dB between one and the next, heard
+    as crackling. One Stage an answer: the gain never jumps at a joint, with NumPy or without it."""
+    import types
+
+    parts = [loud(0.3, amp=a) for a in (0.05, 0.3, 0.06, 0.5, 0.05, 0.25)]  # speech that swells and falls
+
+    def gains(outs):
+        got = []
+        for p, o in zip(parts, outs, strict=True):
+            a, b = array.array("h", p), array.array("h", o)
+            top = [i for i in range(len(a)) if abs(a[i]) > 1000]
+            got.append([20 * math.log10(b[i] / a[i]) for i in (top[0], top[-1])])
+        return got
+
+    alone = gains([outstage.process(p, 24000) for p in parts])
+    assert max(abs(y[0] - x[1]) for x, y in zip(alone, alone[1:], strict=False)) > 3  # as it was
+    with_np = outstage.Stage()
+    outs = [with_np.process(p, 24000) for p in parts]
+    one = gains(outs)
+    assert max(abs(y[0] - x[1]) for x, y in zip(one, one[1:], strict=False)) < 0.3
+    assert outs[0] == outstage.process(parts[0], 24000)  # the first piece as before
+    assert all(peak_db(o) <= -2.99 for o in outs)
+    plain = types.SimpleNamespace(s=outstage.Stage())
+    slow = [plain.s._plain(p, 24000, 0.0) for p in parts]
+    for x, y in zip(outs, slow, strict=True):
+        assert max(abs(i - j) for i, j in zip(array.array("h", x), array.array("h", y), strict=True)) <= 2
+
+
+def test_the_next_answer_starts_with_a_level_of_its_own(voice, monkeypatch):
+    monkeypatch.setattr(voice, "tts", lambda: (Tts(), ""))
+    sp = voice.speaker
+    sp.player = Speakers()
+    was = sp.stage
+    voice.say("One.", wait=True)
+    with sp.lock:  # the end of "One." is over
+        assert sp.stage is not was

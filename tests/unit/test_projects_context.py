@@ -613,3 +613,26 @@ def test_an_agent_program_gets_the_same_tools_over_mcp_for_its_job(env):
     out = api.post("tools/call", {"name": "search_project", "args": {"query": "ring sites"}, "job": jid, "via": "mcp"})
     assert out[0] == 200 and "36 sites" in out[1]["result"]
     assert api.post("tools/call", {"name": "search_project", "args": {"query": "x"}})[0] == 404  # outside a project
+
+
+def test_a_removed_project_stays_removed_while_research_still_follows_its_repository(env, tmp_path):
+    """0.16.3: a project whose name comes from research.repos was back as soon as it was removed; and one whose
+    folder is gone from the computer was still listed."""
+    app = env.app
+    repo = tmp_path / "glacier"
+    (repo / ".git").mkdir(parents=True)
+    app.settings.set("research.repos", [str(repo), str(tmp_path / "gone")])
+    app.settings.set("research.projects", {str(repo): "Glacier Flow"})
+    assert set(ps.projects(app)) == {"glacier-flow"}  # the folder that isn't there is no project
+    said, undo = ps.delete_project(app, ps.find(app, "Glacier Flow"))
+    assert f"/repos remove {repo}" in said and ps.projects(app) == {}
+    assert "Glacier Flow" not in env.say("/project")
+    ps.undelete_project(app, undo)
+    assert set(ps.projects(app)) == {"glacier-flow"}
+    ps.delete_project(app, ps.find(app, "Glacier Flow"))
+    env.on("research")
+    env.say(f"/repos remove {repo}")
+    env.say(f"/repos add {repo}")  # added again: it's back
+    assert set(ps.projects(app)) == {"glacier-flow"}
+    ps.delete_project(app, ps.find(app, "Glacier Flow"))
+    assert ps.create(app, "Glacier Flow")[0] and set(ps.projects(app)) == {"glacier-flow"}

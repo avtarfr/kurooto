@@ -29,6 +29,36 @@
    ],
    "fix": "A bug in the 0.7.0 phone app on Android 8 and up (the mark at the top of Today couldn't be drawn). Update to 0.7.1: the app then offers the new version, or install it from the pairing page.",
    "action": "update"
+  },
+  {
+   "id": "voice-crackles",
+   "versions": ">=0.16.1,<0.16.3",
+   "seen": "Kurooto's voice crackles, or stops and starts",
+   "checks": [],
+   "symptom": "",
+   "keywords": [
+    "voice crackling",
+    "voice crackles",
+    "voice stopping",
+    "voice cuts"
+   ],
+   "fix": "Its sound was levelled in pieces a third of a second long, and it went quiet for any speech near it. Update to 0.16.3 or later.",
+   "action": "update"
+  },
+  {
+   "id": "being-colours-hints",
+   "versions": "<0.16.3",
+   "seen": "The being on the dashboard is in other colours, or its hints are on again, after a reload",
+   "checks": [],
+   "symptom": "",
+   "keywords": [
+    "hints on",
+    "being colours",
+    "being colors",
+    "settings not saved"
+   ],
+   "fix": "The page drew the being before your settings had come. Nothing was lost. Update to 0.16.3 or later.",
+   "action": "update"
   }
  ]
 }

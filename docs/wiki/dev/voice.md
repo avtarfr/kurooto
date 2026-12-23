@@ -26,7 +26,7 @@ with listening a second switch. User page: [../user/voice.md](../user/voice.md).
 | `tests/unit/test_voice_fast.py` | (0.8.16) timing, streaming (through the portal, Claude Code's stream-json with a fake program, an API's SSE through the queue), the acknowledgement, the fast brain, warm-up |
 | `modules/voice/barge.py` | (0.8.13) barge-in: `Barge` (the listener's frames while it speaks, the echo's expected level, the voice and loudness-and-words checks on the `voice-barge` thread, its own voice print); `Voice.barge_turn()` handles what was said |
 | `modules/voice/room.py` | (0.9.2) `Room`: the mode (`state/voice/room.json`: mode, since, until, by), `TABLE` (per mode, setting key -> a function that only tightens: `_off`, `_what`, `_tone`), `tighten()` (read by `Voice.setting()`), `gain_db()`, `silent()`, `set()`, `heard()` (the spoken phrase, owner only), `phrase()`, `status()`/`line()` |
-| `modules/voice/outstage.py` | (0.9.2) `process(pcm, sr, gain_db)`: levelling (half way to -20 dBFS, at most 6 dB, nothing under -28 dBFS), the room's gain, a block limiter at -3 dBFS; NumPy or plain Python; stateless per piece |
+| `modules/voice/outstage.py` | (0.9.2) `process(pcm, sr, gain_db)`: levelling (half way to -20 dBFS, at most 6 dB, nothing under -28 dBFS), the room's gain, a block limiter at -3 dBFS; NumPy or plain Python. (0.16.3) `Stage`: the same for an answer in pieces, one `Stage` an answer (`Speaker.stage`, a new one at `drain()`): the loudness is that of the answer so far, the gain moves at most `SLEW_DB` (6 dB) a second and the limiter carries over from piece to piece, so nothing steps where two pieces meet |
 | `modules/voice/ears.py` | (0.9.2) `Ears`: a `Mic`-like over the named microphone that switches to the default one when it's lost (no frames, all zeros, or `present()` says it's unlisted) and back; `present()` reads `pactl list sources` |
 | `tests/fakes/ears.py` | (0.9.2) the desk tape: `Scene` (made-up voiced sound, room noise, `say()` with Kokoro when `KUROOTO_TEST_KOKORO` names its models; an unplug: stall, zeros, end), `FakeMic`, `Tape` (several microphones and which are listed) |
 | `tests/unit/test_voice_room.py`, `test_voice_ears.py` | (0.9.2) the table, endings, every way in, silent and night through the stage, the limiter; failover through `Ears` and the real `Listener`, Voice ID's microphone, the Piper rung |
@@ -101,6 +101,8 @@ and the verdict "owner", else a set line; never sent to the AI), and the add-on 
 **The output stage.** `Speaker._play()` runs every piece through `Voice.out_stage()` first (Kokoro and Piper pieces,
 the acknowledgement, Gemini Live's audio: all reach `_play`), so the outputs, the player and barge-in's echo estimate
 get the same processed sound. Silent returns `b""` and nothing plays. A failure in the stage plays the piece as it was.
+(0.16.3) From 0.16.1 the pieces were 0.3 s long and each was levelled and limited alone: gain steps of up to 6 dB, three
+a second, which is the crackling. `tests/unit/test_voice_room.py` measures the step at every joint.
 
 **Degrading** (`voice.degrade`). `ears`: `_ears_mic()` wraps the named `voice.listen.device` in `ears.Ears` (only
 then); `ears_device()` is the microphone in use, and `VoiceID.mic_now()` reads it, so the print of that microphone is
@@ -236,7 +238,10 @@ thinking: the old drop. Nothing else in the listener changes.
   `itself = dot(e, own)`; barge when `owner >= thresholds(t).pick(speech_s).accept` and `owner - itself >=
   SELF_MARGIN` (0.10). (2) Else loudness then words: loud frames >= 0.3 s and >= half the speech frames, then
   `Voice._write_out(pcm)`; `words_ok()`: real words (not `made_up()`), a told-off phrase always, else fewer than
-  `ECHO_WORDS` (60%) of them in what it's saying.
+  `ECHO_WORDS` (60%) of them in what it's saying (0.16.3: or nearly, `_nearly()`, for words of five letters up). Then
+  (0.16.3) `for_it()`: the words must change something (told off, its name, `cut_in()`: a question or request, also
+  after "no,", or "wait"), or be the owner's voice with `listen.barge_owner_stops`; otherwise it isn't a barge-in and
+  the speech never pauses. A stretch confirmed as someone's speech is taken out of the echo's share again.
 - **On a barge-in** the checking thread calls `Speaker.hold()` (0.8.17; it was `stop()`): the piece playing is cut
   (the `Player`, and the per-piece event an add-on output was handed, `Speaker._piece`) and the sentence loop waits in
   `Speaker.say_piece()`. `barge_turn()` then settles it: told off or a new turn -> `stop()`; anything else ("mm", no
@@ -613,7 +618,7 @@ stops that clock while the tool runs (`TOOL_RUN_S` at most), the full `FIRST_S` 
 played again, and one turnComplete per tool call (the turn the call closed) isn't the answer's end. Before, a tool
 taking a couple of seconds, or that turnComplete, fell back to the voice made here 2 s in. `_play()` holds the Speaker's lock like
 `fast.Stream._run` (`busy`, `_turn = turn` so `_play` stamps `play`), and plays pieces with `Speaker.say_piece(pcm,
-24000)` (0.2 s first, then 0.6 to 2 s): outputs, `voice_speak` samples, hold/release and stop work as for Kokoro's
+24000)` (`FIRST_PIECE` 0.3 s first, then 0.6 to 2 s; (0.16.3) once it has run dry, `REFILL` 0.4 s is gathered first, for at most `REFILL_WAIT_S` 0.8 s, and the answer's gaps are counted in the event `voice_gaps {count, sound_ms}`): outputs, `voice_speak` samples, hold/release and stop work as for Kokoro's
 pieces; the output transcription goes to `barge.speaking()`. Live's `interrupted` calls `speaker.stop()` from the
 reader. An answer cut off before its turnComplete marks the session `stale`: the rest is dropped as it arrives
 (`swallow` drops a turnComplete that follows an `interrupted`). Tool calls: `Live.run_tool()` on an executor: a tool
@@ -1074,7 +1079,7 @@ The rules now:
   recorder child). `Player.play()` opens, writes and closes its own `RawOutputStream`, one per sentence, under
   `Player._lock`. Nothing else touches them.
 - **One line per answer** (0.16.1). Speech goes through `Player.say(pcm, sr)`: one `pw-play` (or PortAudio stream) stays
-  open and each piece is written `AHEAD_S` (0.25 s) before the one before it has played out; `finish()` drains and closes
+  open and each piece is written `AHEAD_S` (0.6 s; 0.25 before 0.16.3) before the one before it has played out; `finish()` drains and closes
   it, `stop()` drops it, another rate or a child that died opens a new one. `lead()` is how long until a piece handed over
   now sounds: Barge's expected echo and the captions start there. `play()` is for single sounds. One process per piece
   measured 50 to 120 ms of silence at each joint. Backends outside `LINES` (afplay, winsound) still play piece by piece.

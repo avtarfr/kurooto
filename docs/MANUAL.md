@@ -2448,7 +2448,8 @@ that. Packages go into Kurooto's own folder, never your system.
   `off`; `voice.speak.voice`, `voice.speak.rate`; `/voice say <text>`, `/voice stop`.
 - **Cutting in** (`voice.listen.barge_in`, on): talk over it while it speaks. Your voice (Voice ID, checked against
   its own voice print, made once in memory) or speech clearly louder than its own echo stops it at once; "stop" just
-  stops it, a question or a request is the next turn, anything else and it listens. Its own echo never stops it.
+  stops it, "wait" stops it and it listens, a question or a request is the next turn, and through anything else it talks
+  on without a break (0.16.3). Its own echo never stops it.
   When the voice was yours, it never carries on (0.9.4, `voice.listen.barge_owner_stops`, on): words it couldn't
   make out stop it too and it waits for your next words; *Undo:* turn it off.
 - **Speed** (0.8.16): a soft note the moment your turn goes to your AI (`voice.speak.ack`: `tone`, `word`, `off`);
@@ -2498,8 +2499,8 @@ your own voice ("night mode": `voice.room_modes.spoken`, Voice ID) or the Body f
 settings, never turns one on, and ends by itself. *Undo:* `/room alone`, or `voice.room_modes.on` off.
 **When a part fails** (0.9.2): `voice.degrade.ears` (off) listens through this computer's microphone within about two
 seconds when the one named in `voice.listen.device` goes away, and goes back; `voice.degrade.piper` (on) has Piper say
-the rest when Kokoro fails, only if Piper is already set up. Every sound goes through one output stage (levelling and
-a -3 dBFS limiter; a fix). *Undo:* turn either switch off.
+the rest when Kokoro fails, only if Piper is already set up. Every sound goes through one output stage (levelling over
+the whole answer and a -3 dBFS limiter; a fix), and sound that comes late is gathered a little before it goes on (0.16.3). *Undo:* turn either switch off.
 **Quicker calls** (0.16.1): it says "on it" when something takes a moment (`calls.say_first`, on) and answers after half a
 second's pause (`calls.pause_ms`, 500). *Undo:* turn the first off; set the second to 800, as before.
 
@@ -3537,7 +3538,8 @@ window titles) and Linux on X11, Hyprland or Sway. Needs Subjects.
 - **How it tells you're away:** Windows and macOS from the system's last-input time; Linux from your desktop (X11,
   GNOME, KDE, logind's idle hint). On Hyprland, Sway and other Wayland desktops without an idle API it watches for
   change instead (keyboard and touchpad activity, the cursor on Hyprland, the focused window; nothing you type is
-  read). A locked screen never counts (hyprlock, swaylock and other lockers, or your desktop's lock).
+  read). A locked screen never counts (hyprlock, swaylock and other lockers, or your desktop's lock; on Hyprland the
+  compositor is asked too, 0.16.3, so a hyprlock left running doesn't count as locked).
   `kurooto doctor` says how this computer tells you're away.
 - **Your idle tool can tell it** (more exact on Wayland): `kurooto idle away` when you go idle, `kurooto idle back`
   when you're back. hypridle, in `~/.config/hypr/hypridle.conf`:
@@ -4909,7 +4911,8 @@ embedding order.
 - **The being** is the dashboard's board: Kurooto as one body on its live data, every part clickable, focused and
   editable (Dashboard → The being). **Undo:** `look.board` back to `three` (or `classic`), or the panes menu → board.
 - **`look.being_hints`** (on): the hints on the being; H toggles them. **Undo:** set it back.
-- **`look.being_theme`** (`void`): `theme` uses the page's palette. **Undo:** set it back.
+- **`look.being_theme`** (`void`, its own faint colours on black): `theme` uses the page's palette; with the Void
+  palette that's plain white on black. **Undo:** set it back.
 - **`look.being_resting_sparks`** (on): a low trickle of sparks in the being's brain from what Kurooto does all the time
   (its body's readings, its own processor use, timers firing, notes changing, sound heard). **Undo:** turn it off.
 - **The talk box** (`look.talk_box`, on; Alt+K): talk to Kurooto from any board. **Undo:** turn `look.talk_box` off.

@@ -19,7 +19,10 @@ CHOICES: dict[str, list[list[str]]] = {
         ["classic", "classic: STATUS down the left (before 0.8.3)"],
     ],
     "look.sort": [["az", "az: A to Z"], ["topic", "topic: by topic"]],
-    "look.being_theme": [["void", "void: white light on black"], ["theme", "theme: the page's palette"]],
+    "look.being_theme": [
+        ["void", "void: its own faint colours on black"],
+        ["theme", "theme: the page's palette (with the Void palette: plain white on black)"],
+    ],
     "look.brain_monitor": [
         ["shown", "shown: the part monitor stays beside the model"],
         ["drawer", "drawer: it slides out from a tab"],

@@ -100,7 +100,11 @@ FIRST_S = 5.0  # the turn's first sound (a tool call starts the wait again); els
 TURN_S = 60.0  # a turn's answer waits at most this long for its next piece of sound
 TOOL_RUN_S = 60.0  # (0.9.3) a tool Live called may run this long before its first-sound wait gives up
 BAD_S = 600  # a model that failed is tried last for this long
-FIRST_PIECE = OUT_RATE * 2 // 5  # the first 0.2 s of sound is played as soon as it's in
+FIRST_PIECE = OUT_RATE * 2 * 3 // 10  # the first 0.3 s of sound is played as soon as it's in ((0.16.3) it was 0.2)
+# (0.16.3, a fix) it couldn't keep up: this much is gathered before it goes on, for at most REFILL_WAIT_S. It played
+# whatever had come, 40 ms at a time, with a gap after each: crackling
+REFILL = OUT_RATE * 2 * 4 // 10
+REFILL_WAIT_S = 0.8
 # then pieces of at least 0.3 s, at most MAX_PIECE (a cut piece is said again whole). (0.16.1) They were 0.6 to 2 s
 # while each joint was a gap; now they join (audio.Player.say)
 PIECE = OUT_RATE * 2 * 3 // 10
@@ -906,6 +910,7 @@ class Live:
         if not sp.lock.acquire(timeout=TURN_S):
             return False
         ended = cut = False
+        gaps = 0
         try:
             cap = float(self.v.setting("live.spoken_max_s") or 0)
         except (TypeError, ValueError):
@@ -951,17 +956,27 @@ class Live:
                 barge.voice = f"live {self.app.settings.get('calls.voice') or ''}"
                 barge.speaking(["".join(said)], same=False)
             own = bytearray()  # its first seconds, for its own voice print (memory only)
+            behind = False  # (0.16.3) the last piece went short, as nothing more had come: gather some again
             while True:
+                by = None
                 while not ended and len(buf) < want:  # enough for a piece, or the end
-                    dry = (
-                        sp.dry() if buf and played else None
-                    )  # (0.16.1) nothing left to play this soon: what's in goes
+                    if behind:
+                        by = time.monotonic() + REFILL_WAIT_S if by is None and buf else by
+                        dry = None if by is None else max(0.0, by - time.monotonic())
+                    else:  # (0.16.1) nothing left to play this soon: what's in goes
+                        dry = sp.dry() if buf and played else None
                     try:
                         take(q.get(timeout=TURN_S if dry is None else dry))
                     except queue.Empty:
-                        if dry is not None:
+                        if dry is None:
+                            ended = cut = True
+                        else:
+                            behind = not behind
                             break
-                        ended = cut = True
+                else:
+                    behind = False
+                if buf and played and sp.starved():
+                    gaps += 1
                 while not ended:  # and whatever else is in already
                     try:
                         take(q.get_nowait())
@@ -991,7 +1006,7 @@ class Live:
                     )  # fmt: skip
                     if not sp.say_piece(piece, OUT_RATE):
                         return False
-                want = each
+                want = max(each, REFILL) if behind else each
                 if ended and not buf:
                     return True
         finally:
@@ -1000,6 +1015,8 @@ class Live:
             except Exception:
                 pass
             self.v.captions.end()
+            if gaps:  # (0.16.3) how often it had nothing to play in the middle of an answer
+                self.v.app.events.emit("voice_gaps", count=gaps, sound_ms=int(played / 2 / OUT_RATE * 1000))
             if barge is not None:
                 barge.voice = ""
             sess.playing = False

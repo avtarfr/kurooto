@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.16.3 (2026-12-23)
+
+- **Fixed: Kurooto's voice crackled and broke up** (since 0.16.1). Gemini Live's sound was levelled a third of a second at
+  a time, each piece on its own, and the jumps between them were the crackling. The loudness is now that of the whole
+  answer and moves slowly. More sound is kept in hand, and when it comes late it gathers a little first: one short pause
+  instead of a string of clicks.
+- **Fixed: it stopped and started while it spoke.** It went quiet for any speech near it, or its own echo misheard, and
+  then said the sentence again. Now it only stops for what's meant for it: your voice, its name, "stop", a question or a
+  request. "Wait" and "hold on" stop it too, and "no, what about Sunday?" is a question.
+- **Fixed: the being came up in the wrong colours with its hints on**, as if your settings weren't saved. The page drew it
+  before the settings had come and never drew it again. Settings also says what the being's two colour choices are:
+  `void` is its own faint colours; for plain white on black pick `theme` with the Void palette.
+- **Fixed: "paused: screen locked" with the screen open** (Hyprland). A hyprlock that hung as it closed counted as a
+  locked screen, so the camera stayed off and study time wasn't counted. Hyprland itself is asked now.
+- **Fixed: a removed project came back** when Research or a LaTeX document still named its folder, and a repository that's
+  gone from this computer was still a project. Removing says when Research still follows it.
+- **The site is new**, and says what Kurooto is now: https://avtarfr.github.io/kurooto/
+
 ## 0.16.2 (2026-12-23)
 
 - **Kurooto wanders in your notes too** (`alive.roam`, on with `alive.think`). Chance lays a few concept notes in front of

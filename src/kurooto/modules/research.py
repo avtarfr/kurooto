@@ -964,6 +964,8 @@ class Research(Module):
             if not isinstance(b["projects"], dict):
                 raise ValueError("projects: a repository folder -> project name for each")
             s.set("research.projects", {str(k).strip(): str(v).strip()[:80] for k, v in b["projects"].items() if v})
+        if "repos" in b:
+            self._back([r for r in repos if r not in had])
         if "topics" in b:
             s.set("research.topics", [str(t).strip() for t in b["topics"] if str(t).strip()])
         if self.app.is_on(self.id):
@@ -1085,6 +1087,8 @@ class Research(Module):
                 err = check(rest)
                 if err:
                     return err
+            if key == "repos":
+                self._back([rest])
             if rest not in cur:
                 cur.append(rest)
         elif verb == "remove" and rest:
@@ -1093,6 +1097,13 @@ class Research(Module):
             return f"Usage: /{key} add …  or  /{key} remove …"
         self.app.settings.set(f"research.{key}", cur)
         return "\n".join(f"• {x}" for x in cur) or "None yet."
+
+    def _back(self, repos: list[str]) -> None:
+        """(0.16.3) A repository added again: its project, removed before, is listed again."""
+        from kurooto.core import projectspace
+
+        for r in repos:
+            projectspace.set_removed(self.app, projectspace.slug_of(self.project_of(r)), False)
 
     def _topics(self, msg: Incoming, arg: str) -> str:
         return self._edit_list("topics", arg)

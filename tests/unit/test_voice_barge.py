@@ -546,7 +546,7 @@ def test_a_loud_cut_in_that_isnt_the_owner_still_resumes(vrig, monkeypatch):
     r.echo(1.0)
     r.quiet(0.8)
     v.speaker.busy = True
-    r.stt.said = "uh that one over there"
+    r.stt.said = f"{v.app.name} that one over there"
     r.feed(bytes(pcm(5, 1, seconds=1.0, level=12000, pre_s=0).pcm), 0.9)  # another voice, clearly louder
     assert v.speaker.held()
     r.quiet(0.8)
@@ -584,3 +584,76 @@ def test_a_loud_cut_in_voice_id_calls_the_owner_stops_it_early(vrig, monkeypatch
     v.speaker.busy = False
     v._work_one(*item)
     assert checks == [1] and barges(v)[-1]["outcome"] == "stopped"
+
+
+def test_talk_that_isnt_for_it_never_makes_it_go_quiet(vrig, monkeypatch):
+    """0.16.3: anything loud with words that weren't its own silenced it until the stretch had ended and been written
+    out; then it said the last piece again. Now only words that change something do: stop, wait, a question, a
+    request, its name, or the owner's own voice."""
+    r = vrig
+    v = r.v
+    r.playing(seconds=30.0)
+    r.echo(1.0)
+    r.quiet(0.8)
+    v.speaker.busy = True
+    talk = bytes(pcm(5, 1, seconds=1.0, level=12000, pre_s=0).pcm)
+    for said in ("uh that one over there", "yeah he was there on Saturday"):
+        r.stt.said = said
+        r.feed(talk, 0.9)
+        r.quiet(0.8)
+        assert not v.speaker.held() and r.stops == [] and r.queued() == []
+    for said in ("wait", "no, what about Sunday", "tell me the other one", f"{v.app.name} that one"):
+        r.stt.said = said
+        r.feed(talk, 0.9)
+        assert v.speaker.held(), said
+        r.quiet(0.8)
+        assert r.queued()
+        v.speaker.release()
+        v.speaker._held.clear()
+        r.stops.clear()
+    v.speaker.busy = False
+
+
+def test_its_own_words_misheard_are_still_its_own():
+    b = barge_mod.Barge(SimpleNamespace())
+    b._said.append("Modelling the turbulence closures took them several afternoons.")
+    assert not b.words_ok("modeling the turbulent closure")
+    assert b.words_ok("lunch with everybody afterwards")
+
+
+def test_a_cut_piece_is_said_again_with_what_was_waiting_before_it(voice):
+    """0.16.3: pieces go to this computer's player ahead of time; cut, only the last one was said again and the ones
+    before it that hadn't sounded were lost."""
+
+    class Line(Speakers):
+        ahead = 0.0
+
+        def say(self, pcm_, sr):
+            self.got.append(pcm_)
+
+        def lead(self):
+            return self.ahead
+
+        def finish(self):
+            pass
+
+    sp = voice.speaker
+    line = sp.player = Line()
+    a, b, c = (bytes([n, 0]) * 4800 for n in (1, 2, 3))  # 0.3 s each at 16 kHz
+    with sp.lock:
+        sp.busy = True
+        assert sp.say_piece(a, 16000) and sp.say_piece(b, 16000)
+
+        def cut(pcm_, sr):
+            line.got.append(pcm_)
+            if len(line.got) == 3:
+                line.ahead = 0.75  # half of a, b and c haven't sounded
+                sp.hold()
+                line.ahead = 0.0
+                threading.Timer(0.05, sp.release).start()
+
+        line.say = cut
+        assert sp.say_piece(c, 16000)
+        sp.drain()
+        sp.busy = False
+    assert line.got[3] == (a + b + c)[-int(0.75 * 16000) * 2 :]

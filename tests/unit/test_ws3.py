@@ -587,3 +587,14 @@ def test_an_existing_origin_is_kept(env, tmp_path):
     assert git(ws, "remote", "get-url", "origin").strip() == "https://example.invalid/their-own.git"
     assert git(ws, "remote", "get-url", "kurooto").strip() == str(remote)
     assert "a.md" in git(tmp_path, "--git-dir", str(remote), "ls-tree", "-r", "--name-only", "main")
+
+
+def test_hyprland_has_the_last_word_on_a_lock_screen_that_never_went_away():
+    """0.16.3: hyprlock hung as it closed and stayed among the processes: the screen counted as locked for a day, so
+    Face presence kept the camera off."""
+    hypr = {"WAYLAND_DISPLAY": "wayland-1", "USER": "sam", "HYPRLAND_INSTANCE_SIGNATURE": "x"}
+    assert not Desk({"hyprctl -j locked": '{"locked": false}'}, procs={"hyprlock"}, env=hypr).probe.locked()
+    assert Desk({"hyprctl -j locked": '{"locked": true}'}, procs={"hyprlock"}, env=hypr).probe.locked()
+    assert Desk({"hyprctl -j locked": "unknown request"}, procs={"hyprlock"}, env=hypr).probe.locked()  # an older one
+    quiet = Desk({"hyprctl -j locked": '{"locked": true}'}, env=hypr)
+    assert not quiet.probe.locked() and not any("hyprctl" in x for x in quiet.asked)  # no locker: not asked

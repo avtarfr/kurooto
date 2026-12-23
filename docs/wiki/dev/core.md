@@ -1139,7 +1139,7 @@ the offline helper (`core/helper.py`) offers it on computers whose profile has n
 | `core/endsession.py` | Windows sign-out and shutdown messages |
 | `core/health.py`, `core/health_checks.py` | "Kurooto keeps itself working" ([debugging.md](debugging.md#health-kurooto-keeps-itself-working-corehealthpy-corehealth_checkspy)) |
 | `core/fixme.py` | `/fixme`: failing checks matched by rules to the troubleshooting page and known issues ([debugging.md](debugging.md#fixme-corefixmepy)) |
-| `core/idle.py` | idle time and screen lock per OS (`kurooto idle away|back` for Wayland idle tools) |
+| `core/idle.py` | idle time and screen lock per OS (`kurooto idle away|back` for Wayland idle tools). A running screen locker counts as locked, but on Hyprland only when `hyprctl -j locked` doesn't say otherwise (`_hyprland_locked`, 0.16.3: a hung hyprlock counted as locked for a day) |
 | `core/inhibit.py` | keeping the computer awake (Stay awake on charger, the alarm) |
 | `core/leave.py` | uninstall (`--revoke`) and `kurooto rotate` |
 | `core/mcp.py` | `kurooto mcp` ([brains.md](brains.md#how-agent-programs-get-them-kurooto-mcp)) |

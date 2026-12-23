@@ -54,8 +54,8 @@ tip = "BRAIN's part monitor: shown beside the model, or in a drawer behind a tab
 when = "Pick `drawer` for more room for the model."
 
 [s."look.being_theme"]
-tip = "The being's colours: white light on black, or the page's palette."
-when = "Pick `theme` to have the being match your palette."
+tip = "The being's colours: `void`, its own faint colours on black, or `theme`, the page's palette."
+when = "Pick `theme` to have the being match your palette. For plain white on black: `theme` here and the Void palette."
 needs = "`look.board` = `being`."
 
 [s."look.being_hints"]

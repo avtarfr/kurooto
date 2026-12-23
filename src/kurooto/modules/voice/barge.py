@@ -42,8 +42,10 @@ from __future__ import annotations
 
 import array
 import collections
+import difflib
 import math
 import queue
+import re
 import threading
 import time
 from typing import TYPE_CHECKING
@@ -104,6 +106,29 @@ def levels(pcm: bytes, sr: int, step_s: float = FRAME_S) -> list[float]:
     return [rms(pcm[i : i + n]) for i in range(0, len(pcm), n)]
 
 
+# (0.16.3) how someone cuts in: "no, what about ...", "wait"
+_LEAD = re.compile(r"^(?:(?:no|oh|ok|okay|but|and|so|um|uh|hey|sorry|actually|yeah|yes)\b\W*)+", re.I)
+_WAIT = re.compile(r"^(?:wait|hold on|hang on|one sec(?:ond)?|listen|enough)\b\W*", re.I)
+
+
+def cut_in(said: str) -> str:
+    """What talking over it asks for: "asks" (a question or a request, also after "no," or "wait,"), "wait", or ""."""
+    from kurooto.modules.voice.gate import asks
+
+    rest = _LEAD.sub("", said)
+    if asks(said) or asks(_WAIT.sub("", rest)):
+        return "asks"
+    return "wait" if _WAIT.fullmatch(rest) else ""
+
+
+def _nearly(word: str, said: set[str]) -> bool:
+    """(0.16.3) A word it's saying, misheard through the room ("modeling" for "modelling"): long ones only."""
+    if len(word) < 5:
+        return False
+    near = [s for s in said if s[0] == word[0] and abs(len(s) - len(word)) <= 2]
+    return bool(difflib.get_close_matches(word, near, 1, 0.8))
+
+
 class Barge:
     OWN_S = 3  # (0.16.1) this much of Gemini Live's sound makes its voice print
 
@@ -118,6 +143,7 @@ class Barge:
         self._while_played: collections.deque[bool] = collections.deque(maxlen=300)  # (0.9.2) speech heard or not
         self._quiet_sid = -1  # (0.9.2) the stretch that began while the echo was quiet
         self._ratios: collections.deque[float] = collections.deque(maxlen=GAIN_FRAMES)
+        self._learned = (0, 0)  # (0.16.3) (a stretch, how many of the ratios came from it)
         self._res: collections.deque[float] = collections.deque(maxlen=GAIN_FRAMES)  # (0.9.3) the residual's share
         self._said: collections.deque[str] = collections.deque(maxlen=12)  # what it's saying, for the echo words
         self._own: dict[tuple, list[float]] = {}  # Kurooto's own voice print, per engine/voice/model; memory only
@@ -250,6 +276,8 @@ class Barge:
                     self._res.append(level / expect)
             elif expect >= EXPECT_MIN and p >= START and not confirmed:  # speech heard while it plays: its echo
                 self._ratios.append(level / expect)
+                now_in = self._sid + 1 if self._buf is None else self._sid
+                self._learned = (now_in, self._learned[1] + 1 if self._learned[0] == now_in else 1)
             if expect >= EXPECT_MIN:  # (0.9.2) how much speech the microphone hears while it plays (its echo, mostly)
                 if p >= START and self._buf is None:  # this frame starts a stretch: was the echo quiet before it?
                     self._quiet_sid = self._sid + 1 if self.echo_quiet() else -1
@@ -375,11 +403,32 @@ class Barge:
             if itself >= th.pick(speech_s).accept and itself - owner >= SELF_MARGIN:
                 return "", None  # (0.16.1) its own voice coming back, whatever words were made of it
         if loud * FRAME_S >= LOUD_MIN_S and loud >= LOUD_SHARE * max(1.0, speech_s / FRAME_S):
-            if self.words_ok(self.v._write_out(pcm)):
-                return LOUD, None
-        elif quiet and speech_s >= MIN_SPEECH_S and self.words_ok(self.v._write_out(pcm)):
-            return QUIET, None
-        return "", None
+            how = LOUD
+        elif quiet and speech_s >= MIN_SPEECH_S:
+            how = QUIET
+        else:
+            return "", None
+        text = self.v._write_out(pcm)
+        if not self.words_ok(text):
+            return "", None
+        with self.lock:  # someone near it, not its echo: how loud its echo is isn't learned from this
+            if self._learned[0] == self._sid:
+                for _ in range(min(self._learned[1], len(self._ratios))):
+                    self._ratios.pop()
+            self._learned = (0, 0)
+        return (how, None) if self.for_it(text, pcm, speech_s, how) else ("", None)
+
+    def for_it(self, text: str, pcm: bytes, speech_s: float, how: str) -> bool:
+        """(0.16.3, a fix) Would these words change anything: a told-off phrase, a question or a request, its name, or
+        the owner's voice after all (listen.barge_owner_stops)? For anything else (someone talking near it, its own echo
+        misheard) it went quiet, waited for the stretch to end, and said the last piece again. Now it talks on."""
+        from kurooto.modules.voice.gate import told_off
+
+        m = self.v.gate().matcher
+        said = m.uncall(text).strip()
+        if told_off(text, m) or said != text.strip() or cut_in(said):
+            return True
+        return self.v._owner_cut(self.v._barge_who(pcm, speech_s, {"how": how}))
 
     def words_ok(self, text: str) -> bool:
         """Words written out from a loud stretch: real words, and not mostly what Kurooto is saying."""
@@ -392,7 +441,7 @@ class Barge:
             return True
         with self.lock:
             said = set(words(" ".join(self._said)).split())
-        return sum(1 for x in w if x in said) < ECHO_WORDS * len(w)
+        return sum(1 for x in w if x in said or _nearly(x, said)) < ECHO_WORDS * len(w)
 
     # --------------------------------------------------------------------------------- Voice ID and its own
     def _voice_ready(self, own: bool = True) -> tuple | None:

@@ -171,7 +171,7 @@ window.beingMount = async function (host, opts) {
   let HINTS = opts.hints !== false;
   function setHints(v, save) {
     HINTS = !!v; hintsB.textContent = HINTS ? "HINTS ON" : "HINTS OFF"; hintsB.classList.toggle("on", HINTS);
-    if (save) api("settings", { key: "look.being_hints", value: HINTS }).catch(() => {});
+    if (save) { api("settings", { key: "look.being_hints", value: HINTS }).catch(() => {}); if (opts.onHints) opts.onHints(HINTS); }
   }
   hintsB.onclick = () => setHints(!HINTS, true);
   modeB.onclick = (e) => { const b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode); };

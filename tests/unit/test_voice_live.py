@@ -140,6 +140,12 @@ class FakeLive:
                 await ws.send(sound(b"\x03\x00" * 2400))
             await ws.send(sc(turnComplete=True))
             return
+        if self.mode == "late":  # (0.16.3) slower than it's said: 0.1 s of sound every 0.2 s
+            for _ in range(15):
+                await ws.send(sound(b"\x03\x00" * 2400))
+                await asyncio.sleep(0.2)
+            await ws.send(sc(turnComplete=True))
+            return
         if self.mode == "json":  # (0.9.2) it read a tool's result out
             await ws.send(sc(outputTranscription={"text": '{"now": "Thursday", "due_soon": []}'}))
             await ws.send(sound(ANSWER))
@@ -764,3 +770,36 @@ def test_the_owner_s_garbled_cut_in_cancels_a_live_answer(lv, monkeypatch):
     assert srv.starts == 2 and lv.live.sess.active  # cut off: the turn's own activity, then the interruption
     assert lv.speaker._cancel.is_set()
     lv.out.block_s = 0
+
+
+class Line:
+    """This computer's player, in real time: how long until it has nothing left to play."""
+
+    def __init__(self):
+        self.ends, self.gaps, self.sizes = 0.0, 0, []
+
+    def lead(self):
+        return max(0.0, self.ends - time.monotonic())
+
+    def say(self, pcm, sr):
+        self.gaps += 1 if self.sizes and self.lead() <= 0 else 0
+        self.sizes.append(len(pcm) / 2 / sr)
+        self.ends = max(self.ends, time.monotonic()) + self.sizes[-1]
+
+    def finish(self):
+        pass
+
+    stop, play = finish, say
+
+
+def test_sound_that_comes_too_slowly_is_gathered_not_played_in_crumbs(lv):
+    """0.16.3: once it had caught up with what had come, every 0.1 s that arrived was played by itself, with a gap
+    after each."""
+    lv.fake("late")
+    lv.speaker._outputs.clear()  # this computer's own speakers
+    line = lv.speaker.player = Line()
+    say(lv)
+    assert sum(line.sizes) == pytest.approx(1.5, abs=0.01)
+    assert 1 <= line.gaps <= 4 and len(line.sizes) <= 8  # it was one for nearly every 0.1 s
+    e = [e for e in lv.app.events.tail(50) if e.get("kind") == "voice_gaps"][-1]
+    assert e["count"] == line.gaps

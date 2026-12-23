@@ -229,8 +229,11 @@ function loadLook() {
     HIDDEN_F = new Set(Array.isArray(look.values.hidden_features) ? look.values.hidden_features : []);
     const b = boardOf(look.values.board), m = look.values.brain_monitor === "drawer" ? "drawer" : "shown";
     if (b !== BOARD) setBoard(b, false);
+    const drawn = BEING_THEME;
     BEING_THEME = look.values.being_theme === "theme" ? "theme" : "void";
     BEING_HINTS = look.values.being_hints !== false; if (BEING) BEING.setHints(BEING_HINTS);
+    keepBeing();
+    if (BEING && drawn !== BEING_THEME) { stopBeing(); applyPanes(); }
     BEING_REST = look.values.being_resting_sparks !== false; if (BEING) BEING.setRest(BEING_REST);
     BEING_LIVE = look.values.being_live_waveform !== false; if (BEING) BEING.setLive(BEING_LIVE);
     if ((look.values.talk_box !== false) !== TALK.on) { TALK.on = look.values.talk_box !== false; talkShow(); }
@@ -1111,6 +1114,10 @@ async function renderConsole(body) {
 // The being (look.board "being", 0.8.9): Kurooto as one body on the live stream, filling the board (being.js). Drag
 // turns it, a click looks into an organ, a part of it shows its Brain parts, features and settings; pages open over it.
 let BEING = null, BEING_LOADING = false, BEING_THEME = "void", BEING_HINTS = true, BEING_REST = true, BEING_LIVE = true, GRAPH = null;
+// (0.16.3, a fix) its colours and hints as they were last, for a page that draws it before the settings are in: it was
+// drawn with the defaults then, and stayed that way
+try { const o = JSON.parse(localStorage.getItem("kurooto.dash.being") || "{}"); if (o.theme === "theme") BEING_THEME = "theme"; if (o.hints === false) BEING_HINTS = false; } catch { /* fine */ }
+function keepBeing() { try { localStorage.setItem("kurooto.dash.being", JSON.stringify({ theme: BEING_THEME, hints: BEING_HINTS })); } catch { /* fine */ } }
 function setBoard(b, save = true) {
   BOARD = boardOf(b); MAX = null;
   try { localStorage.setItem("kurooto.dash.board", BOARD); } catch { /* fine */ }
@@ -1129,9 +1136,12 @@ async function mountBeing() {
     if (!window.beingMount) await loadScript("/static/being.js?v=1");
     if (!beingBoard()) return; // the board changed while it loaded
     const hoodOf = (id) => { const n = mind.nodes && mind.nodes.get(id), k = n && n.neighborhood, h = k && mind.hoods && mind.hoods.get(k); return k ? { key: k, label: h ? h.label : k } : null; };
-    const b = await window.beingMount(host, { api, hoodOf, pal: PAL, theme: BEING_THEME, hints: BEING_HINTS, restSparks: BEING_REST, liveWave: BEING_LIVE, talkWidth: TALK.on ? 400 : 190, talkRoom: TALK.on ? 230 : 150, openItem: openUneasy, openHeld: () => { if (DLABEL.waiting) openPage("waiting"); } });
+    const theme = BEING_THEME;
+    const b = await window.beingMount(host, { api, hoodOf, pal: PAL, theme, hints: BEING_HINTS, onHints: (v) => { BEING_HINTS = v; keepBeing(); }, restSparks: BEING_REST, liveWave: BEING_LIVE, talkWidth: TALK.on ? 400 : 190, talkRoom: TALK.on ? 230 : 150, openItem: openUneasy, openHeld: () => { if (DLABEL.waiting) openPage("waiting"); } });
     if (!beingBoard()) { b.stop(); return; }
     BEING = b;
+    BEING.setHints(BEING_HINTS); BEING.setRest(BEING_REST); BEING.setLive(BEING_LIVE); // the settings came while it was built
+    if (theme !== BEING_THEME) { stopBeing(); setTimeout(applyPanes, 0); return; } // and its colours: drawn again in them
     if (last) BEING.update(last);
     if (GRAPH) try { BEING.graph(GRAPH); } catch (e) { console.error(e); }
     for (const e of feed.slice(0, 12).reverse()) BEING.event(e);
@@ -2254,12 +2264,12 @@ function settingChanged(key, value) {
   if (key === "look.palette") setTimeout(() => location.reload(), 300); // the canvases take their colours at load
   if (key === "look.panes") { HIDE = cleanHide(value); MAX = null; try { localStorage.setItem("kurooto.dash.panes", JSON.stringify(hideList())); } catch { /* fine */ } applyPanes(); }
   if (key === "look.board") setBoard(boardOf(value), false);
-  if (key === "look.being_theme") { BEING_THEME = value === "theme" ? "theme" : "void"; stopBeing(); applyPanes(); }
+  if (key === "look.being_theme") { BEING_THEME = value === "theme" ? "theme" : "void"; keepBeing(); stopBeing(); applyPanes(); }
   if (key === "look.talk_box") { TALK.on = value !== false; talkShow(); }
   if (key === "look.chat_page") setChatPage(value !== false);
   if (key === "look.new_pages") setNewPages(value !== false);
   if (key === "look.being_held_link") setWaitingPage(value !== false);
-  if (key === "look.being_hints") { BEING_HINTS = value !== false; if (BEING) BEING.setHints(BEING_HINTS); }
+  if (key === "look.being_hints") { BEING_HINTS = value !== false; keepBeing(); if (BEING) BEING.setHints(BEING_HINTS); }
   if (key === "look.being_resting_sparks") { BEING_REST = value !== false; if (BEING) BEING.setRest(BEING_REST); }
   if (key === "look.being_live_waveform") { BEING_LIVE = value !== false; if (BEING) BEING.setLive(BEING_LIVE); }
   if (key === "look.being_status" || key === "look.being_mood" || /^mind\.(status|knobs)\./.test(key)) mindStatus(null, true);

@@ -854,7 +854,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `look.being_mood` | `true` | Show mood in drawing | Brain's own mood in the drawing: the fluid's tint and the heart's beat; its pupil and pulse show the three knobs. ([guide](wiki/user/settings-guide.md#lookbeingmood)) |
 | `look.being_resting_sparks` | `true` | Resting sparks | The being's resting sparks: a low trickle in the brain from what Kurooto does all the time. ([guide](wiki/user/settings-guide.md#lookbeingrestingsparks)) |
 | `look.being_status` | `true` | Status on the being | The being as a glance: eyes shut in focus or asleep, the held count by the heart, a glow on the deadline it's uneasy about. ([guide](wiki/user/settings-guide.md#lookbeingstatus)) |
-| `look.being_theme` | `"void"` | Being colours | The being's colours: white light on black, or the page's palette. ([guide](wiki/user/settings-guide.md#lookbeingtheme)) |
+| `look.being_theme` | `"void"` | Being colours | The being's colours: `void`, its own faint colours on black, or `theme`, the page's palette. ([guide](wiki/user/settings-guide.md#lookbeingtheme)) |
 | `look.board` | `"being"` | Board style | The board: Kurooto as one living body (being), three panes on top (three), or STATUS on the left (classic). ([guide](wiki/user/settings-guide.md#lookboard)) |
 | `look.brain_monitor` | `"shown"` | Brain part monitor | BRAIN's part monitor: shown beside the model, or in a drawer behind a tab. ([guide](wiki/user/settings-guide.md#lookbrainmonitor)) |
 | `look.chat_page` | `true` | Chat on the dashboard | The Chat page (Alt+H): the phone app's chat on the dashboard, live, with its buttons, and a box to write in it. ([guide](wiki/user/settings-guide.md#lookchatpage)) |

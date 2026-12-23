@@ -126,8 +126,10 @@ glass so nothing hides it; Esc (or a click on empty space) goes back one level. 
 while the brain is open): **Solid** (the default), **Cutaway** (the top lifts off to show the inside) and **X-ray** (the
 cortex as glass, the thalamus, hippocampus, caudate and corpus callosum inside). **H** (or **hints** top right)
 hides the hints: the lines under each name, the help line and the colours' key (`look.being_hints`). **Mute** stops Voice
-hearing and speaking. `look.being_theme`: `void` (white light on black) or `theme` (the page's palette; on a light
-palette nothing glows, so the being stays visible).
+hearing and speaking. `look.being_theme`: `void` (its own faint colours on black) or `theme` (the page's palette; on a light
+palette nothing glows, so the being stays visible). For plain white on black, pick `theme` with the Void palette.
+(0.16.3, a fix) Its colours and hints are yours from the first moment: a page that drew it before the settings had come
+used the defaults and stayed that way, so it looked as if your settings weren't saved.
 
 **The voice lanes** at the bottom: YOU shows the shape of what you said to Kurooto; speech it heard that wasn't to it
 (chatter, a call in the room) shows too, fainter, as "heard, not to Kurooto": only its loudness, never words. While
