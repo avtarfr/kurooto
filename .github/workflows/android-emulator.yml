@@ -20,7 +20,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-home" >> "$GITHUB_ENV" # build.sh's Gradle and libraries
+      - run: |
+          echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-home" >> "$GITHUB_ENV" # build.sh's Gradle and libraries
+          echo "JAVA_HOME=${JAVA_HOME_17_X64:?no JDK 17 on this runner}" >> "$GITHUB_ENV" # what the pinned Gradle runs on
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
       - name: build the app
         run: android/build.sh
       - name: room for the emulator (the runner's disk is nearly full)

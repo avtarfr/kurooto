@@ -162,6 +162,6 @@ def test_a_message_changed_on_the_computer_loses_its_buttons_on_the_line(chats):
     assert first["buttons"] == [{"label": "Yes"}]
     seq0 = chat_log(w)["seq"]
     assert app.notifier.edit("app:" + said["id"], Message("Answered: Yes"))
-    now = wait(lambda: (lambda x: x if x and x["text"] == "Answered: Yes" else None)(there()), 15, "the change")
+    now = wait(lambda: (lambda x: x if x and x["text"] == "**Answered:** Yes" else None)(there()), 15, "the change")
     assert now["buttons"] == [] and now["at"] == first["at"]
     assert chat_log(w, after=seq0)["msgs"][-1]["id"] == said["id"]  # a phone catching up gets the change

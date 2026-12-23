@@ -3,3 +3,4 @@
 tests/fixtures/call-vectors.json
 # the typeface's own licence names its author's address
 docs/media/site/fell-OFL.txt
+media/site/fell-OFL.txt

@@ -840,8 +840,12 @@ class Chat(Module):
             Command(
                 "deep", "deep research: a cited report on a question, kept as a note", self._deep, "/deep <question>"
             ),
-            Command("fresh", "ask with none of your notes or memory; alone, it opens a chat like that",
-                    self._cmd_fresh, "/fresh <question>"),  # fmt: skip
+            Command(
+                "fresh",
+                "ask with none of your notes or memory; alone, it opens a chat like that",
+                self._cmd_fresh,
+                "/fresh <question>",
+            ),  # fmt: skip
             Command("chat", "your app chats; /chat use <number> carries one on here, /chat use none", self._chat_cmd),
             Command("image", "a picture from your Gemini key: /image <what to draw> (images.on)", self._image),
         ]

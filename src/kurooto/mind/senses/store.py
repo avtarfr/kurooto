@@ -22,9 +22,7 @@ if TYPE_CHECKING:
     from kurooto.app import App
 
 KEEP_DAYS = 7
-DROPPED = tuple(
-    f"phone:{s}" for s in ("steps", "usage", "wifi")
-)  # (0.10.7) not senses now: old rows expire
+DROPPED = tuple(f"phone:{s}" for s in ("steps", "usage", "wifi"))  # (0.10.7) not senses now: old rows expire
 SCHEMA = """
 create table if not exists events(
   t real not null, sensor text not null, kind text not null, target text not null default '', n real not null default 0

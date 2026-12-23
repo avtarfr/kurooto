@@ -101,6 +101,7 @@ above), so installs don't wait their 48 hours, for exams to end, or for Exam sea
 ## Checks before publishing
 - `uv run pytest`, CI green on all three systems (including the update rehearsal and the call line). Open the run and see
   that it really ran: a mistake in a workflow file ends it after 0 seconds, which went unnoticed for two months in 2026
-  (`gh run list --workflow ci.yml --limit 3`).
+  (`gh run list --workflow ci.yml --limit 3`). On your own computer the call line's tests skip themselves until the Worker's
+  packages are there ([testing](wiki/dev/testing.md)): a skip isn't a pass.
 - `python3 tools/privacy_scan.py --tree` and `--history` clean.
 - Install from the new site on a fresh machine or VM; `kurooto doctor`; update from the previous release.
