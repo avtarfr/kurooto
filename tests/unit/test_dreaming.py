@@ -96,3 +96,11 @@ def test_a_features_own_loose_end_comes_in_the_morning_message(env):
     assert "Loose ends:" in text and "Line one." in text and "Line two." in text and "Line three." not in text
     app.disable("loose_test")
     assert "Line one." not in app.modules["dreaming"].report(send=False)
+
+
+def test_a_book_finished_again_is_not_a_new_book(env):
+    d = env.app.modules["dreaming"]
+    say = lambda *ev: d.night([{"kind": k, **kw} for k, kw in ev])  # noqa: E731
+    assert say(("book_read", {"pages": 300, "new": False, "read": 0})) == []
+    assert say(("book_read", {"pages": 300, "new": False, "read": 4})) == ["Read 4 more pages of books it already had."]
+    assert say(("book_read", {"pages": 300, "new": True, "read": 300})) == ["Took in 1 new book (300 pages)."]

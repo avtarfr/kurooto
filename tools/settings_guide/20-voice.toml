@@ -12,6 +12,8 @@ tip = "What add-ons may do with Voice: hear one stretch of speech, and chat with
 
 [parent."voice.speak"]
 tip = "How Kurooto speaks through this computer's speakers."
+[parent."voice.captions"]
+tip = "Live captions: the words on screen as Kurooto says them."
 [parent."voice.listen"]
 tip = "Listening through the microphone, all on this computer."
 [parent."voice.live"]
@@ -26,6 +28,18 @@ tip = "After the greeting's \"Want to go through them?\", a yes said aloud reads
 what = "\"skip\" or \"later\" leaves one, \"stop\" ends it. Approvals are only counted; they still need your tap in chat or on the phone. Only your voice counts (Voice ID), and nothing is read while someone else is here."
 when = "Turn it off to have a yes go to your AI as before."
 needs = "Voice listening and Face presence's greeting with `face.greet.talk`."
+
+[s."voice.captions.on"]
+tip = "Live captions: what Kurooto says aloud, on screen word by word as it says it."
+what = "Two lines low on every dashboard page and in the terminal, for its own voice and for Gemini Live. They go away a moment after it stops. Only on this computer's own screen: nothing is stored or sent."
+when = "Turn it off if you share your screen, or don't want words moving while you work."
+needs = "`voice.speak.on`."
+
+[s."voice.captions.desktop"]
+tip = "The captions also as one notification on the desktop, for when no page of Kurooto's is open."
+what = "One notification that changes as it speaks and isn't kept in the notification list. Linux only (`notify-send`)."
+when = "Turn it on if you talk to it with other windows in front."
+needs = "`voice.captions.on`, Linux."
 
 [s."voice.speak.on"]
 tip = "Kurooto speaks through this computer's speakers."

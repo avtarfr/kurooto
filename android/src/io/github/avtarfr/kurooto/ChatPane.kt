@@ -204,6 +204,8 @@ class ChatUi(val a: MainActivity, val ui: HomeState, val scope: CoroutineScope) 
     val selected = mutableStateListOf<String>()
     /** Long answers opened with Show more. */
     val expanded = mutableStateMapOf<String, Boolean>()
+    /** (0.16.1) Messages whose buttons you opened or folded yourself. */
+    val acts = mutableStateMapOf<String, Boolean>()
     /** Chats deleted a moment ago, gone from the lists while Undo is offered. */
     val deleting = mutableStateListOf<String>()
     var renaming by mutableStateOf<ChatSession?>(null)

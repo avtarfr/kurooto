@@ -151,8 +151,17 @@ def wav_bytes(pcm: bytes, sr: int) -> bytes:
     return b.getvalue()
 
 
+LINES = ("sounddevice", "pw-play", "paplay", "aplay")  # the ones that can stay open between pieces of speech
+AHEAD_S = 0.25  # (0.16.1) a piece of speech is taken this long before the one playing ends
+LINE_START_S = 0.05  # and a line just opened sounds about this much later
+
+
 class Player:
-    """Plays 16-bit mono sound through the default output, by whatever this computer has."""
+    """Plays 16-bit mono sound through the default output, by whatever this computer has.
+
+    (0.16.1, a fix) Speech goes through say(): one stream (or one pw-play) for a whole answer, each piece handed over
+    before the last one ends. play() opens and closes one per sound; an answer spoken that way had 50 to 100 ms of
+    silence at every joint, twenty times in fifteen seconds."""
 
     def __init__(self, backend: str = "auto"):
         self.choice = str(backend or "auto")
@@ -160,6 +169,9 @@ class Player:
         self._proc: subprocess.Popen | None = None
         self._stop = threading.Event()
         self._lock = threading.Lock()  # one sound at a time: its stream belongs to the play() holding this
+        self._line = None  # (say) the open stream, or the player child fed through its stdin
+        self._line_sr = 0
+        self._ends = 0.0  # when what was handed to it will have played (monotonic)
 
     @staticmethod
     def detect(choice: str = "auto") -> str:
@@ -183,8 +195,104 @@ class Player:
 
     def play(self, pcm: bytes, sr: int) -> None:
         with self._lock:
+            self._hang_up(drain=not self._stop.is_set())
             self._stop.clear()
             self._play(pcm, sr)
+
+    # ------------------------------------------------------------------- speech: one line for a whole answer
+    def say(self, pcm: bytes, sr: int) -> None:
+        """A piece of speech, right after the one before it: returns AHEAD_S before it has played out, so the next can
+        join it. finish() waits for the end and closes the line; stop() ends it at once."""
+        if self.how not in LINES:
+            self.play(pcm, sr)
+            return
+        with self._lock:
+            if self._stop.is_set() or self._line_sr != sr or self._gone():
+                self._hang_up(drain=not self._stop.is_set())
+            self._stop.clear()
+            now = time.monotonic()
+            if self._line is None:
+                self._line, self._line_sr = self._dial(sr), sr
+                self._ends = now + LINE_START_S
+            self._ends = max(self._ends, now) + len(pcm) / 2 / max(1, sr)
+            try:
+                self._feed(pcm, sr)
+            except (BrokenPipeError, ValueError):  # the child ended by itself: the next piece opens a new one
+                self._hang_up(drain=False)
+                return
+            while not self._stop.is_set() and (left := self._ends - AHEAD_S - time.monotonic()) > 0:
+                self._stop.wait(min(left, 0.5))
+            if self._stop.is_set():
+                self._hang_up(drain=False)
+
+    def lead(self) -> float:
+        """How long until a piece handed over now would start to sound."""
+        return max(0.0, self._ends - time.monotonic()) if self._line is not None else 0.0
+
+    def finish(self) -> None:
+        """The answer is over: its last piece plays out, then the line closes."""
+        with self._lock:
+            self._hang_up(drain=not self._stop.is_set())
+
+    def _args(self, how: str, sr: int) -> list[str] | None:
+        pw = ["pw-play", "--raw", "--format", "s16", "--rate", str(sr), "--channels", "1", "--latency", "50ms", "-"]
+        return {
+            "pw-play": pw,
+            "paplay": ["paplay", "--raw", "--format=s16le", f"--rate={sr}", "--channels=1"],
+            "aplay": ["aplay", "-q", "-t", "raw", "-f", "S16_LE", "-r", str(sr), "-c", "1", "-"],
+        }.get(how)
+
+    def _dial(self, sr: int):
+        if self.how == "sounddevice":
+            stream = _sd().RawOutputStream(samplerate=sr, channels=1, dtype="int16")
+            stream.start()
+            return stream
+        p = subprocess.Popen(
+            self._args(self.how, sr), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            bufsize=0,
+        )  # fmt: skip
+        self._proc = p
+        return p
+
+    def _gone(self) -> bool:
+        return self.how != "sounddevice" and self._line is not None and self._line.poll() is not None
+
+    def _feed(self, pcm: bytes, sr: int) -> None:
+        step = max(1, int(sr * PLAY_CHUNK_S)) * 2 if self.how == "sounddevice" else 4096
+        for i in range(0, len(pcm), step):
+            if self._stop.is_set():
+                return
+            if self.how == "sounddevice":
+                self._line.write(pcm[i : i + step])
+            else:
+                self._line.stdin.write(pcm[i : i + step])
+
+    def _hang_up(self, drain: bool) -> None:
+        """(the lock held) The line closed: what it still holds plays out first (drain), or is dropped."""
+        line, self._line = self._line, None
+        if line is None:
+            return
+        if self.how == "sounddevice":
+            try:
+                while drain and not self._stop.is_set() and (left := self._ends - time.monotonic()) > 0.05:
+                    self._stop.wait(min(left - 0.05, 0.5))
+                line.stop() if drain and not self._stop.is_set() else line.abort()
+            finally:
+                line.close()
+            return
+        try:
+            try:
+                line.stdin.close()
+            except (BrokenPipeError, OSError):
+                pass
+            end = max(self._ends, time.monotonic()) + 3
+            while drain and line.poll() is None and not self._stop.is_set() and time.monotonic() < end:
+                self._stop.wait(0.02)
+            if line.poll() is None:
+                line.terminate()  # its own child, by its exact pid
+            line.wait(timeout=5)
+        finally:
+            self._proc = None
 
     def _play(self, pcm: bytes, sr: int) -> None:
         how = self.how
@@ -205,12 +313,7 @@ class Player:
             finally:
                 Path(name).unlink(missing_ok=True)
             return
-        pw = ["pw-play", "--raw", "--format", "s16", "--rate", str(sr), "--channels", "1", "--latency", "50ms", "-"]
-        args = {
-            "pw-play": pw,
-            "paplay": ["paplay", "--raw", "--format=s16le", f"--rate={sr}", "--channels=1"],
-            "aplay": ["aplay", "-q", "-t", "raw", "-f", "S16_LE", "-r", str(sr), "-c", "1", "-"],
-        }.get(how)
+        args = self._args(how, sr)
         if not args:
             raise RuntimeError("no way to play sound on this computer")
         self._run(args, pcm)

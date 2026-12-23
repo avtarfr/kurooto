@@ -70,6 +70,19 @@ def show(title: str, text: str, urgent: bool = False) -> tuple[bool, str]:
         return False, ""
 
 
+def caption(title: str, text: str, nid: str = "", ms: int = 4000) -> str:
+    """(0.16.1) A pop-up that is replaced as its words change (nid: what this returned the last time) and isn't kept
+    afterwards. Its id; "" where the system has none (only Linux's notify-send can replace one)."""
+    if os.environ.get("KUROOTO_NO_DESKTOP") or sys.platform in ("win32", "darwin") or not shutil.which("notify-send"):
+        return ""
+    try:
+        cmd = ["notify-send", "-a", "Kurooto", "-e", "--print-id", "-t", str(ms), *(["-r", nid] if nid else [])]
+        got = (proc.run([*cmd, str(title)[:120], str(text)[:500]], timeout=2).out or "").strip().splitlines()[-1:]
+        return got[0] if got and got[0].isdigit() else ""
+    except Exception:
+        return ""
+
+
 def close(nid: str) -> bool:
     """(0.9.0) Take a pop-up down by the id show() returned (Linux, through the desktop's notification service)."""
     if not str(nid or "").isdigit() or os.environ.get("KUROOTO_NO_DESKTOP") or not shutil.which("gdbus"):

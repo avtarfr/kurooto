@@ -38,6 +38,15 @@ Turn listening on with `voice.listen.on` in Settings, then **Set up** again: it 
 
 ## Speaking
 
+**An answer is one stretch of sound** (0.16.1). Each sentence used to start a player of its own, which left a gap of 50 to
+120 ms at every joint; now the next piece is handed over before the last one ends. And Gemini Live's own voice coming back
+through the microphone is no longer taken for you cutting in.
+
+**Live captions** (0.16.1, `voice.captions.on`, on). What Kurooto says aloud is on screen word by word as it says it: two
+lines low on every page of the dashboard, and at the bottom of the terminal. If you cut it off, the caption stops at the
+word it got to. `voice.captions.desktop` (off, Linux) also shows them as one notification that changes as it speaks, for
+when none of Kurooto's pages is in front. They stay on this computer's screen: nothing is stored or sent.
+
 Kurooto reads its answers aloud, a few sentences at a time (the first piece plays while the next is being made, so
 it starts quickly). Short sentences are spoken together, up to about 200 characters, because a few words read on their
 own sound hurried and flat (0.8.13; `voice.speak.join_sentences` off reads one sentence at a time). Between pieces it
@@ -604,6 +613,8 @@ downloaded to your computer as separate programs, not part of Kurooto.
 | `voice.speak.voice` | (Kokoro's `af_heart`) | the voice |
 | `voice.speak.rate` | 1.0 | speed |
 | `voice.speak.what` | `voice` | `voice` (answers to what you said aloud), `all` (every AI answer) or `off` |
+| `voice.captions.on` | on | what it says aloud, on screen word by word (0.16.1) |
+| `voice.captions.desktop` | off | the captions also as a desktop notification (Linux) |
 | `voice.speak.join_sentences` | on | speak short sentences together, not each on its own |
 | `voice.speak.numbers_as_words` | on | say times, dates, money, versions and units in words (only aloud) |
 | `voice.speak.ack` | `tone` | while your AI thinks, a soft sound says it heard you: `tone`, `word` or `off` |

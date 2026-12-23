@@ -32,9 +32,11 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import threading
 import time
 import urllib.parse
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 from kurooto.core.clock import now, parse_when
 from kurooto.core.config import register_defaults
@@ -65,6 +67,7 @@ THREAD_MIN, THREAD_MAX = 30, 3  # (thread_slot) a block's minutes; blocks a day,
 FOCUS_EVERY = "every 5m"  # (start_focus) how often it looks for a block that just started
 BUSY_KEEP_S = 120  # (0.9.0) the blocks Start-by and Revision count as busy are fetched at most this often
 GAP_MAX = dt.timedelta(minutes=45)  # a reschedule keeps the breaks between blocks, up to this long
+FRESH_S = 20  # (0.16.1) a day's blocks read this lately aren't read again for the next thing planned
 LATEST_H = 3  # ... and fits blocks up to this hour after midnight
 SHIFT = re.compile(
     r"^(?:please |can you |could you )?(?:(?:i (?:just )?(?:woke up|got up)|i'?m (?:up|awake))[,.;:!]* "
@@ -101,6 +104,25 @@ def when(text: str, base: dt.datetime | None = None) -> dt.datetime:
     except ValueError:
         pass
     return parse_when(t, base)
+
+
+class Turns:
+    """One after the other, in the order they came: a call asks for "clear those" and "plan three" in one breath, and
+    they arrive on threads of their own."""
+
+    def __init__(self):
+        self._c = threading.Condition()
+        self._next = self._now = 0
+
+    def __enter__(self):
+        with self._c:
+            mine, self._next = self._next, self._next + 1
+            self._c.wait_for(lambda: self._now == mine)
+
+    def __exit__(self, *a):
+        with self._c:
+            self._now += 1
+            self._c.notify_all()
 
 
 class AgentPlan(GooglePart):
@@ -342,7 +364,38 @@ class AgentPlan(GooglePart):
                 }
             )
         self._remember(day, out)
+        self._fresh[day] = (time.monotonic(), list(out))
         return out
+
+    # (0.16.1) On a call each request to Google was waited for, one after the other, 0.7 s each: 2 s to plan a block,
+    # 4 s to remove three. Days are read side by side, blocks removed side by side, and a day read moments ago isn't
+    # read again (what's planned or removed here is kept up in it).
+    @property
+    def _fresh(self) -> dict:
+        return self.__dict__.setdefault("_fresh_days", {})
+
+    @property
+    def _turns(self) -> Turns:
+        return self.__dict__.setdefault("_turns_", Turns())
+
+    def _days(self, *days: dt.date) -> list[list[dict]]:
+        """plan_blocks for each day, from FRESH_S ago at most."""
+        t = time.monotonic()
+        ask = [d for d in days if d not in self._fresh or t - self._fresh[d][0] > FRESH_S]
+        if len(ask) > 1:
+            with ThreadPoolExecutor(len(ask)) as ex:
+                got = dict(zip(ask, ex.map(self.plan_blocks, ask), strict=True))
+        else:
+            got = {d: self.plan_blocks(d) for d in ask}
+        return [got[d] if d in got else [dict(b) for b in self._fresh[d][1]] for d in days]
+
+    def _delete_all(self, cid: str, blocks: list[dict]) -> None:
+        if len(blocks) < 2:
+            for b in blocks:
+                self._delete(cid, b["id"])
+            return
+        with ThreadPoolExecutor(min(4, len(blocks))) as ex:
+            list(ex.map(lambda b: self._delete(cid, b["id"]), blocks))
 
     def busy(self, t0: dt.datetime, until: dt.datetime) -> list[tuple[dt.datetime, dt.datetime]]:
         """(0.9.0) Kurooto's own blocks between t0 and `until` as busy times, the one ledger Start-by's free time and
@@ -440,12 +493,13 @@ class AgentPlan(GooglePart):
         why = self._over(src[1]) if src and check else ""
         if why:
             return f"Not planned: {self._name(src[1])} is {why}."
-        existing = self.plan_blocks(start.date())
+        next_day = start.date() + dt.timedelta(days=1)
+        existing, following = self._days(start.date(), next_day) if shift else (self._days(start.date())[0], [])
         if any(b["title"].lower() == title.lower() and b["start"] == start for b in existing):
             return f"Already planned: {start:%a %H:%M} {title}."
         said = ""
         if shift:
-            near = existing + self.plan_blocks(start.date() + dt.timedelta(days=1))
+            near = existing + following
             hit = [b for b in near if b["start"] < end and b["end"] > start]
             if hit:
                 length, s = end - start, start
@@ -474,13 +528,21 @@ class AgentPlan(GooglePart):
         }
         cid = self.calendar_id()
         try:
-            self.google.api("calendar", self._events_path(cid), body)
+            made = self.google.api("calendar", self._events_path(cid), body)
         except GoogleError as e:
             if e.code != 404:
                 raise
             self._forget_calendar()  # deleted in Google Calendar: make a new one
-            self.google.api("calendar", self._events_path(self.calendar_id()), body)
-        self._remember(start.date(), [*existing, {"title": title, "start": start, "end": end, "id": ""}])
+            self._fresh.clear()
+            made = self.google.api("calendar", self._events_path(self.calendar_id()), body)
+        eid = str(made.get("id") or "") if isinstance(made, dict) else ""
+        block = {"id": eid, "title": title, "start": start, "end": end, "item": "", "due": "", **link}
+        self._remember(start.date(), [*existing, block])
+        if eid and start.date() in self._fresh:
+            at, bs = self._fresh[start.date()]
+            self._fresh[start.date()] = (at, [*bs, block])
+        else:
+            self._fresh.pop(start.date(), None)  # its id isn't known: ask Google next time
         self.app.events.emit("plan_block_added", minutes=int((end - start).total_seconds() // 60))
         return f"{said}Planned {start:%a %H:%M}–{end:%H:%M}: {title}."
 
@@ -546,23 +608,34 @@ class AgentPlan(GooglePart):
                 if e.code not in (404, 410):
                     raise
         self._remember(day, [])
+        self._fresh.pop(day, None)
         self.app.events.emit("plan_cleared", blocks=n)
         return n
 
     # -------------------------------------------------------------------------------------- reschedule
     def _delete(self, cid: str, eid: str) -> None:
         self._busy_memo = None
+        path = f"{self._events_path(cid)}/{urllib.parse.quote(eid, safe='')}"
         try:
-            self.google.api("calendar", f"{self._events_path(cid)}/{urllib.parse.quote(eid, safe='')}", method="DELETE")
+            for wait in (0.5, 1.5, None):
+                try:
+                    self.google.api("calendar", path, method="DELETE")
+                    break
+                except GoogleError as e:
+                    if e.code not in (403, 429) or wait is None or "limit" not in str(e).lower():
+                        raise
+                    time.sleep(wait)  # too many at once for Google: a moment later
         except GoogleError as e:
             if e.code not in (404, 410):
                 raise
+        for d, (at, bs) in list(self._fresh.items()):
+            self._fresh[d] = (at, [b for b in bs if b["id"] != eid])
 
     def _tonight(self, t: dt.datetime) -> list[dict]:
         """Today's blocks, and the ones past midnight up to LATEST_H (where a late reschedule puts them)."""
         latest = dt.datetime.combine(t.date() + dt.timedelta(days=1), dt.time(LATEST_H))
-        late = [b for b in self.plan_blocks(latest.date()) if b["start"] < latest]
-        return sorted(self.plan_blocks(t.date()) + late, key=lambda b: b["start"])
+        today, after = self._days(t.date(), latest.date())
+        return sorted(today + [b for b in after if b["start"] < latest], key=lambda b: b["start"])
 
     def _tied(self, b: dict) -> dict:
         """The block with what it's for: _item and _due (that deadline's id and due date, "" for nothing), _over (why
@@ -658,8 +731,7 @@ class AgentPlan(GooglePart):
                 new.append({"title": b["title"], "start": cur, "end": end, "item": b["_item"], "due": b["_due"]})
                 cur = end
         cid = self.calendar_id()
-        for b in todo + stale + gone:
-            self._delete(cid, b["id"])
+        self._delete_all(cid, todo + stale + gone)
         for b in new:
             self.plan_block(b["start"], b["end"], b["title"], b["item"] or None, check=False)
         self._keep_undo(todo + stale + gone, new)
@@ -741,8 +813,7 @@ class AgentPlan(GooglePart):
             have = "; ".join(f"{b['start']:%H:%M}–{b['end']:%H:%M} {b['title']}" for b in here) or "nothing"
             return f"No planned block matches that, so nothing was removed. Planned now: {have}."
         cid = self.calendar_id()
-        for b in out:
-            self._delete(cid, b["id"])
+        self._delete_all(cid, out)
         self._keep_undo(out, [])
         self.app.events.emit("plan_blocks_removed", blocks=len(out))
         gone = "; ".join(f"{b['title']} ({b['start']:%H:%M}–{b['end']:%H:%M})" for b in out)
@@ -899,7 +970,8 @@ class AgentPlan(GooglePart):
             return f"The Agent plan calendar isn't ready: {self.ready()[1]}."
         try:
             start, by = self._shift_args(str(a.get("start") or ""), str(a.get("by") or ""))
-            return self.reschedule(start, by, str(a.get("order") or ""))
+            with self._turns:
+                return self.reschedule(start, by, str(a.get("order") or ""))
         except ValueError as err:
             return f"I couldn't read that time: {err}"
         except (NeedsSignIn, GoogleError) as err:
@@ -909,7 +981,9 @@ class AgentPlan(GooglePart):
         if not self.ready()[0]:
             return f"The Agent plan calendar isn't ready: {self.ready()[1]}."
         try:
-            said = self.remove_blocks(str(a.get("what") or ""), self._after(str(a.get("after") or "")))
+            after = self._after(str(a.get("after") or ""))
+            with self._turns:
+                said = self.remove_blocks(str(a.get("what") or ""), after)
         except ValueError as err:
             return f"I couldn't read that time: {err}"
         except (NeedsSignIn, GoogleError) as err:
@@ -946,7 +1020,8 @@ class AgentPlan(GooglePart):
         except ValueError as err:
             return f"I couldn't read that time: {err}"
         try:
-            return self.plan_block(s, e, str(a.get("title") or ""), shift=True)
+            with self._turns:
+                return self.plan_block(s, e, str(a.get("title") or ""), shift=True)
         except (NeedsSignIn, GoogleError) as err:
             return f"Google Calendar didn't take it: {err}"[:300]
 

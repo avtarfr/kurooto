@@ -49,6 +49,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kurooto.core.config import register_defaults
+from kurooto.core.dress import dress
 from kurooto.core.lock import Lock
 from kurooto.core.notify import counts
 from kurooto.core.state import jload, jsave
@@ -296,7 +297,7 @@ class PhoneChat:
             return False
 
         def change(x):
-            x.update(text=_clip(msg.text, SAY_MAX), buttons=shown, _data=data, _changed=True)
+            x.update(text=_clip(self._dressed(msg), SAY_MAX), buttons=shown, _data=data, _changed=True)
             if msg.title:
                 x["title"] = _clip(msg.title, 120)
 
@@ -329,9 +330,20 @@ class PhoneChat:
         if not (msg.text or "").strip():
             return None
         mapped = (msg.map_kind, msg.map_ref) if msg.map_kind else None
-        m = self.say(msg.text, msg.buttons, re_id=re_id if ID.fullmatch(re_id) else "", title=msg.title or "",
+        m = self.say(self._dressed(msg), msg.buttons, re_id=re_id if ID.fullmatch(re_id) else "", title=msg.title or "",
                      mapped=mapped)  # fmt: skip
         return PREFIX + m["id"]
+
+    def _dressed(self, msg: Message) -> str:
+        """(0.16.1, notify.markdown) What one of its features wrote, in Markdown; an AI's answer (tail: its receipt) is
+        Markdown already."""
+        if msg.tail or not self.app.settings.get("notify.markdown"):
+            return msg.text
+        try:
+            return dress(msg.text)
+        except Exception as e:
+            self.app.events.emit("chat_dress_failed", error=type(e).__name__)
+            return msg.text
 
     # --------------------------------------------------------------------------------------- files
     def send_file(self, path: Path, caption: str = "", re_id: str = "", wait: bool = False) -> tuple[bool, str]:

@@ -554,6 +554,12 @@ When you answer a question or tap a button somewhere, the copies elsewhere (the 
 down. (0.9.0, `notify.desktop_retract`, on) So is its desktop pop-up on Linux, and one held while you were away
 doesn't show when you're back. Windows and macOS keep their pop-ups.
 
+**How they look** (0.16.1). In the phone app, the dashboard's Chat and the terminal, what Kurooto's features send is
+formatted: headings, labels and times in bold, lists as lists, commands and file names as code, and a long run of sentences
+in short paragraphs. The words are the same. `notify.markdown` off shows them plain. In the app a message's title is over
+its text, and its buttons fold into one small line ("Done · Snooze 1h · 3 more"): tap it to open them. The newest message
+with buttons starts open. Settings → Chat → Fold buttons turns the folding off.
+
 **Follow me** (0.9.0, Face presence, all off by default):
 
 - `notify.follow_me`: while you've stepped away from the desk, what pops up on the desktop also goes to the phone app

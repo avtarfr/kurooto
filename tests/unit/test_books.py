@@ -579,3 +579,73 @@ def test_the_same_book_filed_twice_is_read_once_and_linked(books, pdfs, monkeypa
     books.app.settings.set("books.duplicates", False)
     books.meta(lib["same-book-other-name"]).pop("duplicate_of", None)
     assert books.read_book(lib["same-book-other-name"])["result"] != "duplicate"
+
+
+class Brain:
+    """The notes brain: says no until it's told otherwise, and counts the imports."""
+
+    def __init__(self, own=False):
+        self.takes, self.own, self.calls = False, own, []
+
+    def ready(self):
+        return True, ""
+
+    def external(self):
+        return self.own
+
+    def source_at(self, folder):
+        return "shelf"
+
+    def run(self, *args, **kw):
+        from kurooto.core.proc import Result
+
+        self.calls.append(args)
+        return Result(0, "Import complete", "") if self.takes else Result(1, "", "reading\nno such source\n")
+
+
+def test_a_book_the_notes_brain_missed_is_not_read_or_announced_again(books, pdfs, monkeypatch):
+    """0.16.1: such books were finished anew every night, and every morning called them new."""
+    from kurooto.modules import dreaming
+
+    gb = Brain()
+    books.app.modules["gbrain"] = gb
+    monkeypatch.setattr(books.app, "is_on", lambda m, _on=books.app.is_on: m == "gbrain" or _on(m))
+    d = books.folder("algebra")
+    d.mkdir(parents=True)
+    for n in ("a", "b"):
+        (d / f"{n}.pdf").write_bytes(pdfs["text"].read_bytes() + n.encode())
+    kinds = lambda k: [e for e in books.app.events.tail(500) if e.get("kind") == k]  # noqa: E731
+    first = books.read_all()
+    assert first["books"] == 2 and [e["new"] for e in kinds("book_read")] == [True, True]
+    m = books.meta(books.library()[0])
+    assert m["indexed"] is False and m["index_why"] == "no such source"
+    assert books.health() == (False, "the notes brain didn't take 2 book(s): no such source")
+    n = len(gb.calls)
+    assert books.read_all()["books"] == 0
+    assert len(gb.calls) == n + 1 and len(kinds("book_read")) == 2  # one more try for both, and nothing "read"
+    assert [e["why"] for e in kinds("book_index_failed")] == ["no such source"]
+    gb.takes = True
+    books.read_all()
+    assert len(gb.calls) == n + 2 and len(kinds("book_indexed")) == 2 and books.health() == (True, "")
+    assert all(books.meta(b)["indexed"] is True for b in books.library())
+    books.read_all()
+    assert len(gb.calls) == n + 2  # it has them: not asked again
+    said = dreaming.Dreaming(books.app).night(books.app.events.tail(500))
+    assert [x for x in said if "new book" in x] == ["Took in 2 new books (6 pages)."] or "2 new books" in " ".join(said)
+    assert "Your notes brain took 2 books it had missed." in said
+
+
+def test_your_own_brain_gets_the_books_in_the_source_that_is_their_folder(books, pdfs, monkeypatch):
+    gb = Brain(own=True)
+    gb.takes = True
+    books.app.modules["gbrain"] = gb
+    monkeypatch.setattr(books.app, "is_on", lambda m, _on=books.app.is_on: m == "gbrain" or _on(m))
+    d = books.folder("algebra")
+    d.mkdir(parents=True)
+    (d / "a.pdf").write_bytes(pdfs["text"].read_bytes())
+    books.read_all()
+    assert gb.calls[0][gb.calls[0].index("--source-id") + 1] == "shelf"
+    books.app.settings.set("books.brain_source", "mine")
+    books.meta(books.library()[0])
+    books.finish(books.library()[0], books.meta(books.library()[0]))
+    assert gb.calls[-1][gb.calls[-1].index("--source-id") + 1] == "mine"

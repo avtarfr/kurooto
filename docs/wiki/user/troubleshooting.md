@@ -106,6 +106,7 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | "When should I remind you?" | The only time you gave was about the past ("since I didn't wake up at 12"); say the time you want. |
 | "Reminder (late: Reminders was off)" | It was due while the feature was off; it's kept and comes when you turn it back on. |
 | A deadline shows up twice | They didn't look like the same thing (different dates or numbers in the title). Tap **Not mine** on one. |
+| It says a class or event isn't in your calendar | It reads `calendar.days` days ahead (14): raise it for later ones. `/today` shows what it has; `kurooto sync` or a few minutes' wait brings in what you just added. |
 | A calendar event became a deadline by mistake | **Not mine** on it, or `/ignore` a word in its title; `deadlines.from_calendar` off stops calendar deadlines. |
 | A task in my notes isn't on the list | It needs a date on an unticked task line: `- [ ] Essay draft (2026-11-02 17:00)`. |
 | Done didn't tick the box in my notes | The line changed since Kurooto read it (it's re-read every hour); tick it yourself. |
@@ -134,6 +135,7 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | "Held a call until …" | A class, `/hold`, focus, a calendar event, the night or an exam was on; it rings by itself when that ends. `/calls` lifts a hold. Too many events hold calls? Set `calendar.nocall_events` to `tagged`. |
 | A call rang three times | It wasn't answered: repeats at +3 and +6 minutes. Answer, tap **Later**, or set `calls.realert_min` to `[]`. |
 | A call keeps cutting itself off on the loudspeaker | Use the earpiece or earphones, or move the mic gate slider to the right. |
+| A call answers while you're still thinking | Raise `calls.pause_ms` (500): how long a pause ends your turn. |
 | A call says "Reconnecting…" and then goes turn by turn | Google's live voice was down (`kurooto doctor`: "Phone calls: voice service"). Nothing to do; next time it tries Live again. |
 | A call went to chat instead | Your phone couldn't turn speech into text, or the microphone wasn't allowed. Update the Android app and allow the microphone; in a browser, use Chrome. |
 | Turn by turn stops listening | The screen went off or you switched apps: tap **Talk**. |

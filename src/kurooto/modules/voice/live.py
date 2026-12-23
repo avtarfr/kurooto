@@ -92,14 +92,20 @@ FEATURE = "Voice"
 IN_RATE, OUT_RATE = 16000, 24000  # the stretch Voice heard; what Live sends back (16-bit mono both)
 CHUNK = IN_RATE * 2 // 4  # the stretch goes in 250 ms messages
 CONNECT_S = 5.0  # connecting and Google's answer to the setup
+# (0.16.1) several tools asked for in one breath come as several messages; their results go back together, else it tells
+# the whole outcome again for each
+GATHER_S = 0.2  # after the last one was asked for, this long for another
+HOLD_S = 5.0  # a slow one doesn't keep the others' results back for longer than this
 FIRST_S = 5.0  # the turn's first sound (a tool call starts the wait again); else it goes the usual way
 TURN_S = 60.0  # a turn's answer waits at most this long for its next piece of sound
 TOOL_RUN_S = 60.0  # (0.9.3) a tool Live called may run this long before its first-sound wait gives up
 BAD_S = 600  # a model that failed is tried last for this long
 FIRST_PIECE = OUT_RATE * 2 // 5  # the first 0.2 s of sound is played as soon as it's in
-PIECE = OUT_RATE * 2 * 3 // 5  # then pieces of at least 0.6 s, at most MAX_PIECE (a cut piece is said again whole)
+# then pieces of at least 0.3 s, at most MAX_PIECE (a cut piece is said again whole). (0.16.1) They were 0.6 to 2 s
+# while each joint was a gap; now they join (audio.Player.say)
+PIECE = OUT_RATE * 2 * 3 // 10
 # (on this computer's speakers; an add-on's output gets OUT_* below)
-MAX_PIECE = OUT_RATE * 2 * 2
+MAX_PIECE = OUT_RATE * 2
 # (0.9.2) played on an add-on's output (a phone fetching each piece as a sound file): bigger pieces, fewer gaps
 OUT_FIRST_PIECE = OUT_RATE * 2 // 2  # the first 0.5 s
 OUT_PIECE = OUT_RATE * 2  # then about a second each
@@ -177,6 +183,8 @@ class Session:
         self.playing = False
         self.active = False  # (0.9.2) an activityStart was sent to cut an answer off; the next turn continues it
         self.turns = 0
+        self.busy_tools, self.asked_at = 0, 0.0  # (0.16.1) tools at work, and when the last was asked for
+        self.results: list[dict] = []  # what they gave, until it's sent
         self.tasks: set = set()  # the reader and tool calls (kept, so they aren't collected while they run)
         self.warm = False  # (0.9.2, prewarm) opened ahead, not yet used by a turn
         self.why = ""  # (0.15.0) what opened it ahead: face, spoke, wake, fast; "kept": a conversation's, after it
@@ -919,8 +927,8 @@ class Live:
                 fast.stamp(turn, "first_text")
                 said.append(item[1])
                 if barge is not None:  # barge-in: the words being said (the echo's), as for speech made here
-                    try:
-                        barge.speaking([item[1]])
+                    try:  # (0.16.1) all of them: they come faster than they're said, and only the last few counted
+                        barge.speaking(["".join(said)], same=True)
                     except Exception:
                         pass
             elif kind == "done":
@@ -928,7 +936,8 @@ class Live:
             elif kind in ("closed", "interrupted"):
                 ended = cut = True
 
-        out = bool(getattr(sp, "_outputs", None))  # (0.9.2) an add-on's output takes it: about a second a piece
+        # (0.9.2) an add-on's output takes it: about a second a piece
+        out = bool(getattr(sp, "_outputs", None)) and not getattr(sp, "_here", False)
         first, each, most = (OUT_FIRST_PIECE, OUT_PIECE, OUT_MAX_PIECE) if out else (FIRST_PIECE, PIECE, MAX_PIECE)
         try:
             sp.busy = True
@@ -938,11 +947,20 @@ class Live:
             sess.playing = True
             self.v.portal.state("speaking")
             want = first
+            if barge is not None:
+                barge.voice = f"live {self.app.settings.get('calls.voice') or ''}"
+                barge.speaking(["".join(said)], same=False)
+            own = bytearray()  # its first seconds, for its own voice print (memory only)
             while True:
                 while not ended and len(buf) < want:  # enough for a piece, or the end
+                    dry = (
+                        sp.dry() if buf and played else None
+                    )  # (0.16.1) nothing left to play this soon: what's in goes
                     try:
-                        take(q.get(timeout=TURN_S))
+                        take(q.get(timeout=TURN_S if dry is None else dry))
                     except queue.Empty:
+                        if dry is not None:
+                            break
                         ended = cut = True
                 while not ended:  # and whatever else is in already
                     try:
@@ -961,6 +979,16 @@ class Live:
                     piece = bytes(buf[:n])
                     del buf[:n]
                     played += len(piece)
+                    if own is not None and barge is not None:
+                        own += piece
+                        if len(own) >= barge.OWN_S * OUT_RATE * 2:
+                            barge.itself(bytes(own), OUT_RATE)
+                            own = None
+                    words = "".join(said)
+                    self.v.captions.words(
+                        words, len(words) if ended and not buf else int(len(words) * played / max(1, got)),
+                        len(piece) / 2 / OUT_RATE, sp._lead(),
+                    )  # fmt: skip
                     if not sp.say_piece(piece, OUT_RATE):
                         return False
                 want = each
@@ -971,6 +999,9 @@ class Live:
                 sp.drain()  # (0.9.2) pieces handed ahead to a gapless output play out (or were stopped) first
             except Exception:
                 pass
+            self.v.captions.end()
+            if barge is not None:
+                barge.voice = ""
             sess.playing = False
             sp._turn = None
             sp.busy = False
@@ -1049,20 +1080,32 @@ class Live:
             sess.put(("closed",))
 
     async def _tools(self, sess: Session, call: dict) -> None:
-        out = []
         loop = asyncio.get_running_loop()
         if sess.waiting():  # (0.15.0) nothing is done for a turn that may not have been said to it
             part = sess.part
             await sess.hold.wait()
             if sess.closed or sess.part != part:
                 return
-        for fc in call.get("functionCalls") or []:
-            name, args = str(fc.get("name") or ""), fc.get("args")
-            if sess.guest:  # (0.9.2) the guest session declares none; one asked for anyway never runs
-                out.append({"id": fc.get("id"), "name": name, "response": {"result": NO_TOOLS}})
-                continue
-            res = await loop.run_in_executor(None, self.run_tool, name, args if isinstance(args, dict) else {})
-            out.append({"id": fc.get("id"), "name": name, "response": {"result": res}})
+        sess.busy_tools += 1
+        sess.asked_at = time.monotonic()
+        try:
+            for fc in call.get("functionCalls") or []:
+                name, args = str(fc.get("name") or ""), fc.get("args")
+                if sess.guest:  # (0.9.2) the guest session declares none; one asked for anyway never runs
+                    sess.results.append({"id": fc.get("id"), "name": name, "response": {"result": NO_TOOLS}})
+                    continue
+                res = await loop.run_in_executor(None, self.run_tool, name, args if isinstance(args, dict) else {})
+                sess.results.append({"id": fc.get("id"), "name": name, "response": {"result": res}})
+        finally:
+            sess.busy_tools -= 1
+        t = time.monotonic()
+        while (
+            not sess.closed
+            and sess.results
+            and (time.monotonic() - sess.asked_at < GATHER_S or (sess.busy_tools and time.monotonic() - t < HOLD_S))
+        ):
+            await asyncio.sleep(0.02)
+        out, sess.results = sess.results, []  # the first one here sends them all
         if out and not sess.closed:
             try:
                 await sess.ws.send(json.dumps({"toolResponse": {"functionResponses": out}}))

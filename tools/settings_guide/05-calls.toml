@@ -24,6 +24,17 @@ tip = "The Gemini Live model calls try first."
 values = "A Gemini Live model name."
 when = "When Google brings out a newer Live model, or this one is retired. A model that fails moves the call to the next in `calls.live_models`."
 
+[s."calls.pause_ms"]
+tip = "How long a pause on a call means you've finished talking. Shorter: it answers sooner."
+values = "Milliseconds, 200 to 3000."
+when = "Raise it if it answers while you're still thinking; every answer waits this long."
+needs = "Gemini Live calls."
+
+[s."calls.say_first"]
+tip = "On a call, it says \"on it\" at once when what you ask takes a moment, then does it."
+what = "Planning a block or looking something up takes a second or more; without this the line is silent until it's done. It never says it's done before it is."
+when = "Turn it off if you'd rather hear only the outcome."
+
 [s."calls.live_models"]
 tip = "Other Live models to try, in order, when the first one is down."
 values = "A list of model names; `[]` keeps to `calls.live_model`."

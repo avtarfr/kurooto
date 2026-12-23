@@ -478,6 +478,20 @@ def test_private_titles_stay_out_of_what_it_starts_from(thinking, monkeypatch):
 
 
 # ------------------------------------------------------------------------------------------------- the feature
+def test_your_courses_reach_its_walks_and_its_thinking(env, at, monkeypatch):
+    """0.16.1: the list of courses was read as if it were a table by name, so both failed without a word."""
+    from kurooto.alive import cards
+
+    env.app.settings.set("subjects.list", [{"slug": "mt3104", "name": "MT3104 Ring Theory", "aliases": []}])
+    env.on("subjects")
+    assert "Ring Theory" in cards.topics(env.app)["words"]
+    assert "Ring Theory" in think.ground(env.app)
+    monkeypatch.setattr(cards, "_wiki_search", lambda w: [cards._card(w, "", f"https://en.wikipedia.org/{w}", "W")])
+    monkeypatch.setattr(cards, "_hn", lambda w="": [])
+    rows, near = cards._field(env.app)
+    assert rows[0]["title"] == "Ring Theory" and near == "their field"
+
+
 def test_the_level_the_page_and_the_commands(env, at):
     assert env.app.modules["alive"].page()["level"] == "normal"
     assert "MAX" in env.app.modules["alive"]._cmd(None, "max") and loop.level(env.app) == "max"

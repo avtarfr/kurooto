@@ -650,7 +650,8 @@ computer offers them: `projects.chat.on` and
 Projects page or with `/project`.
 
 **Chat settings on this phone** (Settings → Chat): message notifications, reply from the notification, swipe to reply,
-formatting, folding long answers, loading photos by themselves, the command list, Enter sends, haptics, and (0.10.3)
+formatting, folding long answers, folding the buttons under a message (0.16.1: older messages' buttons are one small
+line, a tap opens them; the newest message shows its own), loading photos by themselves, the command list, Enter sends, haptics, and (0.10.3)
 maths with KaTeX. Each is a switch; all but Enter sends are on.
 
 **iPhone (and any paired browser):** open Kurooto from the Home Screen and tap **Chat** (or open `<your call

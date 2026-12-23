@@ -476,6 +476,21 @@ cite the read). `record_turn` cuts both lines from the history.
 
 `voice.speak.what = "all"`: the same watcher speaks every non-quiet, non-background answer in lane "you".
 
+## Captions (`captions.py`, 0.16.1)
+
+`voice.captions.on`. `Captions.piece(text, secs, lead)` (Speaker, where the words of a piece are known) and
+`words(text, upto, secs, lead)` (Live, whose transcript grows beside its sound: `upto` is the share of it the sound so far
+covers) put spans on a clock; a thread that lives as long as the answer turns them into `voice_caption` messages. `cut()`
+drops what wasn't said, `end()` closes the answer. Line breaks are counted from the answer's start, so a word never moves
+once shown. Drawn by `caption()` in `home.js` and in `tui/app.py`; `voice.captions.desktop` goes through
+`core/desktop.py:caption` (`notify-send`, one id replaced, transient). Never logged or kept.
+
+**Live's own voice and Barge** (0.16.1). Live's transcript came as scraps faster than they're said, and Barge keeps twelve
+pieces, so the words check soon had only the tail and its own echo looked like someone else's words.
+`Barge.speaking([whole], same=True)` keeps it as one growing piece. The voice check compared with the print of the voice made
+on this computer, never Live's: `Barge.itself()` makes one from Live's first `OWN_S` of sound (memory only), and a stretch
+closer to it than to the owner is dropped whatever words were made of it.
+
 ## Events and the live stream
 
 High-rate and wordy messages go **only** to open dashboard pages, never to the event log: `Voice.publish()` calls
@@ -488,6 +503,7 @@ unknown `t`, so a page that doesn't draw Voice is unaffected.
 | `voice_level` | `levels`: 5 numbers 0..1 (two decimals: RMS on a -60..0 dB scale, 20 ms each), `rate`: 50 | every 100 ms while listening and a page is in sight (`voice.listen.levels`) |
 | `voice_text` | `who`: `you` or `kurooto`; `text` | an addressed turn and its reply, `/voice say` and `POST /api/voice/say` |
 | `voice_speak` | `samples` (the piece's shape, `from_pcm`), `rate`: 50 | as each piece (a sentence, or short ones joined) starts playing |
+| `voice_caption` | `on`, `lines`: the last two lines said so far | (0.16.1) while it speaks, at most every 0.1 s; `on: false` 1.8 s after the end |
 | `voice_heard` | `samples`: at most 120 numbers 0..1 (`shape.envelope`: one per 20 ms of the stretch on the `voice_level` scale, fewer and wider buckets for a long one), `addressed`: `false`; nothing else, no words | a stretch that wasn't a turn (chatter, noise, not to it, or someone else dropped by Voice ID's gate), from `Voice._heard_wave` on the `voice-hear` thread, while a page is in sight (`voice.listen.levels`) |
 
 Example: `{"t":"voice","kind":"voice_state","state":"thinking","portal":true,"listening":true,"why":""}`.
@@ -1057,6 +1073,11 @@ The rules now:
 - **One owner per stream.** The thread that iterates `Mic.frames()` opens, reads and closes the PortAudio stream (or the
   recorder child). `Player.play()` opens, writes and closes its own `RawOutputStream`, one per sentence, under
   `Player._lock`. Nothing else touches them.
+- **One line per answer** (0.16.1). Speech goes through `Player.say(pcm, sr)`: one `pw-play` (or PortAudio stream) stays
+  open and each piece is written `AHEAD_S` (0.25 s) before the one before it has played out; `finish()` drains and closes
+  it, `stop()` drops it, another rate or a child that died opens a new one. `lead()` is how long until a piece handed over
+  now sounds: Barge's expected echo and the captions start there. `play()` is for single sounds. One process per piece
+  measured 50 to 120 ms of silence at each joint. Backends outside `LINES` (afplay, winsound) still play piece by piece.
 - **Stopping is a flag.** `Mic.close()` and `Player.stop()` set an event; from another thread they only `terminate()` a
   child process (by its own pid), which is safe because no native code is shared. `Listener.stop()` then joins the
   reader for up to `JOIN_S` (0.5 s) so the next Listener doesn't open the device while the old one holds it, and

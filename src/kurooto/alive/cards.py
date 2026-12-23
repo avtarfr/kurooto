@@ -234,7 +234,7 @@ def topics(app: App) -> dict[str, list[str]]:
             words += [str(k) for k in f.get("keywords") or []]
     words += [str(t) for t in app.settings.get("research.topics") or []]
     if app.is_on("subjects"):
-        words += [str(s.get("name") or "") for s in (app.settings.get("subjects.list") or {}).values()]
+        words += [str(s.get("name") or "") for s in app.settings.get("subjects.list") or [] if isinstance(s, dict)]
     you = str((app.settings.get("you") or {}).get("name") or "").lower().split()
     out = []
     for w in words:

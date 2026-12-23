@@ -199,6 +199,9 @@ meanwhile.
 ## On a call
 
 - **Speak naturally.** You can interrupt it, as on a real call.
+- **It answers after a short pause** (half a second; `calls.pause_ms`). Raise it if it jumps in while you're thinking.
+- **"On it"**: when what you ask takes a moment, it says so first and tells you the outcome once, when it's done
+  (`calls.say_first`).
 - **Interrupt** button: talk over it when the loudspeaker's echo keeps cutting it off.
 - **Mic gate** slider: needs a louder voice before it counts as speech. Move it right in a noisy room.
 - **Earpiece / Speaker**: switches output. Some browsers can't switch; use earphones then. In the Android app the

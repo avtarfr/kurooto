@@ -273,6 +273,16 @@ transcripts, events and answers until the computer takes them (`Calls.take_queue
   when its turn ends (`sendHeld`): `SILENT` while `awaiting` (its turn ended on "?" and no input transcription since),
   else `WHEN_IDLE`. Before, a result arriving after a question started a second turn over the question. The transcript
   (`note()`) starts a new line after `turnComplete` or `interrupted` (`lineEnded`), so two turns aren't joined.
+- (0.16.1) Several tools asked for in one breath: `sendHeld()` waits until none is `running` and sends every result in
+  one `toolResponse` (a slow one holds the others back for `HOLD_MS` = 5 s at most). gemini-4-live sends each call as a
+  message of its own, and a result sent alone made it tell the whole outcome again (four times, 37 s of talk, for one
+  removal and three blocks). `voice/live.py:_tools` does the same at the desk (`GATHER_S`, `HOLD_S`). `SAY_FIRST` in the
+  setup (`calls.say_first`) has it say "On it" with the call; `calls.pause_ms` is `silenceDurationMs`, 200 to 3000.
+  Events: `calls_tool` has `ms`; `call_transcript` has `wait_ms` (middle) and `wait_max_ms`, from the page's `waits`:
+  your last word to its first sound, numbers only.
+- (0.16.1) The Agent plan's tools (`google_plan.py`): days are read side by side (`_days`), kept `FRESH_S` = 20 s and
+  kept up by its own writes; blocks go side by side (`_delete_all`, four at a time, again after a moment when Google says
+  "limit"); `Turns` runs a call's tools in the order they came, so "clear those, then block three" can't cross.
 - `/tasks` is polled for finished jobs and approvals; `Calls.on_call` keeps `availability.set_on_call` 90 s ahead
   (`ON_CALL_S`), so nothing else rings and updates wait. The end: the page's `/transcript` (`ended: true`) clears it at
   once (`Calls._transcript`, and the Worker's `oncall`); a call that never sent one ends 90 s after its last `/tool` or
@@ -1161,7 +1171,12 @@ All three implementations must agree byte for byte: Python `modules/calls/line.p
     `ChatOpen` (one `OnNewIntentListener` per activity) brings the pane to Chat and opens it. Notifications, the Talk
     widget, bedside mode and old shortcuts keep working.
   - **Switches** (`ChatPrefs`, preferences file `chat`, shown by `ChatSettings` in Settings → Chat): notify,
-    inline_reply, swipe_reply, markdown, fold, auto_photos, commands, enter_sends (off), haptics.
+    inline_reply, swipe_reply, markdown, fold, fold_buttons, auto_photos, commands, enter_sends (off), haptics.
+  - **A message's look** (0.16.1). `PhoneChat._dressed` (`modules/calls/chat.py`) runs `core/dress.py:dress` over what a feature
+    wrote (`notify.markdown`) as it's stored and pushed; a message with a `tail` (an AI's answer and its receipt) is left
+    alone, and `dress` skips lines that have marks of their own, code and links. The app draws `title` over the text, as the
+    dashboard's Chat does. `Buttons` in `ChatThread.kt` folds to one line (`ChatRules.folded`) unless it's the newest
+    message with buttons; `ChatUi.acts` holds what you opened or folded by hand. Labels, numbers and order are as before.
   - `build.sh --test` runs `test/ChatTest.java` (`ChatRules`).
 - Bedside mode (0.6.0): `BedsideActivity` (theme `Kurooto.Call`, `showWhenLocked`, immersive): clock, date, next
   alarm (the first `alarm` call from `GET /upcoming`, or `AlarmManager.getNextAlarmClock()` if earlier), up to three

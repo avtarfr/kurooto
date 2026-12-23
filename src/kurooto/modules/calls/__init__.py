@@ -48,12 +48,22 @@ from kurooto.modules.calls.views import PhoneViews
 from kurooto.modules.drafts import wants as wants_check
 from kurooto.modules.text import a_time, stale_time
 
+SAY_FIRST = (
+    "When something they ask needs a tool that changes or looks up something, first say two or three words out loud, "
+    'like "On it" or "One sec" (never that it\'s done), and call the tool in the same breath; ask for everything it '
+    "takes at once. Once the results are in, say what came of it once, in one short sentence."
+)
+
 register_defaults(
     "calls",
     {
         "worker": {"url": "", "name": "", "version": ""},
         # (0.15.0) gemini-4-live: its first sound came about a third sooner than 3.8's; the same key
         "live_model": "gemini-4-live",
+        # (0.16.1) this long a pause means you've finished; it was 800 before, and each answer waits for it
+        "pause_ms": 500,
+        # (0.16.1) asked for something that takes a tool, it says "on it" first, then does it
+        "say_first": True,
         # more Gemini Live models to try, in order, when live_model is unavailable (fallback.py); they get a plainer
         # session (tools that wait, a voice they know), and voice_by_model picks a voice per model
         "live_models": ["gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-latest"],
@@ -728,7 +738,7 @@ class Calls(Module):
         tool = next((t for t in self.tools() if t.name == name), None)
         if not tool:
             return f"There's no {name} tool (that feature may be off)."
-        self.app.events.emit("calls_tool", name=name)
+        t0 = time.monotonic()
         if name == "search_notes":  # what you look up, for Dreaming's curious line (modules/curious.py)
             from kurooto.modules import curious
 
@@ -747,6 +757,7 @@ class Calls(Module):
             out = f"That failed: {type(e).__name__}: {e}"[:300]
         else:
             out = self._reshaped(name, out)
+        self.app.events.emit("calls_tool", name=name, ms=int((time.monotonic() - t0) * 1000))
         log = self.tool_log.setdefault(str(since or ""), [])
         log[:] = [*log[-59:], {"name": name, "args": str(args or {})[:300], "result": str(out)[:300]}]
         for old in list(self.tool_log)[:-10]:  # calls that never sent a transcript don't pile up
@@ -1778,7 +1789,10 @@ class Calls(Module):
             m = self.app.modules.get(mid)
             if m and self.app.is_on(mid) and hasattr(m, "call_transcript"):
                 m.call_transcript(r["key"], lines)
-        self.app.events.emit("call_transcript", lines=len(lines), layer=str(b.get("layer") or "live")[:10])
+        # (0.16.1) how long it kept you waiting: your last word to its first sound, the middle one and the longest
+        waits = sorted(x for x in (b.get("waits") or [])[:200] if isinstance(x, int) and 0 < x < 120_000)
+        slow = {"wait_ms": waits[len(waits) // 2], "wait_max_ms": waits[-1]} if waits else {}
+        self.app.events.emit("call_transcript", lines=len(lines), layer=str(b.get("layer") or "live")[:10], **slow)
         if purpose:  # (0.11.0, alive.current) "that", said at the desk after a call, may mean what it was about
             from kurooto.alive import current
 
@@ -1930,6 +1944,7 @@ class Calls(Module):
             *[t.hint for t in tools if t.hint],
             "Never say you did something (planned, moved, removed, set, sent) unless a tool's result in this call says "
             "it was done; if no tool can do it, say so.",
+            *([SAY_FIRST] if self.setting("say_first") else []),
             "Ask each question once a call: once they've answered it, even unclearly, don't ask it again (an open "
             "question marked raised_this_call was raised already); if the answer was unclear, ask one short "
             "follow-up about what they said instead.",
@@ -1960,7 +1975,7 @@ class Calls(Module):
                 "automaticActivityDetection": {
                     "startOfSpeechSensitivity": "START_SENSITIVITY_LOW",
                     "prefixPaddingMs": 300,
-                    "silenceDurationMs": 800,
+                    "silenceDurationMs": min(3000, max(200, int(self.setting("pause_ms") or 500))),
                 }
             },
         }

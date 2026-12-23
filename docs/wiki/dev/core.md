@@ -573,7 +573,7 @@ power `power_pause`, `power_resume`, `power_off`; health `health_checked`, `heal
 `update_failed`, `update_progress`, `update_switch`; Telegram `telegram_error`, `telegram_paired`, `telegram_menu_*`;
 calls `call_scheduled`, `call_rang`, `call_rang_offline`, `call_answered`, `call_missed`, `call_held`,
 `call_transcript`, `call_reviewed`, `call_review_failed`, `call_live_failed`, `call_fallback`, `calls_*`; concept graph
-`book_read`, `integrate_batch`, `integrate_refused`, `integrate_waiting`, `integrate_limit`, `integrate_pruned`,
+`book_read` (`new`: its first time; `read`: pages read now), `book_indexed`, `book_index_failed` (0.16.1), `integrate_batch`, `integrate_refused`, `integrate_waiting`, `integrate_limit`, `integrate_pruned`,
 `integrate_moved`, `hubs_updated`; and one family per feature (`alarm_*`, `deadline_*`, `exam_*`, `study_*`, `quiz_*`, `skill_*`,
 `retro_*`, `learning_*`, `google_*`, `mail_*`, `classroom_notes_*`, ...). Grep `events.emit("` to find the emitter of any kind.
 
@@ -850,7 +850,9 @@ today or tomorrow, today's events; titles past `remember.sensitive` only; no clo
 when they do; listed in `guide_md` while on), `settings.md` (non-default settings, never secrets), `addons.md`,
 `agent-guide.md`, in
 `<state>/reserve/`. Rewritten every 10 minutes (`reserve:refresh`), on change, and by `kurooto reserve`; a file is only
-written when its text changed (`write_if_changed`). Kurooto never reads them back. `<state>/reserve` is in
+written when its text changed (`write_if_changed`); one that can't be built says so in its place, and since 0.16.1 emits
+`reserve_failed` (`file`, `error`) once. `calendar.md` and `today.md` take events from `Calendar.day()` (`_events`):
+Calendar's times have a zone, `clock.now()` has none. Kurooto never reads them back. `<state>/reserve` is in
 `places.read_roots`, and the headless context points the AI at it.
 
 ## Going through what waits, aloud (0.9.0)

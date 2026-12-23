@@ -46,6 +46,9 @@ register_defaults(
         # the phone app: calls ring it, and questions and approvals come with answer buttons. Add "reminder",
         # "deadline", "result" or "info" to get those there too (they still go to Telegram as well).
         "app_kinds": ["call", "question", "approval"],
+        # (0.16.1) its own messages in the chat are set in Markdown: headings, labels and times in bold, lists, commands
+        # as code (core/dress.py); a notification stays plain
+        "markdown": True,
         "app_chat": False,  # Kurooto's own messages (not app_kinds) also go to the app's chat; always without Telegram
         # 0.9.0, follow me (Face presence): while you've stepped away, desktop_kinds also go to the phone app (the
         # desktop pop-up still waits for you); off: as before

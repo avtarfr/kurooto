@@ -1182,7 +1182,7 @@ arrives. 0.9.0: `busy(t0, until)` is the planned-block ledger for Start-by and R
   reason `retro.routine`); `routine_answer` adds it with `Commitments.add`, turning the feature on if needed.
 - **dreaming** (`modules/dreaming.py:Dreaming`): `morning` (`dreaming:morning`, `dreaming.when`) builds one message
   from the event log since the last one (`since()`: `<state>/dreaming.json`, at most 30 h back): `night()` counts
-  `integrate_batch`, `book_read`, `integrate_pruned`, `handwritten_linked`, `gbrain_upkeep`, `call_reviewed`,
+  `integrate_batch`, `book_read` (new books only by `new`, 0.16.1), `book_indexed`, `integrate_pruned`, `handwritten_linked`, `gbrain_upkeep`, `call_reviewed`,
   `learning_skill_learned`/`_improved`, `learning_remembered`, `inferred`; `loose_ends()` reads open doubts (`## Doubts`
   bullets in notes changed in 14 days), `Integrate.metrics()` (broken, no links in), past-due tasks
   (`Deadlines.upcoming`), `job_failed` events, and each enabled feature's `dreaming_lines()` (at most 2 each; a

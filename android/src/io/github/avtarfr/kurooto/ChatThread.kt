@@ -9,10 +9,13 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -325,10 +328,12 @@ private fun Messages(cu: ChatUi, sid: String, rows: List<ChatRow>, working: Bool
         contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
     ) {
         if (working) item(key = "working", contentType = "working") { WorkingBubble() }
+        // (0.16.1) the newest message with buttons shows them; the older ones' are folded
+        val latest = (rows.firstOrNull { it is ChatRow.Msg && !it.m.mine && !it.m.deleted && it.m.buttons.isNotEmpty() } as? ChatRow.Msg)?.m?.id
         items(rows, key = { it.key }, contentType = { r -> if (r is ChatRow.Msg) (if (r.m.mine) "mine" else "theirs") else "day" }) { r ->
             when (r) {
                 is ChatRow.Day -> DayChip(r.label)
-                is ChatRow.Msg -> BubbleRow(cu, r)
+                is ChatRow.Msg -> BubbleRow(cu, r, r.m.id == latest)
             }
         }
         if (rows.isEmpty()) item(key = "empty", contentType = "empty") { Empty(cu, sid) }
@@ -395,7 +400,7 @@ private val TIME = object : ThreadLocal<SimpleDateFormat>() {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BubbleRow(cu: ChatUi, r: ChatRow.Msg) {
+private fun BubbleRow(cu: ChatUi, r: ChatRow.Msg, latest: Boolean) {
     val m = r.m
     val cs = MaterialTheme.colorScheme
     val density = LocalDensity.current
@@ -477,7 +482,7 @@ private fun BubbleRow(cu: ChatUi, r: ChatRow.Msg) {
                     )
                     MessageMenu(cu, m, menu) { menu = false }
                 }
-                if (!m.mine && !m.deleted && (m.buttons.isNotEmpty() || m.takesReply)) Buttons(cu, m)
+                if (!m.mine && !m.deleted && (m.buttons.isNotEmpty() || m.takesReply)) Buttons(cu, m, latest)
             }
         }
     }
@@ -547,7 +552,12 @@ private fun Bubble(cu: ChatUi, r: ChatRow.Msg, glow: Animatable<Float, androidx.
                         "This message was deleted", style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic,
                         color = fg.copy(alpha = 0.7f), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
-                    m.text.isNotEmpty() -> Box(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) { MessageText(cu, m, fg) }
+                    m.text.isNotEmpty() -> Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+                        if (m.title.isNotEmpty() && m.title != Prefs.assistant(cu.a)) {
+                            Text(m.title, style = MaterialTheme.typography.titleMediumEmphasized, color = cs.primary, modifier = Modifier.padding(bottom = 4.dp))
+                        }
+                        MessageText(cu, m, fg)
+                    }
                 }
                 Footer(m, fg)
             }
@@ -605,12 +615,46 @@ private fun Quote(cu: ChatUi, q: ChatQuote, mine: Boolean) {
     }
 }
 
-/** A message's buttons (as on Telegram: the first filled, the rest tonal), and Reply under one that takes a reply.
+/** (0.16.1) A message's buttons, which fold into one small line ("Done · Snooze 1h · 3 more"): a tap opens them, "Hide"
+ *  folds them again. The newest message with buttons starts open. With Fold buttons off, always all there. */
+@Composable
+private fun Buttons(cu: ChatUi, m: ChatMsg, latest: Boolean) {
+    val fold = remember(ChatPrefs.rev) { ChatPrefs.on(cu.a, ChatPrefs.FOLD_BUTTONS) }
+    if (!fold || m.buttons.isEmpty()) { ButtonRows(cu, m); return }
+    val cs = MaterialTheme.colorScheme
+    val open = cu.acts[m.id] ?: latest
+    val grow = MaterialTheme.motionScheme.fastSpatialSpec<androidx.compose.ui.unit.IntSize>()
+    val fade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val turn by animateFloatAsState(if (open) -90f else 90f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "fold")
+    val names = remember(m.buttons, m.takesReply) { ChatRules.folded(m.buttons.map { it.label } + if (m.takesReply) listOf("Reply") else emptyList()) }
+    Column {
+        AnimatedVisibility(open, enter = fadeIn(fade) + expandVertically(grow), exit = fadeOut(fade) + shrinkVertically(grow)) {
+            Column { ButtonRows(cu, m) }
+        }
+        TextButton(
+            { cu.acts[m.id] = !open }, shapes = ButtonDefaults.shapes(),
+            colors = ButtonDefaults.textButtonColors(contentColor = cs.onSurfaceVariant),
+            contentPadding = PaddingValues(start = 12.dp, end = 8.dp),
+        ) {
+            Text(
+                if (open) "Hide" else names, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+            )
+            Spacer(Modifier.width(2.dp))
+            Icon(
+                painterResource(R.drawable.ic_chevron), if (open) "Hide the buttons" else "Show the buttons",
+                Modifier.size(20.dp).graphicsLayer { rotationZ = turn },
+            )
+        }
+    }
+}
+
+/** The buttons (as on Telegram: the first filled, the rest tonal), and Reply under a message that takes a reply.
  *  (0.9.1) Feedback buttons (Wrong, Why?, Less of this: "quiet") go on a small line of their own under them; each keeps
  *  its number. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Buttons(cu: ChatUi, m: ChatMsg) {
+private fun ButtonRows(cu: ChatUi, m: ChatMsg) {
     val cs = MaterialTheme.colorScheme
     val main = remember(m.buttons) { m.buttons.indices.filter { !m.buttons[it].quiet } }
     val quiet = remember(m.buttons) { m.buttons.indices.filter { m.buttons[it].quiet } }

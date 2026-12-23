@@ -575,6 +575,18 @@ function lineDown(text) {
   el.textContent = text || "";
   el.classList.toggle("hidden", !text);
 }
+// (0.16.1, voice.captions.on) what it says aloud, as it says it: the line before and the one it's on, on every page
+function caption(m) {
+  let el = $("#caption");
+  if (!el) {
+    if (!m.on) return;
+    el = document.createElement("div"); el.id = "caption"; el.className = "caption"; el.setAttribute("aria-hidden", "true"); // it's being said aloud
+    document.body.append(el);
+  }
+  const lines = m.on ? (m.lines || []).slice(-2) : [];
+  if (lines.length) el.replaceChildren(...lines.map((x) => { const p = document.createElement("p"); p.textContent = x; return p; }));
+  el.classList.toggle("on", !!lines.length);
+}
 // what isn't working (core/health.py): a badge that opens the Features tab, where each has its Fix button
 function healthBadge(el, hp) {
   if (!el) return;
@@ -2202,7 +2214,7 @@ function connect() {
   es.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch { return; }
     if (m.t === "graph") { mind.update(m); GRAPH = m; if (BEING) try { BEING.graph(m); } catch (e) { console.error(e); } }
-    else if (m.t === "voice") { if (BEING) BEING.voice(m); }
+    else if (m.t === "voice") { if (m.kind === "voice_caption") caption(m); else if (BEING) BEING.voice(m); }
     else if (m.t === "face") { // Face presence: where your face is (the being's eyes find you), the camera's dot, the Face page
       if (BEING) BEING.face(m);
       if (m.kind === "camera") { let d = $("#camera-dot"); if (!d) { d = document.createElement("span"); d.id = "camera-dot"; d.className = "badge hidden"; d.textContent = "● camera"; d.title = "Kurooto is using the camera (Face presence)"; $(".bar .right").prepend(d); } d.classList.toggle("hidden", !m.on); }

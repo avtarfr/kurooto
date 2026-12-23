@@ -169,6 +169,11 @@ when = "Turn it on if you use Telegram and want them in the app too. Without Tel
 cost = "Sealed with your phone's key through your call line."
 needs = "A paired phone app."
 
+[s."notify.markdown"]
+tip = "Kurooto's own messages in the chat are formatted: headings, labels and times in bold, lists, commands as code."
+what = "Only the look of messages its features send (reminders, the morning message, reports), in the phone app, the dashboard's Chat and the terminal. No word changes. Answers from your AI are as the AI wrote them; notifications stay plain."
+when = "Turn it off to see them as plain text."
+
 [s."notify.follow_me"]
 tip = "Follow me: while Face presence says you've stepped away, messages that pop up on the desktop also go to the phone app."
 what = "The desktop pop-up still waits for you when `face.away.hold_desktop` is on, and Telegram, if on, gets everything as usual. Kinds the app already gets (`notify.app_kinds`) don't come twice. With Face presence off it can't tell where you are, and nothing changes."

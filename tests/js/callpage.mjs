@@ -282,6 +282,27 @@ const reports = (s) => s.bodies('/call-report');
   s.els.call.onclick();
 }
 
+// ---- 11b. (0.16.1) several tools asked for in one breath: their results go together once the last is in, so it says what
+// came of them once; the wait from your last word to its first sound goes with the transcript, as numbers
+{
+  const config = { tools: [{ functionDeclarations: [{ name: 'plan_block', behavior: 'NON_BLOCKING' }] }] };
+  const slow = { remove_blocks: 120, plan_block: 20 };
+  const s = await page({ search: '?s=161', tokens: (b) => [200, { token: 'auth_tokens/x', model: b.model || 'live-a', models: ['live-a'], config, offline: false }],
+    tool: async (b) => { await sleep(slow[b.name] || 0); return { result: 'ok' }; } });
+  const fc = (id, name) => ({ toolCall: { functionCalls: [{ id, name, args: {} }] } });
+  __live.steps.push({ ok: true, messages: [
+    { serverContent: { outputTranscription: { text: 'On it.' } } },
+    fc('r', 'remove_blocks'), fc('p1', 'plan_block'), fc('p2', 'plan_block'),
+    { serverContent: { turnComplete: true } },
+  ] });
+  s.els.call.onclick();
+  const got = () => __live.sessions[0].sent.filter((x) => x.functionResponses).map((x) => x.functionResponses.map((r) => r.id));
+  await until(() => __live.sessions.length && got().length, 4000, 'the results');
+  await sleep(80);
+  assert.deepEqual(got(), [['p1', 'p2', 'r']]);
+  s.els.call.onclick();
+}
+
 // ---- 12. (0.9.2) a check-in call starts from pending_items and checkin_script fetched while Live connects, so its
 // first words are one greeting with the reason; they're listed without the call's id (not yet "raised")
 {

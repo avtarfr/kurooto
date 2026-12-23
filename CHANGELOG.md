@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.16.1 (2026-12-23)
+
+- **Fixed: the voice kept cutting off.** Every sentence started a player of its own, with 50 to 120 ms of silence at each
+  joint. An answer is now one unbroken stretch of sound. And Gemini Live's own voice coming back through the microphone no
+  longer counts as you cutting in.
+- **Fixed: calls were slow.** Asked for several things at once ("clear those, then block three"), Kurooto told you the whole
+  outcome again for each of them; now it tells you once. It says "on it" straight away (`calls.say_first`, on), a shorter
+  pause ends your turn (`calls.pause_ms`, 500), and calendar blocks are read and removed side by side instead of one after the
+  other. The same request, replayed against Gemini: 37 seconds of talk before, 12 now. The desk voice had the same repeat,
+  fixed too. Each call now notes how long it kept you waiting.
+- **Live captions** (`voice.captions.on`, on): what Kurooto says aloud is on screen word by word, on every page of the
+  dashboard and in the terminal. `voice.captions.desktop` shows them as a desktop notification too. `/voice captions`.
+- **Kurooto's own messages are formatted** (`notify.markdown`, on): bold headings, labels and times, real lists, commands as
+  code, short paragraphs. The app shows a message's title over it.
+- **In the app, the buttons under a message fold** into one small line; the newest message shows its own. Settings → Chat →
+  Fold buttons.
+- **Fixed: Kurooto's AI couldn't see your calendar** ("TypeError"). The sync worked, but the page of coming events its AI
+  reads failed as soon as there was one event, so it said your classes weren't there. That page now also names the
+  calendars it reads, how far ahead (`calendar.days`), classes and all-day events, and a page that can't be written shows
+  up as a failure.
+- **Fixed: Kurooto's own walks never went near your field.** With courses set up it failed on their list, so no page about
+  your work was ever dealt and its thinking didn't know your courses.
+- **Fixed: "Took in 11 new books" every morning.** Books the notes brain hadn't taken were finished anew each night and
+  counted as new. Now only that step is tried again, Features says why it failed, and on a GBrain of your own the books go
+  to the source that is their folder.
+
 ## 0.16.0 (2026-12-23)
 
 - **Kurooto has a life of its own** (with `alive.think`, each part with its switch):

@@ -93,7 +93,11 @@ Page numbers are the PDF's own (p. 1 is the first page of the file, often the co
 | `books.folder` | empty | your own books folder (a folder per subject in it) |
 
 For tinkerers: `books.after_read` runs a command of yours after each book (with its subject and id added), and
-`books.brain_source` puts the text into a GBrain source you name.
+`books.brain_source` puts the text into a GBrain source you name. Empty on a GBrain of your own, it's the source whose
+folder is where Kurooto writes the books' text (0.16.1), if there is one.
+
+**If the notes brain doesn't take a book** (0.16.1), Features shows GBrain's own reason, and only that step is tried
+again each night. The book isn't read again and the morning message doesn't call it new.
 
 **What leaves your computer.** Nothing while reading, unless you turn on `books.gemini` (page pictures to Google).
 Excerpts of your books go to your AI when it writes your notes.

@@ -47,6 +47,10 @@ function note(who, text) { const last = transcript[transcript.length - 1]; if (l
 // (0.9.2) While the assistant's last turn ended on a question they haven't answered yet, a tool's result is added
 // quietly (SILENT) instead of starting another turn: one question at a time, never a second one over the first.
 let speaking = false, turnText = '', awaiting = false;
+let running = 0; // tools still at work
+const HOLD_MS = 5000; // one that takes longer than this doesn't keep the others' results back
+const waits = []; // ms from your last word to its first sound, each time (numbers only: sent with the transcript)
+let voiceAt = 0;
 const held = []; // tool responses that came while it was still speaking: sent when its turn ends
 // (0.9.2) What a call it placed starts from, fetched while Live connects: pending_items, and checkin_script on a
 // check-in call, so its first words are the greeting and the reason, said once (not "Hi, " then, once it had fetched
@@ -125,7 +129,7 @@ function gate(buf) {
   // assistant talks (Interrupt to cut in). In the Android app on the earpiece there's little echo: full duplex.
   if (talking && halfDuplex() && now > interruptUntil) { meter(rms, 1, false); return new Int16Array(pcm.length).buffer; }
   const threshold = Math.max(0.012, noiseFloor * 3.2) * sensitivity * (talking ? 2.5 : 1);
-  if (rms > threshold) openUntil = now + 450;
+  if (rms > threshold) { openUntil = now + 450; if (!talking) voiceAt = now; }
   else noiseFloor = noiseFloor * 0.97 + Math.min(rms, noiseFloor * 2) * 0.03; // learn the quiet background
   meter(rms, threshold, now < openUntil);
   if (now < openUntil) return buf;
@@ -148,6 +152,7 @@ function setSensitivity(v) {
 
 function play(base64) {
   if (dropAudio) return;
+  if (voiceAt && !playing.size) { waits.push(Math.round(performance.now() - voiceAt)); voiceAt = 0; }
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   const pcm = new Int16Array(bytes.buffer, 0, bytes.byteLength >> 1);
   const buf = outCtx.createBuffer(1, pcm.length, 24000);
@@ -349,17 +354,21 @@ function onMessage(m) {
 
 async function runTool(fc) {
   sayTool(fc);
+  const s = session;
   let result;
-  try { result = (await api('/tool', { name: fc.name, args: fc.args || {}, since })).result; } catch (e) { result = `Tool failed: ${e.message}`; }
+  running += 1;
+  try { result = (await api('/tool', { name: fc.name, args: fc.args || {}, since })).result; } catch (e) { result = `Tool failed: ${e.message}`; } finally { running -= 1; }
   if (!session) return;
   if (!nonBlocking) return session.sendToolResponse({ functionResponses: [{ id: fc.id, name: fc.name, response: { result } }] });
+  if (!held.length) setTimeout(() => { if (s === session && !speaking) sendHeld(true); }, HOLD_MS);
   held.push({ id: fc.id, name: fc.name, result });
   if (!speaking) sendHeld();
 }
 // Tool results, once the assistant isn't speaking: quietly (SILENT) while its question waits for their answer, else
-// WHEN_IDLE as before (it says what the result means).
-function sendHeld() {
-  if (!session || !held.length) return;
+// WHEN_IDLE as before (it says what the result means). (0.16.1) All of them together, once the last one is in: each
+// result sent on its own made it tell the whole outcome again ("clear those and plan three": four times, 37 s).
+function sendHeld(late = false) {
+  if (!session || !held.length || (running && !late)) return;
   const scheduling = awaiting ? 'SILENT' : 'WHEN_IDLE';
   const out = held.splice(0).map((r) => ({ id: r.id, name: r.name, response: { result: r.result, scheduling } }));
   session.sendToolResponse({ functionResponses: out });
@@ -640,7 +649,7 @@ function sendEnd(closing) {
   const layer = mode;
   live = false; announced = false;
   const size = (s) => new TextEncoder().encode(s).length;
-  const body = () => JSON.stringify({ lines, purpose, since, ended: true, layer });
+  const body = () => JSON.stringify({ lines, purpose, since, ended: true, layer, ...(waits.length ? { waits: waits.slice(-200) } : {}) });
   let b = body();
   while (closing && size(b) > KEEPALIVE_MAX) {
     lines = lines.length > 1 ? lines.slice(Math.ceil(lines.length / 8)) : [{ ...lines[0], text: lines[0].text.slice(-(lines[0].text.length >> 1)) }];

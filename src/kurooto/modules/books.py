@@ -66,7 +66,9 @@ register_defaults(
         "gemini_model": "gemini-flash-latest",
         "dpi": 200,  # how sharp the page pictures are for OCR
         "brain": True,  # index the text into the notes brain when it's on
-        "brain_source": "",  # an existing gbrain source (`gbrain sources list`) for the chunks; "" = the default one
+        # an existing gbrain source (`gbrain sources list`) for the chunks; "" = the one whose folder is the chunks'
+        # own (0.16.1), else the default one
+        "brain_source": "",
         "after_read": [],  # your command, run after each book is read, with its subject and id added: ["prog", "-x"]
         "duplicates": True,  # a book that is a copy of one already read (the same file) is linked to it, not read again
         "max_mb": 400,  # bigger files are left alone
@@ -336,6 +338,8 @@ class Books(Module):
         self._thread: threading.Thread | None = None
         self._halt = threading.Event()
         self._force = False
+        self._tonight: dict | None = None  # (0.16.1) while read_all runs: whether the notes brain took what it missed
+        self.brain_why = ""  # and its own words when it didn't
         self.status = ""  # what the reader is doing now, for /books
 
     # ------------------------------------------------------------------------------------------- places
@@ -667,11 +671,32 @@ class Books(Module):
         if stop:
             return {"book": b["id"], "read": read, "result": stop}
         first = not meta.get("finished")
-        if read or first or meta.get("indexed") is False:
-            self.finish(b, meta, doc)
+        if read or first:
+            self.finish(b, meta, doc, read=read)
             if first:
                 self._tell(meta)
+        elif meta.get("indexed") is False:
+            self._index_again(b, meta)
         return {"book": b["id"], "read": read, "result": "done"}
+
+    def _index_again(self, b: dict, meta: dict) -> None:
+        """(0.16.1, a fix) Read long ago, but the notes brain didn't take it: only that is tried again, once a night for
+        all such books (an import takes the whole folder). Before, each was finished anew every night, and the morning
+        message called it a new book."""
+        ok = self._tonight.get("took") if self._tonight is not None else None
+        if ok is None:
+            ok = self.to_brain(b, meta, self.page_texts(b)) is not False
+            if self._tonight is not None:
+                self._tonight["took"] = ok
+            if not ok:
+                self.app.events.emit("book_index_failed", why=self.brain_why)
+        meta["indexed"] = ok
+        if ok:
+            meta.pop("index_why", None)
+            self.app.events.emit("book_indexed", pages=meta["pages"])
+        else:
+            meta["index_why"] = self.brain_why
+        jsave(self.book_dir(b) / "meta.json", meta)
 
     @staticmethod
     def fingerprint(path: Path) -> str:
@@ -709,9 +734,9 @@ class Books(Module):
                 continue
         return out
 
-    def finish(self, b: dict, meta: dict, doc: Doc | None = None) -> None:
-        """The whole text with page markers, the index note in the notes, and the notes brain."""
-        d = self.book_dir(b)
+    def finish(self, b: dict, meta: dict, doc: Doc | None = None, read: int = 0) -> None:
+        """The whole text with page markers, the index note in the notes, and the notes brain. read: pages read now."""
+        d, new = self.book_dir(b), not meta.get("finished")
         pages = self.page_texts(b)
         lines = [
             f"# {meta['title']}",
@@ -730,13 +755,19 @@ class Books(Module):
         meta["index"] = self.write_index(b, meta)
         meta["finished"] = meta.get("finished") or now().isoformat(timespec="seconds")
         meta["indexed"] = self.to_brain(b, meta, pages)
+        if meta["indexed"] is False:
+            meta["index_why"] = self.brain_why
+        else:
+            meta.pop("index_why", None)
         jsave(d / "meta.json", meta)
         self._hubs()
         self._after_read(b)
         integrate = self.app.modules.get("integrate")  # the concepts of what was just read go into your notes
         if integrate is not None and self.app.is_on("integrate"):
             integrate.poke()
-        self.app.events.emit("book_read", pages=meta["pages"], **{k: v for k, v in meta["routes"].items()})
+        self.app.events.emit(
+            "book_read", pages=meta["pages"], new=new, read=read, **{k: v for k, v in meta["routes"].items()}
+        )
 
     def _hubs(self) -> None:
         """Keep the home and research hubs linked (core/hubs.py), so a book's page isn't an island; never fails."""
@@ -821,7 +852,7 @@ class Books(Module):
                     encoding="utf-8",
                 )
         args = ["import", str(self.brain_dir.resolve())]
-        src = str(self.setting("brain_source") or "").strip()
+        src = str(self.setting("brain_source") or "").strip() or (gb.source_at(self.brain_dir) if gb.external() else "")
         if src:
             args.extend(["--source-id", src])
         if (jload(self.app.paths.state / "gbrain.json", {}) or {}).get("embeddings", "off") == "off":
@@ -829,6 +860,8 @@ class Books(Module):
         r = gb.run(*args, timeout=3600, wait=0)
         if not r.ok and src and "exist" in f"{r.out}{r.err}".lower():  # a source GBrain doesn't have (yet)
             self.app.events.emit("book_source_missing", source=src, hint=f"gbrain sources add {src} --path <folder>")
+        said = [x.strip() for x in f"{r.out}\n{r.err}".splitlines() if x.strip()]
+        self.brain_why = "" if r.ok else (said[-1][:200] if said else f"it stopped with code {r.code}")
         return bool(r.ok)
 
     def _tell(self, meta: dict) -> None:
@@ -848,6 +881,7 @@ class Books(Module):
         try:
             with Lock(self.app.paths.state, "books", timeout=0):
                 out = {"books": 0, "pages": 0, "stopped": ""}
+                self._tonight = {}
                 for b in self.library():
                     r = self.read_book(b, until)
                     out["books"] += 1 if r.get("read") else 0
@@ -855,6 +889,7 @@ class Books(Module):
                     if r["result"] in ("stopped", "turned off", "on battery", "morning"):
                         out["stopped"] = r["result"]
                         break
+                self._tonight = None
                 if out["stopped"] == "on battery":  # unplugged in the night: carry on when it's plugged in again
                     self.app.scheduler.at(now(), "books.now", {"night": True}, key="books:resume", module=self.id)
                 self.app.events.emit("books_read", **out)
@@ -954,7 +989,11 @@ class Books(Module):
         if not ok:
             return ok, why
         stuck = [m.get("problem") for b in self.library() if (m := self.meta(b)).get("problem")]
-        return (False, f"{len(stuck)} book(s) can't be read: {stuck[0]}") if stuck else (True, "")
+        if stuck:
+            return False, f"{len(stuck)} book(s) can't be read: {stuck[0]}"
+        out = [m.get("index_why") for b in self.library() if (m := self.meta(b)).get("indexed") is False]
+        why = next((w for w in out if w), "")
+        return (False, f"the notes brain didn't take {len(out)} book(s): {why}") if why else (True, "")
 
     # ------------------------------------------------------------------------------------------ adding
     def add(self, src: str | Path, subject: str, move: bool = False) -> tuple[bool, str]:

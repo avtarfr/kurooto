@@ -33,6 +33,10 @@ public class ChatTest {
         check(!ChatRules.tooBig(10L * 1024 * 1024) && ChatRules.tooBig(10L * 1024 * 1024 + 1), "10 MB is the limit");
         check(ChatRules.size(412 * 1024).equals("412 KB") && ChatRules.size(3_565_158).equals("3.4 MB") && ChatRules.size(900).equals("900 B"), "sizes");
 
+        // (0.16.1) folded buttons
+        check(ChatRules.folded(List.of("Done")).equals("Done") && ChatRules.folded(List.of("Done", "Snooze 1h")).equals("Done · Snooze 1h"), "folded: all by name");
+        check(ChatRules.folded(List.of("Done", "Snooze 1h", "Wrong", "Why?", "Less of this")).equals("Done · Snooze 1h · 3 more") && ChatRules.folded(List.of()).isEmpty(), "folded: two and how many more");
+
         // titles and initials
         check(ChatRules.title("help me outline my thesis on fourier series please").equals("Help me outline my thesis on"), "title: first words");
         check(ChatRules.title("  ").equals("New chat"), "an empty title");

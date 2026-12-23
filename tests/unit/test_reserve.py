@@ -55,6 +55,38 @@ def test_a_feature_in_a_bad_state_does_not_stop_the_other_files(env, monkeypatch
     changed = reserve.refresh(env.app)
     assert "settings.md" in changed
     assert "Couldn't be written" in (reserve.folder(env.app) / "calendar.md").read_text(encoding="utf-8")
+    reserve.refresh(env.app)  # told once, not every ten minutes
+    assert [e["file"] for e in env.app.events.tail(50) if e["kind"] == "reserve_failed"] == ["calendar.md"]
+
+
+def test_the_calendar_files_hold_what_the_calendar_does(env):
+    """0.16.1: with one event in it, both files said "Couldn't be written: TypeError"."""
+    import datetime as dt
+
+    from kurooto.core.state import jsave
+
+    cal = env.app.modules["calendar"]
+    t0 = dt.datetime.combine(cal.now().date(), dt.time(0), cal.tz())
+
+    def ev(title, day, h, hours=1, **more):
+        s = t0 + dt.timedelta(days=day, hours=h)
+        return {"title": title, "start": s.isoformat(), "end": (s + dt.timedelta(hours=hours)).isoformat(),
+                "all_day": False, "location": "", "src": "a", **more}  # fmt: skip
+
+    rows = [ev("Rings", 12, 10, **{"class": True}), ev("Holiday", 0, 0, 24, all_day=True), ev("Office", 0, 14, 2)]
+    jsave(
+        cal.file, {"events": [*rows, {**rows[1], "src": "b"}], "at": "", "calendars": ["sam@example.com", "Timetable"]}
+    )
+    env.app.settings.set("modules.enabled", [*(env.app.settings.get("modules.enabled") or []), "calendar"])
+    text = reserve.calendar_md(env.app)
+    assert "The calendars it reads: your account's own; Timetable." in text and text.count("Holiday") == 1
+    assert "- all day Holiday\n- 14:00-16:00 Office" in text and "- 10:00-11:00 Rings (class)" in text
+    today = reserve.today_md(env.app)
+    assert "- all day Holiday\n- 14:00-16:00 Office" in today and "Rings" not in today
+    reserve.refresh(env.app)
+    for name in ("calendar.md", "today.md"):
+        assert "Couldn't" not in (reserve.folder(env.app) / name).read_text(encoding="utf-8")
+    assert not [e for e in env.app.events.tail(50) if e["kind"] == "reserve_failed"]
 
 
 def test_the_command_writes_them(tmp_path, monkeypatch, capsys):

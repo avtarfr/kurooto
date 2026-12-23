@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 
 from kurooto.core.clock import now
 from kurooto.core.config import register_defaults
+from kurooto.core.state import jload
 
 if TYPE_CHECKING:
     from kurooto.app import App
@@ -69,23 +70,33 @@ def calendar_md(app: App) -> str:
     mod = app.modules.get("calendar")
     if mod is None or not app.is_on("calendar"):
         return "# Calendar\n\nThe Calendar feature is off.\n"
-    start = now().replace(hour=0, minute=0, second=0, microsecond=0)
-    try:
-        events = mod.events(start, start + dt.timedelta(days=14))
-    except (OSError, ValueError, KeyError):
-        events = []
-    lines = ["# Calendar", "", "The next two weeks."]
-    day = None
-    for e in events:
-        s = e.get("start")
-        s = s if isinstance(s, dt.datetime) else dt.datetime.fromisoformat(str(s))
-        if s.date() != day:
-            day = s.date()
-            lines += ["", f"## {day:%A %d %b}"]
-        lines.append(f"- {s:%H:%M} {e.get('title') or e.get('summary') or 'event'}")
-    if not events:
+    days = max(1, int(mod.setting("days") or 14))
+    names = (jload(mod.file, {}) or {}).get("calendars") or []
+    lines = ["# Calendar", "", f"The next {days} days (calendar.days); nothing after them is read."]
+    if names:
+        shown = ["your account's own" if "@" in str(n) else str(n) for n in names]  # it's named after your address
+        lines.append(f"The calendars it reads: {'; '.join(dict.fromkeys(shown))}.")
+    today, none = now().date(), True
+    for i in range(days + 1):
+        d = today + dt.timedelta(days=i)
+        rows = _events(mod, d)
+        if rows:
+            none = False
+            lines += ["", f"## {d:%A %d %b}", *(f"- {when} {title}" for when, title in rows)]
+    if none:
         lines.append("\nNo events.")
     return "\n".join(lines) + "\n"
+
+
+def _events(cal, d: dt.date) -> list[tuple[str, str]]:
+    """(when, what) for each event of a day, one that's in several calendars once. (0.16.1) Until then both files here
+    asked Calendar with a time that had no zone, and it fails on that as soon as there's one event."""
+    out = []
+    for e in cal.day(d):
+        a, b = e["start_dt"], e["end_dt"]
+        when = "all day" if e.get("all_day") else f"{a:%H:%M}-{b:%H:%M}"
+        out.append((when, f"{e.get('title') or 'event'}{' (class)' if e.get('class') else ''}"))
+    return list(dict.fromkeys(out))
 
 
 def today_md(app: App) -> str:
@@ -118,20 +129,8 @@ def today_md(app: App) -> str:
                   f"{it['title']}" for it, _h in soon] or ["- nothing"]  # fmt: skip
     cal = app.modules.get("calendar")
     if cal is not None and app.is_on("calendar"):
-        start = t.replace(hour=0, minute=0, second=0, microsecond=0)
-        try:
-            events = cal.events(start, start + dt.timedelta(days=1))
-        except (OSError, ValueError, KeyError):
-            events = []
         lines += ["", "## Events"]
-        out = []
-        for e in events:
-            s = e.get("start")
-            s = s if isinstance(s, dt.datetime) else dt.datetime.fromisoformat(str(s))
-            title = e.get("title") or e.get("summary") or "event"
-            if ok(title):
-                out.append(f"- {s:%H:%M} {title}")
-        lines += out or ["- none"]
+        lines += [f"- {when} {title}" for when, title in _events(cal, t.date()) if ok(title)] or ["- none"]
     return "\n".join(lines) + "\n"
 
 
@@ -278,6 +277,9 @@ def start(app: App) -> None:
     threading.Thread(target=refresh, args=(app,), name="reserve", daemon=True).start()
 
 
+_broken: set[str] = set()  # the files that couldn't be written, each told once
+
+
 def write_if_changed(path: Path, text: str) -> bool:
     try:
         if path.is_file() and path.read_text(encoding="utf-8") == text:
@@ -297,6 +299,11 @@ def refresh(app: App) -> list[str]:
             text = build(app)
         except Exception as e:  # a feature in a bad state mustn't stop the others being written
             text = f"# {name}\n\nCouldn't be written: {type(e).__name__}.\n"
+            if name not in _broken:  # (0.16.1) said once a start, or it stays broken for weeks and nobody knows
+                _broken.add(name)
+                app.events.emit("reserve_failed", file=name, error=f"{type(e).__name__}: {e}"[:200])
+        else:
+            _broken.discard(name)
         if write_if_changed(folder(app) / name, text):
             changed.append(name)
     from kurooto.core import selfdoc  # self.md: written when out of date (it carries its own time)

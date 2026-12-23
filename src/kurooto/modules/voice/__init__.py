@@ -92,6 +92,7 @@ from kurooto.modules.base import Command, Incoming, Module
 from kurooto.modules.voice import fast, outstage, trace
 from kurooto.modules.voice import shape as shape_mod
 from kurooto.modules.voice.barge import Barge
+from kurooto.modules.voice.captions import Captions
 from kurooto.modules.voice.gate import (
     ADDRESSED,
     CHATTER,
@@ -249,6 +250,10 @@ register_defaults(
             # looking at it and talking). The answer is played only if the gate then says it was
             "live_early": False,
         },
+        "captions": {  # (0.16.1) what it says aloud, on screen word by word as it's said (captions.py); nothing is sent
+            "on": True,  # on the dashboard and in the terminal
+            "desktop": False,  # and as one notification on this computer's desktop that changes as it speaks
+        },
         "live": {  # (0.9.2) Gemini Live at the desk (voice.listen.live)
             # two failed connections in 10 minutes: "Live resting", turns go the usual way at once (no 5 s wait), and
             # it tries again in the background every minute with an empty setup
@@ -369,6 +374,9 @@ class Speaker:
         self._ahead: list[tuple[threading.Event, threading.Event, dict]] = []  # (0.9.2) (stop, played, result)
         self._ahead_end = 0.0  # (0.9.2) when the last of them will have played (monotonic, estimated)
         self._outputs: list[list] = []  # [fn, failed already], newest first (add_output)
+        self._here = (
+            False  # (0.16.1) the last piece played on this computer (an add-on's output there, but not taking it)
+        )
         self._out_lock = threading.Lock()  # registration only; never held while sound plays
         self.turn: dict | None = None  # (timing) the turn the next say() answers (Voice._portal_speak)
         self._turn: dict | None = None  # the turn being spoken now: its first sound made and playing are stamped
@@ -377,6 +385,7 @@ class Speaker:
         entry = [fn, False]
         with self._out_lock:
             self._outputs.insert(0, entry)
+        self._here = False  # (0.16.1) the next piece goes there, until it says it can't
 
         def remove() -> None:
             with self._out_lock:
@@ -451,7 +460,7 @@ class Speaker:
                         if self.v.spoken_why in ("", "voice.read_all"):  # not a greeting or an add-on's line
                             self.v.hold_answer(" ".join(p for p in out[i:] if p != "The rest is on screen."))
                         break
-                    if not self.say_piece(pcm, sr):
+                    if not self.say_piece(pcm, sr, out[i]):
                         break
             except Exception as e:
                 self.v.app.events.emit("voice_failed", part="speaking", error=f"{type(e).__name__}: {e}"[:300])
@@ -463,6 +472,7 @@ class Speaker:
                 if rate and base is not None:
                     tts.rate = base
                 self.drain()  # (0.9.2) pieces handed ahead to a gapless output play out first
+                self.v.captions.end()
                 self._turn = None
                 self.busy = False
                 self.until = time.monotonic() + 0.4
@@ -484,17 +494,22 @@ class Speaker:
             self.until = time.monotonic() + 0.4
             self.lock.release()
 
-    def say_piece(self, pcm: bytes, sr: int) -> bool:
-        """One piece of speech in a sentence loop (_speak, fast.Stream), its waveform shown as it plays. Cut off by
+    def say_piece(self, pcm: bytes, sr: int, text: str = "") -> bool:
+        """One piece of speech in a sentence loop (_speak, fast.Stream), its waveform shown as it plays, and its words
+        (text) as they're said (captions.py). Cut off by
         hold() (barge-in), it waits there: release() says the piece again from its start, stop() ends. False: stopped,
         nothing more is said."""
+        again = False
         while True:
             if self._held.is_set() and not self._wait_held():
                 return False
             if self._cancel.is_set():
                 return False
             self.v.publish("voice_speak", samples=shape_mod.from_pcm(pcm, sr), rate=shape_mod.RATE)
+            if text:
+                self.v.captions.piece(text, len(pcm) / 2 / max(1, sr), self._lead(), again)
             self._play(pcm, sr)
+            again = True
             if self._cancel.is_set():
                 return False
             piece = self._piece
@@ -509,6 +524,20 @@ class Speaker:
         self._go.clear()
         return not self._cancel.is_set()
 
+    def _lead(self) -> float:
+        """(0.16.1) How long until a piece handed over now starts to sound: what was handed over before it plays
+        first."""
+        if self._here or not self._outputs:
+            lead = getattr(self.player, "lead", None)
+            return lead() if lead is not None else 0.0
+        return max(0.0, self._ahead_end - time.monotonic())
+
+    def dry(self) -> float | None:
+        """(0.16.1) How soon this computer's player has nothing left to play (a little early); None: it takes a piece
+        at a time, so a whole one is worth waiting for."""
+        lead = getattr(self.player, "lead", None) if self._here else None
+        return None if lead is None else max(0.02, lead() - 0.08)
+
     def _play(self, pcm: bytes, sr: int) -> None:
         """One sentence: the newest output that takes it, else this computer's speakers. Runs inside _speak (busy),
         so holding() covers an output's whole play exactly as the Player's."""
@@ -521,12 +550,13 @@ class Speaker:
         self._piece = piece
         with self._out_lock:
             outs = list(self._outputs)
+        remote = bool(outs) and not self._here
         try:  # barge-in: what's played and when, for the echo's expected level (numbers only); an add-on's later
-            self.v.barge.played(pcm, sr, remote=bool(outs))
+            self.v.barge.played(pcm, sr, remote=remote, lead=self._lead())
         except Exception:
             pass
         try:  # (0.9.3) echo cancelling: exactly what's played, as its reference (memory only)
-            self.v.aec_reference(pcm, sr, outs)
+            self.v.aec_reference(pcm, sr, outs, remote)
         except Exception:
             pass
         fast.stamp(self._turn, "play")  # (timing) handed to an output, or to this computer's player, now
@@ -537,10 +567,12 @@ class Speaker:
             if ahead > 0:  # (0.9.2) gapless: handed over before the piece playing ends
                 got = self._play_ahead(entry, pcm, sr, piece, ahead)
                 if got is not False:
+                    self._here = False
                     return
                 continue
             try:
                 if entry[0](pcm, sr, piece):
+                    self._here = False
                     return
             except Exception as e:  # counts as "can't now"; told once per output, not per sentence
                 if not entry[1]:
@@ -553,7 +585,8 @@ class Speaker:
             from kurooto.modules.voice.audio import Player
 
             self.player = Player(want)
-        self.player.play(pcm, sr)
+        self._here = True
+        getattr(self.player, "say", self.player.play)(pcm, sr)  # (0.16.1) joined to the piece before; drain() ends it
 
     def _play_ahead(self, entry: list, pcm: bytes, sr: int, piece: threading.Event, ahead: float) -> bool | None:
         """(0.9.2) One piece to a gapless output (add_output's ahead_s): its call runs on a thread of its own, and this
@@ -586,12 +619,15 @@ class Speaker:
 
     def drain(self, max_s: float = 30.0) -> None:
         """(0.9.2) Wait for every piece handed ahead to a gapless output to have played (or been stopped): until then
-        it is still speaking."""
+        it is still speaking. (0.16.1) This computer's player too."""
         end = time.monotonic() + max_s
         for _stop, done, _res in list(self._ahead):
             done.wait(max(0.0, end - time.monotonic()))
         self._ahead.clear()
         self._ahead_end = 0.0
+        finish = getattr(self.player, "finish", None)
+        if finish is not None:
+            finish()
 
     def stop(self) -> None:
         self._cancel.set()
@@ -623,6 +659,7 @@ class Speaker:
             stop.set()
         if self.player is not None:
             self.player.stop()
+        self.v.captions.cut()
         self.v.aec_cut()  # (0.9.3) what wasn't played isn't the echo's reference
 
     def holding(self) -> bool:
@@ -718,6 +755,7 @@ class Voice(Module):
         self._retry_at = 0.0
         self.voiceid = VoiceID(self)  # (voice id) the owner's voice: voiceid.py
         self.barge = Barge(self)  # talking over it while it speaks: barge.py
+        self.captions = Captions(self)  # (0.16.1) what it says, on screen as it says it: captions.py
         self.aec = None  # (0.9.3, voice.listen.aec) the listener's echo canceller (aec.py), while listening
         self.aec_why = ""  # why it isn't running ("" when it is, or it's off)
         self.early = fast.Early(self)  # (voice.listen.early, 0.8.17) the words written out at a first pause
@@ -3009,10 +3047,11 @@ class Voice(Module):
             self.aec_why = f"couldn't start ({type(e).__name__})"
             return None
 
-    def aec_reference(self, pcm: bytes, sr: int, outs: list) -> None:
+    def aec_reference(self, pcm: bytes, sr: int, outs: list, remote: bool | None = None) -> None:
         """(0.9.3) Speaker._play: this piece is handed to an output (outs: the add-on outputs registered) or this
-        computer's player now. In auto, only while an add-on's output is there. The first output's echo_delay_ms
-        (a number or a function giving one: an add-on that measured its echo) seeds the delay."""
+        computer's player now (remote: False when the last one played here after all). In auto, only while an add-on's
+        output is there. The first output's echo_delay_ms (a number or a function giving one: an add-on that measured
+        its echo) seeds the delay."""
         a = self.aec
         if a is None:
             return
@@ -3024,7 +3063,9 @@ class Voice(Module):
             seed = _seed(entry[0])
             if seed is not None:
                 break
-        a.reference(pcm, sr, remote=bool(outs), seed_ms=seed)
+        a.reference(
+            pcm, sr, remote=bool(outs) if remote is None else remote, seed_ms=seed if remote is not False else None
+        )
 
     def aec_cut(self) -> None:
         a = self.aec
@@ -3443,6 +3484,18 @@ class Voice(Module):
             "/voice enrol stop stops; /voice enrol keep keeps what's done for later."
         )
 
+    def _cmd_captions(self, a: list[str]) -> str:
+        """/voice captions [desktop] [on|off]: what it says aloud, on screen too."""
+        key = "captions.desktop" if a[:1] == ["desktop"] else "captions.on"
+        if a and a[-1] in ("on", "off"):
+            self.app.settings.set(f"voice.{key}", a[-1] == "on")
+        on, desk = self.setting("captions.on"), self.setting("captions.desktop")
+        return (
+            f"Live captions are {'on' if on else 'off'}"
+            + (f", {'also' if desk else 'not'} as a desktop notification" if on else "")
+            + ". /voice captions on|off, /voice captions desktop on|off"
+        )
+
     def _cmd(self, msg: Incoming, arg: str) -> str | None:
         word, _, rest = (arg or "").strip().partition(" ")
         word = word.lower()
@@ -3460,6 +3513,8 @@ class Voice(Module):
         if word == "say":
             ok, why = self.say(rest, wait=False)
             return "Saying it." if ok else why
+        if word == "captions":  # (0.16.1)
+            return self._cmd_captions(rest.lower().split())
         if word == "turns":  # (0.9.2, voice.listen.trace) the last turns, numbers only
             if not self.setting("listen.trace"):
                 return "The turn record is off (voice.listen.trace)."
@@ -3477,8 +3532,8 @@ class Voice(Module):
             + (f"\n{fast.spread_line(fast.spread(self.timings), len(self.timings))}"
                if self.setting("listen.timing") and self.timings else "")
             + (f"\n{self.live.line()}" if self.live.line() else "")
-            + "\n/voice mute, /voice unmute, /voice stop, /voice say <text>, /voice turns; /voice id (Voice ID), "
-            "/voice enrol"
+            + "\n/voice mute, /voice unmute, /voice stop, /voice say <text>, /voice captions, /voice turns; "
+            "/voice id (Voice ID), /voice enrol"
         )  # fmt: skip
 
 

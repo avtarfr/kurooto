@@ -440,6 +440,7 @@ Composer > .text-area--placeholder { color: $k-dim; }
 Composer > .text-area--cursor { background: $k-accent-text; color: $k-bg; }
 #keys { height: 1; padding: 0 3; margin: 0 0 1 0; color: $k-dim; }
 #say { height: auto; padding: 0 3; color: $k-accent-text; display: none; } #say.bad { color: $k-bad; }
+#caption { display: none; height: 2; margin: 0 2 1 2; padding: 0 1; color: $k-fg; }
 #off { display: none; height: auto; margin: 0 2 1 2; padding: 1 2; background: $k-panel; color: $k-warn; }
 #page-today { padding: 1 3; }
 .narrow #side { display: none; } .tiny #chats { display: none; } .tiny .detail { padding: 1 1; }
@@ -551,6 +552,7 @@ class Home(App):
                     yield BrainView(id="brain")
                     yield Static(id="doing")
                 yield Static(id="next")
+        yield Static(id="caption")
 
     def on_mount(self) -> None:
         self.theme_now()
@@ -852,6 +854,20 @@ class Home(App):
             self.draw_side()
         elif t == "chat":
             self.chat_event(m)
+        elif t == "voice" and m.get("kind") == "voice_caption":
+            self.caption(m)
+
+    def caption(self, m: dict) -> None:
+        """(0.16.1, voice.captions.on) What it says aloud, as it says it: the line before (dim) and the one it's on."""
+        lines = [str(x) for x in m.get("lines") or []][-2:] if m.get("on") else []
+        text = Text(no_wrap=True, overflow="ellipsis")
+        for i, x in enumerate(lines):
+            text.append(("\n" if i else "") + x, style=self.c("dim") if i < len(lines) - 1 else "bold")
+        box = self.query_one("#caption", Static)
+        box.update(text)
+        box.display = bool(lines)
+        if lines:
+            self.spark("speak")
 
     def chat_event(self, m: dict) -> None:
         kind = m.get("kind")

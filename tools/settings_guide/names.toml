@@ -143,6 +143,7 @@
 "notify.desktop_kinds" = { name = "What pops up", options = [["call", "Calls"], ["question", "Questions"], ["approval", "Approvals"], ["deadline", "Deadlines"], ["update", "Updates"], ["reminder", "Reminders"], ["result", "Results"], ["info", "Everything else"]], many = true }
 "notify.app_kinds" = { name = "What the phone app gets", options = [["call", "Calls"], ["question", "Questions"], ["approval", "Approvals"], ["deadline", "Deadlines"], ["update", "Updates"], ["reminder", "Reminders"], ["result", "Results"], ["info", "Everything else"]], many = true }
 "notify.app_chat" = { name = "Show messages in app chat" }
+"notify.markdown" = { name = "Format its messages" }
 "notify.follow_me" = { name = "Send to phone when away" }
 "notify.desk_silent_phone" = { name = "Silent Telegram at your desk" }
 "notify.desk_first" = { name = "Pop up everything at desk" }
@@ -184,6 +185,8 @@
 "calls.voice_by_kind" = { name = "Voice mode per call type" }
 "calls.live_model" = { name = "Live voice model" }
 "calls.live_models" = { name = "Backup Live models" }
+"calls.pause_ms" = { name = "Pause that ends your turn", unit = "milliseconds" }
+"calls.say_first" = { name = "Say \"on it\" first" }
 "calls.voice" = { name = "Call voice" }
 "calls.voice_by_model" = { name = "Voice per Live model" }
 "calls.turn_brain" = { name = "Who answers turn-by-turn calls" }
@@ -968,6 +971,9 @@
 "voice.room_modes" = { name = "Modes for the room" }
 "voice.degrade" = { name = "When voice parts fail" }
 "voice.answers_questions" = { name = "Answer questions aloud" }
+"voice.captions" = { name = "Live captions" }
+"voice.captions.on" = { name = "Live captions" }
+"voice.captions.desktop" = { name = "Captions on the desktop too" }
 "voice.speak.on" = { name = "Speak out loud" }
 "voice.speak.engine" = { name = "Voice engine", options = [["kokoro", "Kokoro (natural)"], ["piper", "Piper (lighter)"], ["off", "Off"]] }
 "voice.speak.voice" = { name = "Kokoro voice" }

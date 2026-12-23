@@ -26,9 +26,9 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 
 - [You and how it talks to you](#you-and-how-it-talks-to-you): 12 settings
 - [Your AI](#your-ai): 87 settings
-- [Messages and where they reach you](#messages-and-where-they-reach-you): 42 settings
+- [Messages and where they reach you](#messages-and-where-they-reach-you): 43 settings
 - [When it may interrupt you](#when-it-may-interrupt-you): 14 settings
-- [Phone calls and the call line](#phone-calls-and-the-call-line): 54 settings
+- [Phone calls and the call line](#phone-calls-and-the-call-line): 56 settings
 - [Morning alarm](#morning-alarm): 13 settings
 - [Reminders, deadlines and start-by dates](#reminders-deadlines-and-start-by-dates): 50 settings
 - [Check-ins, journal and the week](#check-ins-journal-and-the-week): 22 settings
@@ -43,7 +43,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Research, projects and proposals](#research-projects-and-proposals): 59 settings
 - [Teaching Kurooto and what it remembers](#teaching-kurooto-and-what-it-remembers): 68 settings
 - [Brain](#brain): 162 settings
-- [Voice and voice notes](#voice-and-voice-notes): 118 settings
+- [Voice and voice notes](#voice-and-voice-notes): 120 settings
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
@@ -1456,6 +1456,16 @@ Everything not already in `notify.app_kinds`: reminders, results, information.
 - **Costs and what leaves this computer:** Sealed with your phone's key through your call line.
 - **Depends on:** A paired phone app.
 
+### `notify.markdown`
+
+Kurooto's own messages in the chat are formatted: headings, labels and times in bold, lists, commands as code.
+
+Only the look of messages its features send (reminders, the morning message, reports), in the phone app, the dashboard's
+Chat and the terminal. No word changes. Answers from your AI are as the AI wrote them; notifications stay plain.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to see them as plain text.
+
 ### `notify.follow_me`
 
 Follow me: while Face presence says you've stepped away, messages that pop up on the desktop also go to the phone app.
@@ -1804,6 +1814,25 @@ The Gemini Live model calls try first.
 - **Values:** A Gemini Live model name. **Default:** `gemini-4-live`.
 - **When to change it:** When Google brings out a newer Live model, or this one is retired. A model that fails moves the
   call to the next in `calls.live_models`.
+
+### `calls.pause_ms`
+
+How long a pause on a call means you've finished talking. Shorter: it answers sooner.
+
+- **Values:** Milliseconds, 200 to 3000. **Default:** `500`.
+- **Format:** A whole number, such as `500`.
+- **When to change it:** Raise it if it answers while you're still thinking; every answer waits this long.
+- **Depends on:** Gemini Live calls.
+
+### `calls.say_first`
+
+On a call, it says "on it" at once when what you ask takes a moment, then does it.
+
+Planning a block or looking something up takes a second or more; without this the line is silent until it's done. It
+never says it's done before it is.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you'd rather hear only the outcome.
 
 ### `calls.live_models`
 
@@ -8406,6 +8435,27 @@ phone. Only your voice counts (Voice ID), and nothing is read while someone else
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to have a yes go to your AI as before.
 - **Depends on:** Voice listening and Face presence's greeting with `face.greet.talk`.
+
+### `voice.captions.on`
+
+Live captions: what Kurooto says aloud, on screen word by word as it says it.
+
+Two lines low on every dashboard page and in the terminal, for its own voice and for Gemini Live. They go away a moment
+after it stops. Only on this computer's own screen: nothing is stored or sent.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you share your screen, or don't want words moving while you work.
+- **Depends on:** `voice.speak.on`.
+
+### `voice.captions.desktop`
+
+The captions also as one notification on the desktop, for when no page of Kurooto's is open.
+
+One notification that changes as it speaks and isn't kept in the notification list. Linux only (`notify-send`).
+
+- **Values:** On or off. **Default:** off.
+- **When to change it:** Turn it on if you talk to it with other windows in front.
+- **Depends on:** `voice.captions.on`, Linux.
 
 ### `voice.speak.on`
 

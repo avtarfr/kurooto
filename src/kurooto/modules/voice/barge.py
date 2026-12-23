@@ -105,8 +105,12 @@ def levels(pcm: bytes, sr: int, step_s: float = FRAME_S) -> list[float]:
 
 
 class Barge:
+    OWN_S = 3  # (0.16.1) this much of Gemini Live's sound makes its voice print
+
     def __init__(self, v: Voice, clock=time.monotonic):
         self.v, self.clock = v, clock
+        self.voice = ""  # (0.16.1) whose voice it speaks with now: "" the one made here, else Gemini Live's
+        self._growing = False  # the last of _said is an answer still being written
         self.lock = threading.Lock()
         self.sync = False  # tests: checks run on the caller's thread
         self.count = 0  # barge-ins since start (a count only)
@@ -150,23 +154,28 @@ class Barge:
         self._pre: collections.deque[bytes] = collections.deque(maxlen=max(1, int(PRE_MS / (FRAME_S * 1000))))
 
     # ----------------------------------------------------------------------------------- what's being played
-    def speaking(self, pieces: list[str]) -> None:
+    def speaking(self, pieces: list[str], same: bool | None = None) -> None:
         """Speaker: it's about to say these pieces. Their words are kept (memory only) for the echo words check, and
-        its own voice print is made now if the voice check will want it."""
+        its own voice print is made now if the voice check will want it. same (0.16.1, Gemini Live): the piece is all
+        of an answer so far; False: a new one begins, True: the same one, longer."""
         if not self.listening():
             return
         with self.lock:
+            if same and self._growing and self._said:
+                self._said.pop()
+            self._growing = same is not None and bool(pieces and pieces[0])
             self._said.extend(p for p in pieces if p)
         if self._voice_ready(own=False) is not None and self._own_key() not in self._own:
             self._submit(("own",))
 
-    def played(self, pcm: bytes, sr: int, remote: bool = False) -> None:
-        """Speaker: this piece starts playing now (here, or on another device: remote, its echo comes later)."""
+    def played(self, pcm: bytes, sr: int, remote: bool = False, lead: float = 0.0) -> None:
+        """Speaker: this piece starts playing in `lead` s, once the one before it ends (here, or on another device:
+        remote, its echo comes later)."""
         if not pcm or not sr or not self.listening():
             return
         lv = levels(pcm, sr)
         with self.lock:
-            self._pieces.append((self.clock(), FRAME_S, lv, REMOTE_LAG_S if remote else ECHO_LAG_S))
+            self._pieces.append((self.clock() + max(0.0, lead), FRAME_S, lv, REMOTE_LAG_S if remote else ECHO_LAG_S))
 
     def expected(self, now: float) -> float:
         """The loudest the echo of what's played could be now: the playback's level over the last ECHO_LAG_S."""
@@ -324,6 +333,11 @@ class Barge:
             if job[0] == "own":
                 self.own_print()
                 return
+            if job[0] == "itself":
+                from kurooto.modules.voice.voiceid import resample
+
+                self._own[job[1]] = list(self.v.voiceid.embed(resample(job[2], job[3])))
+                return
             _, sid_, pcm, flags, speech_s, loud, final = job
             with self.lock:
                 got = dict(self._confirmed) if self._confirmed and self._confirmed["sid"] == sid_ else None
@@ -358,6 +372,8 @@ class Barge:
             owner, itself = sid.dot(e, centroid), sid.dot(e, own)
             if owner >= th.pick(speech_s).accept and owner - itself >= SELF_MARGIN:
                 return VOICE, owner
+            if itself >= th.pick(speech_s).accept and itself - owner >= SELF_MARGIN:
+                return "", None  # (0.16.1) its own voice coming back, whatever words were made of it
         if loud * FRAME_S >= LOUD_MIN_S and loud >= LOUD_SHARE * max(1.0, speech_s / FRAME_S):
             if self.words_ok(self.v._write_out(pcm)):
                 return LOUD, None
@@ -393,7 +409,16 @@ class Barge:
         return sid.from_b64(t["centroid"]), vid.thresholds(t), mine
 
     def _own_key(self) -> tuple:
+        if self.voice and (live := (self.voice, self.v.voiceid.model())) in self._own:
+            return live
         return (tuple(self.v._tts_key), self.v.voiceid.model())
+
+    def itself(self, pcm: bytes, sr: int) -> None:
+        """(0.16.1, Gemini Live) The first seconds of its sound: its own voice print, once per voice. The one made with
+        the voice of this computer never matched it."""
+        key = (self.voice, self.v.voiceid.model())
+        if self.voice and key not in self._own and self.listening() and self._voice_ready(own=False) is not None:
+            self._submit(("itself", key, pcm, sr))
 
     def own_print(self) -> list[float]:
         """Kurooto's own voice print: a phrase said silently by its speech engine, resampled and embedded once, kept

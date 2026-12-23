@@ -2211,6 +2211,10 @@ with working buttons. If you also use Telegram, turn on `notify.app_chat` (Setti
 messages (reminders, results, info) show here too; without Telegram they always do; questions and approvals stay under Waiting for you.
 *Undo:* `notify.app_chat` back to `false`; the chat itself is only there when you use it.
 
+**Formatted messages and folded buttons** (0.16.1): Kurooto's own messages in the chat have bold headings, labels and times,
+lists and code; in the app the title is over the text and older messages' buttons fold into one line (tap to open). *Undo:*
+`notify.markdown` off; in the app, Settings → Chat → Fold buttons.
+
 **Chats, replies, files and edits (0.8.10).** Besides Kurooto's own chat, start separate chats: each keeps its whole
 conversation with your AI for as long as it exists (Kurooto's own chat keeps the last few turns from two
 hours). A chat is named from its first words (`calls.chat_titles` = `ai`: your AI names it). A reply brings the
@@ -2496,6 +2500,11 @@ settings, never turns one on, and ends by itself. *Undo:* `/room alone`, or `voi
 seconds when the one named in `voice.listen.device` goes away, and goes back; `voice.degrade.piper` (on) has Piper say
 the rest when Kokoro fails, only if Piper is already set up. Every sound goes through one output stage (levelling and
 a -3 dBFS limiter; a fix). *Undo:* turn either switch off.
+**Quicker calls** (0.16.1): it says "on it" when something takes a moment (`calls.say_first`, on) and answers after half a
+second's pause (`calls.pause_ms`, 500). *Undo:* turn the first off; set the second to 800, as before.
+
+**Live captions** (0.16.1, `voice.captions.on`, on): what it says aloud, word by word, low on every dashboard page and in the
+terminal; `voice.captions.desktop` (off, Linux) shows them as a desktop notification too. *Undo:* turn either off.
 *Undo:* `/voice mute` stops listening and speaking at once; `voice.listen.barge_in` off drops the microphone while it
 speaks, as before; `voice.speak.ack` `off`, `voice.speak.stream` off and `voice.listen.fast_brain` `same` put a turn
 back as in 0.8.15; `voice.listen.on` off stops listening; turning Voice off

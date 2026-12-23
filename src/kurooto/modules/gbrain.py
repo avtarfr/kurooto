@@ -172,6 +172,24 @@ class GBrain(Module):
             env["GOOGLE_GENERATIVE_AI_API_KEY"] = key
         return env
 
+    def source_at(self, folder: Path) -> str:
+        """(0.16.1) The id of the brain's source whose root is this folder ("" for none). On your own brain an import
+        belongs there; without its name it went to the default source, or was refused."""
+        exe = self.exe()
+        if not exe:
+            return ""
+        home = self.brain_home()
+        r = proc.run([exe, "sources", "list", "--json"], timeout=60, env=self.env(),
+                     cwd=home if home and home.exists() else None)  # fmt: skip
+        try:
+            rows = json.loads(r.out[r.out.index("{") :])["sources"]
+            root = folder.resolve()
+            return next(
+                (str(s["id"]) for s in rows if s.get("local_path") and Path(s["local_path"]).resolve() == root), ""
+            )
+        except (ValueError, KeyError, TypeError, OSError):
+            return ""
+
     def run(self, *args: str, timeout: float = 600, wait: float = -1) -> proc.Result:
         """Run gbrain. `wait`: how long to wait for the brain if another step is using it (-1: as long as it takes);
         if it's still busy after that, the result has code BUSY. On your own brain, only what Kurooto may do there

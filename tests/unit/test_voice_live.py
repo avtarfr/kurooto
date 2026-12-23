@@ -106,6 +106,11 @@ class FakeLive:
         if self.mode == "silent":
             return
         await ws.send(sc(inputTranscription={"text": "what's due this week"}))
+        if self.mode == "tools":  # (0.16.1) three at once, a message each, as Gemini 4 sends them
+            for i, name in enumerate(("remove_blocks", "plan_block", "plan_block")):
+                await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": f"f{i}", "name": name, "args": {}}]}}))
+                await asyncio.sleep(0.05)
+            await asyncio.wait_for(got.wait(), 10)
         if self.mode in ("tool", "tool_then_silent", "tool_slow"):
             name, args = self.tool
             await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "fc1", "name": name, "args": args}]}}))
@@ -341,6 +346,23 @@ def test_a_tool_call_runs_through_calls_run_tool(lv, monkeypatch):
     assert ran == [("hold_calls", {"until": "18:00"})]
     (resp,) = srv.tool_responses
     assert resp["functionResponses"] == [{"id": "fc1", "name": "hold_calls", "response": {"result": done}}]
+
+
+def test_tools_asked_for_in_one_breath_are_answered_together(lv, monkeypatch):
+    """0.16.1: each result sent on its own made Live tell the whole outcome again."""
+    srv = lv.fake("tools")
+    ran = []
+
+    def run(name, args, since=""):
+        time.sleep(0.4 if name == "remove_blocks" else 0)
+        ran.append(name)
+        return f"{name} done"
+
+    monkeypatch.setattr(lv.app.modules["calls"], "run_tool", run)
+    assert say(lv) == "It's due Friday."
+    assert sorted(ran) == ["plan_block", "plan_block", "remove_blocks"]
+    (resp,) = srv.tool_responses
+    assert sorted(r["id"] for r in resp["functionResponses"]) == ["f0", "f1", "f2"]
 
 
 def test_a_tool_run_then_a_failure_isn_t_done_again_the_usual_way(lv, monkeypatch):

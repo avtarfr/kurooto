@@ -89,6 +89,8 @@ data class ChatMsg(
     val pinned: Boolean,
     /** Yours, and Kurooto has answered it (the third tick). */
     val answered: Boolean,
+    /** (0.16.1) What Kurooto's message is about, over its text ("" for none). */
+    val title: String = "",
 )
 
 /** One row of a thread: a message (with whether it starts or ends a group from one sender within a few minutes) or
@@ -274,6 +276,7 @@ object ChatStore {
             deleted = x.optBoolean("deleted"),
             pinned = x.optBoolean("pinned"),
             answered = mine && x.optString("id") in answered,
+            title = if (mine) "" else x.optString("title"),
         )
     }
 
@@ -309,13 +312,14 @@ object ChatPrefs {
     val SWIPE_REPLY = Switch("swipe_reply", "Swipe to reply", "Swipe a message right to reply to it")
     val MARKDOWN = Switch("markdown", "Formatting", "Bold, italic, code, lists and links in messages as Kurooto writes them")
     val FOLD = Switch("fold", "Fold long answers", "Long answers show their start and a Show more")
+    val FOLD_BUTTONS = Switch("fold_buttons", "Fold buttons", "The buttons under a message fold into one small line; the newest message shows its own")
     val AUTO_PHOTOS = Switch("auto_photos", "Load photos by themselves", "Photos in the chat load as they come; off: tap to load")
     val COMMANDS = Switch("commands", "Command list", "Typing / lists Kurooto's commands")
     val ENTER_SENDS = Switch("enter_sends", "Enter sends", "The keyboard's Enter key sends instead of starting a new line", default = false)
     val HAPTICS = Switch("haptics", "Haptics", "A small tick when a swipe reaches reply or a message is held")
     val MATHS = Switch("maths", "Maths with KaTeX", "Maths in a message drawn as on your computer (fractions, matrices, equations); off: as written")
 
-    val ALL = listOf(NOTIFY, INLINE_REPLY, SWIPE_REPLY, MARKDOWN, FOLD, AUTO_PHOTOS, COMMANDS, ENTER_SENDS, HAPTICS, MATHS)
+    val ALL = listOf(NOTIFY, INLINE_REPLY, SWIPE_REPLY, MARKDOWN, FOLD, FOLD_BUTTONS, AUTO_PHOTOS, COMMANDS, ENTER_SENDS, HAPTICS, MATHS)
 
     /** Bumped on every change: what reads it reads the switches again. */
     var rev by mutableIntStateOf(0)

@@ -310,6 +310,16 @@ final class ChatRules {
     }
 
     /** The text without its Markdown marks (what Copy and Share give, and a chat's last line). */
+    /** (0.16.1) A message's folded buttons in one line: the first two by name, then how many more. */
+    static String folded(List<String> labels) {
+        int n = labels.size();
+        if (n == 0) return "";
+        StringBuilder s = new StringBuilder(labels.get(0));
+        if (n > 1) s.append(" · ").append(labels.get(1));
+        if (n > 2) s.append(" · ").append(n - 2).append(" more");
+        return s.toString();
+    }
+
     static String plain(String text) {
         StringBuilder s = new StringBuilder();
         for (Block b : blocks(text)) {

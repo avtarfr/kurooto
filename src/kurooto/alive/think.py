@@ -207,7 +207,7 @@ def ground(app: App) -> str:
 
     add("their projects", tried(lambda: [p["title"] for p in projectspace.projects(app).values()]))
     if app.modules.get("subjects") is not None and app.is_on("subjects"):
-        add("their courses", tried(lambda: [s.get("name") for s in (app.settings.get("subjects.list") or {}).values()]))
+        add("their courses", tried(lambda: [s.get("name") for s in app.settings.get("subjects.list") or []]))
     return "\n".join(out)
 
 

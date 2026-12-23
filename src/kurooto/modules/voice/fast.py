@@ -417,6 +417,7 @@ class Stream:
                 if time.monotonic() > end:
                     break
                 if self.spoke:  # waiting for more words: not speaking now (the microphone stays held for the request)
+                    self.sp.drain()  # (0.16.1) what was handed over plays out first
                     self.sp.busy = False
                     self.sp.until = time.monotonic() + 0.4
                 self.cond.wait(0.1)
@@ -461,7 +462,7 @@ class Stream:
                         sp.v.barge.speaking([piece])
                     except Exception:
                         pass
-                    if not sp.say_piece(pcm, sr):  # cut in on: said again from its start, unless stopped
+                    if not sp.say_piece(pcm, sr, piece):  # cut in on: said again from its start, unless stopped
                         break
                     self.spoke += 1
                     if fut is None:
@@ -477,6 +478,8 @@ class Stream:
                         self.cut = True
                         self.pieces.clear()
                 pool.shutdown(wait=False, cancel_futures=True)
+                sp.drain()
+                sp.v.captions.end()
                 sp._turn = None
                 sp.busy = False
                 sp.until = time.monotonic() + 0.4

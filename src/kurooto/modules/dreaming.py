@@ -165,9 +165,16 @@ class Dreaming(Module):
             out.append(
                 f"Read {len(batches)} stretches of your books into your notes: {new} new concept notes, {links} links."
             )
-        if books:
-            pages = sum(int(e.get("pages") or 0) for e in books)
-            out.append(f"Took in {len(books)} new book{'s' if len(books) != 1 else ''} ({pages} pages).")
+        fresh = [e for e in books if e.get("new", True)]
+        if fresh:
+            pages = sum(int(e.get("pages") or 0) for e in fresh)
+            out.append(f"Took in {len(fresh)} new book{'s' if len(fresh) != 1 else ''} ({pages} pages).")
+        more = sum(int(e.get("read") or 0) for e in books if not e.get("new", True))
+        if more:  # (0.16.1) pages a new reader could read, in books it had
+            out.append(f"Read {more} more page{'s' if more != 1 else ''} of books it already had.")
+        put = len(k("book_indexed"))
+        if put:
+            out.append(f"Your notes brain took {put} book{'s' if put != 1 else ''} it had missed.")
         pruned = sum(int(e.get("links") or 0) for e in k("integrate_pruned"))
         if pruned:
             out.append(f"Tidied {pruned} links that pointed at notes that are gone.")

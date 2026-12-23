@@ -413,7 +413,7 @@ copies of its own state in the **reserve** folder (`reserve/` in Kurooto's state
 |---|---|
 | `alarm.md` | the next alarm and the daily one |
 | `deadlines.md` | what's due, nearest first |
-| `calendar.md` | the next two weeks of events |
+| `calendar.md` | the calendars it reads and their events for the next `calendar.days` days (14), classes marked |
 | `settings.md` | every setting that differs from its default, and which features are on (never a secret) |
 | `addons.md` | your add-ons and whether each loaded |
 | `agent-guide.md` | what an AI program may read, write and run here, its tools by name, the chat commands |

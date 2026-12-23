@@ -35,6 +35,15 @@ object ChatDemo {
         val old1 = "e5f60718293a4b5c"
         val old2 = "f60718293a4b5c6d"
 
+        // (0.16.1) a titled message in Markdown, and older buttons, folded
+        m("0000000000000a00", "main", "kurooto", """
+            **While you slept**
+            - Read 12 stretches of your books into your notes.
+            - **Last night's log:** `runs/nightly.md`
+
+            **Loose ends**
+            - 3 notes wait to be linked (`/inbox`).
+        """.trimIndent(), 6 * 3600) { put("title", "Dreaming").put("buttons", buttons("Open the notes", "Later", "Wrong", "Why?", "Less of this")) }
         m("0000000000000a01", "main", "kurooto", "Good morning. Today: Linear algebra at 09:30, the study group at 16:30.", 5 * 3600)
         m("0000000000000a02", "main", "kurooto", "Reminder: **Problem sheet 4** is due Thursday 17:00.", 13 * 60) {
             put("buttons", buttons("Done", "Snooze 1h").apply { // (0.9.1) feedback buttons: small, after the message's own
