@@ -18,8 +18,9 @@ or works only partly, so you know before you rely on it. Ideas that aren't built
 
 ## Tested on few computers
 
-Every release passes the automated tests on Windows, macOS and Linux, and a fresh install on a real computer before
-friends get it. That's still only a handful of real machines. Laptops, antivirus programs, company-managed computers,
+Kurooto is used every day on one Linux laptop, and the whole test suite passes there before each release. Windows and
+macOS are only tested on GitHub's machines, and those runs were broken from late October to 23 December 2026: no version
+from 0.5.8 to 0.16.2 passed there. Only a handful of real machines have run it at all. Laptops, antivirus programs, company-managed computers,
 unusual Linux desktops and phones nobody has tried yet will turn up problems. If setup gets stuck, `kurooto doctor
 --bundle` makes a zip (nothing is sent) that says where; see [Telling us](#telling-us).
 

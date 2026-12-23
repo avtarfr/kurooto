@@ -18,10 +18,9 @@ jobs:
         api: [23, 26, 29, 33, 35]
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      GRADLE_USER_HOME: ${{ runner.temp }}/gradle-home # build.sh's Gradle and libraries (downloaded)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-home" >> "$GITHUB_ENV" # build.sh's Gradle and libraries
       - name: build the app
         run: android/build.sh
       - name: room for the emulator (the runner's disk is nearly full)

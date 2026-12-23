@@ -47,11 +47,11 @@ jobs:
   android:
     name: Android app (build for Android 6+, API-level lint, crypto vectors)
     runs-on: ubuntu-latest
-    env:
-      # build.sh downloads its pinned Gradle (checked by SHA-256) and the libraries here (needs the network)
-      GRADLE_USER_HOME: ${{ runner.temp }}/gradle-home
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # build.sh downloads its pinned Gradle (checked by SHA-256) and the libraries here (needs the network). Not in the
+      # job's env: `runner` isn't known there, and GitHub then refuses the whole file without running anything
+      - run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-home" >> "$GITHUB_ENV"
       - name: crypto test against the shared vectors (plain JVM)
         run: android/build.sh --test
       - name: build (debug-signed; release signing happens on the maintainer's machine)

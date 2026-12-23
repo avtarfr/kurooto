@@ -65,8 +65,9 @@ No admin password needed. It installs Kurooto for your user, checks the release'
 opens the setup page in your browser. A wizard then reads your computer (graphics card, memory, free space),
 recommends settings for it (★), installs whatever the features you pick need, and pairs your phone.
 
-The beta is used every day on one Linux laptop, and tested automatically on Windows, macOS and Linux. Few other real
-computers have tried it: [what it can't do yet](docs/wiki/user/what-it-cant-do-yet.md) is worth a look first.
+The beta is used every day on one Linux laptop, where the whole test suite runs before each release. Windows and macOS are
+only tested on GitHub's machines, and those runs were broken from late October to 23 December 2026, so expect rough
+edges there. [What it can't do yet](docs/wiki/user/what-it-cant-do-yet.md) is worth a look first.
 
 ## Your first 15 minutes
 1. Paste the line above; the setup page opens.

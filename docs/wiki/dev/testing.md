@@ -158,6 +158,10 @@ def test_something(env):  # a paired app talking to a fake Telegram (tests/conft
 
 Actions are pinned by commit hash; keep them pinned when updating.
 
+**See that it ran.** A mistake in a workflow file makes GitHub refuse all of it: the run ends after 0 seconds as "workflow
+file issue", and no test has run. `${{ runner.temp }}` in a job's `env` did that from 2026-10-24 to 2026-12-23 (`runner` is
+only known inside steps). `gh run list --workflow ci.yml --limit 3` shows how long a run took.
+
 ## Before you push
 
 ```sh

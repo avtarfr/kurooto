@@ -49,7 +49,8 @@ releases on a stable or beta channel and rolls back if an update crashes.
 ## Capabilities and Constraints
 
 - Beta channel: every version the day it's signed. Stable: older and steadier. The landing page leads with the beta.
-- The beta has been used daily on one Linux laptop and tested automatically on Windows, macOS and Linux CI runners;
+- The beta has been used daily on one Linux laptop, where the test suite passes before each release; Windows and macOS are
+  tested only on CI runners, which didn't run from late October to 23 December 2026;
   it has not been tried on many real PCs. The page must say so plainly.
 - Needs an AI to borrow (a free Google account, a Claude plan, a Gemini key or a local model); a free Gemini key and a
   free Cloudflare account for phone calls.

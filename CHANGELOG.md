@@ -21,6 +21,8 @@
   manual's contents complete, a map of the newer packages for developers, what still doesn't work. Their install lines
   lead with the beta, which is what they describe; stable is still 0.2.1.
 - **Fixed: links to a setting in the settings guide went nowhere on GitHub** (about 700 of them).
+- **Fixed: the automatic tests on Windows and macOS hadn't run since October.** A mistake in the workflow file stopped them
+  before they began, while the site said they ran. The site and the docs now say what's really tested.
 
 ## 0.16.2 (2026-12-23)
 
