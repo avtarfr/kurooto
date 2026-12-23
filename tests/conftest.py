@@ -113,6 +113,15 @@ def no_desktop_popups(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def plugged_in(monkeypatch):
+    """(0.16.2) Tests run as on a desktop. On a laptop that isn't plugged in, saver mode held back voice and background
+    requests, and some 150 tests failed. Tests about batteries put their own in."""
+    import psutil
+
+    monkeypatch.setattr(psutil, "sensors_battery", lambda: None, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def no_ring_sounds(monkeypatch):
     """(0.10.8) Tests never play the call-line-down ring on the developer's speakers."""
     from kurooto.modules.calls import outage
