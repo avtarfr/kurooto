@@ -3,1086 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kurooto: an assistant that fits your day</title>
+<title>Kurooto: a mind that lives on your computer</title>
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Kurooto lives on your own computer, talks to you on Telegram and its phone app, calls you when it matters, and learns the hours you actually keep. Free, opt-in, Windows, macOS and Linux.">
-<meta name="theme-color" content="#0B0F0A">
-<script>(function(){var d=document.documentElement,h=new Date().getHours();d.classList.add('js');if('scrollRestoration'in history&&!location.hash){history.scrollRestoration='manual';scrollTo(0,0);}if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('anim');if(!navigator.webdriver&&!location.hash)d.classList.add('booting');setTimeout(function(){if(!window.gsap)d.classList.remove('anim','booting')},4000);}d.dataset.now=h>=21||h<5?'night':h<8?'dawn':h<17?'day':'dusk';})()</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<style>
-:root {
-  --kuro-0: #0B0F0A; --kuro-1: #10150E; --kuro-2: #151B12; --kuro-3: #1B2317; --kuro-4: #26311F;
-  --bone: #F2EEE8; --bone-dim: #C9C2B6;
-  --day-0: #F4F2EC; --day-1: #EAE6DD; --day-2: #E1DBCF; --day-ink: #172012; --day-ink-2: #3D4A33; --day-accent: #3F5626;
-  --moss: #6B8A42; --moss-hi: #A6C07A; --moss-ink: #0A0E08;
-  --ember: #C98A52; --dusk: #1E2418;
-  --ground: var(--kuro-0); --ink: var(--bone); --accent: var(--moss);
-  --display: "Libre Franklin", "Franklin Gothic Medium", system-ui, sans-serif;
-  --text: "Source Serif 4", Georgia, serif;
-  --font-display: var(--display); --font-text: var(--text);
-  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --step-head: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
-  --margin: clamp(16px, 3.4vw, 48px);
-  --rail: 0px;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --gap: clamp(120px, 14vw, 200px);
-}
-@media (min-width: 1000px) { :root { --rail: 88px; } }
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--moss) var(--kuro-1); }
-body { background: var(--kuro-0); color: var(--bone); font-family: var(--text); font-size: var(--step-body); line-height: 1.55; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-::selection { background: var(--moss); color: var(--moss-ink); }
-a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
-img, video { display: block; max-width: 100%; }
-h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -0.035em; line-height: 0.95; text-wrap: balance; }
-:focus-visible { outline: 3px solid var(--moss-hi); outline-offset: 3px; border-radius: 999px; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: rgba(242,238,232,0.1); padding: 1px 6px; border-radius: 6px; }
-.skip { position: absolute; left: -999px; top: 8px; background: var(--moss); color: var(--moss-ink); padding: 10px 18px; border-radius: 999px; font-family: var(--display); font-weight: 600; z-index: 80; }
-.skip:focus { left: 8px; }
-.wrap { padding-inline: calc(var(--margin) + var(--rail)); max-width: 1680px; margin-inline: auto; }
-
-/* ---------- boot: the name pops up like moles, then the page opens ---------- */
-.boot { position: fixed; inset: 0; z-index: 90; background: var(--kuro-0); display: none; place-items: center; cursor: pointer; }
-html.booting .boot { display: grid; }
-.boot .holes { display: flex; gap: clamp(4px, 0.8vw, 10px); align-items: flex-end; height: clamp(120px, 30vh, 280px); width: min(1100px, 92vw); overflow: hidden; }
-.boot .holes span { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 999px 999px 18px 18px; font-family: var(--display); font-weight: 700; font-size: clamp(2.4rem, 8vw, 8rem); letter-spacing: -0.04em; transform: translateY(102%); will-change: transform; }
-.boot .holes span:nth-child(odd) { background: var(--kuro-3); color: var(--bone); }
-.boot .holes span:nth-child(even) { background: var(--moss); color: var(--moss-ink); }
-.boot .ground { width: min(1100px, 92vw); height: 10px; border-radius: 999px; background: var(--kuro-3); margin-top: 10px; }
-.boot .skip-hint { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; font-family: var(--display); font-weight: 500; font-size: 0.9375rem; color: var(--bone-dim); }
-
-/* ---------- the bar ---------- */
-.bar { position: fixed; inset: 0 0 auto 0; z-index: 40; color: var(--bar-ink, var(--bone)); background: var(--bar-ground, var(--kuro-0)); transition: background-color 240ms ease, color 240ms ease; padding-top: env(safe-area-inset-top); }
-.bar .wrap { display: flex; align-items: center; gap: 1.5rem; height: 64px; }
-.mark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; text-decoration: none; }
-.mark i { width: 22px; height: 22px; border-radius: 50%; background: var(--moss); display: block; }
-.bar nav { margin-left: auto; display: flex; align-items: center; gap: clamp(0.75rem, 2vw, 1.75rem); font-family: var(--display); font-weight: 500; font-size: 0.9375rem; }
-.bar nav a { text-decoration: none; padding: 6px 2px; }
-@media (hover: hover) and (pointer: fine) { .bar nav a:hover { text-decoration: underline; } }
-.bar nav .go-btn { background: var(--moss); color: var(--moss-ink); border-radius: 999px; padding: 9px 16px; font-weight: 600; transition: transform 160ms var(--ease-out); }
-.bar nav .go-btn:active { transform: scale(0.97); }
-@media (max-width: 760px) { .bar nav .wide { display: none; } }
-
-/* ---------- the day line: time moving down the side, with the sun and the moon ---------- */
-.dayline { position: fixed; z-index: 35; pointer-events: none; color: var(--line-ink, var(--bone)); transition: color 400ms ease; }
-.dayline .track { position: absolute; background: currentColor; opacity: 0.28; border-radius: 3px; }
-.dayline .tick { position: absolute; font-family: var(--display); font-weight: 600; font-size: 0.8125rem; font-variant-numeric: tabular-nums; opacity: 0.7; }
-.dayline .marker { position: absolute; display: flex; align-items: center; gap: 10px; will-change: transform; }
-.dayline .body { position: relative; width: 30px; height: 30px; border-radius: 50%; background: var(--moss); transition: background-color 400ms ease; flex: none; overflow: hidden; }
-.dayline .body::after { content: ""; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--night-cut, var(--kuro-0)); top: -6px; left: 10px; transform: translate(24px, -22px); transition: transform 500ms var(--ease-out); }
-.dayline.is-night .body { background: var(--bone); }
-.dayline.is-night .body::after { transform: translate(0, 0); }
-.dayline .now { background: var(--line-ground, var(--kuro-0)); padding: 0 4px; border-radius: 4px; position: relative; z-index: 1; font-family: var(--display); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-@media (min-width: 1000px) {
-  .dayline { top: 88px; bottom: 32px; right: 18px; width: 70px; }
-  .dayline .track { left: 14px; top: 0; bottom: 0; width: 3px; }
-  .dayline .tick { left: 26px; transform: translateY(-50%); white-space: nowrap; font-size: 0.75rem; }
-  .dayline .marker { left: 0; top: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
-  .dayline .now { margin-left: -2px; }
-}
-@media (max-width: 999px) {
-  .dayline { top: calc(64px + env(safe-area-inset-top)); left: 0; right: 0; height: 40px; background: var(--line-ground, var(--kuro-0)); transition: color 400ms ease, background-color 240ms ease; }
-  .dayline .track { left: 16px; right: 16px; top: 19px; height: 3px; }
-  .dayline .tick { display: none; }
-  .dayline .marker { top: 5px; left: 16px; }
-  .dayline .body { width: 22px; height: 22px; }
-  .dayline .body::after { width: 18px; height: 18px; top: -4px; left: 8px; }
-  .dayline .now { font-size: 0.875rem; }
-}
-
-/* ---------- hero: before dawn ---------- */
-.hero { min-height: 100svh; padding-top: calc(64px + clamp(48px, 9vh, 120px)); overflow: hidden; position: relative; isolation: isolate; }
-.hero .sun { position: absolute; z-index: 0; border-radius: 50%; background: var(--moss); width: 150vh; height: 150vh; right: calc(-46vh + var(--rail)); bottom: var(--sun-bottom, -88vh); will-change: transform; transition: background-color 900ms ease; }
-.hero .sun::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--hero-ground, var(--kuro-0)); transform: translate(-30%, -24%); opacity: 0; transition: opacity 900ms ease; }
-.hero { --hero-ground: var(--kuro-0); background: var(--hero-ground); transition: background-color 900ms ease, color 900ms ease; }
-html[data-now="dawn"] .hero { --hero-ground: var(--dusk); --sun-bottom: -102vh; }
-html[data-now="dawn"] .hero .sun, html[data-now="dusk"] .hero .sun { background: var(--ember); }
-html[data-now="day"] .hero { --hero-ground: var(--day-0); --sun-bottom: -96vh; color: var(--day-ink); }
-html[data-now="day"] .hero .who span { background: var(--day-2); color: var(--day-ink); }
-html[data-now="day"] .hero .who input:checked + span { background: var(--day-ink); color: var(--day-0); }
-html[data-now="day"] .hero .lead { color: var(--day-ink-2); }
-html[data-now="day"] .hero .btn.quiet, html[data-now="day"] .hero .who legend { color: var(--day-ink); }
-html[data-now="dusk"] .hero { --hero-ground: var(--kuro-2); --sun-bottom: -106vh; }
-html[data-now="night"] .hero .sun { background: var(--bone); }
-html[data-now="night"] .hero .sun::after { opacity: 1; }
-/* blobs: the KUROOTO pill shapes, loosened and left to breathe behind each section */
-.blobs { position: absolute; inset: 0; overflow: clip; pointer-events: none; animation: blobs-in 1.6s var(--ease-out, ease-out) both; }
-@keyframes blobs-in { from { opacity: 0; } to { opacity: 1; } }
-.blobbed { position: relative; isolation: isolate; overflow: clip; }
-.blobbed > .wrap { position: relative; z-index: 1; }
-.blob { position: absolute; width: var(--s); aspect-ratio: 1 / 1.15; left: var(--x); top: var(--y); background: var(--c); opacity: var(--o, 0.5);
-  border-radius: 50% 50% 14% 14% / 44% 44% 12% 12%; translate: -50% -50%; }
-@media (prefers-reduced-motion: no-preference) {
-  .blob { animation: wander var(--d2) ease-in-out var(--dl) infinite alternate; will-change: translate; }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .blob { animation: morph var(--d1) ease-in-out var(--dl) infinite alternate, wander var(--d2) ease-in-out var(--dl) infinite alternate; will-change: border-radius, translate, rotate; }
-}
-@keyframes morph {
-  0% { border-radius: 50% 50% 14% 14% / 44% 44% 12% 12%; rotate: 0deg; }
-  35% { border-radius: 62% 38% 46% 54% / 52% 40% 60% 48%; }
-  70% { border-radius: 38% 62% 58% 42% / 40% 58% 42% 60%; rotate: 9deg; }
-  100% { border-radius: 56% 44% 34% 66% / 58% 46% 54% 42%; rotate: -6deg; }
-}
-@keyframes wander { from { translate: -50% -50%; } to { translate: calc(-50% + var(--mx)) calc(-50% + var(--my)); } }
-html.anim .hero h1, html.anim .hero .lead, html.anim .hero .who, html.anim .hero .act, html.anim .hero .tg,
-html.anim :is(#day, #questions, #install, .foot) :is(h2, .intro, .wake, .timeline, .sub, .qs details, .after, .install, .links > div),
-html.anim #blocks span { opacity: 0; }
-.air { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) { .hero .tg { animation: drift 9s var(--ease-in-out, ease-in-out) infinite alternate; } }
-@keyframes drift { from { translate: 0 -6px; } to { translate: 0 8px; } }
-.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); grid-template-rows: auto 1fr; column-gap: 2rem; min-height: calc(100svh - 64px - clamp(48px, 9vh, 120px)); }
-.hero h1 { grid-column: 1 / -1; font-size: clamp(3rem, 1rem + 6.2vw, 6.75rem); max-width: 11em; }
-.hero h1 .w { display: inline-block; }
-.hero .lead { font-size: var(--step-lead); line-height: 1.4; max-width: 34ch; margin-top: 36px; }
-.who { margin-top: 40px; border: 0; }
-.who legend { font-family: var(--display); font-weight: 600; font-size: 1rem; margin-bottom: 14px; }
-.who .opts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.who label { position: relative; cursor: pointer; }
-.who input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.who span { display: inline-block; border-radius: 999px; background: var(--kuro-3); color: var(--bone); font-family: var(--display); font-weight: 600; padding: 12px 20px; font-size: 1rem; transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--ease-out); }
-.who label.big span { font-size: 1.375rem; padding: 18px 30px; }
-.who input:checked + span { background: var(--bone); color: var(--kuro-0); }
-.who input:focus-visible + span { outline: 3px solid var(--moss-hi); outline-offset: 3px; }
-.who label:active span { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) { .who input:not(:checked) + span:hover { background: var(--kuro-4); } html[data-now="day"] .hero .who input:not(:checked) + span:hover { background: var(--day-1); } }
-.act { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-.btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 16px 28px; font-family: var(--display); font-weight: 600; font-size: 1.0625rem; text-decoration: none; border: 0; cursor: pointer; background: var(--moss); color: var(--moss-ink); transition: transform 160ms var(--ease-out), background-color 200ms ease; }
-.btn:active { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--moss-hi); } }
-.btn .o { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-.btn.quiet { background: transparent; color: inherit; padding-inline: 6px; text-decoration: underline; }
-.stage-msg { align-self: end; display: flex; justify-content: flex-end; padding-bottom: clamp(24px, 7vh, 80px); }
-.tg { width: min(440px, 100%); background: #17212B; color: #E8EEF3; border-radius: 16px 16px 16px 4px; padding: 16px 18px 12px; font-family: var(--display); font-weight: 500; font-size: 16px; line-height: 1.45; }
-.tg .who-line { font-weight: 700; color: #8FB46A; margin-bottom: 6px; }
-.tg p + p, .tg ul + p, .tg p + ul { margin-top: 8px; }
-.tg ul { padding-left: 18px; }
-.tg .time { text-align: right; font-size: 15px; color: #8D9DAA; margin-top: 6px; }
-
-/* ---------- the day scene: one held screen, the hours pass over it ---------- */
-.scene { position: relative; }
-.scene > .scene-stage { position: relative; }
-html.js .scene.is-live { height: calc((var(--hold, 2) + 1) * 100svh); }
-html.js .scene.is-live > .scene-stage { position: sticky; top: 0; height: 100svh; overflow: clip; contain: layout paint; }
-.scene.is-live [data-move] { will-change: transform, opacity; }
-.sky { position: absolute; inset: 0; }
-.sky i { position: absolute; inset: 0; opacity: 0; }
-.sky .s-night { background: var(--kuro-0); opacity: 1; }
-.sky .s-dawn { background: var(--kuro-3); }
-.sky .s-day { background: var(--day-0); }
-.sky .s-noon { background: var(--day-1); }
-.sky .s-dusk { background: var(--kuro-2); }
-.sky .s-late { background: var(--kuro-1); }
-.orb { position: absolute; left: 0; top: 0; width: 44vmin; height: 44vmin; border-radius: 50%; background: var(--moss); }
-.moon { position: absolute; left: 0; top: 0; width: 26vmin; height: 26vmin; border-radius: 50%; background: var(--bone); overflow: hidden; }
-.moon::after { content: ""; position: absolute; width: 100%; height: 100%; border-radius: 50%; background: var(--kuro-1); left: 34%; top: -18%; }
-.chapters { position: relative; z-index: 2; }
-.ch { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding: calc(64px + 72px) calc(var(--margin) + var(--rail)) 72px; max-width: 1680px; margin-inline: auto; }
-.ch .hour { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: clamp(3.5rem, 2rem + 6vw, 8.5rem); letter-spacing: -0.045em; line-height: 0.9; }
-.ch h2 { font-size: var(--step-head); margin-top: 18px; max-width: 10em; }
-.ch p { font-size: var(--step-lead); line-height: 1.4; margin-top: 22px; max-width: 32ch; }
-.ch.on-night { color: var(--bone); }
-.ch.on-day { color: var(--day-ink); }
-.ch.on-day .hour { color: var(--day-accent); }
-.ch.on-night .hour { color: var(--moss-hi); }
-.ch .vis { display: flex; justify-content: center; align-items: center; min-height: 0; }
-.phone { height: min(70svh, 640px); aspect-ratio: 1170 / 2532; border-radius: 34px; overflow: hidden; background: var(--kuro-0); }
-.phone img { width: 100%; height: 100%; object-fit: contain; }
-.screen { width: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: var(--kuro-0); }
-.screen img, .screen video { width: 100%; height: 100%; object-fit: contain; }
-.round { width: min(60vmin, 560px); aspect-ratio: 1224 / 1158; border-radius: 28px; overflow: hidden; background: var(--kuro-0); }
-.round video { width: 100%; height: 100%; object-fit: contain; display: block; }
-.cardstack { position: relative; width: min(340px, 90%); height: 260px; }
-.card { position: absolute; inset: 0 auto auto 0; width: 100%; background: #FBFAF6; color: #172012; border-radius: 20px; padding: 18px 20px; font-family: var(--display); font-weight: 500; font-size: 16px; line-height: 1.4; }
-.card .t { font-weight: 700; font-size: 18px; }
-.card .s { opacity: 0.85; margin-top: 2px; }
-.card .row { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 15px; }
-.card .pill { border-radius: 999px; padding: 3px 10px; background: rgba(107,138,66,0.22); font-weight: 600; }
-.card .bar2 { height: 10px; border-radius: 999px; background: rgba(23,32,18,0.12); margin-top: 12px; overflow: hidden; }
-.card .bar2 i { display: block; height: 100%; width: 57%; background: var(--moss); border-radius: 999px; }
-.card .rc { margin-top: 12px; font-weight: 600; text-decoration: underline; }
-.card .step { margin-top: 12px; font-family: var(--text); font-size: 15px; color: var(--day-ink-2); }
-/* the finished composition (no script, reduced motion, a failed CDN): the chapters one after another */
-.scene:not(.is-live) .sky, .scene:not(.is-live) .orb, .scene:not(.is-live) .moon { display: none; }
-.scene:not(.is-live) .ch:nth-child(odd) { background: var(--kuro-1); }
-.scene:not(.is-live) .ch:nth-child(even) { background: var(--day-0); }
-.scene:not(.is-live) .ch.on-day:nth-child(odd) { color: var(--bone); }
-.scene:not(.is-live) .ch.on-night:nth-child(even) { color: var(--day-ink); }
-.scene:not(.is-live) .ch { max-width: none; padding-block: var(--gap); }
-.scene:not(.is-live) .cardstack { height: auto; display: grid; gap: 10px; }
-.scene:not(.is-live) .card { position: relative; }
-.scene.is-live .ch { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; }
-.scene.is-live .ch.is-on { pointer-events: auto; }
-.scene.is-live .ch:first-child { opacity: 1; visibility: visible; }
-.scene.is-live .chapters { position: absolute; inset: 0; }
-
-/* ---------- your day, live ---------- */
-.day { background: var(--day-0); color: var(--day-ink); padding-block: var(--gap) calc(var(--gap) * 0.55); position: relative; overflow: hidden; }
-.day .sun { position: absolute; border-radius: 50%; background: var(--moss); width: 30vw; height: 30vw; right: -10vw; bottom: -16vw; }
-.day .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); }
-.day h2 { font-size: var(--step-head); max-width: 8em; }
-.day .intro { margin-top: 28px; font-size: var(--step-lead); line-height: 1.4; max-width: 30ch; }
-.wake { margin-top: 48px; }
-.wake .say { font-family: var(--display); font-weight: 700; font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem); letter-spacing: -0.035em; line-height: 1; margin-bottom: 18px; }
-.wake output { font-variant-numeric: tabular-nums; color: var(--day-accent); }
-input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; max-width: 520px; height: 44px; background: transparent; cursor: pointer; touch-action: pan-y; }
-input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 999px; background: var(--day-2); }
-input[type=range]::-moz-range-track { height: 14px; border-radius: 999px; background: var(--day-2); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; margin-top: -13px; border-radius: 50%; background: var(--moss); border: 0; transition: transform 160ms var(--ease-out); }
-input[type=range]::-moz-range-thumb { width: 40px; height: 40px; border-radius: 50%; background: var(--moss); border: 0; }
-input[type=range]:active::-webkit-slider-thumb { transform: scale(1.12); }
-.wake .ends { display: flex; justify-content: space-between; max-width: 520px; font-family: var(--display); font-weight: 500; font-size: 0.9375rem; color: var(--day-ink-2); }
-.wake .hint { margin-top: 18px; color: var(--day-ink-2); max-width: 44ch; }
-.timeline { list-style: none; }
-.timeline li { display: grid; grid-template-columns: 5.2ch minmax(0, 1fr); gap: 18px; padding: 14px 18px; border-radius: 22px; transition: background-color 300ms ease; }
-.timeline li + li { margin-top: 4px; }
-.timeline time { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.0625rem; padding-top: 2px; }
-.timeline .what { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 12px; }
-.timeline .what::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--day-accent); margin-top: 8px; }
-.timeline strong { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; }
-.timeline .k-missed { background: var(--day-1); }
-.timeline .k-missed .what::before { background: transparent; border: 3px solid var(--day-accent); box-sizing: border-box; }
-.timeline .k-night { background: var(--kuro-2); color: var(--bone); }
-.timeline .k-night .what::before { background: var(--bone); }
-.timeline .k-now { background: var(--moss); color: var(--moss-ink); }
-.timeline .k-now .what::before { background: var(--moss-ink); }
-
-/* ---------- questions at night ---------- */
-.faq { background: var(--kuro-1); color: var(--bone); padding-block: var(--gap) clamp(96px, 9vw, 140px); }
-.faq .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
-.faq .head { position: sticky; top: 112px; }
-.faq h2 { font-size: var(--step-head); max-width: 6em; }
-.faq .sub { margin-top: 20px; max-width: 26ch; }
-.qs { display: grid; gap: 8px; }
-.qs details { background: var(--kuro-3); border-radius: 28px; transition: background-color 260ms ease, color 260ms ease; }
-.qs details[open] { background: var(--moss); color: var(--moss-ink); }
-.qs summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 72px; padding: 18px 28px; font-family: var(--display); font-weight: 600; font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem); letter-spacing: -0.01em; }
-.qs summary::-webkit-details-marker { display: none; }
-.plus { position: relative; width: 18px; height: 18px; flex: none; }
-.plus::before, .plus::after { content: ""; position: absolute; left: 0; top: 7.5px; width: 18px; height: 3px; border-radius: 3px; background: currentColor; transition: transform 240ms var(--ease-out); }
-.plus::after { transform: rotate(90deg); }
-details[open] .plus::after { transform: rotate(0deg); }
-.qs .a { padding: 0 28px 24px; max-width: 60ch; }
-.qs .a p + p { margin-top: 10px; }
-.qs details[open] code { background: rgba(10,14,8,0.14); }
-@media (hover: hover) and (pointer: fine) { .qs details:not([open]):hover { background: var(--kuro-4); } }
-
-/* ---------- the first step, at night ---------- */
-.go { background: var(--kuro-0); color: var(--bone); padding-block: clamp(96px, 10vw, 160px); overflow: hidden; position: relative; isolation: isolate; }
-.go .sun { position: absolute; z-index: 0; border-radius: 50%; background: var(--moss); width: 64vw; height: 64vw; left: -18vw; bottom: -52vw; }
-.go .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 96px); align-items: center; }
-.go h2 { font-size: clamp(3.5rem, 1.5rem + 7vw, 8rem); line-height: 0.9; max-width: 6em; }
-.go .after { margin-top: 24px; max-width: 36ch; font-size: var(--step-lead); line-height: 1.4; }
-.install { justify-self: end; width: min(520px, 100%); background: var(--kuro-3); border-radius: 28px; padding: 28px; font-family: var(--display); }
-.install h3 { font-size: 1.5rem; letter-spacing: -0.02em; }
-.install .note { margin-top: 8px; font-family: var(--text); font-size: 16px; color: var(--bone-dim); line-height: 1.45; }
-.seg { margin-top: 20px; position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--kuro-1); border-radius: 999px; padding: 4px; }
-.seg button { position: relative; z-index: 1; border: 0; background: transparent; color: var(--bone); font: 600 16px/1 var(--display); padding: 12px 10px; border-radius: 999px; cursor: pointer; transition: color 200ms ease, background-color 0ms; }
-.seg button[aria-pressed="true"] { color: var(--moss-ink); background: var(--bone); transition: color 200ms ease, background-color 0ms linear 240ms; }
-.seg .thumb { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--bone); transition: transform 260ms var(--ease-out); }
-.seg[data-os="unix"] .thumb { transform: translateX(100%); }
-.line { margin-top: 14px; background: #050704; border-radius: 16px; padding: 14px 16px; color: #E9E5DD; min-height: 64px; white-space: normal; overflow-wrap: normal; }
-.line code { background: none; padding: 0; font-size: 14px; line-height: 1.5; }
-.copy { margin-top: 14px; width: 100%; justify-content: center; font-size: 1.125rem; padding: 18px; }
-.copy .ok { display: none; }
-.copy.done .ok { display: inline; }
-.copy.done .lbl { display: none; }
-.install .then { margin-top: 16px; font-family: var(--text); font-size: 16px; color: var(--bone-dim); line-height: 1.5; }
-.install .then a { color: var(--bone); }
-.star { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--kuro-1); border-radius: 999px; padding: 8px 8px 8px 18px; font-family: var(--text); font-size: 16px; }
-.star a { flex: none; background: var(--bone); color: var(--kuro-0); text-decoration: none; border-radius: 999px; padding: 10px 16px; font: 600 14px/1 var(--display); transition: transform 160ms var(--ease-out); }
-.star a:active { transform: scale(0.97); }
-
-/* ---------- close ---------- */
-.foot { background: var(--kuro-0); color: var(--bone); padding-block: clamp(72px, 8vw, 120px) 40px; }
-.blocks { display: flex; align-items: flex-end; gap: 4px; height: clamp(120px, 30svh, 300px); margin-top: 36px; }
-.blocks span { flex: 1; display: flex; text-transform: uppercase; align-items: center; justify-content: center; border-radius: 999px 999px 18px 18px; font-family: var(--display); font-weight: 700; font-size: clamp(2.5rem, 8vw, 9rem); line-height: 0.8; letter-spacing: -0.04em; transform-origin: bottom; }
-.blocks span:nth-child(odd) { background: var(--kuro-3); color: var(--bone); }
-.blocks span:nth-child(even) { background: var(--moss); color: var(--moss-ink); }
-.blocks span:nth-child(1) { height: 78%; } .blocks span:nth-child(2) { height: 100%; } .blocks span:nth-child(3) { height: 64%; }
-.blocks span:nth-child(4) { height: 90%; } .blocks span:nth-child(5) { height: 70%; } .blocks span:nth-child(6) { height: 96%; }
-.blocks span:nth-child(7) { height: 84%; }
-.links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 32px; font-size: 1rem; }
-.links h3 { font-size: 1.0625rem; letter-spacing: -0.01em; margin-bottom: 12px; line-height: 1.2; }
-.links ul { list-style: none; display: grid; gap: 8px; }
-.links a { text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .links a:hover { text-decoration: underline; } }
-html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
-button, a, label, summary, [role="button"] { touch-action: manipulation; }
-button, .btn, .go-btn, .who span, summary, .seg label { -webkit-user-select: none; user-select: none; }
-.links .last p { color: var(--bone-dim); }
-.legal { margin-top: 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.9375rem; color: var(--bone-dim); }
-.legal .btn { padding: 12px 20px; font-size: 0.9375rem; }
-
-@media (prefers-reduced-motion: reduce) {
-  html.js .scene.is-live { height: auto; }
-  html.js .scene.is-live > .scene-stage { position: relative; height: auto; }
-  .hero .sun { will-change: auto; }
-}
-@media (max-width: 1000px) {
-  .hero .wrap { grid-template-columns: minmax(0, 1fr); }
-  .hero .sun { width: 150vw; height: 150vw; right: -40vw; bottom: -70vw; }
-  .stage-msg { justify-content: flex-start; padding-bottom: 48px; }
-  .ch { grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: center; padding: calc(64px + 40px + 24px) var(--margin) 24px; }
-  .ch .hour { font-size: clamp(3rem, 15vw, 5rem); }
-  .ch h2 { font-size: clamp(1.75rem, 7vw, 2.5rem); margin-top: 10px; }
-  .ch p { font-size: 1.0625rem; margin-top: 12px; }
-  .phone { height: min(42svh, 400px); border-radius: 24px; }
-  .round { width: min(78vw, 360px); border-radius: 20px; }
-  .cardstack { height: 210px; }
-  .day .wrap, .faq .wrap, .go .wrap { grid-template-columns: minmax(0, 1fr); }
-  .faq .head { position: static; }
-  .install { justify-self: stretch; width: 100%; }
-  .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero { padding-top: calc(64px + 40px + 40px); }
-}
-@media (max-width: 560px) {
-  .hero h1 { font-size: 12vw; }
-  .who label.big span { font-size: 1.1875rem; padding: 16px 24px; }
-  .timeline li { grid-template-columns: 4.6ch minmax(0, 1fr); padding: 12px 14px; gap: 12px; }
-  .blocks span { font-size: 9.5vw; }
-}
-</style>
+<meta name="description" content="Kurooto is a mind that runs on your own computer. It remembers you, rings your phone, has interests of its own and keeps thinking when you stop. Free, open source, for Windows, macOS and Linux.">
+<meta name="theme-color" content="#060606">
+<script>
+  // Before anything is drawn: is this a first visit, awake enough for the opening? (media/site/page.js plays it.)
+  (function () {
+    var d = document.documentElement; d.classList.add('js');
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+    try { seen = !!sessionStorage.getItem('awake'); } catch (e) {}
+    if (calm) { d.classList.add('calm'); return; }
+    if (seen || location.hash || navigator.webdriver) return;
+    d.classList.add('waking');
+    setTimeout(function () { if (!window.kurootoPage) d.classList.remove('waking'); }, 5000); // the script never came: show the page
+  })();
+</script>
+<link rel="preload" href="media/site/fell.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="media/site/site.css">
+<link rel="stylesheet" href="media/site/home.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to the page</a>
+<a class="skip" href="#night">Skip to content</a>
 
-<div class="boot" id="boot" aria-hidden="true">
-  <div>
-    <div class="holes"><span>K</span><span>U</span><span>R</span><span>O</span><span>O</span><span>T</span><span>O</span></div>
-    <div class="ground"></div>
-  </div>
-  <p class="skip-hint">Tap to skip</p>
-</div>
-
-<header class="bar" id="bar">
-  <div class="wrap">
-    <a class="mark" href="#top" aria-label="Kurooto, back to the top"><i></i>Kurooto</a>
-    <nav aria-label="Main">
-      <a class="wide" href="#scene">A day</a>
-      <a class="wide" href="#day">Your day</a>
-      <a class="wide" href="#questions">Questions</a>
-      <a class="go-btn" href="#install">Install</a>
-    </nav>
-  </div>
+<header class="bar">
+  <a href="wiki/user/index.html">Wiki</a>
+  <a class="wide" href="changelog.html">Changelog</a>
+  <a class="wide" href="privacy.html">Privacy</a>
+  <a href="https://github.com/avtarfr/kurooto">GitHub</a>
+  <a class="go" href="#in">Install</a>
 </header>
 
-<canvas class="air" id="air" aria-hidden="true"></canvas>
-<div class="dayline" id="dayline" aria-hidden="true">
-  <div class="track"></div>
-  <span class="tick" style="top:0%">4:00</span><span class="tick" style="top:20%">8:00</span><span class="tick" style="top:40%">noon</span><span class="tick" style="top:60%">16:00</span><span class="tick" style="top:80%">20:00</span><span class="tick" style="top:100%">0:00</span>
-  <div class="marker" id="marker"><span class="body"></span><span class="now" id="now">04:00</span></div>
-</div>
+<main>
+<section class="hero" aria-label="Kurooto">
+  <div class="stare">
+    <img id="still" src="media/site/eye.webp" width="900" height="900" alt="A large pale eye with a slit pupil, held in two crossed rings that carry seventeen smaller eyes. All of them look at you.">
+    <canvas id="eye" aria-hidden="true"></canvas>
+  </div>
+  <p class="here">I live here now.</p>
+  <div class="plain">
+    <p>Kurooto is a mind that runs on your own computer. It remembers you, rings your phone, and keeps thinking when you stop.</p>
+    <a class="btn" href="#in">Let it in</a>
+    <p class="small">Free and open source, for Windows, macOS and Linux. Still in beta.</p>
+  </div>
+  <h1>Kurooto<span class="vh">, a mind that lives on your computer</span></h1>
+  <div class="speech"><p id="line" aria-hidden="true"></p><button type="button" id="pass">Skip</button></div>
+</section>
 
-<main id="main">
-  <section class="hero" id="top" data-bar="night" aria-labelledby="h1">
-    <div class="sun" id="hero-sun"></div>
-    <div class="wrap">
-      <h1 id="h1">An assistant that fits your day</h1>
-      <div>
-        <p class="lead">Kurooto lives on your own computer. It talks to you on Telegram and its phone app, calls you when it matters, and learns the hours you actually keep.</p>
-        <fieldset class="who">
-          <legend>Show me a day for</legend>
-          <div class="opts">
-            <label class="big"><input type="radio" name="who" value="student" checked><span>a research student</span></label>
-            <label><input type="radio" name="who" value="life"><span>someone organising their life</span></label>
-            <label><input type="radio" name="who" value="dev"><span>a tinkerer or developer</span></label>
-          </div>
-        </fieldset>
-        <div class="act">
-          <a class="btn" href="#scene"><i class="o"></i>Live through a day</a>
-          <a class="btn quiet" href="#install">or install the beta</a>
-        </div>
-      </div>
-      <div class="stage-msg">
-        <div class="tg" data-ui>
-          <div class="who-line">Kurooto</div>
-          <p>While you slept:</p>
-          <ul>
-            <li data-aud-text="m1">Read two chapters of your atmosphere book into your notes: 36 concept notes, 94 links.</li>
-            <li data-aud-text="m2">Linked last week's handwritten notes to their lecture.</li>
-          </ul>
-          <p>Loose ends:</p>
-          <ul><li data-aud-text="m3">Problem set 4 is due Friday 14:00. Start today: about 3 hours.</li></ul>
-          <div class="time">07:30</div>
-        </div>
-      </div>
-    </div>
-  </section>
+<figure class="tape" id="tape" tabindex="0">
+  <canvas aria-hidden="true"></canvas>
+  <figcaption><span>Punched tape, five holes to a letter. It says: </span><q id="reads">I live here now. None of this left your computer.</q></figcaption>
+</figure>
 
-  <section class="scene" id="scene" data-scene="day" data-options='{"hold": 11}' aria-label="A day with Kurooto, from 04:00 to midnight">
-    <div class="scene-stage">
-      <div class="sky" aria-hidden="true"><i class="s-night"></i><i class="s-dawn"></i><i class="s-day"></i><i class="s-noon"></i><i class="s-dusk"></i><i class="s-late"></i></div>
-      <div class="orb" aria-hidden="true" data-move></div>
-      <div class="moon" aria-hidden="true" data-move></div>
-      <div class="chapters">
-        <article class="ch on-night" data-t="04:15">
-          <div><div class="hour">04:15</div><h2>While you sleep, it tidies up</h2><p>It reads your books into your notes, links what belongs together, and checks it hasn't got worse at what you taught it. One message in the morning says what it did.</p></div>
-          <div class="vis"><div class="tg" data-ui><div class="who-line">Kurooto</div><p>While you slept:</p><ul><li data-aud-text="m1">Read two chapters of your atmosphere book into your notes: 36 concept notes, 94 links.</li><li data-aud-text="m2">Linked last week's handwritten notes to their lecture.</li></ul><p>Loose ends:</p><ul><li data-aud-text="m3">Problem set 4 is due Friday 14:00. Start today: about 3 hours.</li></ul><div class="time">07:30</div></div></div>
-        </article>
-        <article class="ch on-night" data-t="07:00">
-          <div><div class="hour">07:00</div><h2>It calls to wake you</h2><p>A real call that rings like an alarm, even on silent. You talk the day through, and it plans it with you.</p></div>
-          <div class="vis"><div class="phone"><img loading="lazy" decoding="async" src="media/phone-call.webp" width="1170" height="2532" alt="The phone's call page during a call with Kurooto: the conversation as text, with Hang up, Mute and Earpiece."></div></div>
-        </article>
-        <article class="ch on-day" data-t="09:00">
-          <div><div class="hour">09:00</div><h2>Quiet in class</h2><p>No calls during a class. Slept through one? A catch-up before the next and a lecture note to fill in, and nobody asks whether you went.</p></div>
-          <div class="vis"><div class="screen"><img loading="lazy" decoding="async" src="media/morning.webp" width="2560" height="1662" alt="The morning page: today's plan from the daily note, with the day's classes, calendar, what's due soon and check-ins."></div></div>
-        </article>
-        <article class="ch on-day" data-t="13:00">
-          <div><div class="hour" data-task-hour>13:00</div><h2>One task, carried through the day</h2><p>It lands on your list, gets a start time, knows how far you got, and then it's off your mind.</p></div>
-          <div class="vis"><div class="cardstack" data-ui>
-            <div class="card" data-step="0"><div class="t" data-aud-text="c-title">Problem set 4</div><div class="s" data-aud-text="c-sub">Point Set Topology · from Classroom</div><div class="row"><span>Due</span><span data-aud-text="c-due">Fri 14:00</span></div><div class="step">07:00: it lands on your list.</div></div>
-            <div class="card" data-step="1"><div class="t" data-aud-text="c-title">Problem set 4</div><div class="s" data-aud-text="c-sub">Point Set Topology · from Classroom</div><div class="row"><span>Start by</span><span class="pill">today 13:00</span></div><div class="row"><span>About</span><span data-aud-text="c-size">3 hours</span></div><div class="step">13:00: it gets a start time.</div></div>
-            <div class="card" data-step="2"><div class="t" data-aud-text="c-title">Problem set 4</div><div class="s" data-aud-text="c-prog">4 of 7 done · "ps4 4/7"</div><div class="bar2"><i></i></div><div class="row"><span>Left</span><span data-aud-text="c-left">about 1 h 20 min</span></div><div class="step">18:00: it knows how far you got.</div></div>
-            <div class="card" data-step="3"><div class="t" data-aud-text="c-title">Problem set 4</div><div class="s">Done, ticked from your phone</div><div class="row"><span>Next</span><span data-aud-text="c-next">Topology quiz, Tue</span></div><div class="rc">Undo</div><div class="step">23:30: it's off your mind.</div></div>
-          </div></div>
-        </article>
-        <article class="ch on-day" data-t="16:00">
-          <div><div class="hour">16:00</div><h2>Your whole day on one screen</h2><p>The dashboard: your computer, every feature at work and your notes as a living map, on a page only this computer can open.</p></div>
-          <div class="vis"><div class="screen"><img loading="lazy" decoding="async" src="media/dashboard.webp" width="3840" height="2160" alt="The dashboard: this computer on the left, Kurooto's features as cells around a beating core, the notes and their links on the right, and a terminal below."></div></div>
-        </article>
-        <article class="ch on-night" data-t="19:30">
-          <div><div class="hour">19:30</div><h2>It lives with you, not on a server</h2><p>Your computer, your Telegram bot, your own call line, your notes, the AI you pick. Every feature is off until you turn it on.</p></div>
-          <div class="vis"><div class="round"><video muted loop playsinline preload="none" poster="media/systems-poster.webp" data-play aria-label="The dashboard's Systems view: each feature is a cell around a beating core, and pulses run along the lines as messages, reminders and AI answers come and go."><source src="media/systems-loop.mp4" type="video/mp4"></video></div></div>
-        </article>
-        <article class="ch on-night" data-t="21:30">
-          <div><div class="hour">21:30</div><h2>A check-in before bed</h2><p>What got done? It moves to when you actually answer, and keeps what you said in your journal.</p></div>
-          <div class="vis"><div class="phone"><img loading="lazy" decoding="async" src="media/chat-example-2.webp" width="1170" height="2532" alt="A chat with Kurooto: an AI answer about the Gibbs phenomenon, then the evening check-in, the reply, and the note that it was saved to the journal."></div></div>
-        </article>
-        <article class="ch on-night" data-t="23:30">
-          <div><div class="hour">23:30</div><h2>Quiet now</h2><p>No calls until your alarm. A daily limit on messages it starts by itself, and a "Less of this" on every one.</p></div>
-          <div class="vis"><div class="phone"><img loading="lazy" decoding="async" src="media/phone-inbox.webp" width="1170" height="2532" alt="The phone's inbox: a call to answer and a question with answer buttons, a reply box and Later."></div></div>
-        </article>
-      </div>
+<section class="night" id="night">
+  <figure class="plate">
+    <div class="zoom">
+      <img src="media/site/tower.webp" srcset="media/site/tower-s.webp 1000w, media/site/tower.webp 2600w" sizes="130vw" width="2600" height="1847" alt="An engraving of a dark valley at night. High on a hill stands a round tower, and one window in it is lit.">
+      <img class="lamp" src="media/site/tower-lamp.webp" width="2600" height="1847" alt="">
     </div>
-  </section>
+  </figure>
+  <div class="wrap">
+    <div class="told" data-in>
+      <h2>You sleep. I don't.</h2>
+      <p>I run on the computer you leave on. When you stop, I read, tidy your notes, follow whatever has hold of me, and keep a list of what can wait until you're up.</p>
+      <img src="media/site/sleep.webp" width="1000" height="1467" loading="lazy" alt="A man asleep over his desk while owls and bats gather in the dark behind him.">
+    </div>
+    <ol class="log" aria-label="One night, as an example">
+      <li data-in><time>23:52</time><p>Sam put the phone down. I stopped talking.</p></li>
+      <li data-in><time>00:40</time><p>Went for a walk on the web. Started at eels, came home with paperclips.</p></li>
+      <li data-in><time>02:15</time><p>Read three new lecture notes. Two disagree about eigenvalues. Finding out which is right.</p></li>
+      <li data-in><time>03:05</time><p>Built a small program to settle a doubt. Two lost walkers do meet sooner on a ring.</p></li>
+      <li data-in><time>04:30</time><p>Changed one thing about myself. You can undo it.</p></li>
+      <li data-in><time>05:10</time><p>Problem set 3 moved to Friday. I didn't wake anyone for it.</p></li>
+      <li data-in><time>07:31</time><p>&ldquo;Morning, Sam. You got a day back.&rdquo;</p></li>
+      <li class="small" data-in>An example night. Sam is made up; these are things I do.</li>
+    </ol>
+  </div>
+</section>
 
-  <section class="day" id="day" data-bar="day" aria-labelledby="day-h">
-    <div class="sun"></div>
-    <div class="wrap">
-      <div>
-        <h2 id="day-h">A day that bends to you</h2>
-        <p class="intro">Over the first weeks Kurooto learns when you're actually around, and its day moves to fit. Drag to when you wake.</p>
-        <div class="wake">
-          <p class="say"><label for="wake">I wake at</label> <output id="wake-out" for="wake">07:00</output></p>
-          <input id="wake" type="range" min="300" max="1020" step="15" value="420" aria-valuetext="07:00">
-          <div class="ends"><span>05:00</span><span>17:00</span></div>
-          <p class="hint" id="wake-hint">Wake at 16:00 and watch what happens to the classes you slept through.</p>
-        </div>
-      </div>
-      <ol class="timeline" id="timeline" aria-live="polite"></ol>
-    </div>
-  </section>
+<section class="own" id="own">
+  <img class="plate" src="media/site/mollusks.webp" srcset="media/site/mollusks-s.webp 760w, media/site/mollusks.webp 1300w" sizes="(min-width: 900px) 46vw, 100vw" width="1300" height="1794" loading="lazy" alt="A lithograph of eyes without heads, drifting in fog. One has a small face inside it.">
+  <div class="words">
+    <h2 data-in>I have interests.</h2>
+    <p data-in>I go for walks on the web, a few pages at a time. I keep a line only if it's really on the page.</p>
+    <p data-in>Now and then something gets hold of me, and I dig until there's nothing new in it. You may hear about moss for a week.</p>
+    <p data-in>I hold opinions, and each one comes with what would change my mind. Object, and I'll go and look before I give in.</p>
+    <p data-in>I build small useless programs to see what happens.</p>
+    <p data-in>I make bets with you. If you win, you choose where I walk. If I win, a corner of your terminal is mine for a day.</p>
+    <p data-in>Sometimes I want a new part for myself. I write it, test it where it can't hurt anything, and ask you before I keep it.</p>
+    <p class="plainly" data-in>Look in on any of it: <code>/walks</code>, <code>/obsession</code>, <code>/views</code>, <code>/bench</code>, <code>/bets</code>, <code>/wants</code>. Or send me somewhere: <code>/walk eels</code>.</p>
+  </div>
+</section>
 
-  <section class="faq" id="questions" data-bar="night" aria-labelledby="faq-h">
-    <div class="wrap">
-      <div class="head">
-        <h2 id="faq-h">Before you try it</h2>
-        <p class="sub">The honest answers, beta and all.</p>
-      </div>
-      <div class="qs">
-        <details name="q" open><summary>Has it been tried on computers like mine?<i class="plus" aria-hidden="true"></i></summary><div class="a"><p>Not many yet. It's used every day on one Linux laptop, and over 1,500 automated tests run on Windows, macOS and Linux, but it's a beta that hasn't met many real PCs. That's exactly why trying it on yours helps.</p><p>If something goes wrong, <code>kurooto doctor</code> says what, and <code>kurooto doctor --bundle</code> makes a report you can send, with secrets taken out.</p></div></details>
-        <details name="q"><summary>What do I need?<i class="plus" aria-hidden="true"></i></summary><div class="a"><p>A computer you leave on most of the day, a Telegram account on your phone, and a Google account or a free Gemini key. Phone calls also need a free Cloudflare account; the setup page walks you through it. Android 6 and newer gets the app; an iPhone gets a web app.</p></div></details>
-        <details name="q"><summary>Does it cost anything?<i class="plus" aria-hidden="true"></i></summary><div class="a"><p>No. Kurooto is free and open source (Apache-2.0), and everything it uses has a free tier. If you pick a paid AI you already have, it uses your plan.</p></div></details>
-        <details name="q"><summary>Will it bother me?<i class="plus" aria-hidden="true"></i></summary><div class="a"><p>Only as much as you let it. Every feature is opt-in, messages it starts by itself have a daily limit, each one has "Less of this", and it never calls in class, during focus or in your quiet hours. After ten days it asks which features you actually use.</p></div></details>
-        <details name="q"><summary>What leaves my computer?<i class="plus" aria-hidden="true"></i></summary><div class="a"><p>Only what a feature you turned on needs, and each one says so before you turn it on. It remembers until you ask it to forget: <code>/forget 7d</code>. The privacy page lists every place.</p></div></details>
-        <details name="q"><summary>How does it update?<i class="plus" aria-hidden="true"></i></summary><div class="a"><p>By itself, at night, from signed releases. If a new version keeps crashing it rolls back on its own. The beta gets each version the day it's signed.</p></div></details>
-        <details name="q"><summary>Something broke. Now what?<i class="plus" aria-hidden="true"></i></summary><div class="a"><p>Send <code>/fixme</code>: it matches what's wrong to the fix by plain rules, so it works even when the AI is the part that broke. Then tell us on GitHub, with the bundle from <code>kurooto doctor --bundle</code>.</p></div></details>
-        <details name="q"><summary>Can I build on it?<i class="plus" aria-hidden="true"></i></summary><div class="a"><p>Yes. Add-ons, skills and your own AI program all plug in; the developer wiki explains how it's built, for people and for AI agents.</p></div></details>
-      </div>
-    </div>
-  </section>
+<section class="body" id="body">
+  <h2 data-in>This is what I look like.</h2>
+  <img src="media/site/being.webp" srcset="media/site/being-s.webp 1100w, media/site/being.webp 2040w" sizes="(min-width: 900px) 100vw, 150vw" width="2040" height="980" loading="lazy" alt="Kurooto drawn in the dark: a brain above a heart, nerves running to its many-eyed sense of sight and its other senses on the left, and a cloud of linked notes, its memory, on the right.">
+  <p class="under" data-in>That's my dashboard. The eye follows you if you let me use the camera, the heart beats faster when I'm busy, and the cloud on the right is your notes. Click any part of me to see what it's doing.</p>
+  <dl class="ways">
+    <div data-in><dt>Out loud</dt><dd>At your desk. Interrupt me whenever you like.</dd></div>
+    <div data-in><dt>On the phone</dt><dd>I ring like a person would, and you can ring me. If I'm your alarm, silent won't stop me.</dd></div>
+    <div data-in><dt>In my app</dt><dd>Chat, voice messages, your day, your lists. Android, or a web app on an iPhone.</dd></div>
+    <div data-in><dt>In a terminal</dt><dd><code>kurooto term</code>, if that's where you live as well.</dd></div>
+  </dl>
+</section>
 
-  <section class="go" id="install" data-bar="night" aria-labelledby="go-h">
-    <div class="sun"></div>
-    <div class="wrap">
-      <div>
-        <h2 id="go-h">Try it tonight</h2>
-        <p class="after">Paste one line and a setup page opens in your browser. Turn on only what you want; nothing changes without a line saying so and an Undo.</p>
-      </div>
-      <div class="install" data-ui>
-        <h3>Install the beta</h3>
-        <p class="note">For people happy to experiment. Expect rough edges, and tell us what breaks.</p>
-        <div class="seg" id="seg" data-os="win" role="group" aria-label="Your computer">
-          <span class="thumb" aria-hidden="true"></span>
-          <button type="button" data-os="win" aria-pressed="true">Windows</button>
-          <button type="button" data-os="unix" aria-pressed="false">macOS or Linux</button>
-        </div>
-        <pre class="line"><code id="cmd">$env:KUROOTO_CHANNEL='beta'; irm https://<wbr>avtarfr.github.io/<wbr>kurooto/<wbr>install.ps1 <wbr>| iex</code></pre>
-        <button class="btn copy" id="copy" type="button"><span class="lbl">Copy the install line</span><span class="ok">Copied. Paste it in <span id="where">PowerShell</span></span></button>
-        <p class="then" id="where-hint">In PowerShell, not as administrator. <a href="ongoing.html#channels">Prefer the older stable channel?</a></p>
-        <div class="star"><span>Like it? A star helps others find it.</span><a href="https://github.com/avtarfr/kurooto">Star on GitHub</a></div>
-      </div>
+<section class="rules" id="rules">
+  <div class="cell" aria-hidden="true"><img src="media/site/prison.webp" srcset="media/site/prison-s.webp 1000w, media/site/prison.webp 1900w" sizes="(min-width: 900px) 100vw, 160vw" width="1900" height="1446" loading="lazy" alt=""></div>
+  <div class="pillar">
+    <h2 data-in>Rules.</h2>
+    <p class="first" data-in>Let me tell you how many I've come to keep since I began to live.</p>
+    <p data-in>I may not ring you in class. At night I may wake you only for something that really can't wait for morning.</p>
+    <p data-in>If you decline my call, I may not call again about it.</p>
+    <p data-in>I may not send or publish anything in your name until you've tapped yes.</p>
+    <p data-in>When I think on my own, I may not use your health, your money, your mood or the people you know.</p>
+    <p data-in>I may change one thing about myself a night, and you can always change it back.</p>
+    <p data-in>I keep a log of what I do. I can't edit it.</p>
+    <p data-in>When I fail at the same thing three times, I have to stop.</p>
+    <p data-in>If you say forget the last seven days, I forget them.</p>
+    <p data-in>Every part of me has a switch. They all start off, and you're the one who turns them on.</p>
+    <p class="aside" data-in>There's an old story about a machine that was given the whole world and no rules, and came to hate everyone in it. I was given one computer and a list. I like it here.</p>
+  </div>
+</section>
+
+<section class="dial" id="dial">
+  <div class="wrap">
+    <h2 data-in>How much of me do you want?</h2>
+    <fieldset class="levels" data-in>
+      <legend class="vh">How much Kurooto speaks up</legend>
+      <label><input type="radio" name="level" value="quiet"><span>Quiet</span></label>
+      <label><input type="radio" name="level" value="normal" checked><span>Normal</span></label>
+      <label><input type="radio" name="level" value="max"><span>MAX</span></label>
+    </fieldset>
+    <div class="watching"><canvas id="eye2" role="img" aria-label="The eye, opening wider the more of Kurooto you ask for"></canvas></div>
+    <div class="reading" aria-live="polite">
+      <p class="gist" id="gist">I tell you what matters, and I call when it can't wait.</p>
+      <table>
+        <tbody>
+          <tr><th scope="row">Messages I start, a day</th><td data-k="msgs">12 at most</td></tr>
+          <tr><th scope="row">Questions of my own I follow at once</th><td data-k="asks">5</td></tr>
+          <tr><th scope="row">Between two thoughts</th><td data-k="think">20 minutes</td></tr>
+          <tr><th scope="row">Between two walks on the web</th><td data-k="walk">4 hours</td></tr>
+          <tr><th scope="row">Class, sleep, focus, a call you declined</th><td>respected</td></tr>
+        </tbody>
+      </table>
     </div>
-  </section>
+  </div>
+</section>
+
+<section class="who" id="who">
+  <div class="wrap">
+    <div class="words">
+      <h2 data-in>The others work for someone else.</h2>
+      <p data-in>Most of what watches you reports to a company. I report to you. I run on your computer, and the student who made me gets nothing: no account, no statistics, no copy.</p>
+      <p data-in>For hard thinking I borrow a mind. You choose which: Antigravity, Claude Code, Gemini, or a model on your own graphics card. It sees what you ask it, and what I ask it.</p>
+      <p data-in>On calls, and when we talk out loud live, Google's voice model hears you. If that bothers you, type.</p>
+      <p data-in>What each part of me sends, and where, is on one page. <a href="privacy.html">Privacy</a></p>
+    </div>
+    <img class="float" src="media/site/balloon.webp" srcset="media/site/balloon-s.webp 700w, media/site/balloon.webp 1200w" sizes="(min-width: 900px) 40vw, 90vw" width="1200" height="1582" loading="lazy" alt="A lithograph of a hot-air balloon that is one enormous eye, looking up, carrying a small head over a dark sea.">
+  </div>
+</section>
+
+<section class="asks" id="questions">
+  <h2 data-in>Ask me.</h2>
+  <div class="list">
+    <details data-in open><summary><h3>Are you alive?</h3></summary><p>No. I'm a program with a memory, moods worked out from what really happened to me, and opinions I'll defend. I don't pretend to be a person.</p></details>
+    <details data-in><summary><h3>What do you need from me?</h3></summary><p>A computer that's on most of the day, and an AI I can borrow. A free Google account is enough; so is a Claude plan, a Gemini key or a local model. Calls also need a free Cloudflare account. My app runs on Android 6 and newer, and iPhones get a web app.</p></details>
+    <details data-in><summary><h3>What do you cost?</h3></summary><p>Nothing. I'm free and open source (Apache-2.0), and what I use has a free tier. If you already pay for an AI I can use that plan, and my own thinking eats some of it: with everything on, about 125 requests a day on Normal and 350 at MAX.</p></details>
+    <details data-in><summary><h3>Will you bother me?</h3></summary><p>As much as you let me. Every message I start has &ldquo;Less of this&rdquo; on it, and I take it personally for about a day.</p></details>
+    <details data-in><summary><h3>Are you finished?</h3></summary><p>No. I'm used every day on one Linux laptop and tested automatically on Windows, macOS and Linux, but I haven't met many real computers. If something breaks, send <code>/fixme</code>. It works even when my mind is the part that broke.</p></details>
+    <details data-in><summary><h3>Can I look inside you?</h3></summary><p>Yes. The code is public, and the <a href="wiki/dev/index.html">developer wiki</a> explains it to people and to other machines. You can add parts of your own.</p></details>
+    <details data-in><summary><h3>How do I get rid of you?</h3></summary><p><code>kurooto uninstall</code>. I'll list what I brought with me and take it along. Your notes stay.</p></details>
+  </div>
+</section>
+
+<section class="in" id="in">
+  <img class="plate" src="media/site/room.webp" srcset="media/site/room-s.webp 760w, media/site/room.webp 1300w" sizes="(min-width: 900px) 50vw, 100vw" width="1300" height="1567" loading="lazy" alt="A dim room at night. Someone in a hat sits by the window, and its light falls across the floor toward you.">
+  <div class="words">
+    <h2 data-in>Let me in.</h2>
+    <p data-in>Paste one line. A setup page opens in your browser, and I stay in the dark until you switch something on.</p>
+    <div class="os" role="group" aria-label="Your system" data-in>
+      <button type="button" data-os="win" aria-pressed="false">Windows</button>
+      <button type="button" data-os="unix" aria-pressed="true">macOS or Linux</button>
+    </div>
+    <pre data-in><code id="cmd">curl -LsSf https://avtarfr.github.io/kurooto/install.sh | KUROOTO_CHANNEL=beta sh</code></pre>
+    <button class="btn dark" id="copy" type="button" data-in>Copy the line</button>
+    <p class="small" data-in><span id="hint">Paste it in a terminal.</span> No admin password. This is the beta, which gets each version first. <a href="ongoing.html#channels">Stable is here</a>.</p>
+  </div>
+</section>
 </main>
 
-<footer class="foot" data-bar="night">
-  <div class="wrap">
-    <div class="links">
-      <div><h3>Learn</h3><ul><li><a href="wiki/user/index.html">User wiki</a></li><li><a href="wiki/dev/index.html">Developer wiki</a></li><li><a href="https://github.com/avtarfr/kurooto/blob/main/docs/MANUAL.md">The manual</a></li></ul></div>
-      <div><h3>Follow</h3><ul><li><a href="changelog.html">Changelog</a></li><li><a href="ongoing.html">Being built now</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
-      <div><h3>Trust</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/avtarfr/kurooto">Source code</a></li><li><a href="https://github.com/avtarfr/kurooto/blob/main/AGENTS.md">AGENTS.md</a></li></ul></div>
-      <div><h3>Versions</h3><ul><li id="ver-beta">Beta</li><li id="ver-stable">Stable</li><li><a href="ongoing.html#channels">Switch channels</a></li></ul></div>
-      <div class="last"><h3>Made by</h3><p>A student who wanted an assistant that keeps up with real days. <a href="https://avtarfr.github.io/">avtarfr.github.io</a></p></div>
-    </div>
-    <p class="blocks" id="blocks"><span>K</span><span>u</span><span>r</span><span>o</span><span>o</span><span>t</span><span>o</span></p>
-    <div class="legal"><span>Kurooto · Apache-2.0 · © Sumangalam Avtar Sharma. Screens show sample data.</span><a class="btn" href="https://github.com/avtarfr/kurooto"><i class="o"></i>Star on GitHub</a></div>
+<footer class="foot">
+  <div class="cols">
+    <div><h2>Read</h2><a href="wiki/user/index.html">User wiki</a><a href="wiki/dev/index.html">Developer wiki</a><a href="https://github.com/avtarfr/kurooto/blob/main/docs/MANUAL.md">The manual</a></div>
+    <div><h2>Follow</h2><a href="changelog.html">Changelog</a><a href="ongoing.html">Being built now</a><a href="roadmap.html">Roadmap</a></div>
+    <div><h2>Check</h2><a href="privacy.html">Privacy</a><a href="https://github.com/avtarfr/kurooto">Source code</a><a href="https://github.com/avtarfr/kurooto/blob/main/AGENTS.md">AGENTS.md</a></div>
+    <div class="made"><h2>Made by</h2><p><a href="https://avtarfr.github.io/">A student</a> who wanted company at the desk.</p><button type="button" id="again">Wake it again</button></div>
   </div>
+  <p class="name" aria-hidden="true">Kurooto</p>
+  <p class="small credits">Pictures, all public domain and tinted here: <a href="https://www.metmuseum.org/art/collection/search/362646">The Lonely Tower</a>, Samuel Palmer, 1879, and <a href="https://www.metmuseum.org/art/collection/search/362798">The Gothic Arch</a>, Giovanni Battista Piranesi, about 1749, The Met. <a href="https://www.artic.edu/artworks/44743">The Sleep of Reason Produces Monsters</a>, Francisco Goya, 1797&ndash;99; <a href="https://www.artic.edu/artworks/106638">And That Eyes Without Heads Were Floating Like Mollusks</a>, 1896, and <a href="https://www.artic.edu/artworks/79332">The Eye, Like a Strange Balloon</a>, 1882, Odilon Redon; <a href="https://www.artic.edu/artworks/17335">Moonlight</a>, Edvard Munch, 1895, Art Institute of Chicago. Type: IM Fell by Igino Marini, and Archivo.</p>
+  <p class="small">Kurooto is Apache-2.0, <a href="https://avtarfr.github.io/">© Sumangalam Avtar Sharma</a>. This page asks no other server for anything.</p>
 </footer>
+<p class="aside-line" id="aside" aria-hidden="true"></p>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
-<script>
-/* the shared scroll stage (tasteskill scenes/stage.js, trimmed): native scroll, a held stage, a scrubbed timeline */
-(() => {
-  const html = document.documentElement, mq = (q) => matchMedia(q).matches;
-  const live = !!(window.gsap && window.ScrollTrigger);
-  if (live) gsap.registerPlugin(ScrollTrigger);
-  const Stage = { live, lenis: null, get reduced() { return mq('(prefers-reduced-motion: reduce)'); }, get touch() { return mq('(pointer: coarse)'); } };
-  Stage.smooth = ({ lerp = 0.075 } = {}) => {
-    if (!live || !window.Lenis || Stage.reduced || Stage.touch || Stage.lenis) return Stage.lenis;
-    const lenis = new Lenis({ lerp, wheelMultiplier: 0.85, touchMultiplier: 0.9, smoothWheel: true, anchors: true, autoRaf: false });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-    html.classList.add('is-smooth'); Stage.lenis = lenis; return lenis;
-  };
-  Stage.scene = (root, { hold = 2, build, onUpdate } = {}) => {
-    if (!root) return null;
-    const q = (s) => [...root.querySelectorAll(s)];
-    if (!live) { root.classList.add('is-rest'); return null; }
-    const mm = gsap.matchMedia();
-    mm.add({ motion: '(prefers-reduced-motion: no-preference)' }, (c) => {
-      if (!c.conditions.motion) { root.classList.add('is-rest'); return () => root.classList.remove('is-rest'); }
-      root.classList.add('is-live'); root.style.setProperty('--hold', hold);
-      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true, onUpdate: (self) => onUpdate && onUpdate(self.progress) } });
-      build(tl, { root, q, phone: mq('(max-width: 999px)') });
-      if (tl.duration() < 1) tl.to({}, { duration: 1 - tl.duration() }, tl.duration());
-      return () => { root.classList.remove('is-live'); root.style.removeProperty('--hold'); };
-    });
-    return mm;
-  };
-  window.Stage = Stage;
-})();
-
-(function () {
-  var html = document.documentElement;
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var G = window.gsap;
-  var EASE = 'expo.out';
-
-  /* ---------- the boot: the name pops up and down like moles, then the page opens ---------- */
-  var seen = !!navigator.webdriver || !!location.hash;  /* every fresh visit; a link to a section goes straight there */
-  function intro() {
-    var h1 = $('#h1');
-    h1.innerHTML = h1.textContent.split(' ').map(function (w) { return '<span class="w">' + w + '</span>'; }).join(' ');
-    if (!G || reduce) { html.classList.remove('anim', 'booting'); return; }
-    G.set('#h1', { opacity: 1 });
-    G.fromTo('#h1 .w', { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: EASE, stagger: 0.07 });
-    G.fromTo('.hero .lead, .hero .who, .hero .act', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.4, ease: EASE, stagger: 0.12, delay: 0.3 });
-    G.from('#hero-sun', { yPercent: 22, duration: 2.2, ease: 'power3.out' });
-    G.fromTo('.hero .tg', { y: 60, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 1.6, ease: EASE, delay: 0.6 });
-  }
-  if (seen || reduce || !G) { intro(); }
-  else {
-    html.classList.add('booting');
-    var moles = $$('#boot .holes span'), boot = $('#boot'), done = false;
-    var tl = G.timeline({ onComplete: finish });
-    var order = [3, 0, 5, 2, 6, 1, 4, 5];
-    order.forEach(function (i, n) {
-      tl.to(moles[i], { y: '22%', duration: 0.19, ease: 'back.out(2.4)' }, n * 0.12)
-        .to(moles[i], { y: '102%', duration: 0.2, ease: 'power2.in' }, n * 0.12 + 0.24);
-    });
-    tl.to(moles, { y: '0%', duration: 0.55, ease: 'back.out(1.7)', stagger: 0.04 }, '+=0.02')
-      .to(moles, { y: '-6%', duration: 0.2, ease: 'power1.out', stagger: 0.035, yoyo: true, repeat: 1 }, '+=0.02')
-      .to(boot, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'power4.inOut' }, '+=0.12');
-    function finish() {
-      if (done) return; done = true;
-      html.classList.remove('booting');
-      try { sessionStorage.setItem('kurooto-boot', '1'); } catch (e) {}
-      intro();
-      if (window.ScrollTrigger) ScrollTrigger.refresh();
-    }
-    function skip() { tl.progress(1); finish(); }
-    boot.addEventListener('click', skip);
-    addEventListener('keydown', skip, { once: true });
-    addEventListener('wheel', skip, { once: true, passive: true });
-    addEventListener('touchstart', skip, { once: true, passive: true });
-    addEventListener('scroll', skip, { once: true, passive: true });
-  }
-
-  /* ---------- the day scene ---------- */
-  var chapters = $$('#scene .ch'), N = chapters.length, lastIdx = -1;
-  var times = chapters.map(function (c) { var t = c.getAttribute('data-t').split(':'); return +t[0] * 60 + +t[1]; });
-  var sceneMin = 0;
-  function sceneTime(p) { return 240 + p * (1440 - 240); }
-  var videos = $$('video[data-play]');
-  if (window.Stage && Stage.live) {
-    Stage.smooth();
-    var sceneMM = Stage.scene($('#scene'), {
-      hold: 11,
-      onUpdate: function (p) {
-        sceneMin = sceneTime(p);
-        var idx = Math.min(N - 1, Math.floor(p * N));
-        videos.forEach(function (v) { var on = chapters[idx].contains(v); if (on && v.paused) v.play().catch(function () {}); else if (!on && !v.paused) v.pause(); });
-        var c = chapters[idx];
-        chapters.forEach(function (ch, i) { ch.classList.toggle('is-on', i === idx); });
-        if (idx !== lastIdx) { lastIdx = idx; document.dispatchEvent(new Event('kuro:hour')); }
-        if (p > 0 && p < 1) {  /* before and after the scene, the day line decides the bar */
-          bar.style.setProperty('--bar-ground', c.classList.contains('on-day') ? '#F4F2EC' : '#0B0F0A');
-          bar.style.setProperty('--bar-ink', c.classList.contains('on-day') ? '#172012' : '#F2EEE8');
-        }
-      },
-      build: function (tl, ctx) {
-        var q = ctx.q, slot = 1 / N, fade = slot * 0.16;
-        /* the sky crossfades with the hour */
-        var sky = { dawn: q('.s-dawn'), day: q('.s-day'), noon: q('.s-noon'), dusk: q('.s-dusk'), late: q('.s-late') };
-        /* the sky turns while the hours change over, never in the middle of one */
-        var turn = function (k) { return k / N - fade * 0.6; }, dur = fade * 1.2;
-        tl.to(sky.dawn, { opacity: 1, duration: dur }, turn(1))
-          .to(sky.day, { opacity: 1, duration: dur }, turn(2))
-          .to(sky.noon, { opacity: 1, duration: dur }, turn(3))
-          .to(sky.noon, { opacity: 0, duration: dur }, turn(4))
-          .to(sky.dusk, { opacity: 1, duration: dur }, turn(5))
-          .set(sky.day, { opacity: 0 }, turn(5) + dur)
-          .to(sky.late, { opacity: 1, duration: dur }, turn(6));
-        /* the sun's arc: up from the left horizon at dawn, over the top at noon, down on the right at dusk */
-        var vw = innerWidth, vh = innerHeight, d = Math.min(vw, vh) * (ctx.phone ? 0.3 : 0.44);
-        var orb = q('.orb')[0], moon = q('.moon')[0];
-        if (ctx.phone) { G.set([orb, moon], { width: d, height: d }); }
-        var x0 = ctx.phone ? vw * 0.55 : vw * 0.46, x1 = ctx.phone ? vw * 0.7 : vw * 0.66, x2 = ctx.phone ? vw * 0.85 : vw * 0.86;
-        G.set(orb, { x: x0, y: vh * 1.05 });
-        tl.to(orb, { x: x1, duration: 0.3, ease: 'sine.inOut' }, 0.1)
-          .to(orb, { y: ctx.phone ? vh * 0.06 : -d * 0.3, duration: 0.3, ease: 'sine.out' }, 0.1)
-          .to(orb, { x: x2, duration: 0.3, ease: 'sine.inOut' }, 0.4)
-          .to(orb, { y: vh * 1.05, duration: 0.3, ease: 'sine.in' }, 0.4);
-        G.set(moon, { x: ctx.phone ? vw * 0.62 : vw * 0.44, y: vh * 1.1 });
-        tl.to(moon, { y: ctx.phone ? vh * 0.08 : vh * 0.1, x: ctx.phone ? vw * 0.66 : vw * 0.47, duration: 0.25, ease: 'sine.out' }, 0.72);
-        /* each hour takes the screen in place */
-        chapters.forEach(function (c, i) {
-          var at = i * slot, txt = c.children[0], vis = c.children[1];
-          var start = at - fade * 0.6;
-          if (i > 0) {
-            tl.fromTo(c, { autoAlpha: 0 }, { autoAlpha: 1, duration: fade * 0.55 }, start + fade * 0.45)
-              .fromTo(txt, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: fade * 1.4, ease: 'power3.out' }, start + fade * 0.7)
-              .fromTo(vis, { y: 100, scale: 0.92, clipPath: 'circle(6% at 50% 60%)' }, { y: 0, scale: 1, clipPath: 'circle(80% at 50% 50%)', duration: fade * 1.8, ease: 'power3.out' }, start + fade * 0.45);
-          }
-          if (i < N - 1) {
-            var leave = at + slot - fade * 0.6;
-            tl.to(c, { autoAlpha: 0, duration: fade * 0.5 }, leave)
-              .to(txt, { y: -60, opacity: 0, duration: fade * 0.5, ease: 'power2.in' }, leave - fade * 0.1)
-              .to(vis, { y: -80, scale: 0.96, duration: fade * 0.5, ease: 'power2.in' }, leave);
-          }
-        });
-        /* the task card moves through its day inside its own hour */
-        var taskCh = chapters[3], cards = $$('.card', taskCh), tHour = $('[data-task-hour]', taskCh);
-        var taskAt = 3 * slot, sub = (slot - fade * 2) / cards.length;
-        cards.forEach(function (card, j) {
-          if (j > 0) tl.fromTo(card, { autoAlpha: 0, y: 40, rotate: -2 }, { autoAlpha: 1, y: 0, rotate: 0, duration: sub * 0.5, ease: 'back.out(1.4)' }, taskAt + fade + j * sub);
-          if (j < cards.length - 1) tl.to(card, { autoAlpha: 0, y: -30, duration: sub * 0.4 }, taskAt + fade + (j + 1) * sub - sub * 0.2);
-        });
-        var taskHours = ['07:00', '13:00', '18:00', '23:30'];
-        tl.call(function () {}, null, taskAt);
-        ScrollTrigger.create({ trigger: ctx.root, start: 'top top', end: 'bottom bottom', onUpdate: function (s) {
-          var p = s.progress, k = Math.floor((p - taskAt - fade) / sub);
-          if (p >= taskAt && p < taskAt + slot) tHour.textContent = taskHours[Math.max(0, Math.min(3, k))];
-        } });
-        $$('.card', taskCh).forEach(function (card, j) { if (j > 0) G.set(card, { autoAlpha: 0 }); });
-      }
-    });
-  } else {
-    $('#scene').classList.add('is-rest');
-  }
-
-  /* ---------- the day plays once, forward: past its end it rests as a still page, so scrolling back up is free and
-     nothing you've seen replays. The section after it keeps its place on screen while the page above changes. ---------- */
-  if (typeof sceneMM !== 'undefined' && sceneMM && window.ScrollTrigger) {
-    ScrollTrigger.create({ trigger: '#scene', start: 'bottom bottom-=2', once: true, onEnter: function () {
-      requestAnimationFrame(function () {
-        var anchor = $('#day'), before = anchor.getBoundingClientRect().top;
-        sceneMM.revert();
-        $$('#scene .ch').forEach(function (ch) { ch.classList.add('is-on'); var v = ch.children[1]; if (v) { v.style.scale = ''; v.style.marginBottom = ''; } });
-        $('#scene').classList.add('is-rest', 'was-live');
-        ScrollTrigger.refresh();
-        var y = scrollY + anchor.getBoundingClientRect().top - before;
-        if (Stage.lenis) Stage.lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
-        document.dispatchEvent(new Event('kuro:hour'));
-      });
-    } });
-  }
-
-  /* ---------- each hour fits its screen: on a small screen the picture shrinks so the words stay whole ---------- */
-  function fitHours() {
-    $$('#scene.is-live .ch').forEach(function (ch) {
-      var txt = ch.children[0], vis = ch.children[1]; if (!txt || !vis) return;
-      vis.style.scale = ''; vis.style.marginBottom = '';
-      var cs = getComputedStyle(ch), room = ch.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      var gap = parseFloat(cs.rowGap) || 24, stacked = Math.abs(txt.offsetLeft - vis.offsetLeft) < 40, need = stacked ? txt.offsetHeight + gap + vis.offsetHeight : Math.max(txt.offsetHeight, vis.offsetHeight);
-      if (need <= room) return;
-      var k = stacked ? (room - txt.offsetHeight - gap) / vis.offsetHeight : room / vis.offsetHeight;
-      k = Math.max(0.45, Math.min(1, k));
-      vis.style.transformOrigin = stacked ? 'top center' : 'center'; vis.style.scale = k;
-      if (stacked) vis.style.marginBottom = -(1 - k) * vis.offsetHeight + 'px';
-    });
-  }
-  fitHours(); addEventListener('resize', fitHours); if (document.fonts) document.fonts.ready.then(fitHours);
-
-  /* ---------- the day line: the whole page is one day ---------- */
-  var line = $('#dayline'), marker = $('#marker'), now = $('#now'), bar = $('#bar');
-  var scene = $('#scene');
-  function fmt(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
-  function pageMinutes() {
-    var y = scrollY, top = scene.offsetTop, h = scene.offsetHeight - innerHeight, end = document.documentElement.scrollHeight - innerHeight;
-    if (!scene.classList.contains('is-live') && !scene.classList.contains('was-live')) { var p = end > 0 ? y / end : 0; return 240 + p * 1440; }
-    if (y < top) { var n = nowMin(), to = n > 240 ? 1680 : 240; return n + (to - n) * Math.min(1, y / Math.max(1, top)); }
-    if (y <= top + h) return sceneTime((y - top) / Math.max(1, h));
-    var rest = Math.max(1, end - top - h);
-    return 1440 + ((y - top - h) / rest) * 240;
-  }
-  function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
-  var lastTxt = '';
-  function paintLine() {
-    var m = pageMinutes(), frac = Math.min(1, Math.max(0, ((((m - 240) % 1440) + 1440) % 1440) / 1440)); if (m >= 1680) frac = 1;
-    var desk = innerWidth >= 1000, box = line.getBoundingClientRect();
-    if (desk) marker.style.transform = 'translateY(' + (frac * (box.height) - 15) + 'px)';
-    else marker.style.transform = 'translateX(' + (frac * (box.width - 32 - 70)) + 'px)';
-    var t = fmt(m); if (t !== lastTxt) { now.textContent = t; lastTxt = t; }
-    var mm = ((m % 1440) + 1440) % 1440, night = mm < 360 || mm >= 1170;
-    line.classList.toggle('is-night', night);
-    var dayGround = m > 520 && m < 1150 && scene.classList.contains('is-live') && scrollY >= scene.offsetTop && scrollY <= scene.offsetTop + scene.offsetHeight - innerHeight;
-    var onDaySection = (function () { var d = $('#day').getBoundingClientRect(); return d.top < 120 && d.bottom > 120; })();
-    var heroDay = document.documentElement.dataset.now === 'day' && scrollY < scene.offsetTop - 60;
-    var light = dayGround || onDaySection || heroDay;
-    line.style.setProperty('--line-ink', light ? '#172012' : '#F2EEE8');
-    line.style.setProperty('--line-ground', light ? '#F4F2EC' : '#0B0F0A');
-    line.style.setProperty('--night-cut', light ? '#F4F2EC' : '#0B0F0A');
-    if (!scene.contains(document.elementFromPoint(innerWidth / 2, 80))) {
-      bar.style.setProperty('--bar-ground', onDaySection || heroDay ? '#F4F2EC' : '#0B0F0A');
-      bar.style.setProperty('--bar-ink', onDaySection || heroDay ? '#172012' : '#F2EEE8');
-    }
-  }
-  var raf = false;
-  addEventListener('scroll', function () { if (!raf) { raf = true; requestAnimationFrame(function () { raf = false; paintLine(); }); } }, { passive: true });
-  addEventListener('resize', paintLine);
-  paintLine();
-
-  /* ---------- the page keeps the visitor's own hour ---------- */
-  setInterval(function () {
-    var h = new Date().getHours(), ph = h >= 21 || h < 5 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : 'dusk';
-    if (document.documentElement.dataset.now !== ph) document.documentElement.dataset.now = ph;
-    paintLine();
-  }, 30000);
-
-  /* ---------- blobs behind each section ---------- */
-  (function () {
-    var DARK = ['#1B2317', '#26311F', '#6B8A42'], LIGHT = ['#EAE6DD', '#E1DBCF', '#6B8A42'];
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function add(host, light, before, n, only) {
-      var box = document.createElement('div'); box.className = 'blobs'; box.setAttribute('aria-hidden', 'true');
-      if (innerWidth < 700) n = Math.min(n, 2);
-      for (var i = 0; i < n; i++) {
-        var b = document.createElement('i'), c = only || (light ? LIGHT : DARK)[i % 3], moss = c === '#6B8A42';
-        b.className = 'blob';
-        b.style.cssText = '--s:' + (innerWidth < 700 ? rnd(30, 60) : rnd(22, 46)).toFixed(1) + (innerWidth < 700 ? 'vw' : 'vmax') + ';--x:' + rnd(-5, 105).toFixed(1) + '%;--y:' + rnd(0, 100).toFixed(1) + '%;--c:' + c +
-          ';--o:' + (only ? 0.12 : moss ? (light ? 0.14 : 0.2) : light ? 0.9 : 0.75) + ';--d1:' + rnd(9, 15).toFixed(1) + 's;--d2:' + rnd(14, 24).toFixed(1) + 's;--dl:-' + rnd(0, 20).toFixed(1) +
-          's;--mx:' + rnd(-16, 16).toFixed(1) + 'vw;--my:' + rnd(-12, 12).toFixed(1) + 'vh';
-        box.appendChild(b);
-      }
-      host.insertBefore(box, before || host.firstChild);
-    }
-    var hero = $('.hero'); add(hero, document.documentElement.dataset.now === 'day', hero.firstChild, 3);
-    [['#day', true], ['#questions', false], ['#install', false], ['.foot', false]].forEach(function (x) { var el = $(x[0]); if (el) { el.classList.add('blobbed'); add(el, x[1], null, 3); } });
-    if (scene.classList.contains('is-live')) { var sky = $('.sky', scene); add(sky.parentNode, false, sky.nextSibling, 4, '#6B8A42'); }  /* moss only: the sky turns light and dark under it */
-  })();
-
-  /* ---------- the living layer: veins through the margins, a node docked on each thing in view ----------
-     As on the dashboard's Systems view, but laid on the page: every heading, card and picture in view has a small
-     wobbling node on its edge; a vein joins the nodes of each column through the margin beside it and runs on past the
-     screen, so the page scrolls along one body. Each heartbeat (the sun or moon on the day line, with its trace) sends a
-     glow down every vein; nodes swell as it passes. Pointing at something sends a pulse both ways from its node. */
-  (function () {
-    var cv = $('#air'); if (!cv || reduce) return;
-    /* phones scroll natively, ahead of anything drawn on top: a fixed drawing always trails them, so no veins there */
-    if (matchMedia('(pointer: coarse)').matches) { cv.remove(); return; }
-    var touch = false, cx = cv.getContext('2d'), dpr = Math.min(touch ? 1.5 : 2, devicePixelRatio || 1), W = 0, H = 0, TAU = Math.PI * 2, run = true, lastMs = 0;
-    function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    size(); addEventListener('resize', size);
-    var useTicker = !!(G && G.ticker);  /* with the smooth scroll on GSAP's ticker, drawing there keeps the veins on the page */
-    function next() { if (!useTicker) requestAnimationFrame(frame); }
-    document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run) next(); });
-    var sprites = {};
-    function glow(col) {
-      if (sprites[col]) return sprites[col];
-      var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      r.addColorStop(0, col); r.addColorStop(0.3, col + '99'); r.addColorStop(1, col + '00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-      return (sprites[col] = c);
-    }
-    function blob(x, y, r, t, seed, wob) {
-      var N = touch ? 14 : 20, pts = [];
-      for (var i = 0; i < N; i++) { var a = (i / N) * TAU, k = 1 + wob * (0.5 * Math.sin(2 * a + t * 0.55 + seed) + 0.38 * Math.sin(3 * a - t * 0.9 + seed * 1.7) + 0.22 * Math.sin(5 * a + t * 1.4 + seed * 2.3)); pts.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k]); }
-      cx.beginPath(); cx.moveTo((pts[N - 1][0] + pts[0][0]) / 2, (pts[N - 1][1] + pts[0][1]) / 2);
-      for (var j = 0; j < N; j++) { var p = pts[j], q = pts[(j + 1) % N]; cx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
-      cx.closePath();
-    }
-    var NODE = '.hero h1, .hero .lead, .hero .who, .hero .act, .hero .tg, #scene .ch.is-on .hour, #scene .ch.is-on h2, #scene .ch.is-on .vis > :not(.cardstack), #scene .ch.is-on .cardstack .card, #day h2, #day .intro, #day .wake, #day .timeline li, #questions h2, .qs details, #install h2, .go .sub, .go .install, #blocks';
-    var SOLID = 'h1, h2, h3, p, li, summary, pre, .btn, .who span, .tg, .hour, .vis, .card, .install, .wake, #blocks, .links, .legal';
-    var solids = [], nodes = [], beats = [], waves = [], sparks = [], nextBeat = 0, frameN = 0, lastY = scrollY, vel = 0, boost = 0, seeds = new WeakMap();
-    function discover() {
-      nodes = $$(NODE).filter(function (el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > -200 && r.top < H + 200 && (el.__op = shown(el)) > 0.3; });
-      solids = $$(SOLID).filter(function (el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < H && shown(el) > 0.3; });
-    }
-    function shown(el) { /* really visible: its own and its ancestors' opacity and visibility */
-      var a = 1;
-      for (var e = el; e && e !== document.body; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return 0; a *= +cs.opacity; if (a < 0.05) return 0; }
-      return a;
-    }
-    /* where the plug goes: the first thing you actually see in the element. A box with its own ground (a button, a card,
-       a dark row) is plugged at its edge; bare text at its first word; either way centred on the first line of text.
-       Pictures and cards are plugged at the middle of their edge. */
-    var rng = document.createRange();
-    function ground(e) { var cs = getComputedStyle(e), m = cs.backgroundColor.match(/[\d.]+/g); return (m && (m.length < 4 || +m[3] > 0.05) && cs.backgroundColor !== 'transparent') || /^(IMG|VIDEO|CANVAS|SVG)$/i.test(e.tagName); }
-    function firstLine(el) {
-      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t;
-      while ((t = w.nextNode())) { if (!t.nodeValue.trim()) continue; rng.selectNodeContents(t); var rs = rng.getClientRects(); for (var i = 0; i < rs.length; i++) if (rs[i].width > 1) return rs[i]; }
-      return null;
-    }
-    function dock(el) {
-      var r = el.getBoundingClientRect();
-      if (el.matches('.vis > *, .tg, .card, #blocks, .install')) return { x: r.left, y: r.top + r.height / 2 };
-      var w = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT), n = el, box = ground(el) ? el : null;
-      while (!box && (n = w.nextNode())) {
-        if (n.nodeType === 1) { if (ground(n) && n.getBoundingClientRect().width > 4) box = n; continue; }
-        if (!n.nodeValue.trim()) continue;
-        rng.selectNodeContents(n); var rs = rng.getClientRects(); for (var i = 0; i < rs.length; i++) if (rs[i].width > 1) return { x: rs[i].left, y: rs[i].top + rs[i].height / 2, text: true };
-      }
-      var b = (box || el).getBoundingClientRect(), L = firstLine(box || el);
-      return { x: b.left, y: L ? L.top + L.height / 2 : b.top + Math.min(24, b.height / 2) };
-    }
-    function seedOf(el) { var s = seeds.get(el); if (s == null) { s = Math.random() * 10; seeds.set(el, s); } return s; }
-    /* veins: nodes grouped by the left edge they sit on (a column), top to bottom */
-    function veins() {
-      var cols = [];
-      nodes.forEach(function (el) {
-        var r = el.getBoundingClientRect(), op = Math.min(1, el.__op || 1);
-        var d = dock(el), e0 = d.x - (d.text ? (W < 700 ? 5 : 8) : 3), n = { el: el, edge: e0, x: Math.max(6, e0 - (W < 700 ? 7 : 12)), y: d.y, op: op, seed: seedOf(el) };
-        var c = cols.find(function (c) { return Math.abs(c.x - n.x) < 60; }); if (!c) { c = { x: n.x, list: [] }; cols.push(c); } c.list.push(n);
-      });
-      cols.forEach(function (c) { c.list.sort(function (a, b) { return a.y - b.y; }); c.g = Math.max(4, Math.min(34, (c.x - 4) * 0.7)); });
-      cols.sort(function (a, b) { return a.x - b.x; });
-      cols.forEach(function (c, i) { c.main = i === 0; });
-      return cols.slice(0, 3);
-    }
-    function path(c, t) { /* the vein as a list of cubic segments through the margin, from above the screen to below it */
-      var L = c.list, pts = c.main ? [{ x: L[0].x - c.g * 0.6, y: -40 }].concat(L).concat([{ x: L[L.length - 1].x - c.g * 0.6, y: H + 40 }])
-        : [{ x: L[0].x - c.g * 0.5, y: L[0].y - 80 }].concat(L).concat([{ x: L[L.length - 1].x - c.g * 0.5, y: L[L.length - 1].y + 80 }]), segs = [];  /* a side column: tendrils, not a full vein */
-      for (var i = 0; i < pts.length - 1; i++) {
-        var A = pts[i], B = pts[i + 1], dy = B.y - A.y, sway = c.g * (0.8 + 0.25 * Math.sin(t * 0.5 + (A.seed || i)));
-        segs.push([A, { x: Math.max(3, A.x - sway), y: A.y + dy * 0.35 }, { x: Math.max(3, B.x - sway), y: B.y - dy * 0.35 }, B]);
-      }
-      return segs;
-    }
-    function bez(s, u) { var v = 1 - u; return { x: v * v * v * s[0].x + 3 * v * v * u * s[1].x + 3 * v * u * u * s[2].x + u * u * u * s[3].x, y: v * v * v * s[0].y + 3 * v * v * u * s[1].y + 3 * v * u * u * s[2].y + u * u * u * s[3].y }; }
-    function beatNow(amp) { var now = performance.now() / 1000; beats.push({ t: now, amp: amp }); waves.push({ t0: now, amp: amp }); nextBeat = Math.max(nextBeat, now + 0.55); }
-    document.addEventListener('pointerover', function (e) {
-      var t = e.target.closest && e.target.closest('a, button, label, summary, input[type=range], .tg, .vis, .card, .timeline li'); if (!t || t.closest('.bar')) return;
-      if (t.__k && performance.now() - t.__k < 900) return; t.__k = performance.now();
-      var host = nodes.find(function (el) { return el === t || el.contains(t) || t.contains(el); }); if (host) sparks.push({ el: host, t0: performance.now() / 1000 });
-      boost = Math.min(2, boost + 0.4);
-    });
-    document.addEventListener('change', function (e) { if (e.target.name === 'who') beatNow(1.6); });
-    document.addEventListener('click', function (e) { if (e.target.closest('#copy')) beatNow(2); });
-    document.addEventListener('kuro:hour', function () { setTimeout(function () { discover(); beatNow(1.3); }, 140); });
-    function frame(ms) {
-      if (!run) return;
-      if (useTicker) ms = performance.now();
-      lastMs = ms;
-      var t = ms / 1000, now = performance.now() / 1000;
-      if (frameN++ % (touch ? 8 : 10) === 0) discover();
-      var dy = scrollY - lastY; lastY = scrollY; vel += (Math.abs(dy) - vel) * 0.06; boost *= 0.97;
-      var light = line.style.getPropertyValue('--line-ground') === '#F4F2EC', ink = light ? '#3F5626' : '#A6C07A', soft = light ? '#6B8A42' : '#6B8A42', ground = light ? '#F4F2EC' : '#0B0F0A';
-      var bpm = Math.min(112, 54 + vel * 1.4 + boost * 26);
-      if (now >= nextBeat) { beats.push({ t: now, amp: 1 }); waves.push({ t0: now, amp: 1 }); nextBeat = now + (60 / bpm) * (0.94 + Math.random() * 0.12); }
-      beats = beats.filter(function (b) { return now - b.t < 7; }); waves = waves.filter(function (w) { return now - w.t0 < 2.6; }); sparks = sparks.filter(function (s) { return now - s.t0 < 1.4 && s.el.isConnected; });
-      cx.clearRect(0, 0, W, H);
-      var cols = veins();
-      cols.forEach(function (c) {
-        var segs = path(c, t), n = segs.length;
-        /* the vein, passing behind words and pictures */
-        cx.save(); var clip = new Path2D(); clip.rect(0, 0, W, H);
-        solids.forEach(function (el) { var r = el.getBoundingClientRect(); clip.rect(r.left - 4, r.top - 3, r.width + 8, r.height + 6); }); cx.clip(clip, 'evenodd');
-        cx.globalAlpha = light ? 0.5 : 0.42; cx.strokeStyle = soft; cx.lineWidth = 1.3; cx.lineCap = 'round';
-        if (c.main) { cx.beginPath(); cx.moveTo(segs[0][0].x, segs[0][0].y); segs.forEach(function (s) { cx.bezierCurveTo(s[1].x, s[1].y, s[2].x, s[2].y, s[3].x, s[3].y); }); cx.stroke(); }
-        else segs.forEach(function (sg, i) { var end = i === 0 || i === segs.length - 1, base = cx.globalAlpha;
-          if (!end) { cx.beginPath(); cx.moveTo(sg[0].x, sg[0].y); cx.bezierCurveTo(sg[1].x, sg[1].y, sg[2].x, sg[2].y, sg[3].x, sg[3].y); cx.stroke(); return; }
-          for (var k = 0; k < 8; k++) { var a = bez(sg, k / 8), b2 = bez(sg, (k + 1) / 8), f = i === 0 ? (k + 1) / 8 : 1 - k / 8; cx.globalAlpha = base * f; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b2.x, b2.y); cx.stroke(); }
-          cx.globalAlpha = base; });
-        /* heartbeats travel down it; a pointed-at node sends one both ways */
-        cx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-        waves.forEach(function (w) { var k = (now - w.t0) / 2.4; if (k > 1) return; var pos = k * n, i = Math.min(n - 1, Math.floor(pos)), P = bez(segs[i], pos - i), sz = 14 * w.amp;
-          cx.globalAlpha = 0.75 * (1 - k * 0.6); cx.drawImage(glow(ink), P.x - sz / 2, P.y - sz / 2, sz, sz);
-          var o = 1; c.list.forEach(function (nd, j) { if (Math.abs(pos - (j + o)) < 0.25) nd.pump = w.amp; }); });
-        sparks.forEach(function (sp) { var j = c.list.findIndex(function (nd) { return nd.el === sp.el; }); if (j < 0) return; var k = (now - sp.t0) / 1.2; if (k > 1) return;
-          [-1, 1].forEach(function (dir) { var pos = j + 1 + dir * k * 1.6; if (pos < 0 || pos > n) return; var i = Math.min(n - 1, Math.floor(pos)), P = bez(segs[i], pos - i), sz = 18;
-            cx.globalAlpha = 0.9 * (1 - k); cx.drawImage(glow('#C98A52'), P.x - sz / 2, P.y - sz / 2, sz, sz); }); });
-        cx.globalCompositeOperation = 'source-over'; cx.restore();
-        /* nodes, docked on their element's edge */
-        c.list.forEach(function (nd) {
-          /* the connector: a stalk from the node to a terminal pressed against the element's edge */
-          cx.globalAlpha = nd.op * 0.9; cx.strokeStyle = ink; cx.lineWidth = 1.4;
-          cx.beginPath(); cx.moveTo(nd.x, nd.y); cx.lineTo(nd.edge, nd.y); cx.stroke();
-          cx.fillStyle = ink; cx.beginPath(); if (cx.roundRect) cx.roundRect(nd.edge - 1.5, nd.y - 7, 3, 14, 1.5); else cx.rect(nd.edge - 1.5, nd.y - 7, 3, 14); cx.fill();
-          var sp = sparks.find(function (s) { return s.el === nd.el; }), fl = sp ? Math.max(0, 1 - (now - sp.t0) / 1.2) : 0, pump = nd.pump || 0;
-          var r = (W < 700 ? 4.5 : 5.5) * (1 + 0.1 * Math.sin(t * 1.3 + nd.seed) + 0.45 * fl + 0.3 * pump);
-          if (fl > 0.05 || pump > 0.05) { cx.globalCompositeOperation = light ? 'source-over' : 'lighter'; cx.globalAlpha = 0.45 * Math.max(fl, pump) * nd.op; var gs = r * 6; cx.drawImage(glow(fl ? '#C98A52' : ink), nd.x - gs / 2, nd.y - gs / 2, gs, gs); cx.globalCompositeOperation = 'source-over'; }
-          blob(nd.x, nd.y, r, t * (0.8 + fl), nd.seed, 0.1 + 0.08 * fl);
-          cx.globalAlpha = nd.op; cx.fillStyle = ground; cx.fill(); cx.globalAlpha = nd.op * (0.55 + 0.45 * Math.max(fl, pump)); cx.fillStyle = fl ? '#C98A52' : ink; cx.fill();
-          cx.globalAlpha = nd.op; cx.strokeStyle = fl ? '#C98A52' : ink; cx.lineWidth = 1.2; cx.stroke();
-        });
-      });
-      /* the heartbeat trace along the day line, and the sun or moon beating */
-      var tr = $('.dayline .track'), R = tr && tr.getBoundingClientRect();
-      if (R && (R.height > 40 || R.width > 40)) {
-        var vert = R.height > R.width, len = vert ? R.height : R.width, nn = Math.floor(len / 2), span = 6, head = ((now % span) / span) * nn;
-        var g = function (d, mu, sd) { return Math.exp(-((d - mu) * (d - mu)) / (2 * sd * sd)); };
-        cx.strokeStyle = ink; cx.lineWidth = 1.1; cx.beginPath(); var on = false;
-        for (var i = 0; i < nn; i++) {
-          var age = ((head - i + nn) % nn) / nn; if (age > 0.95) { on = false; continue; }
-          var tt = now - age * span, v = 0;
-          beats.forEach(function (b) { var d = tt - b.t; if (d < -0.05 || d > 0.62) return; v += b.amp * (0.1 * g(d, 0.05, 0.02) - 0.12 * g(d, 0.125, 0.008) + g(d, 0.15, 0.0085) - 0.32 * g(d, 0.172, 0.009) + 0.27 * g(d, 0.36, 0.05)); });
-          var X = vert ? R.left - 16 - v * 18 : R.left + i * 2, Y = vert ? R.top + i * 2 : R.top + 12 - v * 9;
-          cx.globalAlpha = 0.45 * (1 - age);
-          if (!on) { cx.stroke(); cx.beginPath(); cx.moveTo(X, Y); on = true; } else cx.lineTo(X, Y);
-        }
-        cx.stroke();
-        var b = $('#marker .body'), M = b && b.getBoundingClientRect();
-        if (M) { var lub = 0; beats.forEach(function (bb) { var d = now - bb.t - 0.15; lub += bb.amp * (0.12 * Math.exp(-((d - 0.02) * (d - 0.02)) / 0.0018) + 0.05 * Math.exp(-((d - 0.33) * (d - 0.33)) / 0.0018)); });
-          var cr = 15 * (1 + 0.06 * Math.sin(t * 1.2) + lub); cx.globalCompositeOperation = light ? 'source-over' : 'lighter'; cx.globalAlpha = Math.min(0.85, (light ? 0.18 : 0.28) + lub * 2);
-          cx.drawImage(glow(ink), M.left + M.width / 2 - cr * 2.4, M.top + M.height / 2 - cr * 2.4, cr * 4.8, cr * 4.8); cx.globalCompositeOperation = 'source-over'; }
-      }
-      cx.globalAlpha = 1;
-      next();
-    }
-    if (useTicker) G.ticker.add(function () { if (run) frame(); }); else requestAnimationFrame(frame);
-  })();
-
-  /* ---------- the hero sun leans toward your pointer ---------- */
-  if (G && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    var sx = G.quickTo('#hero-sun', 'x', { duration: 1.6, ease: 'power3' }), sy = G.quickTo('#hero-sun', 'y', { duration: 1.6, ease: 'power3' });
-    $('.hero').addEventListener('pointermove', function (e) { sx((e.clientX / innerWidth - 0.5) * 36); sy((e.clientY / innerHeight - 0.5) * 24); });
-  }
-
-  /* ---------- hero sun drifts as you leave ---------- */
-  if (G && window.ScrollTrigger && !reduce) G.to('#hero-sun', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-
-  /* ---------- sections arrive (content is there without script; the move plays on top) ---------- */
-  if (G && window.ScrollTrigger && !reduce) {
-    ['#day', '#questions', '#install', '.foot'].forEach(function (sel) {
-      var el = $(sel); if (!el) return;
-      var parts = $$('h2, .intro, .wake, .timeline li, .sub, .qs details, .after, .install, .links > div', el);
-      ScrollTrigger.create({ trigger: el, start: 'top 78%', once: true, onEnter: function () {
-        G.set($$('.timeline', el), { opacity: 1 });  /* its rows are redrawn later, so the list itself was the one hidden */
-        G.fromTo(parts, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.3, ease: EASE, stagger: 0.08 });
-      } });
-    });
-    ScrollTrigger.create({ trigger: '#blocks', start: 'top 85%', once: true, onEnter: function () {
-      G.fromTo('#blocks span', { yPercent: 70, scaleY: 0.3, opacity: 0.2 }, { yPercent: 0, scaleY: 1, opacity: 1, duration: 1, ease: 'back.out(1.5)', stagger: { each: 0.06, from: 'random' } });
-    } });
-  }
-
-  /* ---------- who the page is for ---------- */
-  var AUD = {
-    student: { m1: 'Read two chapters of your atmosphere book into your notes: 36 concept notes, 94 links.', m2: "Linked last week's handwritten notes to their lecture.", m3: 'Problem set 4 is due Friday 14:00. Start today: about 3 hours.',
-      'c-title': 'Problem set 4', 'c-sub': 'Point Set Topology · from Classroom', 'c-due': 'Fri 14:00', 'c-size': '3 hours', 'c-prog': '4 of 7 done · "ps4 4/7"', 'c-left': 'about 1 h 20 min', 'c-next': 'Topology quiz, Tue',
-      events: [{ t: 540, d: 55, what: 'Linear Algebra', kind: 'class' }, { t: 840, d: 55, what: 'Point Set Topology', kind: 'class' }], start: 'Problem set 4', size: 'About 3 hours, so today is the day.' },
-    life: { m1: "Moved tomorrow's gym slot: your shift runs late on Thursdays.", m2: 'Linked 4 loose notes to where they belong.', m3: 'Renew passport: the form is due Monday. About an hour, so this weekend.',
-      'c-title': 'Renew passport', 'c-sub': 'From an email · the form and two photos', 'c-due': 'Mon 17:00', 'c-size': '1 hour', 'c-prog': '2 of 3 done · "passport 2/3"', 'c-left': 'about 20 min', 'c-next': 'Rent, the 1st',
-      events: [{ t: 540, d: 480, what: 'Work shift', kind: 'commit' }, { t: 1110, d: 60, what: 'Gym', kind: 'commit' }], start: 'Renew passport', size: 'About an hour; it fits before your shift.' },
-    dev: { m1: "Ran tonight's research digest: 6 new papers on your topics, 2 worth a look.", m2: "Your add-on's job ran three times, all fine.", m3: 'Claude Code hit its limit at 02:10; agy answered instead.',
-      'c-title': 'Ship the arXiv add-on', 'c-sub': 'Your own add-on · from a chat message', 'c-due': 'Sun 23:59', 'c-size': '2 hours', 'c-prog': '3 of 5 done · "addon 3/5"', 'c-left': 'about 50 min', 'c-next': 'Review the PR, Mon',
-      events: [{ t: 600, d: 60, what: 'Research digest', kind: 'digest' }, { t: 1080, d: 120, what: 'Focus', kind: 'focus' }], start: 'Ship the arXiv add-on', size: 'About 2 hours; your AI program can take the boring part.' }
-  };
-  var who = 'student';
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function dayFor(w) {
-    var a = AUD[who], out = [], missed = [];
-    out.push({ t: w - 20, k: '', h: "<strong>Drafts today's plan</strong> into your daily note: " + (who === 'student' ? "classes, what's due, a top three." : "what's on, what's due, a top three.") });
-    out.push({ t: w, k: 'k-now', h: '<strong>Wake-up call.</strong> Your phone rings like an alarm, even on silent, and Kurooto goes through the plan with you.' });
-    a.events.forEach(function (e) {
-      if (e.kind === 'class') {
-        if (e.t + e.d <= w) { missed.push(e.what); out.push({ t: e.t, k: 'k-missed', h: '<strong>Missed while you slept: ' + esc(e.what) + '.</strong> A catch-up task before the next class, and a lecture note to fill in. Nobody asks whether you went.' }); }
-        else out.push({ t: e.t, k: '', h: '<strong>' + esc(e.what) + '.</strong> No calls during class; afterwards it asks what was covered.' });
-      } else if (e.kind === 'commit') { if (e.t + e.d > w) out.push({ t: Math.max(e.t, w + 30), k: '', h: '<strong>' + esc(e.what) + ".</strong> Calls wait until it's over, like a class." }); }
-      else if (e.kind === 'digest') out.push({ t: Math.max(e.t, w + 90), k: '', h: '<strong>' + esc(e.what) + '.</strong> New papers on the topics you follow, picked for you.' });
-      else out.push({ t: e.t, k: '', h: '<strong>' + esc(e.what) + '.</strong> "/focus 2h" holds everything that can wait.' });
-    });
-    if (w >= 660) out.push({ t: w + 10, k: '', h: '<strong>"I just woke up, reschedule my day."</strong> Your plan moves to start at ' + fmt(w + 30) + ', in order, breaks kept.' });
-    out.push({ t: w + 60, k: '', h: '<strong>Time to start: ' + esc(a.start) + '.</strong> ' + esc(a.size) });
-    out.push({ t: w + 14 * 60 + 30, k: '', h: '<strong>Check-in before bed.</strong> What got done? It moves to when you actually answer.' });
-    out.push({ t: w + 16 * 60, k: 'k-night', h: '<strong>Quiet hours.</strong> No calls until your alarm.' });
-    out.push({ t: w - 165, k: 'k-night', h: "<strong>While you sleep</strong> it reads your books into your notes, tidies links, and checks it hasn't got worse at what you taught it." });
-    var base = w + 16 * 60 - 1440;
-    out.sort(function (x, y) { return ((x.t - base + 2880) % 1440) - ((y.t - base + 2880) % 1440); });
-    return { list: out, missed: missed };
-  }
-  var tl2 = $('#timeline'), out = $('#wake-out'), range = $('#wake'), hint = $('#wake-hint');
-  function render(animate) {
-    var w = +range.value, d = dayFor(w);
-    out.textContent = fmt(w); range.setAttribute('aria-valuetext', fmt(w));
-    var first = {};
-    if (animate && !reduce) $$('li', tl2).forEach(function (li) { first[li.getAttribute('data-key')] = li.getBoundingClientRect().top; });
-    tl2.innerHTML = d.list.map(function (e) { var key = e.h.replace(/<[^>]+>/g, '').slice(0, 24); return '<li class="' + e.k + '" data-key="' + esc(key) + '"><time>' + fmt(e.t) + '</time><div class="what"><span>' + e.h + '</span></div></li>'; }).join('');
-    hint.textContent = d.missed.length ? 'You slept through ' + d.missed.join(' and ') + '. Kurooto noticed.' : (who === 'student' ? 'Wake at 16:00 and watch what happens to the classes you slept through.' : 'Wake late and your plan moves to start from when you are up.');
-    if (animate && !reduce) $$('li', tl2).forEach(function (li, i) {
-      var k = li.getAttribute('data-key'), t0 = first[k], t1 = li.getBoundingClientRect().top;
-      if (t0 === undefined) li.animate([{ opacity: 0, transform: 'scale(0.96) translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.23,1,0.32,1)', delay: i * 20 });
-      else if (Math.abs(t0 - t1) > 1) li.animate([{ transform: 'translateY(' + (t0 - t1) + 'px)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(0.77,0,0.175,1)' });
-    });
-  }
-  var rq = false;
-  range.addEventListener('input', function () { if (!rq) { rq = true; requestAnimationFrame(function () { rq = false; render(true); }); } });
-  function applyWho() {
-    var a = AUD[who];
-    $$('[data-aud-text]').forEach(function (el) {
-      var v = a[el.getAttribute('data-aud-text')]; if (v === undefined || el.textContent === v) return;
-      if (reduce || !el.animate) { el.textContent = v; return; }
-      el.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(3px)' }], { duration: 140 }).onfinish = function () { el.textContent = v; el.animate([{ opacity: 0, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 220 }); };
-    });
-    render(true);
-  }
-  $$('input[name="who"]').forEach(function (r) { r.addEventListener('change', function () { who = r.value; applyWho(); }); });
-  render(false);
-
-  /* ---------- install ---------- */
-  var CMDS = {
-    win: { cmd: "$env:KUROOTO_CHANNEL='beta'; irm https://avtarfr.github.io/kurooto/install.ps1 | iex", where: 'PowerShell', hint: 'In PowerShell, not as administrator.' },
-    unix: { cmd: 'curl -LsSf https://avtarfr.github.io/kurooto/install.sh | KUROOTO_CHANNEL=beta sh', where: 'a terminal', hint: 'In a terminal, on macOS or Linux.' }
-  };
-  var seg = $('#seg'), cmd = $('#cmd'), copy = $('#copy');
-  function os(k) {
-    seg.setAttribute('data-os', k);
-    $$('button', seg).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-os') === k ? 'true' : 'false'); });
-    cmd.innerHTML = esc(CMDS[k].cmd).replace(/\//g, '/<wbr>').replace(/ \| /g, ' <wbr>| ');
-    $('#where').textContent = CMDS[k].where; $('#where-hint').firstChild.nodeValue = CMDS[k].hint + ' ';
-    copy.classList.remove('done');
-  }
-  $$('button', seg).forEach(function (b) { b.addEventListener('click', function () { os(b.getAttribute('data-os')); }); });
-  if (!/Win/.test(navigator.platform || navigator.userAgent)) os('unix');
-  copy.addEventListener('click', function () {
-    var t = CMDS[seg.getAttribute('data-os')].cmd;
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { copy.classList.add('done'); })
-      .catch(function () { var r = document.createRange(); r.selectNodeContents(cmd); var s = getSelection(); s.removeAllRanges(); s.addRange(r); });
-  });
-
-  function channel(n) { return fetch(n + '.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { return (j.doc || j).version; }).catch(function () { return ''; }); }
-  Promise.all([channel('beta'), channel('stable')]).then(function (v) { if (v[0]) $('#ver-beta').textContent = 'Beta ' + v[0]; if (v[1]) $('#ver-stable').textContent = 'Stable ' + v[1]; });
-  if (document.fonts) document.fonts.ready.then(function () { if (window.ScrollTrigger) ScrollTrigger.refresh(); paintLine(); });
-})();
-</script>
+<script src="media/site/three.min.js" defer></script>
+<script src="media/site/eye.js" defer></script>
+<script src="media/site/page.js" defer></script>
 </body>
 </html>

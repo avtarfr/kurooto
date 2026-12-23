@@ -412,6 +412,8 @@ def site_pages(site: Path) -> None:
     wiki_pages(site)
     if (ROOT / "docs" / "media").is_dir():  # the landing page's screenshots and animation
         shutil.copytree(ROOT / "docs" / "media", site / "media", dirs_exist_ok=True)
+        # the front page's eye is drawn with the dashboard's own three.js: one copy in the repository
+        shutil.copy(ROOT / "src/kurooto/web/static/vendor/three/three.min.js", site / "media" / "site" / "three.min.js")
 
 
 REPO = "https://github.com/avtarfr/kurooto/blob/main/"
@@ -637,15 +639,19 @@ def wiki_pages(site: Path) -> None:
 
 
 def _inline(text: str, link=None) -> str:
-    """Markdown inside a line: `code`, **bold**, [links](url); everything else escaped. link: how a relative link is
-    turned into the site's (default: the file in the repo's docs folder on GitHub)."""
+    """Markdown inside a line: `code`, **bold**, *italics*, [links](url); everything else escaped. link: how a
+    relative link is turned into the site's (default: the file in the repo's docs folder on GitHub)."""
     out, last = [], 0
-    for m in re.finditer(r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)", text):
+    for m in re.finditer(
+        r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(?<![\w*])\*(?![\s*])([^*]+?)(?<!\s)\*(?![\w*])", text
+    ):
         out.append(html.escape(text[last : m.start()], quote=False))
         if m[1] is not None:
             out.append(f"<code>{html.escape(m[1], quote=False)}</code>")
         elif m[2] is not None:
             out.append(f"<strong>{_inline(m[2], link)}</strong>")
+        elif m[5] is not None:
+            out.append(f"<em>{_inline(m[5], link)}</em>")
         else:
             if re.match(r"(https?://|#|mailto:)", m[4]):
                 href = m[4]

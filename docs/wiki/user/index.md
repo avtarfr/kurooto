@@ -1,9 +1,11 @@
 # Kurooto user wiki
 
-Kurooto is a personal assistant that runs on your own computer. You talk to it in its phone app or on its dashboard (and,
-if you like, on Telegram). It reminds you of things, keeps track of what's due, asks how your day went and writes it into
-your journal, searches your notes, reads your books into notes, and can ring your phone, including a wake-up alarm.
-An AI you choose answers your questions and does the bigger tasks. Every feature is off until you turn it on.
+Kurooto is a mind that lives on your own computer. You talk to it out loud, on the phone, in its app, on its dashboard or
+in a terminal, and it's the same Kurooto everywhere. It remembers you, follows questions and interests of its own
+([Alive](alive.md)), and tells you what's worth telling. It also does the ordinary work: it reminds you of things, keeps
+track of what's due, asks how your day went and writes it into your journal, searches your notes, reads your books into
+notes, and can ring your phone, including a wake-up alarm. For hard thinking it borrows an AI you choose. Every feature is
+off until you turn it on.
 
 This wiki is the guide for people who use Kurooto. Read it top to bottom once and you'll know everything it can do and
 how to ask for it. `/help` in chat lists the commands of the features you have on; [Commands](commands.md) lists

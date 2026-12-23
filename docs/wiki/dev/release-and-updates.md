@@ -21,6 +21,18 @@ The user's view: [../user/updates-and-backups.md](../user/updates-and-backups.md
   `update-rehearsal` job fails if they disagree (`uv export --frozen --no-dev --no-emit-project --format
   requirements-txt`). Regenerate `requirements.lock` with that command whenever `uv.lock` changes.
 
+## The site's look
+
+The front page is `installer/index.html`; `installer/privacy.html` is the frame every other page is poured into. Both use
+`docs/media/site/`: `site.css` (faces, colours, the bar), and for the front page `home.css`, `page.js` (the opening, the tape,
+the dial, the install line) and `eye.js` (the being's eye, its shaders shortened from `web/static/being.js`; when the being's
+eye changes, change this one too). `site_pages` copies the dashboard's own `three.min.js` next to them. Rules of the look:
+`DESIGN.md`. The page asks no other server for anything, and `tests/unit/test_google.py` checks that and the picture credits.
+What the page says about limits comes from `docs/wiki/user/alive.md` and `calls.md`: change them together.
+
+To see it: build the pages into a folder (`python -c "import sys; sys.path.insert(0, 'tools'); import release, pathlib;
+release.site_pages(pathlib.Path('/tmp/site'))"`) and serve that folder. The opening plays once per browser session.
+
 ## Keys
 
 - Ed25519, through the `cryptography` package (`src/kurooto/update/signing.py`: `sign`, `verify`, `canonical`,

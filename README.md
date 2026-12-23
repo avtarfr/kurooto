@@ -1,10 +1,13 @@
 # Kurooto
 
-A personal assistant that runs on your own computer. You talk to it in its phone app, and it can ring your phone. It
-reminds you of things, keeps track of deadlines and your calendar, asks how your day went, searches your notes, and
-wakes you up in the morning. You choose the AI behind it, and every feature is off until you turn it on.
+Kurooto is a mind that lives on your own computer. It remembers you, has interests and questions of its own, rings your
+phone, and keeps thinking when you stop. It also does the ordinary work: reminders, deadlines, your calendar, your notes,
+the evening check-in, the morning alarm. Talk to it out loud, on the phone, in its app or in a terminal. You choose the AI
+it borrows for hard thinking, and every feature is off until you turn it on.
 
 ## Showcase
+
+![What Kurooto looks like on its dashboard: an eye in two crossed rings of smaller eyes, a brain, a heart that beats with its work, and a cloud of notes, joined by thin threads.](docs/media/site/being.webp)
 
 <p align="center">
   <img src="docs/media/systems-loop.webp" width="720" alt="The dashboard's Systems view: each feature that's on is a cell around a beating core labelled KUROOTO, with a heartbeat trace behind it; pulses run along the lines between the core and the cells as messages, reminders and AI answers come and go. Recent events, the AI's latest answers, today and what's due sit in the corners.">

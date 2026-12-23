@@ -924,7 +924,7 @@ def test_the_site_has_a_privacy_page_made_from_privacy_md(tmp_path):
     spec.loader.exec_module(release)
     release.site_pages(tmp_path)
     page = (tmp_path / "privacy.html").read_text(encoding="utf-8")
-    assert "<title>Privacy · Kurooto</title>" in page and "Plus+Jakarta+Sans" in page and "toggleTheme" in page
+    assert "<title>Privacy · Kurooto</title>" in page and "media/site/site.css" in page and "toggleTheme" in page
     assert "PRIVACY:START" not in page and '<h1 id="what-leaves-your-computer">' in page
     md = (root / "docs" / "PRIVACY.md").read_text(encoding="utf-8")
     for heading in re.findall(r"(?m)^## (.+)$", md):
@@ -933,9 +933,20 @@ def test_the_site_has_a_privacy_page_made_from_privacy_md(tmp_path):
     assert "Mail marked confidential is never read" in page
     landing = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert '<a href="privacy.html">Privacy</a>' in landing
-    for f in ("install.ps1", "install.sh", "bootstrap.py"):
+    for f in ("install.ps1", "install.sh", "bootstrap.py", "media/site/three.min.js", "media/site/site.css"):
         assert (tmp_path / f).is_file()
+    # the site asks no other server for anything: no font, script, style or picture from elsewhere
+    css = "".join(f.read_text(encoding="utf-8") for f in (tmp_path / "media" / "site").glob("*.css"))
+    for text in (page, landing):
+        assert not re.search(r'(?:src|srcset)="https?:|<link[^>]+href="https?:', text)
+    assert not re.search(r"url\(\s*[\"']?https?:|@import", css)
+    # every picture the front page names is there, and each found one is credited
+    for name in re.findall(r"media/site/[\w.-]+", landing):
+        assert (tmp_path / name).is_file(), name
+    for who in ("Samuel Palmer", "Piranesi", "Goya", "Redon", "Munch"):
+        assert who in landing
     # the converter escapes what isn't Markdown, and keeps links and code
+    assert release._inline("say *to it* 2*3*4 *.py and * x *") == "say <em>to it</em> 2*3*4 *.py and * x *"
     out = release.md_html("Hi <b> & **you** `a|b` [x](https://example.org)\n\n- one\n  two\n- three\n")
     assert '<p>Hi &lt;b&gt; &amp; <strong>you</strong> <code>a|b</code> <a href="https://example.org">x</a></p>' in out
     assert "<ul><li>one two</li><li>three</li></ul>" in out

@@ -1,10 +1,11 @@
 # Kurooto developer wiki
 
-Kurooto is a personal assistant that runs on its owner's computer: one Python daemon with an in-process scheduler, a
-queue of AI requests run by "brains" (agy, Claude Code, a Gemini key, Ollama, any OpenAI-compatible service), a
-Telegram channel, a local web dashboard and setup wizard, opt-in feature modules, phone calls through a per-user
-Cloudflare Worker and an Android app, a concept graph that weaves books into a Markdown notes folder, and signed
-self-updates.
+Kurooto is a mind that lives on its owner's computer: one identity, memory and set of interests, for which the AI models
+are borrowed. In code: one Python daemon with an in-process scheduler, a queue of AI requests run by "brains" (agy,
+Claude Code, a Gemini key, Ollama, any OpenAI-compatible service), its own loop of thinking and wandering (`alive/`), a
+desk voice, a local web dashboard and setup wizard, opt-in feature modules, phone calls through a per-user Cloudflare
+Worker and an Android app, a concept graph that weaves books into a Markdown notes folder, an optional Telegram channel,
+and signed self-updates.
 
 This wiki is for people and AI agents who change Kurooto's code. A full read should be enough to find your way, fix a
 bug or add a feature without help. For using Kurooto, see the user wiki ([../user/index.md](../user/index.md)) and

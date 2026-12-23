@@ -1,0 +1,33 @@
+/* The site's look: faces, colours, sizes. index.html and every other page (installer/privacy.html is their frame) use it.
+   Self-hosted on purpose: the site asks no other server for anything. Faces: IM Fell French Canon (Igino Marini) and
+   Archivo (Omnibus-Type), both SIL OFL 1.1, licences beside this file. */
+@font-face { font-family: "Fell"; src: url("fell.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root {
+  --pitch: #060606; --soot: #161613; --bone: #DDD8C8; --smog: #AFAD97; --smog-deep: #A09E87; --oxide: #9E1B10; --sodium: #FF9417; --sodium-hi: #FFAF4D;
+  --bg: var(--pitch); --ink: var(--bone); --field: var(--soot); --link: var(--sodium);
+  --display: "Fell", "Iowan Old Style", Georgia, serif; --text: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem); --body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --say: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem); --head: clamp(2.625rem, 1.35rem + 5.1vw, 6rem);
+  --margin: clamp(16px, 2.4vw, 32px); --gap: clamp(88px, 10.5vw, 160px);
+  --out: cubic-bezier(0.23, 1, 0.32, 1); --inout: cubic-bezier(0.77, 0, 0.175, 1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); scrollbar-color: var(--smog) var(--pitch); }
+body { background: var(--bg); color: var(--ink); font: 400 var(--body)/1.55 var(--text); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--sodium); color: #000; }
+img, canvas { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 0.96; letter-spacing: -0.015em; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--sodium); outline-offset: 3px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 0; top: -80px; z-index: 50; padding: 12px 18px; background: var(--sodium); color: #000; font-weight: 600; }
+.skip:focus { top: 0; }
+.bar { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 32px); height: 68px; padding-inline: var(--margin); font-weight: 500; font-size: var(--body); }
+.bar a { text-decoration: none; padding-block: 8px; }
+.bar .name { font: 400 1.625rem/1 var(--display); margin-right: auto; }
+.bar .go { padding: 9px 16px; background: var(--sodium); color: #000; font-weight: 600; transition: transform 160ms var(--out), background-color 160ms ease; }
+.bar .go:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .bar a:not(.go, .name):hover { text-decoration: underline; } .bar .go:hover { background: var(--sodium-hi); } }
+@media (max-width: 640px) { .bar .wide { display: none; } }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
