@@ -5,163 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Talking to Kurooto · User wiki · Kurooto</title>
 <meta name="description" content="What Kurooto sends where: every feature is off until you turn it on, and nothing goes to its author.">
+<link rel="icon" href="../../favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <script>
-  // same theme switch (and stored choice) as avtarfr.github.io
+  // the theme you picked, before anything is drawn (the choice is shared with avtarfr.github.io)
   try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../media/site/site.css">
 <style>
-/* The palette of avtarfr.github.io, taken deeper: 玄 (kuro) is the dark, nearly black green. */
-:root, [data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0B0F0A;
-  --bg-alt: #10150E;
-  --surface: #151B12;
-  --surface-raised: #1B2317;
-  --inset-bg: #070A06;
-  --border: #26311F;
-  --border-soft: #1C2518;
-  --border-focus: #7E9A52;
-  --text-bright: #F2EEE8;
-  --text: #DAD3C8;
-  --text-muted: #95A682;
-  --accent: #6B8A42;
-  --accent-text: #A6C07A;
-  --accent-contrast: #0A0E08;
-  --accent-hover: #7E9E52;
-  --accent-light: rgba(107, 138, 66, 0.14);
-  --accent-badge-border: rgba(107, 138, 66, 0.5);
-  --glow: rgba(107, 138, 66, 0.12);
-  --header-bg: rgba(11, 15, 10, 0.82);
-  --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #F4F2EC;
-  --bg-alt: #EAE6DD;
-  --surface: #FFFFFF;
-  --surface-raised: #EFEBE3;
-  --inset-bg: #ECE7DE;
-  --border: #D4CCBE;
-  --border-soft: #E2DBCF;
-  --border-focus: #3F5626;
-  --text-bright: #172012;
-  --text: #2F3A26;
-  --text-muted: #52624A;
-  --accent: #3F5626;
-  --accent-text: #3A4F22;
-  --accent-contrast: #F6F3EC;
-  --accent-hover: #4C672E;
-  --accent-light: rgba(63, 86, 38, 0.08);
-  --accent-badge-border: rgba(63, 86, 38, 0.4);
-  --glow: rgba(63, 86, 38, 0.08);
-  --header-bg: rgba(244, 242, 236, 0.85);
-  --shadow-md: 0 10px 30px -14px rgba(23, 32, 18, 0.25);
-}
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  background-color: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 0.95rem; line-height: 1.68;
-  -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip;
-}
-main { flex: 1; }
-a { color: var(--accent-text); text-decoration: none; }
-a:hover { color: var(--text-bright); }
-h1, h2, h3 { color: var(--text-bright); font-weight: 700; }
-.container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
-.skip-link { position: absolute; left: -999px; }
-.skip-link:focus { left: 1rem; top: 1rem; z-index: 200; background: var(--surface); padding: 0.4rem 0.8rem; border-radius: var(--radius-md); }
-
-.site-header {
-  position: sticky; top: 0; z-index: 100; background: var(--header-bg);
-  backdrop-filter: saturate(140%) blur(12px); -webkit-backdrop-filter: saturate(140%) blur(12px);
-  border-bottom: 1px solid var(--border-soft);
-}
-.nav-container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 60px; }
-.brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1rem; color: var(--text-bright); }
-.brand-mark {
-  width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
-  background: var(--accent); color: var(--accent-contrast); font-size: 0.78rem; font-weight: 700;
-}
-.nav-right { display: flex; align-items: center; gap: 0.5rem; }
-.nav-links { display: flex; list-style: none; gap: 0.15rem; }
-.nav-links a { display: block; font-size: 0.86rem; font-weight: 500; color: var(--text-muted); padding: 0.3rem 0.65rem; border-radius: var(--radius-md); }
-.nav-links a:hover { color: var(--text-bright); background: var(--accent-light); }
-.theme-toggle-btn {
-  width: 34px; height: 34px; display: inline-grid; place-items: center; background: var(--surface-raised);
-  border: 1px solid var(--border); color: var(--text-bright); border-radius: var(--radius-md); cursor: pointer;
-}
-.theme-toggle-btn:hover { border-color: var(--border-focus); }
-.theme-toggle-btn svg { width: 16px; height: 16px; }
-[data-theme="light"] .icon-sun, :root:not([data-theme="light"]) .icon-moon { display: none; }
-
-.site-footer { border-top: 1px solid var(--border-soft); padding: 1.8rem 0; color: var(--text-muted); font-size: 0.84rem; }
-.site-footer .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; }
-
-
-/* the privacy page: docs/PRIVACY.md, made into HTML when the site is built (tools/release.py) */
-.prose { max-width: 860px; padding-top: 3rem; padding-bottom: 4rem; }
-.prose h1 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1rem; }
-.prose h2 { font-size: 1.3rem; letter-spacing: -0.01em; margin: 2.4rem 0 0.7rem; }
-.prose h3 { font-size: 1.05rem; margin: 1.8rem 0 0.5rem; }
-.prose p, .prose ul, .prose ol { margin-bottom: 0.9rem; }
+/* The frame of every page but the front one: reading first. In the dark, or on smog-grey paper. */
+:root { color-scheme: dark; --quiet: #A6A292; --field: #161613; --field-2: #201F1B; }
+[data-theme="light"] { color-scheme: light; --bg: #C4C2AE; --ink: #0B0B09; --link: #0B0B09; --quiet: #45443A; --field: #B7B5A0; --field-2: #AAA892; }
+body { font-size: 1.0625rem; line-height: 1.6; }
+.bar button { background: var(--field); color: inherit; border: 0; padding: 9px 14px; font: 500 1rem/1.4 var(--text); cursor: pointer; transition: transform 160ms var(--out); }
+.bar button:active { transform: scale(0.97); }
+.prose { max-width: calc(48rem + 2 * var(--margin)); margin-inline: auto; padding: clamp(40px, 7vw, 96px) var(--margin) 96px; overflow-wrap: break-word; }
+.prose h1 { font-size: clamp(2.625rem, 1.8rem + 3vw, 4.25rem); margin-bottom: 1.75rem; }
+.prose h2 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); line-height: 1.08; margin: 3.5rem 0 1rem; scroll-margin-top: 1rem; }
+.prose h3 { font: 650 1.1875rem/1.3 var(--text); letter-spacing: 0; margin: 2.2rem 0 0.6rem; }
+.prose h4 { font: 650 1.0625rem/1.4 var(--text); margin: 1.6rem 0 0.4rem; }
+.prose p, .prose ul, .prose ol { margin-bottom: 1rem; }
 .prose ul, .prose ol { padding-left: 1.3rem; }
-.prose li { margin-bottom: 0.3rem; }
-.prose strong { color: var(--text-bright); font-weight: 600; }
-.prose code { font-family: var(--font-mono); font-size: 0.82em; background: var(--inset-bg); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 0.05rem 0.3rem; }
-.prose a { text-decoration: underline; text-decoration-color: var(--accent-badge-border); text-underline-offset: 2px; }
-.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.prose table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-.prose th, .prose td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border-soft); }
-.prose th { color: var(--text-bright); font-weight: 600; background: var(--surface-raised); }
-.prose tr:last-child td { border-bottom: 0; }
-.prose td:first-child { color: var(--text-bright); font-weight: 500; min-width: 9rem; }
-.updated { color: var(--text-muted); font-size: 0.84rem; }
-.prose pre { margin: 0 0 1.1rem; padding: 0.8rem 1rem; overflow-x: auto; background: var(--inset-bg); border: 1px solid var(--border-soft); border-radius: var(--radius-md); }
-.prose pre code { background: none; border: 0; padding: 0; font-size: 0.8rem; line-height: 1.55; }
-.prose blockquote { margin: 0 0 1rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 3px solid var(--accent-badge-border); color: var(--text-muted); }
-.prose hr { border: 0; border-top: 1px solid var(--border-soft); margin: 2rem 0; }
-.prose h4 { font-size: 0.95rem; margin: 1.4rem 0 0.4rem; }
-.wiki-nav { font-size: 0.84rem; line-height: 1.9; margin: 0 0 1.8rem; padding: 0.7rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text-muted); }
-.wiki-nav a { text-decoration: none; margin-right: 0.55rem; white-space: nowrap; }
+.prose li { margin-bottom: 0.35rem; }
+.prose strong { font-weight: 650; }
+.prose a { color: var(--link); }
+.prose code { background: var(--field); padding: 0.1em 0.35em; }
+.prose pre { margin: 0 0 1.2rem; padding: 1rem 1.2rem; overflow-x: auto; background: var(--field); }
+.prose pre code { background: none; padding: 0; font-size: 0.875rem; line-height: 1.6; }
+.prose blockquote { margin: 0 0 1.2rem; padding: 1rem 1.2rem; background: var(--field); }
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose hr { border: 0; height: 2.5rem; }
+.prose img { height: auto; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.6rem; }
+@media (min-width: 1000px) { .table-wrap { position: relative; left: 50%; transform: translateX(-50%); width: max-content; min-width: 100%; max-width: min(1120px, calc(100vw - 2 * var(--margin))); } } /* a wide table may leave the column */
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 0.65rem 0.85rem; }
+.prose th { font-weight: 650; background: var(--field-2); }
+.prose tbody tr:nth-child(odd) { background: var(--field); }
+.prose td:first-child { min-width: 9rem; }
+.updated { color: var(--quiet); font-size: var(--small); margin-top: 3rem; }
+.wiki-nav { margin: 0 0 2.5rem; padding: 1rem 1.2rem; background: var(--field); font-size: 0.9375rem; line-height: 2; }
+.wiki-nav a { color: inherit; text-decoration: none; margin-right: 0.55rem; white-space: nowrap; }
 .wiki-nav a:hover { text-decoration: underline; }
-.wiki-nav a[aria-current="page"] { color: var(--text-bright); font-weight: 600; }
-@media (max-width: 560px) { .nav-links { display: none; } .container { padding: 0 1rem; } .prose th, .prose td { padding: 0.5rem; } }
+.wiki-nav a[aria-current="page"] { font-weight: 650; text-decoration: underline; }
+.foot { padding: 0 var(--margin) 40px; font-size: var(--small); color: var(--quiet); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem; }
+@media (max-width: 640px) { .prose th, .prose td { padding: 0.5rem 0.6rem; } }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="container nav-container">
-    <a class="brand" href="../.././"><span class="brand-mark">K</span><span class="brand-name">Kurooto</span></a>
-    <div class="nav-right">
-      <ul class="nav-links">
-        <li><a href="../.././#install">Install</a></li>
-        <li><a href="../.././#features">Features</a></li>
-        <li><a href="../../wiki/index.html">Wiki</a></li>
-        <li><a href="../../changelog.html">Changelog</a></li>
-        <li><a href="../../ongoing.html">In progress</a></li>
-        <li><a href="https://github.com/avtarfr/kurooto">GitHub</a></li>
-      </ul>
-      <button class="theme-toggle-btn" type="button" aria-label="Switch light or dark theme" onclick="toggleTheme()">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
-    </div>
-  </div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="name" href="../.././">Kurooto</a>
+  <a class="wide" href="../../wiki/index.html">Wiki</a>
+  <a class="wide" href="../../changelog.html">Changelog</a>
+  <a class="wide" href="../../ongoing.html">In progress</a>
+  <a class="wide" href="https://github.com/avtarfr/kurooto">GitHub</a>
+  <button type="button" onclick="toggleTheme()">Lights</button>
+  <a class="go" href="../.././#in">Install</a>
 </header>
 
 <main id="main">
-  <article class="container prose">
-<nav class="wiki-nav" aria-label="User wiki"><a class="wiki-home" href="../index.html">Wikis</a> · <strong>User wiki</strong>: <a href="index.html">Start</a> <a href="commands.html">Commands</a> <a href="voice.html">Voice: talk and listen</a> <a href="getting-started.html">Getting started</a> <a href="what-it-cant-do-yet.html">What it can&#x27;t do yet</a> <a href="ai-brains.html">AI models</a> <a href="talking-to-kurooto.html" aria-current="page">Talking to Kurooto</a> <a href="face.html">Face presence: greet you at your desk</a> <a href="messages-it-sends.html">Messages Kurooto sends by itself</a> <a href="reminders-and-deadlines.html">Reminders and deadlines</a> <a href="check-ins-and-journal.html">Check-ins and journal</a> <a href="calls.html">Phone calls and the morning alarm</a> <a href="phone-app.html">Your phone</a> <a href="classes-and-timetable.html">Classes, timetable and calendar</a> <a href="quiz-and-exams.html">Quiz and exams</a> <a href="books-and-study.html">Books and study</a> <a href="notes-and-concept-graph.html">Notes and the concept graph</a> <a href="skills-and-routines.html">Skills and routines</a> <a href="research.html">Research</a> <a href="proposals.html">Projects and proposals</a> <a href="projects.html">Projects with their own context</a> <a href="threads.html">Project threads</a> <a href="mind.html">Brain</a> <a href="alive.html">Alive</a> <a href="selfbuild.html">Build plugins: new abilities on request</a> <a href="arena.html">Agents, competition and ring mode</a> <a href="google.html">Google: Classroom, Gmail, Calendar and Drive</a> <a href="teaching-kurooto.html">Teaching Kurooto about you</a> <a href="dashboard.html">The dashboard</a> <a href="your-computer.html">Your computer</a> <a href="updates-and-backups.html">Updates, backups and moving</a> <a href="privacy.html">Privacy: what stays and what leaves</a> <a href="add-ons.html">Add-ons, scripts and other programs</a> <a href="settings-guide.html">Settings guide</a> <a href="faq.html">FAQ</a> <a href="troubleshooting.html">Troubleshooting</a> <a href="glossary.html">Glossary</a> · <a href="../dev/index.html">Developer wiki</a></nav>
+  <article class="prose">
+<nav class="wiki-nav" aria-label="User wiki"><a class="wiki-home" href="../index.html">Wikis</a> · <strong>User wiki</strong>: <a href="index.html">Start</a> <a href="alive.html">Alive</a> <a href="commands.html">Commands</a> <a href="voice.html">Voice: talk and listen</a> <a href="getting-started.html">Getting started</a> <a href="what-it-cant-do-yet.html">What it can&#x27;t do yet</a> <a href="ai-brains.html">AI models</a> <a href="talking-to-kurooto.html" aria-current="page">Talking to Kurooto</a> <a href="face.html">Face presence: greet you at your desk</a> <a href="messages-it-sends.html">Messages Kurooto sends by itself</a> <a href="reminders-and-deadlines.html">Reminders and deadlines</a> <a href="check-ins-and-journal.html">Check-ins and journal</a> <a href="calls.html">Phone calls and the morning alarm</a> <a href="phone-app.html">Your phone</a> <a href="classes-and-timetable.html">Classes, timetable and calendar</a> <a href="quiz-and-exams.html">Quiz and exams</a> <a href="books-and-study.html">Books and study</a> <a href="notes-and-concept-graph.html">Notes and the concept graph</a> <a href="skills-and-routines.html">Skills and routines</a> <a href="research.html">Research</a> <a href="proposals.html">Projects and proposals</a> <a href="projects.html">Projects with their own context</a> <a href="threads.html">Project threads</a> <a href="mind.html">Brain</a> <a href="selfbuild.html">Build plugins: new abilities on request</a> <a href="arena.html">Agents, competition and ring mode</a> <a href="google.html">Google: Classroom, Gmail, Calendar and Drive</a> <a href="teaching-kurooto.html">Teaching Kurooto about you</a> <a href="dashboard.html">The dashboard</a> <a href="your-computer.html">Your computer</a> <a href="updates-and-backups.html">Updates, backups and moving</a> <a href="privacy.html">Privacy: what stays and what leaves</a> <a href="add-ons.html">Add-ons, scripts and other programs</a> <a href="settings-guide.html">Settings guide</a> <a href="faq.html">FAQ</a> <a href="troubleshooting.html">Troubleshooting</a> <a href="glossary.html">Glossary</a> · <a href="../dev/index.html">Developer wiki</a></nav>
 <h1 id="talking-to-kurooto">Talking to Kurooto</h1>
 <p>You talk to Kurooto in chat: plain sentences, <code>/commands</code>, photos and files. Quick requests ("remind me at 9 to call mum") are done at once on your computer; anything else goes to your AI, which answers as a reply. The same requests work in the dashboard's Today page and Ctrl+K box (<a href="../../wiki/user/dashboard.html">dashboard.md</a>), on a phone call (<a href="../../wiki/user/calls.html">calls.md</a>), in the phone app's chat (<a href="../../wiki/user/phone-app.html#chat-with-kurooto-in-the-app">phone-app.md</a>), and in a terminal (<code>kurooto ask</code>). Telegram is optional and off unless you turn it on (<a href="../../wiki/user/phone-app.html#using-the-app-instead-of-telegram">phone-app.md</a>); with it, you can also send voice messages.</p>
 <ul><li><a href="#your-bot">Your bot</a></li><li><a href="#what-happens-to-a-message">What happens to a message</a></li><li><a href="#chat-with-your-ai">Chat with your AI</a></li><li><a href="#questions-and-approvals">Questions and approvals</a></li><li><a href="#never-without-your-tap">Never without your tap</a></li><li><a href="#buttons">Buttons</a></li><li><a href="#status-pause-hold-and-focus">Status, pause, hold and focus</a></li><li><a href="#voice-notes">Voice notes</a></li><li><a href="#sending-files-and-photos">Sending files and photos</a></li><li><a href="#getting-files-from-kurooto">Getting files from Kurooto</a></li><li><a href="#other-core-commands">Other core commands</a></li><li><a href="#renaming-your-assistant">Renaming your assistant</a></li><li><a href="#from-a-terminal">From a terminal</a></li></ul>
@@ -180,7 +84,7 @@ h1, h2, h3 { color: var(--text-bright); font-weight: 700; }
 <p>Every instant request is in <a href="../../wiki/user/commands.html#plain-english-requests-understood-instantly">commands.md</a>. If Kurooto misreads one, tap <strong>Wrong</strong> under its reply, or send <code>/wrong</code> (<a href="../../wiki/user/teaching-kurooto.html">teaching-kurooto.md</a>).</p>
 <h2 id="chat-with-your-ai">Chat with your AI</h2>
 <p><strong>What it does.</strong> Anything that isn't a command or an instant request goes to the AI you picked. Kurooto replies "On it." and the answer comes as a reply to your message. The AI can act too (add a reminder, a note, a deadline; read your notes and files): see <a href="../../wiki/user/ai-brains.html#what-the-ai-can-do-its-tools">ai-brains.md</a>.</p>
-<p><strong>The grey line under an answer.</strong> Every answer ends with one short line in italics, built from Kurooto's own record of the run, not from what the AI wrote: which AI answered, the effort, how long it took, the share of today's limit when Kurooto knows it, and what it actually did, e.g. *agy · medium · 42 s · 12% of today's limit · searched notes, wrote 1 note*. "did nothing" means it used none of Kurooto's tools. See <a href="../../wiki/user/ai-brains.html#the-run-receipt">ai-brains.md</a>.</p>
+<p><strong>The grey line under an answer.</strong> Every answer ends with one short line in italics, built from Kurooto's own record of the run, not from what the AI wrote: which AI answered, the effort, how long it took, the share of today's limit when Kurooto knows it, and what it actually did, e.g. <em>agy · medium · 42 s · 12% of today's limit · searched notes, wrote 1 note</em>. "did nothing" means it used none of Kurooto's tools. See <a href="../../wiki/user/ai-brains.html#the-run-receipt">ai-brains.md</a>.</p>
 <p><strong>A line first, for a long answer.</strong> When a request usually takes more than about 20 seconds on that AI (the median of your last ones at that effort, once there are three), one short line comes before the answer: "Searching your notes, then answering (about 40 s with agy)." It's a guess from what's known before the run (a file you sent, a link, words about your notes, things it remembers), not a promise. Never on a call, never for background work; turn it off with <code>jobs.plan_line</code> = <code>false</code>. See <a href="../../wiki/user/ai-brains.html#the-plan-line">ai-brains.md</a>.</p>
 <p><strong>Turn it on.</strong> Features → Chat with your AI (in Starter). Needs a working AI model.</p>
 <p><strong>In chat:</strong></p>
@@ -194,9 +98,9 @@ h1, h2, h3 { color: var(--text-bright); font-weight: 700; }
 <p><strong>What leaves your computer:</strong> what you ask, and the notes it reads, go to the AI you picked.</p>
 <p><strong>Turn it off:</strong> Features → Chat with your AI → Turn off. Instant requests and commands keep working; free text gets the "I can't answer free text yet" reply. Skills and the Nightly look back need Chat.</p>
 <h3 id="fresh-chats">Fresh chats</h3>
-<p>*0.12.1.* A fresh chat knows nothing about you: the AI gets none of your notes, memory or profile, and nothing is learned from what you say there. It can search the web. Use one for a general question, or for an answer that isn't shaped by what Kurooto knows.</p>
+<p><em>0.12.1.</em> A fresh chat knows nothing about you: the AI gets none of your notes, memory or profile, and nothing is learned from what you say there. It can search the web. Use one for a general question, or for an answer that isn't shaped by what Kurooto knows.</p>
 <ul><li><strong>Fresh chat</strong> on the dashboard's Chat page, or <code>/fresh</code> alone, opens one. It remembers its own messages, says "fresh" in the list, and can't be in a project. On the phone it's an ordinary chat in your list.</li><li><code>/fresh &lt;question&gt;</code> asks one thing that way from any chat.</li></ul>
-<p>What you say there is never taken as a request to Kurooto: "remind me at 9" goes to the AI as words. Commands starting with / still work. The messages stay in that chat on this computer until you delete it, and <code>/forget</code> reaches them. With Antigravity as your AI, <code>agy</code> still reads its own instructions file, which is outside Kurooto. *Off:* <code>chat.fresh</code>.</p>
+<p>What you say there is never taken as a request to Kurooto: "remind me at 9" goes to the AI as words. Commands starting with / still work. The messages stay in that chat on this computer until you delete it, and <code>/forget</code> reaches them. With Antigravity as your AI, <code>agy</code> still reads its own instructions file, which is outside Kurooto. <em>Off:</em> <code>chat.fresh</code>.</p>
 <h2 id="questions-and-approvals">Questions and approvals</h2>
 <p>This is always there; it isn't a feature you turn on. Sometimes Kurooto needs something only you know ("which chapter is Friday's quiz on?") or your OK before it does something ("send this reply?"). These come as:</p>
 <ul><li>a <strong>question</strong>: its answers as buttons, plus <strong>Later</strong>; or</li><li>an <strong>approval</strong>: <strong>Approve</strong> / <strong>Deny</strong>, or the asker's own choices (Send / Edit / Discard).</li></ul>
@@ -245,7 +149,7 @@ h1, h2, h3 { color: var(--text-bright); font-weight: 700; }
 <p>This is a fixed list of rules, not the AI's judgement: plain-English requests that match it are answered at once on your computer; every AI request and every call is also told the rule. <code>persona.boundaries</code> off turns both off.</p>
 <h2 id="open-threads-and-that-thing">Open threads and "that thing"</h2>
 <p>Kurooto keeps a short list of what you're in the middle of, so you can say "that thing" and be understood.</p>
-<ul><li><strong>Opens</strong> when you say you'll do something, in a message or on a call ("I'll send the draft tonight", "I need to reply to Lena's email", "I'm going to finish the problem set"), and when you start a task (a study session, progress on a deadline: "ps3 4/7"). Rules on your computer, no AI; nothing is sent when one opens. Questions, "remind me ..." and anything about health, money or passwords never open one.</li><li><strong>Closes</strong> when you say it's done ("I sent the draft"), when the session ends or the deadline is done, when you tap <strong>Done</strong> or <strong>Drop</strong>, or by itself after 7 days nobody touched it (<code>memory.thread_days</code>).</li><li><strong><code>/threads</code></strong> lists what's open, newest first, with <strong>Done</strong> and <strong>Drop</strong>, and what closed in the last 48 hours with <strong>Undo</strong>. <code>/threads done 2</code>, <code>/threads drop 2</code>, <code>/threads all</code>.</li><li><strong>"Did I finish that thing?"</strong> looks at threads from the last 48 hours (narrowed by any other words: "that wind tunnel thing"); "did *you* finish that thing?" also looks at your AI requests. One match: what it is, where you said it and how it stands. Two or more: it asks once, with a button each. "That thing is done" closes it, with <strong>Undo</strong>. "What was that thing?" works too.</li><li><strong>It never acts on a guess.</strong> A "that thing" found this way is only read or asked about; nothing is sent, moved or deleted for it without your OK (the AI is told the same).</li><li><strong>Your memory, asked plainly.</strong> "When did I last talk to Prof Ortiz?" answers from meetings in your project notes, daily notes, gists and threads; "what was I doing last Thursday?" (also "yesterday", "on 20 Oct") lists that day's daily note, meetings, calls, requests and threads. <code>/memory</code> lists and searches everything remembered (<a href="../../wiki/user/privacy.html#the-memory-ledger">privacy.md</a>).</li></ul>
+<ul><li><strong>Opens</strong> when you say you'll do something, in a message or on a call ("I'll send the draft tonight", "I need to reply to Lena's email", "I'm going to finish the problem set"), and when you start a task (a study session, progress on a deadline: "ps3 4/7"). Rules on your computer, no AI; nothing is sent when one opens. Questions, "remind me ..." and anything about health, money or passwords never open one.</li><li><strong>Closes</strong> when you say it's done ("I sent the draft"), when the session ends or the deadline is done, when you tap <strong>Done</strong> or <strong>Drop</strong>, or by itself after 7 days nobody touched it (<code>memory.thread_days</code>).</li><li><strong><code>/threads</code></strong> lists what's open, newest first, with <strong>Done</strong> and <strong>Drop</strong>, and what closed in the last 48 hours with <strong>Undo</strong>. <code>/threads done 2</code>, <code>/threads drop 2</code>, <code>/threads all</code>.</li><li><strong>"Did I finish that thing?"</strong> looks at threads from the last 48 hours (narrowed by any other words: "that wind tunnel thing"); "did <em>you</em> finish that thing?" also looks at your AI requests. One match: what it is, where you said it and how it stands. Two or more: it asks once, with a button each. "That thing is done" closes it, with <strong>Undo</strong>. "What was that thing?" works too.</li><li><strong>It never acts on a guess.</strong> A "that thing" found this way is only read or asked about; nothing is sent, moved or deleted for it without your OK (the AI is told the same).</li><li><strong>Your memory, asked plainly.</strong> "When did I last talk to Prof Ortiz?" answers from meetings in your project notes, daily notes, gists and threads; "what was I doing last Thursday?" (also "yesterday", "on 20 Oct") lists that day's daily note, meetings, calls, requests and threads. <code>/memory</code> lists and searches everything remembered (<a href="../../wiki/user/privacy.html#the-memory-ledger">privacy.md</a>).</li></ul>
 <p>Threads are kept in the encrypted memory ledger; <code>memory.threads</code> off opens no more.</p>
 <h2 id="other-core-commands">Other core commands</h2>
 <div class="table-wrap"><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>/aboutme</code></td><td>the In-brief part of your profile (what goes along with every AI request) and a link to edit it on your computer (<a href="../../wiki/user/teaching-kurooto.html">teaching-kurooto.md</a>)</td></tr><tr><td><code>/persona</code>, <code>/persona tone: plain, no pep talk</code>, <code>/persona clear</code></td><td>your persona card: how Kurooto talks to you (<a href="../../wiki/user/teaching-kurooto.html#your-persona-card">teaching-kurooto.md</a>)</td></tr><tr><td><code>/health</code>, <code>/health now</code></td><td>what isn't working, with Fix buttons; <code>now</code> also checks online services (<a href="../../wiki/user/messages-it-sends.html#kurooto-keeps-itself-working">messages-it-sends.md</a>)</td></tr><tr><td><code>/calm</code>, <code>/why</code></td><td>the daily message limit and what's turned down; why the last message came (<a href="../../wiki/user/messages-it-sends.html">messages-it-sends.md</a>)</td></tr><tr><td><code>/forget 7d</code>, <code>/forget 2w</code>, <code>/forget all</code></td><td>forget what Kurooto kept of the last 7 days (two weeks, or everything, after a confirm button) now; <code>/forget</code> alone says how long things are kept (<a href="../../wiki/user/privacy.html#how-long-its-kept">privacy.md</a>)</td></tr><tr><td><code>/gists</code>, <code>/gists &lt;words&gt;</code></td><td>the one-line gists your conversations settled into as their words faded (<a href="../../wiki/user/privacy.html#gists-what-settles">privacy.md</a>)</td></tr><tr><td><code>/threads</code>, <code>/threads done 2</code></td><td>what you're in the middle of, with Done, Drop and Undo (<a href="#open-threads-and-that-thing">above</a>)</td></tr><tr><td><code>/memory</code>, <code>/memory &lt;words&gt;</code>, <code>/memory forget 3</code>, <code>/memory export</code></td><td>everything remembered (encrypted on this computer), searchable, with Forget; export writes a note (<a href="../../wiki/user/privacy.html#the-memory-ledger">privacy.md</a>)</td></tr><tr><td><code>/sync</code></td><td>with Notes sync off: sync everything that's on. With Notes sync on, <code>/sync</code> syncs your notes and <code>/sync all</code> everything</td></tr></tbody></table></div>
@@ -269,18 +173,15 @@ h1, h2, h3 { color: var(--text-bright); font-weight: 700; }
   </article>
 </main>
 
-<footer class="site-footer">
-  <div class="container">
-    <span>Kurooto · Apache-2.0 · © Sumangalam Avtar Sharma</span>
-    <span><a href="../../wiki/user/index.html">User wiki</a> · <a href="../../wiki/dev/index.html">Developer wiki</a> · <a href="../../changelog.html">Changelog</a> · <a href="../../ongoing.html">In progress &amp; beta</a> · <a href="../../privacy.html">Privacy</a> · <a href="https://github.com/avtarfr/kurooto">Source</a></span>
-  </div>
+<footer class="foot">
+  <span>Kurooto · Apache-2.0 · © Sumangalam Avtar Sharma</span>
+  <span><a href="../../wiki/user/index.html">User wiki</a> · <a href="../../wiki/dev/index.html">Developer wiki</a> · <a href="../../changelog.html">Changelog</a> · <a href="../../ongoing.html">In progress &amp; beta</a> · <a href="../../privacy.html">Privacy</a> · <a href="https://github.com/avtarfr/kurooto">Source</a></span>
 </footer>
 
 <script>
   function toggleTheme() {
-    var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-    var next = cur === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
+    var d = document.documentElement, next = d.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    d.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) {}
   }
 </script>
