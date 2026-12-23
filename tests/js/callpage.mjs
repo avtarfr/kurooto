@@ -123,7 +123,7 @@ const reports = (s) => s.bodies('/call-report');
   const h = s.bodies('/text-call')[0];
   assert.equal(h.why, 'no_speech'); assert.equal(h.purpose, 'Quiz'); assert.equal(h.since, '7'); assert.equal(h.announce, true);
   assert.deepEqual(reports(s).at(-1), { what: 'fallback', layer: 'telegram', why: 'no_speech' });
-  await until(() => /Telegram/.test(s.els.status.textContent), 2000, 'the status');
+  await until(() => /goes on as messages in chat/.test(s.els.status.textContent), 2000, 'the status');
   s.els.call.onclick();
 }
 
