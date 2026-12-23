@@ -99,6 +99,7 @@ FIXED: dict[str, tuple[Any, str, str]] = {
     "alive.think:SHARE_S": (60 * DAY, "How long a thought stays on its mind", "s"),
     "alive.think:TELLS": (True, "It tells you when it settles a question of its own", "yes"),
     "alive.walk:WALK_S": (45 * 60, "Between two walks on the web", "s"),
+    "alive.roam:ROAM_S": (3600, "Between two walks through your notes", "s"),
     "alive.tell:PULL": (3, "How much it must want to tell something, 1 to 5", "n"),
     "alive.tell:WAIT_S": (45 * 60, "How long a find waits for a good moment before it's a message", "s"),
     "alive.tell:HUH_GAP_S": (20 * 60, "Between two “Huh.”s at the desk", "s"),

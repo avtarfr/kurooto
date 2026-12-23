@@ -1325,6 +1325,8 @@
 "alive.share" = { name = "Bring its thoughts along" }
 "alive.no_limits" = { name = "No limits at MAX" }
 "alive.walk" = { name = "Let it wander" }
+"alive.roam" = { name = "Wander in your notes" }
+"alive.roam_links" = { name = "Draw links it finds" }
 "alive.obsession" = { name = "Get hooked on things" }
 "alive.argue" = { name = "Stand by its views" }
 "alive.bench" = { name = "Build for fun" }

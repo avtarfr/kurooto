@@ -74,6 +74,8 @@ More: [Talking to Kurooto](talking-to-kurooto.md).
 | `/wants` | what it would like for itself, and what came of it |
 | `/walk`, `/walk eels` | send it out on the web, anywhere or to something; "go for a walk" works too |
 | `/walks` | where it's been, with the pages |
+| `/roam`, `/roam tipping points` | send it wandering through your concept notes, anywhere or to something; "wander in my notes" works too |
+| `/roams` | where it's been in your notes, and what it made of it |
 | `/obsession` | what it can't leave alone at the moment |
 | `/views` | what it thinks, and what would change its mind |
 | `/bench`, `/bench again slower` | what it's building for the fun of it; have it change the last one |

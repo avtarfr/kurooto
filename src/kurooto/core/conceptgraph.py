@@ -119,8 +119,11 @@ def read_note(root: Path, path: Path) -> Note | None:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return None
+    return note_of(text, path.relative_to(root).with_suffix("").as_posix(), path)
+
+
+def note_of(text: str, slug: str, path: Path) -> Note:
     front, body = parse_front(text)
-    slug = path.relative_to(root).with_suffix("").as_posix()
     h1 = re.search(r"^#\s+(.+?)\s*$", body, re.M)
     title = (h1[1] if h1 else path.stem.replace("-", " ")).strip()
     aliases = front.get("aliases") or []
@@ -218,6 +221,24 @@ class VectorStore:
     def close(self) -> None:
         with self.lock:
             self.db.close()
+
+
+def kept_vectors(index: Index, path: Path) -> dict[str, list[float]]:
+    """(0.16.2) The embeddings these notes already have in the store, whichever service made them: nothing is asked and
+    nothing is added (alive/roam.py). {} without a store."""
+    if not path.is_file():
+        return {}
+    store, best = VectorStore(path), {}
+    try:
+        for kind in ("ollama", "gemini"):
+            tag = HttpEmbedder(kind).tag
+            got = {s: v for s, n in index.notes.items() if (v := store.get(text_hash(tag + index.doc_text(n))))}
+            best = got if len(got) > len(best) else best
+    except sqlite3.Error:
+        return {}
+    finally:
+        store.close()
+    return best
 
 
 def text_hash(text: str) -> str:

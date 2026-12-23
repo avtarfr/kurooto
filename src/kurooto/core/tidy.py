@@ -6,6 +6,7 @@ or a deadline kept twice (modules/retro.py) is asked or announced. Each feature 
 Undo, and writes one row here: what, which files, why, when. With it off, each asks as before.
 
     what it never does   delete a file; edit a note you wrote; move a deadline's date
+    also on the list     a link it drew between two concept notes on a walk through them (alive/roam.py, 0.16.2)
     your AI              only for two notes Kurooto wrote itself that the rules aren't sure about, at most AI_MAX pairs
                          in one background text-only request a night; never a note marked private or confidential
     the list             <state>/tidied.json, kept KEEP_DAYS days with what each Undo needs; /tidied, the dashboard's
@@ -142,7 +143,8 @@ def markdown(app: App) -> str:
     lines = [
         "# What I tidied",
         "",
-        f"Duplicates Kurooto sorted out by itself in the last {KEEP_DAYS} days (tidy.by_itself "
+        f"Duplicates Kurooto sorted out by itself, and links it drew on its walks through the notes, in the last "
+        f"{KEEP_DAYS} days (tidy.by_itself "
         f"{'on' if by_itself(app) else 'off'}). The user sees the same list with /tidied, each change with an Undo.",
         "",
     ]
@@ -246,6 +248,10 @@ def _reverse(app: App, u: dict) -> tuple[bool, str]:
         had = u["uid"] in consolidate._load(app)["undo"]  # noqa: SLF001
         said = consolidate.undo(app, u["uid"])
         return had and u["uid"] not in consolidate._load(app)["undo"], said  # noqa: SLF001
+    if kind == "link":
+        from kurooto.alive import roam
+
+        return roam.undraw(app, u)
     if kind == "deadline":
         dl = app.modules.get("deadlines")
         if dl is None or not dl.unmerge(u.get("unmerge") or {}):

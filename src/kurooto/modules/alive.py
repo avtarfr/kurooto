@@ -18,6 +18,7 @@ from kurooto.alive import (
     loop,
     obsession,
     oncall,
+    roam,
     shared,
     state,
     tell,
@@ -52,6 +53,8 @@ register_defaults(
         "share": True,  # (0.14.1) its latest thoughts go along to every chat and call, so it can bring them up
         # (0.16.0) what it does with its own time (all of it only while alive.think is on)
         "walk": True,  # it wanders the web, from pages dealt by chance, and brings home what it liked
+        "roam": True,  # (0.16.2) it wanders through your concept notes too, for what hangs together unsaid
+        "roam_links": True,  # ... and draws the link itself, with its reason (/tidied has the Undo)
         "obsession": True,  # what it keeps going back to has it for weeks, until it's done with it
         "argue": True,  # it stands by its views, goes and checks when you object, and takes back what was wrong
         "bench": True,  # it builds small things that run, in a sandbox, because it doubts something or wants to see it
@@ -83,7 +86,8 @@ class Alive(Module):
     privacy = (
         "Where you are is worked out on this computer and never goes to an AI. Its own thinking (off until you turn it "
         "on) sends questions to your AIs and the web, never your health, money, mood or other people's details. Its "
-        "latest thoughts go along with your chats and calls. The code of a run you gave it (kurooto watch, runlog) "
+        "latest thoughts go along with your chats and calls. The concept notes it wanders through go to your AI, never "
+        "one marked private. The code of a run you gave it (kurooto watch, runlog) "
         "goes to your AI when it died, and a video you ask it to watch goes to Google."
     )
     requires = ("mind",)
@@ -198,6 +202,10 @@ class Alive(Module):
                     usage="[where]"),
             Command("walks", "where Kurooto has been on the web by itself, with the pages",
                     lambda m, a: walk.text(self.app)),
+            Command("roam", "send Kurooto wandering through your notes, anywhere or to something", self._roam,
+                    usage="[what]"),
+            Command("roams", "where Kurooto has been in your notes by itself, and what it made of it",
+                    lambda m, a: roam.text(self.app)),
             Command("obsession", "what Kurooto can't leave alone at the moment", lambda m, a: obsession.text(self.app)),
             Command("views", "what Kurooto thinks, and what would change its mind", lambda m, a: argue.text(self.app)),
             Command("bench", "what Kurooto is building for the fun of it", self._bench, usage="[again <how>]"),
@@ -214,6 +222,18 @@ class Alive(Module):
             return "Not there. Pick something else."
         if think.go(self.app, " ".join(arg.split())[:120] or "anywhere you like"):
             return "On my way. I'll tell you what I find." if arg else "Out I go."
+        return "I'm in the middle of something. After that."
+
+    def _roam(self, msg: Incoming, arg: str) -> str:
+        what = " ".join(arg.split())[:120]
+        if not roam.on(self.app):
+            return "Wandering in your notes is off (Settings, Alive, Wander in your notes)."
+        if what and not think.clean(what):
+            return "Not there. Pick something else."
+        if not roam.finds(self.app, what):
+            return f"There's nothing on {what} in your notes." if what else roam.text(self.app)
+        if think.go(self.app, what, notes=True):
+            return "Going in. I'll tell you what I find." if what else "In I go. /roams shows where I end up."
         return "I'm in the middle of something. After that."
 
     def _bench(self, msg: Incoming, arg: str) -> str:
@@ -281,6 +301,13 @@ class Alive(Module):
                 examples=("run that again with noise",),
             ),
             Intent(
+                "alive.roam",
+                "send Kurooto wandering through your notes",
+                lambda t: (m := ROAM.match(t)) and roam.on(self.app) and {"to": (m[1] or "").strip(" .!")} or None,
+                lambda msg, s: self._roam(msg, s["to"]),
+                examples=("wander through my notes", "go for a walk in my notes about chaos"),
+            ),
+            Intent(
                 "alive.walk",
                 "send Kurooto for a walk on the web",
                 lambda t: (m := GO.match(t)) and walk.on(self.app) and {"to": (m[1] or "").strip(" .!")} or None,
@@ -329,6 +356,7 @@ class Alive(Module):
             "think": alive.part_on(app, "think"),
             "wants": wants.view(app)[:30],
             "walks": [w for w in walk.view(app, 30) if w.get("trail")][:12],
+            "roams": [w for w in roam.view(app, 30) if w.get("trail")][:12],
             "obsession": obsession.view(app),
             "views": argue.view(app)[:20],
             "bench": bench.view(app),
@@ -348,6 +376,11 @@ AGAIN = re.compile(rf"(?i)^\s*(?:now )?(?:run|do|try) (?:that|it) again(?: but)?
 GO = re.compile(
     r"(?i)^\s*(?:kurooto,? )?go (?:out )?(?:for|on) a (?:walk|wander)"
     r"(?:\s+(?:to|through|around|about|in)\s+(.{2,120}))?[.!]?\s*$"
+)
+ROAM = re.compile(
+    r"(?i)^\s*(?:kurooto,? )?(?:(?:go (?:out )?(?:for|on)|take) a (?:walk|wander)|(?:go )?(?:wander|roam)(?:ing)?)"
+    r"(?:\s+(?:in|through|around|about))?\s+my (?:concept )?notes"
+    r"(?:\s+(?:about|on|for|near|to)\s+(.{2,120}?))?[.!]?\s*$"
 )
 LOOK = re.compile(
     r"(?i)^\s*why did (?:my|the|that|this) (?:last )?(?:run|script|job|training|simulation) "

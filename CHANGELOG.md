@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.2 (2026-12-23)
+
+- **Kurooto wanders in your notes too** (`alive.roam`, on with `alive.think`). Chance lays a few concept notes in front of
+  it, it takes the one that pulls and goes on along the links, or to something close that nobody linked. Your other AI
+  then thinks over what hangs together there. What it makes of it comes along to chats and calls, becomes a question, or
+  is told to you once. `/roam`, `/roam tipping points`, `/roams`, "wander in my notes", and a section on the Alive page.
+- **It draws a link nobody drew** when it's sure (`alive.roam_links`, on), with its reason. `/tidied` has the Undo.
+- **Two notes that don't agree** become a question it follows, once both lines are really found in the notes.
+- **Fixed: notes with nothing in common were merged** ("Bagging into Column abundance"). A look-alike question from before
+  0.10.7 could carry a wrong score, and sorting out by itself trusted it. Every pair is now measured again first, and
+  merges made on a wrong score are taken apart by themselves at the next night's pass. A merge you pressed stays.
+
 ## 0.16.1 (2026-12-23)
 
 - **Fixed: the voice kept cutting off.** Every sentence started a player of its own, with 50 to 120 ms of silence at each

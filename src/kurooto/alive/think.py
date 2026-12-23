@@ -42,7 +42,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from kurooto import alive
-from kurooto.alive import argue, bench, bets, looked, loop, obsession, walk, wants, weather
+from kurooto.alive import argue, bench, bets, looked, loop, obsession, roam, walk, wants, weather
 from kurooto.core import limits
 from kurooto.core.integrate_ai import parse_json
 from kurooto.core.state import jload, jsave
@@ -136,6 +136,7 @@ Answer with ONE JSON object and nothing else: {{"holds": true or false, "flaw": 
 reason, one sentence", "sure": 0.0 to 1.0}}"""
 PARTS = {  # what else takes a turn: the part -> what its steps are called
     walk: ("walk", "read", "chew"),
+    roam: ("roam", "note", "mull"),
     obsession: ("dig", "verdict"),
     argue: ("argue", "recheck"),
     bench: ("bench",),
@@ -275,7 +276,8 @@ def tick(app: App) -> str:
     ais = brains(app)
     if d.get("sent"):  # (0.16.0) you sent it somewhere
         _change(app, lambda x: x.pop("sent", None))
-        return walk.step(app, ais, str(d["sent"]))
+        part, what = (roam, d["sent"][1]) if isinstance(d["sent"], list) else (walk, d["sent"])
+        return part.step(app, ais, str(what))
     # a conclusion is checked at once; one whose check got no answer waits its turn like any other question
     t = next((x for x in d["open"] if x.get("conclusion") and not x.get("held")), None)
     room = limits.of(app, "alive.think:OPEN_MAX") - len(d["open"])
@@ -333,12 +335,13 @@ def _own(app: App, ais: list[str]) -> str:
     return ""
 
 
-def go(app: App, what: str) -> bool:
-    """(0.16.0) You send it on a walk, now if nothing's under way, else as its next step."""
+def go(app: App, what: str, notes: bool = False) -> bool:
+    """(0.16.0) You send it on a walk, now if nothing's under way, else as its next step. notes: (0.16.2) into your
+    notes instead of the web."""
     if busy_with(app):
-        _change(app, lambda d: d.update(sent=what))
+        _change(app, lambda d: d.update(sent=["notes", what] if notes else what))
         return False
-    return bool(walk.step(app, brains(app), what))
+    return bool((roam if notes else walk).step(app, brains(app), what))
 
 
 def busy_with(app: App) -> bool:
@@ -346,10 +349,11 @@ def busy_with(app: App) -> bool:
     return bool(b) and time.time() - float(b.get("at") or 0) < STUCK_S
 
 
-def add(app: App, q: str, why: str, src: str) -> bool:
-    """(0.16.0) A question that came out of a walk or a dig, to follow like its others."""
+def add(app: App, q: str, why: str, src: str, found: str = "") -> bool:
+    """(0.16.0) A question that came out of a walk or a dig, to follow like its others. found: (0.16.2) what it starts
+    from, as its first step."""
     most = limits.of(app, "alive.think:OPEN_MAX")
-    return bool(_change(app, lambda d: _add(d, [{"q": q, "why": why, "from": src}], most)))
+    return bool(_change(app, lambda d: _add(d, [{"q": q, "why": why, "from": src, "found": found}], most)))
 
 
 def _tidy(d: dict) -> None:
@@ -441,12 +445,14 @@ def _add(d: dict, qs: list, most: int = OPEN_MAX) -> int:
         text, why = str(q.get("q") or "").strip()[:300], str(q.get("why") or "").strip()[:200]
         if _norm(text) in have or not clean(text) or (why and not clean(why)):
             continue
-        src = q["from"] if q.get("from") in ("project", "walk") else "curiosity"
+        src = q["from"] if q.get("from") in ("project", "walk", "notes") else "curiosity"
+        found = str(q.get("found") or "").strip()[:700]
         if src == "project" and _work(d) >= WORK_MAX:
             continue
         have.add(_norm(text))
         d["open"].append({"id": uuid.uuid4().hex[:8], "q": text, "why": why, "from": src, "born": time.time(),
-                          "at": 0, "steps": [], "idle": 0, "broken": 0})  # fmt: skip
+                          "at": 0, "steps": [{"at": time.time(), "found": found}] if clean(found) else [],
+                          "idle": 0, "broken": 0})  # fmt: skip
     return len(d["open"]) - n
 
 
@@ -511,7 +517,7 @@ def line(app: App, text: str) -> str:
     if not alive.part_on(app, "think") or not ASKED.search(text or ""):
         return ""
     d = _load(app)
-    rows = [f"- {x}" for x in [*obsession.on_mind(app), *walk.on_mind(app)]]
+    rows = [f"- {x}" for x in [*obsession.on_mind(app), *walk.on_mind(app), *roam.on_mind(app)]]
     rows += [f"- {t['q']} You concluded: {t['conclusion']}" for t in d["done"][-4:] if t["state"] == "settled"]
     rows += [
         f"- still open: {t['q']} So far: {t['steps'][-1]['found'] if t['steps'] else 'only the question'}"
@@ -528,7 +534,9 @@ def line(app: App, text: str) -> str:
 def shares(app: App) -> bool:
     """(0.14.1) Its thoughts go along to chats and calls: alive.share, and it thinks or has thought."""
     return alive.part_on(app, "share") and (
-        alive.part_on(app, "think") or bool(_recent(app, _load(app))) or bool(walk.on_mind(app, 1))
+        alive.part_on(app, "think")
+        or bool(_recent(app, _load(app)))
+        or bool(walk.on_mind(app, 1) or roam.on_mind(app, 1))
     )
 
 
@@ -553,7 +561,8 @@ def on_mind(app: App, n: int = 3) -> list[str]:
         ended = t.get("state") == "settled"
         say = t["conclusion"] if ended else t.get("take") or t["steps"][-1]["found"]
         out.append(f"{t['q']} {'You settled it' if ended else 'So far'}: {say[:260]}")
-    been = [*obsession.on_mind(app), *walk.on_mind(app, max(1, n - 1)), *bench.on_mind(app), *bets.on_mind(app)]
+    been = [*obsession.on_mind(app), *walk.on_mind(app, max(1, n - 1)), *roam.on_mind(app, max(1, n - 2)),
+            *bench.on_mind(app), *bets.on_mind(app)]  # fmt: skip
     if not out and not been and d["open"]:
         out = [f"{t['q']} You only just picked this up: nothing found yet." for t in d["open"][-1:]]
     want = wants.line(app)

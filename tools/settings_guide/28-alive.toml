@@ -91,6 +91,17 @@ when = "Kurooto opens the pages itself and keeps a line from each that is really
 cost = "Two to six requests a walk, from your AIs' limits. The pages see this computer's address, like any page you open."
 needs = "Let it think."
 
+[s."alive.roam"]
+tip = "It wanders through your concept notes too: a few dealt by chance, one that pulls it in, then on along the links."
+when = "Your other AI then thinks over what hangs together there. That comes along to chats and calls. `/roams` shows where it's been; `/roam tipping points` sends it somewhere. Notes marked private stay out."
+cost = "Up to five requests a walk, from your AIs' limits. The notes it reads go to your AI."
+needs = "Let it think, and at least a dozen concept notes."
+
+[s."alive.roam_links"]
+tip = "When it finds two notes that belong together and nobody linked them, it adds the link itself, with the reason."
+when = "Only when it's sure, as one line in the note's Links section. `/tidied` lists each with Undo, and one you undo isn't drawn again. Off: it only tells you."
+needs = "Wander in your notes."
+
 [s."alive.obsession"]
 tip = "One subject at a time can get hold of it for days: it digs deeper until it runs dry, then sums it up."
 when = "It starts by itself when walks keep leading back to the same thing. `/obsession` shows it, with the notes it made."

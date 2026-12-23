@@ -43,6 +43,8 @@
 "alive.no_limits": "At MAX, the limits that only kept Kurooto quiet or small are lifted. On Normal or Quiet they're back at once.",
 "alive.obsession": "One subject at a time can get hold of it for days: it digs deeper until it runs dry, then sums it up.",
 "alive.restart": "Start a request of yours again, once, when it failed before it had done anything, and tell you so.",
+"alive.roam": "It wanders through your concept notes too: a few dealt by chance, one that pulls it in, then on along the links.",
+"alive.roam_links": "When it finds two notes that belong together and nobody linked them, it adds the link itself, with the reason.",
 "alive.share": "Its latest thoughts go along to your chats and calls, so it can bring one up and answer what it's thinking about.",
 "alive.shared_past": "It remembers what you two did with a thing (an argument, a bet, something it told you) and may bring it up, with its date.",
 "alive.state": "One answer to where you are now (asleep, in class, out, at the desk...), worked out from the senses that are on.",

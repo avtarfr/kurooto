@@ -3369,7 +3369,8 @@ two of Kurooto's remembered lines the fuller or newer stays; of two that disagre
 deadline backs, else both. A deadline's date is never moved, and two deadlines merge only when course, title and due
 time match. `/tidied`, the dashboard's Proposals page and `<state>/reserve/tidied.md` (for your AI) list each with
 what, files, why and when for 30 days (`<state>/tidied.json`). *Undo:* each row's Undo (a file you changed since stays;
-what you undo isn't done again); `tidy.by_itself` = false asks as before.
+what you undo isn't done again); `tidy.by_itself` = false asks as before. (0.16.2) A pair waiting from before is
+measured again before it's merged, and a merge made on a wrong score is taken apart by itself, and listed.
 
 **Look-alike concept notes** (`integrate.duplicates`, on). Each morning at 06:25 it looks for concept notes that look
 like one concept: the same name, a name they share (an alias), or text that means nearly the same (embeddings at least
@@ -4270,11 +4271,12 @@ your AIs, mostly about the world, never about health, money, mood or other peopl
 come along to your chats and calls (`alive.share`, on). At MAX (0.15.0, `alive.no_limits`, on) the limits that only kept
 it quiet or small are lifted: `/alive limits` lists them, `/alive limits off` keeps them. Thinking may also end in something
 it would like for itself (0.15.0): it makes it, or asks you once; `/wants` lists them. (0.16.0) Its own time is more than
-questions: it goes for walks on the web (`/walk`, `/walks`), gets hooked on things (`/obsession`), holds views and goes to
+questions: it goes for walks on the web (`/walk`, `/walks`) and through your concept notes (0.16.2, `/roam`, `/roams`; it draws a link
+nobody drew, with its reason, when it's sure), gets hooked on things (`/obsession`), holds views and goes to
 check when you object (`/views`), builds small things in a sandbox (`/bench`), makes bets (`/bets`), reads the code of runs
 that died (`/looked`), watches videos with your Gemini key, and tells a good find once. On calls: "hold on", "go on", and now
 and then you catch it at something. All of it: the wiki's Alive page.
-**Undo:** `/alive normal` brings every limit back at once; turn Alive off, or one part in Settings → Alive (`alive.think` off stops all of its own time at once); Delete on the Alive page removes one walk, view, bet or memory; delete `alive*.json` in the state folder.
+**Undo:** `/alive normal` brings every limit back at once; turn Alive off, or one part in Settings → Alive (`alive.think` off stops all of its own time at once); Delete on the Alive page removes one walk, view, bet or memory; `alive.roam` or `alive.roam_links` off keeps it out of your notes or from drawing links (each drawn link has Undo in `/tidied`); delete `alive*.json` in the state folder.
 
 ## Build plugins: new abilities on request
 

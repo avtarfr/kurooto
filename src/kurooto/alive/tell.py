@@ -169,4 +169,4 @@ def line(app: App, text: str) -> str:
     last = next(reversed(STORE.load(app)["spent"]), None)
     if not last or time.time() - last["told"] > 1800:
         return ""
-    return f'[Where that came from] You told them: "{last["text"]}" The page: {last["url"]}'
+    return f'[Where that came from] You told them: "{last["text"]}" Where from: {last["url"]}'

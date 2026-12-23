@@ -19,6 +19,7 @@ from kurooto.alive import (
     obsession,
     oncall,
     reading,
+    roam,
     shared,
     state,
     tell,
@@ -28,6 +29,7 @@ from kurooto.alive import (
     weather,
 )
 from kurooto.alive import looked as dead
+from kurooto.core import tidy
 from kurooto.core.clock import now
 from kurooto.core.tools import page_links
 from kurooto.mind import promises
@@ -187,6 +189,256 @@ def test_been_there(own, dealt):
     assert walk.been(own.app, "what's for lunch") == ""
     own.app.settings.set("alive.been_there", False)
     assert walk.been(own.app, f"look at {SEA}") == ""
+
+
+# ------------------------------------------------------------------------------------------------------- in your notes
+NOTES = {
+    "ring-model": ("Ring model", "Forty points on a circle stand in for one latitude of the atmosphere."),
+    "wave-packet": ("Wave packet", "A group of waves travels at a speed none of its crests has."),
+    "forcing": ("Forcing", "The constant push that keeps the ring from dying down to rest."),
+    "closure": ("Closure", "What the small scales do is written with the large ones alone."),
+    "ergodic": ("Ergodic average", "One long run says as much as many short ones started apart."),
+    "spin-up": ("Spin-up", "One long run says nothing until the start is forgotten and thrown away."),
+    **{f"idea-{i}": (f"Idea {i}", f"Thought number {i} is about the letter {chr(97 + i)} and nothing else here.")
+       for i in range(8)},
+}  # fmt: skip
+YOURS = "My own remark, kept as I wrote it."
+
+
+@pytest.fixture
+def zettel(own, monkeypatch):
+    own.app.settings.set("notes.layout", "zettelkasten")
+    own.app.settings.set("integrate.embeddings", "off")
+    own.app.settings.set("modules.enabled", [*own.app.settings.get("modules.enabled"), "integrate"])
+    d = own.app.workspace / "zettel"
+    d.mkdir(parents=True, exist_ok=True)
+    for s, (title, line) in NOTES.items():
+        (d / f"{s}.md").write_text(f"---\nid: zettel/{s}\ntags: [zettel]\n---\n# {title}\n\n{line}\n\n{YOURS}\n")
+    with (d / "ring-model.md").open("a") as f:
+        f.write("\n## Links\n- needs:: [[zettel/forcing]] — without the push the ring comes to rest\n")
+    roam._held.clear()
+    monkeypatch.setattr(roam, "deal", lambda g, d, n=5: [("zettel/ring-model", "hub"), ("zettel/ergodic", "old")])
+    own.note = lambda s: (d / f"{s}.md").read_text()
+    own.door = lambda title: next(
+        int(ln.split(".")[0]) for ln in own.last().split("Doors,")[1].split("\n") if f" {title} (" in ln
+    )
+    return own
+
+
+def _roamed(own, **mull):
+    """In at the ring, through the door to its forcing, home."""
+    roam.step(own.app, ["claude", "agy"])
+    ring = next(ln for ln in own.last().split("\n") if "from 1: Forcing (" in ln)
+    own.answer(
+        take=1, why="a circle", line=NOTES["ring-model"][1], note="Forty is not many.", go=int(ring.split(".")[0])
+    )
+    own.answer(line=NOTES["forcing"][1], note="A push.", go=None, subject="the ring")
+    own.answer(**{"take": "It only lives because it's pushed.", "tell": "", "pull": 1, "next": "", **mull})
+
+
+def test_it_wanders_through_the_notes_and_keeps_what_is_in_them(zettel):
+    _roamed(zettel, next="How weak may the push get?")
+    look, on, mull = (a[0] for a in zettel.asked)
+    assert "14 concepts" in look and "Forty points on a circle" in look and "One long run says as much" in look
+    assert "needs: without the push the ring comes to rest" in look and "## Links" not in look
+    assert "You went on to this one:" in on and "Forty is not many." in on and "ring model" not in on.split("Doors,")[1]
+    assert NOTES["forcing"][1] in mull and "Forty points" in mull
+    ais = [a[1]["brain"] for a in zettel.asked]
+    assert ais[0] == ais[1] != ais[2] and all(a[1]["text_only"] is True for a in zettel.asked)
+    w = roam.view(zettel.app)[0]
+    assert [x["title"] for x in w["trail"]] == ["Ring model", "Forcing"] and w["subject"] == "the ring"
+    assert "their notes, from Ring model to Forcing: It only lives" in think.on_mind(zettel.app)[0]
+    t = next(t for t in think.view(zettel.app)["open"] if t["q"] == "How weak may the push get?")
+    assert t["from"] == "notes" and "the ring: It only lives" in roam.text(zettel.app)
+    assert zettel.app.modules["alive"].page()["roams"][0]["id"] == w["id"] and roam.forget(zettel.app, w["id"])
+
+
+def test_a_line_that_is_not_in_the_note_is_no_find(zettel):
+    roam.step(zettel.app, ["claude"])
+    zettel.answer(take=2, why="x", line="Ergodic averages were invented by a cat in Vienna in 1931", go=None)
+    assert not roam.view(zettel.app)[0].get("trail") and roam.on_mind(zettel.app) == [] and len(zettel.asked) == 1
+
+
+def _two(own, a="closure", b="ring-model"):
+    """The numbers of two notes when it thinks them over: one it was in, one beside it."""
+    nums = own.asked[-1][1]["then_payload"]["nums"]
+    return nums.index(f"zettel/{a}") + 1, nums.index(f"zettel/{b}") + 1
+
+
+@pytest.fixture
+def beside(zettel, monkeypatch):
+    """Closure lies close to everything, with no link."""
+    monkeypatch.setattr(roam.Graph, "near", lambda g, s, most=4: ["zettel/closure"] if s != "zettel/closure" else [])
+    roam.step(zettel.app, ["claude", "agy"])
+    zettel.answer(take=1, why="a circle", line=NOTES["ring-model"][1], note="", go=None, subject="the ring")
+    return zettel
+
+
+REASON = "the ring is the smallest model on which a closure of the small scales can be tried out"
+
+
+def test_a_link_it_draws_is_a_line_with_a_reason_and_can_be_undone(beside):
+    before = beside.note("closure")
+    a, b = _two(beside)
+    link = {"from": a, "to": b, "relation": "used-in", "reason": REASON, "sure": 0.9}
+    beside.answer(take="A closure needs a place to be tried.", link=link, pull=1)
+    after = beside.note("closure")
+    assert after.startswith(before.rstrip("\n")) and f"- used-in:: [[zettel/ring-model]] — {REASON}" in after
+    row = tidy.rows(beside.app)[0]
+    assert row["what"] == "Linked “Closure” to “Ring model”" and "You linked Closure" in roam.on_mind(beside.app)[0]
+    assert "Undone" not in tidy.reverse(beside.app, row["id"]) and beside.note("closure") == before
+    assert roam.view(beside.app)[0]["link"]["undone"] and "you took it out" in roam.text(beside.app)
+    g = roam.graph(beside.app)
+    nums = ["zettel/ring-model", "zettel/closure"]
+    assert roam._link(beside.app, g, {**link, "from": 2, "to": 1}, nums, 1) == {}  # taken out: never drawn again
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"sure": 0.4},
+        {"reason": "related to it"},
+        {"relation": "likes"},
+        {"to": 9},
+        {"off": "alive.roam_links"},
+        {"off": "integrate"},
+    ],
+)
+def test_a_weak_link_is_not_drawn(beside, bad):
+    if bad.get("off") == "integrate":
+        on = beside.app.settings.get("modules.enabled")
+        beside.app.settings.set("modules.enabled", [m for m in on if m != "integrate"])
+    elif bad.get("off"):
+        beside.app.settings.set(bad["off"], False)
+    before, (a, b) = beside.note("closure"), _two(beside)
+    link = {"from": a, "to": b, "relation": "used-in", "reason": REASON, "sure": 0.9, **bad}
+    beside.answer(take="Hm.", link=link, pull=1)
+    assert (
+        beside.note("closure") == before and tidy.rows(beside.app) == [] and roam.view(beside.app)[0]["take"] == "Hm."
+    )
+
+
+def test_two_notes_that_do_not_agree_are_followed_not_announced(zettel, monkeypatch):
+    monkeypatch.setattr(roam, "deal", lambda g, d, n=5: [("zettel/ergodic", "old"), ("zettel/spin-up", "new")])
+    monkeypatch.setattr(roam.Graph, "near", lambda g, s, most=4: ["zettel/spin-up"] if s == "zettel/ergodic" else [])
+
+    def there(**clash):
+        roam.step(zettel.app, ["claude"])
+        zettel.answer(take=1, why="x", line=NOTES["ergodic"][1], note="", go=zettel.door("Spin-up"))
+        zettel.answer(line=NOTES["spin-up"][1], note="", go=None, subject="long runs")
+        zettel.answer(take="They can't both be right.", tell="Two of your notes disagree about long runs.", pull=5,
+                      clash={"a": 1, "a_line": NOTES["ergodic"][1], "b": 2, "b_line": NOTES["spin-up"][1],
+                             "why": "One throws the start away.", **clash})  # fmt: skip
+
+    there(b_line="Nobody has ever made a long run and lived to tell the tale")
+    assert not think.view(zettel.app)["open"] and not tell.held(zettel.app)  # made up: not followed, not told
+    there()
+    t = think.view(zettel.app)["open"][0]
+    assert "“Ergodic average” or “Spin-up”" in t["q"] and "thrown away" in t["steps"][0]["found"]
+    assert tell.held(zettel.app)["url"] == "In your notes: Ergodic average, Spin-up"
+
+
+def test_private_notes_and_lines_never_leave(zettel):
+    d = zettel.app.workspace / "zettel"
+    (d / "ergodic.md").write_text("---\ntags: [zettel, private]\n---\n# Ergodic average\n\nOne long run.\n")
+    ring = d / "ring-model.md"
+    ring.write_text(ring.read_text().replace(YOURS, "My bank account is empty.\nMy mood was low."))
+    g = roam.Graph(zettel.app)
+    assert roam.shown(g, "zettel/ergodic") == ("", "")
+    text, far = roam.shown(g, "zettel/ring-model")
+    assert "Forty points" in text and "bank" not in text and "mood" not in text and far == "all of it"
+
+
+def test_what_it_reads_of_a_note(zettel):
+    ring = zettel.app.workspace / "zettel" / "ring-model.md"
+    seen = "<!-- kurooto:seen -->\n## Seen in\n- [[sources/x|A book]] pp. 2–3\n<!-- /kurooto:seen -->\n"
+    lines = "The sum is $2x + 1$.\nEach token has a depression.\nThe password is hunter2.\nWe took out a loan.\n"
+    ring.write_text(
+        ring.read_text().replace("\n## Links", f"\n{lines}\n---\nSource: A book, pp. 2–3\n\n{seen}\n## Links")
+    )
+    text, _far = roam.shown(roam.Graph(zettel.app), "zettel/ring-model")
+    assert "$2x + 1$" in text and "Each token has a depression." in text
+    assert not any(x in text for x in ("hunter2", "loan", "Source:", "Seen in", "A book", "---"))
+
+
+def test_it_says_names_not_numbers(zettel):
+    _roamed(
+        zettel, take="Notes 1 and 2 are one thing. Note 47 isn't, nor is note 2.5.", next="Is the note 2 push needed?"
+    )
+    assert roam.view(zettel.app)[0]["take"].startswith(
+        "Ring model and Forcing are one thing. Note 47 isn't, nor is note 2.5"
+    )
+    assert any(t["q"] == "Is Forcing push needed?" for t in think.view(zettel.app)["open"])
+
+
+def test_sent_into_the_notes(zettel):
+    alive = zettel.app.modules["alive"]
+    assert "nothing on eels" in alive._roam(None, "eels") and alive._roam(None, "my salary").startswith("Not there")
+    assert (
+        alive._roam(None, "wave packet").startswith("Going in") and "They sent you in, to: wave packet" in zettel.last()
+    )
+    assert "Wave packet" in zettel.last() and "Closure (they" not in zettel.last()
+    zettel.answer(take=1, line=NOTES["wave-packet"][1], note="", go=None, subject="waves")
+    zettel.answer(take="The group is the thing.", pull=1)
+    assert zettel.sent[-1][0].startswith("Back from your notes on wave packet. The group is the thing.")
+    g = roam.graph(zettel.app)
+    assert roam.about(g, "waves")[0] == ("zettel/wave-packet", "sent")
+    assert roam.about(g, "forgotten starts") == [("zettel/spin-up", "sent")]  # not the note that only has "started"
+    assert roam.about(g, "the nothing eels") == []  # "nothing" is everywhere here, eels aren't
+    think._change(zettel.app, lambda d: d.update(busy={"job": "x", "at": time.time()}))
+    assert "After that" in alive._roam(None, "forcing") and think._load(zettel.app)["sent"] == ["notes", "forcing"]
+    think._change(zettel.app, lambda d: d.update(busy={}, last=0))
+    assert think.tick(zettel.app) == "roam" and "They sent you in, to: forcing" in zettel.last()
+
+
+@pytest.mark.parametrize(
+    ("said", "where"),
+    [
+        ("wander through my notes", ""),
+        ("go for a walk in my notes about chaos", "chaos"),
+        ("take a walk through my notes", ""),
+        ("Kurooto, roam my notes on eels.", "eels"),
+        ("search my notes about chaos", None),
+        ("go for a walk to the harbour", None),
+    ],
+)
+def test_the_words_for_it(said, where):
+    from kurooto.modules.alive import ROAM
+
+    m = ROAM.match(said)
+    assert (m and (m[1] or "")) == where
+
+
+def test_the_hand_is_dealt_by_chance_from_what_it_was_not_in(zettel, monkeypatch):
+    monkeypatch.undo()  # the real deal
+    zettel.app.settings.set("notes.layout", "zettelkasten")
+    g = roam.Graph(zettel.app)
+    d = {"walks": [{"at": time.time(), "trail": [{"slug": "zettel/ring-model"}]}]}
+    hands = [roam.deal(g, d) for _ in range(20)]
+    assert all(len({s for s, _k in h}) == 5 for h in hands) and len({tuple(h) for h in hands}) > 5
+    assert "zettel/ring-model" not in {s for h in hands for s, _k in h}
+    assert g.near("zettel/ergodic", 1) == ["zettel/spin-up"]  # by their words, without vectors
+    assert g.into["zettel/forcing"] == ["zettel/ring-model"] and g.linked("zettel/forcing", "zettel/ring-model")
+
+
+def test_too_few_notes_and_it_stays_out(own):
+    assert roam.due(own.app) == 40.0 and roam.step(own.app, ["claude"]) == "" and not own.asked
+    assert roam.due(own.app) < 1 and "isn't much" in roam.text(own.app)
+
+
+def test_near_in_meaning_uses_the_vectors_that_are_there(zettel):
+    from kurooto.core import conceptgraph as cg
+
+    g = roam.Graph(zettel.app)
+    db = zettel.app.modules["integrate"].dir / "vectors.db"
+    assert cg.kept_vectors(g.index, db) == {} and not db.exists()
+    store, tag = cg.VectorStore(db), cg.HttpEmbedder("ollama").tag
+    v = {"zettel/ring-model": [1.0, 0.0], "zettel/closure": [0.8, 0.6], "zettel/forcing": [0.9, 0.4],
+         "zettel/idea-1": [0.0, 1.0], "zettel/idea-2": [1.0, 0.01]}  # fmt: skip
+    for s, x in v.items():
+        store.put(cg.text_hash(tag + g.index.doc_text(g.notes[s])), x)
+    store.close()
+    assert roam.Graph(zettel.app).near("zettel/ring-model") == ["zettel/closure"]  # not the linked one, not a copy
 
 
 # -------------------------------------------------------------------------------------------------------- telling once
@@ -459,8 +711,8 @@ def test_a_call_you_start_asks_what_it_was_on(own, monkeypatch):
 
 
 # ------------------------------------------------------------------------------------------------------- off is off
-PARTS = {"walk": walk, "obsession": obsession, "argue": argue, "bench": bench, "bets": bets, "looked": dead,
-         "told_once": tell, "weather": weather, "shared_past": shared, "watch": watch}  # fmt: skip
+PARTS = {"walk": walk, "roam": roam, "obsession": obsession, "argue": argue, "bench": bench, "bets": bets,
+         "looked": dead, "told_once": tell, "weather": weather, "shared_past": shared, "watch": watch}  # fmt: skip
 
 
 @pytest.mark.parametrize("name", PARTS)

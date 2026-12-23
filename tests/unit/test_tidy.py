@@ -295,6 +295,75 @@ def test_a_question_asked_before_is_settled_by_the_first_run(world):
     assert "/tidied" in said and sent(env) == n
 
 
+def unalike(env, monkeypatch, cos: float = 0.6):
+    """Two notes with nothing in common by today's vectors (made from the text, as the embedder does it)."""
+    note(env, "zettel/bagging", "# Bagging\n\nAverage many models.\n")
+    note(env, "zettel/column-abundance", "# Column abundance\n\nMass over a unit area.\n")
+    ig, real = env.integrate, env.integrate.index
+    vec = {"Bagging": [1.0, 0.0], "Column": [cos, (1 - cos * cos) ** 0.5]}
+
+    def index(*a, **k):
+        i = real(*a, **k)
+        i.embedder = lambda docs: [vec[d.split(".")[0].split()[0]] for d in docs]
+        i.vec = {s: vec[n.title.split()[0]] for s, n in i.notes.items() if n.title.split()[0] in vec}
+        return i
+
+    monkeypatch.setattr(ig, "index", index)
+    a, b = "zettel/column-abundance", "zettel/bagging"
+    return {"a": a, "b": b, "why": "meaning", "shared": "1.00", "score": 1.0}, graphmerge.pid_of(cg.pair_key(a, b))
+
+
+def test_a_question_kept_with_a_wrong_score_is_measured_again_not_merged(world, monkeypatch):
+    env = world
+    old, pid = unalike(env, monkeypatch)
+    jsave(env.integrate.dir / "dupes.json", {"pairs": {pid: {**old, "asked": "2026-10-30", "state": "open"}}})
+    before = raw(env, "zettel/bagging"), raw(env, "zettel/column-abundance")
+    graphmerge.night(env.integrate)
+    assert (raw(env, "zettel/bagging"), raw(env, "zettel/column-abundance")) == before
+    assert graphmerge.load(env.integrate)["pairs"] == {} and tidy.rows(env.app) == []
+
+
+def test_a_question_kept_without_vectors_to_measure_it_goes_to_your_ai(world, monkeypatch):
+    env = world
+    old, pid = unalike(env, monkeypatch)
+    jsave(env.integrate.dir / "dupes.json", {"pairs": {pid: {**old, "state": "open"}}})
+    keep = env.integrate.index
+
+    def index(*a, **k):
+        i = keep(*a, **k)
+        i.vec, i.embedder = {}, None
+        return i
+
+    monkeypatch.setattr(env.integrate, "index", index)
+    out = graphmerge.settle(env.integrate)
+    assert out["merged"] == [] and rec(env)["state"] == "queued"
+
+
+@pytest.mark.parametrize(
+    ("cos", "by_you", "state"), [(0.6, False, "undone"), (0.99, False, "merge"), (0.6, True, "merge")]
+)
+def test_a_merge_made_on_a_wrong_score_is_taken_apart_once(world, monkeypatch, cos, by_you, state):
+    env, ig = world, world.integrate
+    old, pid = unalike(env, monkeypatch, cos)
+    before = raw(env, "zettel/bagging"), raw(env, "zettel/column-abundance")
+    with ig.lock:
+        if by_you:
+            graphmerge.merge(ig, pid, dict(old), ig.index())
+        else:
+            graphmerge._same(ig, pid, dict(old), ig.index(), {"merged": []})  # as the pass before the fix did
+    assert raw(env, "zettel/bagging") != before[0]
+    graphmerge.settle(ig)
+    assert graphmerge.load(ig)["pairs"][pid]["state"] == state
+    whats = [r["what"] for r in tidy.rows(env.app)]
+    if state == "undone":
+        assert (raw(env, "zettel/bagging"), raw(env, "zettel/column-abundance")) == before
+        assert whats[0] == "Took Bagging out of Column abundance again" and tidy.rows(env.app)[1]["undone"]
+        graphmerge.settle(ig)
+        assert len(tidy.rows(env.app)) == 2 and raw(env, "zettel/bagging") == before[0]
+    else:
+        assert raw(env, "zettel/bagging") != before[0] and not any(w.startswith("Took") for w in whats)
+
+
 # ---------------------------------------------------------------------------------------------------- copied notes
 def test_copies_merge_only_when_both_are_kurootos(world, monkeypatch):
     env = world

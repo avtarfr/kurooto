@@ -1,6 +1,6 @@
 // The Alive page (0.11.0, Alt+V, modules/alive.py): where Kurooto thinks you are and why, how much it speaks up by
 // itself, what it brought up lately and why it did so the way it did, what it's thinking about on its own, and what it
-// does with its time: walks, an obsession, the bench, its views and bets.
+// does with its time: walks out there and in your notes, an obsession, the bench, its views and bets.
 // Globals from home.js: api, esc. Everything it shows comes from GET /api/alive.
 window.ALIVE = (() => {
   "use strict";
@@ -10,7 +10,7 @@ window.ALIVE = (() => {
     ["max", "MAX", "Brings up everything worth knowing as it happens, and calls sooner."],
   ];
   const WAY = { say: "Said aloud", message: "Message", call: "Call", save: "Kept for later", quiet: "Nothing said" };
-  const FROM = { surprise: "from a surprise", project: "from a project", curiosity: "curiosity" };
+  const FROM = { surprise: "from a surprise", project: "from a project", curiosity: "curiosity", walk: "from a walk", notes: "from your notes" };
   const END = { settled: "Settled", stopped: "Stopped: two steps found nothing new", "open question": "Not settled: a fresh reader broke it twice" };
   let host = null, open = new Set();
 
@@ -96,6 +96,17 @@ window.ALIVE = (() => {
         <p class="al-q">${when(w.at)}, ${n(w.trail.length, "page", "pages")}${w.sent ? ", you sent it" : ""}${gone(w.id, w.subject)}</p>${fold("w" + w.id, "The way there", quotes(w.trail))}</li>`;
     }), 3);
   }
+  // through your notes (0.16.2): each opens in your editor; a link it drew can be taken out here
+  const noteBtn = (x) => `<button type="button" class="al-n" data-note="${esc(x.slug)}">${esc(x.title)}</button>`;
+  function roams(d) {
+    return part("In your notes", "roams", (d.roams || []).map((w) => {
+      const k = w.link, c = w.clash;
+      return `<li><p class="al-t">${esc(cap(w.subject))}</p>${w.take ? `<p>${links(w.take)}</p>` : ""}
+        ${k ? `<p>${k.undone ? "Linked, and you took it out" : "Linked"}: ${esc(k.from)} to ${esc(k.to)}. ${esc(k.reason)}${k.undone || !k.rid ? "" : `<button type="button" class="al-x" data-untidy="${esc(k.rid)}" aria-label="Undo the link from ${esc(k.from)} to ${esc(k.to)}">Undo</button>`}</p>` : ""}
+        ${c ? `<p>These don't agree: ${esc(c.a)} and ${esc(c.b)}. ${esc(c.why)}</p>` : ""}
+        <p class="al-q">${when(w.at)}, ${n(w.trail.length, "note", "notes")}${w.sent ? ", you sent it" : ""}${gone(w.id, w.subject)}</p>${fold("r" + w.id, "The way through", `<ol>${w.trail.map((x) => `<li>${noteBtn(x)}<q>${esc(x.line)}</q>${x.note ? `<span>${esc(x.note)}</span>` : ""}</li>`).join("")}</ol>`)}</li>`;
+    }), 3);
+  }
   function obsession(d) {
     const o = d.obsession || {}, row = (x, on) => `<li><p class="al-t">${esc(cap(x.topic))}</p>${x.verdict ? `<p>${links(x.verdict)}</p>` : ""}${x.loose ? `<p>Never found out: ${esc(x.loose)}</p>` : ""}
       <p class="al-q">${on ? "Since" : "Until"} ${when(on ? x.since : x.ended)}, ${n(x.digs.length, "source", "sources")}${gone(x.id, x.topic)}</p>${x.digs.length ? fold("o" + x.id, "What it dug up", quotes(x.digs)) : ""}</li>`;
@@ -131,7 +142,7 @@ window.ALIVE = (() => {
     let d;
     try { d = await api("alive"); } catch { body.innerHTML = '<div class="al"><p class="al-q">The Alive page could not load. Open it again in a moment.</p></div>'; return; }
     if (!d.on) { body.innerHTML = '<div class="al"><p class="al-q">Alive is off. Turn it on on the Features page.</p></div>'; return; }
-    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${limits(d)}${raised(d)}${looked(d)}${past(d)}<p class="al-said" role="status"></p></div><div class="al-b">${obsession(d)}${walks(d)}${bench(d)}${thoughts(d)}${views(d)}${bets(d)}${wants(d)}</div></div>`;
+    body.innerHTML = `<div class="al"><div class="al-a">${where(d)}${senses(d)}${level(d)}${limits(d)}${raised(d)}${looked(d)}${past(d)}<p class="al-said" role="status"></p></div><div class="al-b">${obsession(d)}${walks(d)}${roams(d)}${bench(d)}${thoughts(d)}${views(d)}${bets(d)}${wants(d)}</div></div>`;
     body.querySelectorAll("details").forEach((x) => { x.ontoggle = () => { const id = x.dataset.fold || x.closest("[data-id]").dataset.id; if (x.open) open.add(id); else open.delete(id); }; });
     body.onkeydown = (e) => {
       const at = LEVELS.findIndex((l) => l[0] === (e.target.dataset || {}).level), by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -139,9 +150,11 @@ window.ALIVE = (() => {
       e.preventDefault(); set(LEVELS[(at + by + 3) % 3][0]);
     };
     body.onclick = async (e) => {
-      const b = e.target.closest("[data-level], [data-think], [data-forget], [data-limits]"); if (!b) return;
+      const b = e.target.closest("[data-level], [data-think], [data-forget], [data-limits], [data-note], [data-untidy]"); if (!b) return;
       if (b.dataset.level) { set(b.dataset.level); return; }
+      if (b.dataset.note) { const r = await api("open-note", { id: b.dataset.note }).catch(() => null); if (!r || r.ok === false) say((r && r.message) || "That note didn't open."); return; }
       b.disabled = true;
+      if (b.dataset.untidy) { const r = await api("tidied/undo", { id: b.dataset.untidy }).catch(() => null); await draw(body); say((r && r.message) || "That didn't work. Try again."); return; }
       const r = b.dataset.limits ? await api("settings", { key: "alive.no_limits", value: b.dataset.limits === "1" }).catch(() => null) : b.dataset.think ? await api("settings", { key: "alive.think", value: true }).catch(() => null) : await api("alive/forget", { id: b.dataset.forget }).catch(() => null);
       if (r && r.ok !== false) draw(body); else { b.disabled = false; say("That didn't work. Try again."); }
     };

@@ -146,7 +146,7 @@ def wander(app: App, a: dict) -> dict | str:
 # -------------------------------------------------------------------------------------------------------- cold open
 def _something(app: App) -> tuple[str, str]:
     """(an id, what it was in the middle of), only what really happened: a find, the bench, its obsession, a walk."""
-    from kurooto.alive import bench, obsession, tell, walk
+    from kurooto.alive import bench, obsession, roam, tell, walk
 
     h = tell.held(app)
     if h:
@@ -162,6 +162,9 @@ def _something(app: App) -> tuple[str, str]:
     for w in reversed(walk.STORE.load(app)["walks"][-6:]):
         if w.get("found") and time.time() - w["at"] < FRESH_S:
             return f"walk:{w['id']}", f"{w.get('subject') or ''}: {w['found']}"
+    for w in reversed(roam.STORE.load(app)["walks"][-4:]) if roam.on(app) else ():
+        if w.get("take") and time.time() - w["at"] < FRESH_S:
+            return f"roam:{w['id']}", f"their notes, {w.get('subject') or ''}: {w['take']}"
     return "", ""
 
 

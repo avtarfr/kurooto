@@ -51,7 +51,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Add-ons](#add-ons): 10 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
-- [Alive](#alive): 32 settings
+- [Alive](#alive): 34 settings
 - [Competition and ring mode](#competition-and-ring-mode): 13 settings
 - [Project threads](#project-threads): 17 settings
 
@@ -11927,6 +11927,26 @@ It goes out on the web by itself: a few pages dealt by chance, one that pulls it
 - **Costs and what leaves this computer:** Two to six requests a walk, from your AIs' limits. The pages see this
   computer's address, like any page you open.
 - **Depends on:** Let it think.
+
+### `alive.roam`
+
+It wanders through your concept notes too: a few dealt by chance, one that pulls it in, then on along the links.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Your other AI then thinks over what hangs together there. That comes along to chats and calls.
+  `/roams` shows where it's been; `/roam tipping points` sends it somewhere. Notes marked private stay out.
+- **Costs and what leaves this computer:** Up to five requests a walk, from your AIs' limits. The notes it reads go to
+  your AI.
+- **Depends on:** Let it think, and at least a dozen concept notes.
+
+### `alive.roam_links`
+
+When it finds two notes that belong together and nobody linked them, it adds the link itself, with the reason.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Only when it's sure, as one line in the note's Links section. `/tidied` lists each with Undo,
+  and one you undo isn't drawn again. Off: it only tells you.
+- **Depends on:** Wander in your notes.
 
 ### `alive.obsession`
 

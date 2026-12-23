@@ -19,6 +19,7 @@ goes through `app.notify` (Brain's gate and door, Calm), `Calls.place` or `Voice
 | `cards.py` | (0.16.0) what a walk may start from: public feeds, Wikipedia, HN, arXiv, YouTube; `deal` picks by chance (`DICE`), one near an old grab, one at most from their field |
 | `reading.py` | pages opened by Kurooto: `look`, `seek` → `opened` → `kept`, `found_line` (is the copied line on the page?) |
 | `walk.py` | out, a page at a time, chewed over by the other AI; `been` ("I was just there") |
+| `roam.py` | (0.16.2) the same through the concept graph: `deal` lays out notes by chance, `_doors` are a note's typed links, what links to it, what's near by the kept vectors (`cg.kept_vectors`), one from anywhere; then `_mull` by the other AI |
 | `tell.py` | the one thing it wants to tell: held, told once anywhere, spent; "Huh." |
 | `obsession.py`, `argue.py`, `bench.py`, `bets.py`, `looked.py` | its other pastimes, one file each |
 | `watch.py` | a video through Gemini: notes as text |
@@ -59,14 +60,21 @@ time. Answers run on a thread of their own, because they open pages or run progr
 own sentence, needs 60% of the words and every figure to match.
 
 **What may go in:** `think.clean` for anything about them (no health, money, mood, people); `think.public` for what came off
-public pages or where they send it, where tax law and hospitals are subjects like any other and only "your" money isn't.
+public pages or where they send it, where tax law and hospitals are subjects like any other and only "your" money isn't. `roam.fit` for a line of a concept
+note: there `$2` is a formula and a model reads tokens, so a line `clean` stops still passes when it names nobody, no
+password and no long number. A whole note goes through `tidy.may_ask_ai` first.
 
 **Rules for a new pastime:** its own `alive.<part>` switch and `on(app)`; state in a `Store`; everything it says from what
 really happened, with its page or file; `forget(app, id)` wired into `alive/forget`; caps only through `limits.of`, with a
-row for MAX; nothing that writes outside its own folder. `looked` reads and never runs; `bench` runs only in
+row for MAX; nothing that writes outside its own folder. The one exception is `roam._link`: one typed line in a note's Links
+section, through `gw.add_links` and `gw.guarded` like the concept graph's own, committed, with a `tidy.record` row whose
+`undo` (`kind: "link"`) goes to `roam.undraw`, and a `once` key so an undone one isn't drawn again. `looked` reads and never runs; `bench` runs only in
 `selfbuild.box`. `promises.SPOKE` hooks get every word Kurooto said, so `tell.heard` knows when a find was told.
 
-Tests: `tests/unit/test_own_time.py` (pages from a dict, no network).
+**A clash between two notes** counts only when both lines are found in the notes. It's then a question with that finding as
+its first step (`think.add(..., found=)`), never news.
+
+Tests: `tests/unit/test_own_time.py` (pages from a dict, notes from a fixture, no network).
 
 ## What MAX lifts (`core/limits.py`, 0.15.0)
 

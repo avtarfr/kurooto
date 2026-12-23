@@ -967,7 +967,10 @@ A note's header says who wrote it (`made_by` or `trust_tier: agent_written`: Kur
 
 **What I tidied.** `/tidied` in the chat, the dashboard's **Proposals** page, or ask "what did you tidy?": what was
 done, to which files, why and when, kept 30 days. Each change has **Undo**, which leaves a file you changed since as it
-is, and what you undo isn't done again. Questions asked before and not answered are settled by the first night's run.
+is, and what you undo isn't done again. Questions asked before and not answered are settled by the first night's run,
+measured again first (0.16.2): before 0.10.7 such a question could carry a wrong score, and notes with nothing in common
+were merged on it. Merges like that are taken apart by themselves at the next night's pass, and listed. Links Kurooto draws
+on [its walks through your notes](alive.md) are on this list too.
 *Off:* `tidy.by_itself` = false, and each is asked about as before.
 
 Once a file from the scratch folder is read into a note, its text is also read into the concept graph like class material (`integrate.sources` has `reference` by default; take it out to keep the graph

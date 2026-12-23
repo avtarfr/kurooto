@@ -113,6 +113,7 @@ page show each with its normal value and the one that holds now. A value you set
 | Second looks at lines about you a night | 8 | 20 |  |
 | Lines your AI looks at in one pass | 10 | 20 |  |
 | Between two walks on the web | 4 hours | 45 minutes |  |
+| Between two walks through your notes | 5 hours | 1 hour |  |
 | How much it must want to tell something, 1 to 5 | 4 | 3 |  |
 | How long a find waits for a good moment before it's a message | 6 hours | 45 minutes |  |
 | Between two “Huh.”s at the desk | 3 hours | 20 minutes |  |
@@ -199,8 +200,8 @@ step: looks one thing up, or works one thing out. Your requests always go first.
   usable answer ends (0.14.1).
 
 **What it uses.** Up to 72 steps a day at 20 minutes, shared between your AIs. A question's step is one request; a walk
-(0.16.0) is three to six, so with everything on count on about 100 requests a day on Normal and 250 at MAX. It can't see how close Claude is to its
-limit until Claude says so; then it uses your other AI until the reset. Raise `alive.think_min` to use less.
+(0.16.0) is three to six, one through your notes (0.16.2) up to five. With everything on, count on about 125 requests a
+day on Normal and 350 at MAX. It can't see how close Claude is to its limit until Claude says so; then it uses your other AI until the reset. Raise `alive.think_min` to use less.
 
 **Never in these requests or searches:** your health, money, mood, chat exports, or other people's details. A question
 that looks like one is dropped, and searches may not name you.
@@ -215,6 +216,20 @@ magazines, videos, something near what it liked before, and now and then somethi
 pulls, reads, and goes on from there, up to four pages. Kurooto opens each page itself and keeps one line from it; a line
 that isn't really on the page is thrown away, and a walk with none didn't happen. Then your other AI thinks it over.
 `/walks` shows them; `/walk` or "go for a walk" sends it out, `/walk eels` sends it there.
+
+**It wanders in your notes** (0.16.2, `alive.roam`; needs a [concept graph](notes-and-concept-graph.md) with a dozen notes).
+Chance lays a few concept notes in front of it: one untouched for months, a new one, one nothing leads to, one near what
+it has been on out there. It takes the one that pulls, sees where that leads, and goes on, up to four notes. Then your
+other AI thinks over what hangs together there that nobody wrote down. That comes along to your chats and calls, may
+become a question it follows, and now and then is worth telling you. `/roams` shows where it's been; `/roam` or "wander
+in my notes" sends it in, `/roam tipping points` sends it there.
+
+- **Two notes that don't agree** become a question it follows until it knows which one is right. Both lines must really
+  be in the notes, else it's dropped.
+- **A link nobody drew** it draws itself when it's sure (`alive.roam_links`), with the reason, in the Links section. It's
+  in `/tidied` with Undo, and one you undo isn't drawn again. Nothing you wrote is changed.
+- **What your AI sees:** concept notes only. Never one marked private, never one outside the folders it may read, and no
+  line that looks like it's about your health, money, mood or a password.
 
 **Something gets hold of it** (`alive.obsession`). When walks keep leading back to one thing, it's hooked: it digs for better
 and better sources until three digs find nothing new, then says what it came away with. One at a time. `/obsession`.

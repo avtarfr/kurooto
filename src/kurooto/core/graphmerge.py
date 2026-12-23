@@ -29,6 +29,10 @@ concept graph's summary line, else on their own with the 06:25 check): merged_se
 Nothing asked (0.10.7, tidy.by_itself, on by default): none of the above asks or announces anything. settle() decides
 every pair, asked ones still open too (what, and for which notes, is in settle's own words), the unsure pairs of
 Kurooto's notes go to your AI in one request a night (core/tidy.py:flush), and /tidied lists each with its Undo.
+
+A score kept with a pair is never trusted (0.16.2, a fix): before 0.10.7 two threads could read each other's vectors
+(cg.VectorStore), so questions were asked, and kept, about notes that have nothing in common, "1.00 alike"; settle()
+then merged them on that number. now_alike() measures a waiting pair again, and mend() takes such merges apart.
 """
 
 from __future__ import annotations
@@ -241,7 +245,52 @@ def clear(ig: Integrate, p: cg.Pair, index: cg.Index) -> bool:
     if p.why in ("name", "alias"):
         cs = _cos(index, p.a, p.b)
         return cs is None or cs >= NAME_FLOOR
-    return p.why == "meaning" and p.score >= auto_min(ig)
+    cs = _cos(index, p.a, p.b) if p.why == "meaning" else None  # measured now: p.score may be an old one
+    return cs is not None and cs >= auto_min(ig)
+
+
+def now_alike(index: cg.Index, p: cg.Pair) -> cg.Pair | None:
+    """A pair found earlier, with the score its notes have now; None: by today's texts it isn't a look-alike."""
+    cs = _cos(index, p.a, p.b) if p.why == "meaning" else None
+    if cs is None:  # by name, or no vectors just now (then it isn't clear, and your AI is asked)
+        return p
+    return cg.Pair(p.a, p.b, p.why, round(cs, 3), f"{cs:.2f}") if cs >= cg.DUP_COSINE else None
+
+
+def mend(ig: Integrate, index: cg.Index) -> int:
+    """Take apart the merges Kurooto made by itself "by meaning" when the two notes, as they were before it, aren't
+    alike. Each merge is looked at once; one you pressed yourself is left alone. How many were taken apart."""
+    st, n = load(ig), 0
+    mine = {m.get("pid"): m for m in st.get("auto") or []}
+    for pid, rec in list(st["pairs"].items()):
+        if pid not in mine or rec.get("state") != "merge" or rec.get("why") != "meaning" or rec.get("checked"):
+            continue
+        docs = []
+        for slug in (rec["a"], rec["b"]):
+            path = Path(ig.app.workspace) / f"{slug}.md"
+            was = (rec.get("journal") or {}).get(str(path))
+            docs += [index.doc_text(cg.note_of(was[0], slug, path))] if was else []
+        vecs = index.embedder(docs) if index.embedder and len(docs) == 2 else None
+        if not vecs or len(vecs) != 2 or not all(vecs):
+            continue  # nothing to measure with now: at the next pass
+        if cg.cosine(*vecs) >= cg.DUP_COSINE:
+            with ig.lock:
+                _put(ig, pid, {**load(ig)["pairs"][pid], "checked": True})
+            continue
+        undo_of = {"kind": "graph", "pid": pid}
+        row = next((r["id"] for r in tidy.rows(ig.app) if r.get("undo") == undo_of and not r.get("undone")), "")
+        with ig.lock:
+            said = tidy.reverse(ig.app, row) if row else undo(ig, pid)
+        left = said.partition(" (")[2].rstrip(").")
+        tidy.record(
+            ig.app,
+            f"Took {mine[pid].get('tb')} out of {mine[pid].get('ta')} again",
+            [f"{rec['a']}.md", f"{rec['b']}.md"],
+            "I had merged them on a wrong score; they're different things" + (f" ({left})" if left else ""),
+            private=_private(ig, ig.index(), (rec["a"], rec["b"])),
+        )
+        n += 1
+    return n
 
 
 def auto(ig: Integrate) -> list[dict]:
@@ -340,23 +389,37 @@ def settle(ig: Integrate, advance: bool = False) -> dict:
                 if rec.get("state") == "asking" and tidy.lost(ig.app, rec):
                     answer(ig, pid, "error", out=out)
         index = ig.index()
+        if mend(ig, index):
+            index = ig.index()
         st = load(ig)
         today = day()
         skip: set[str] = set()
         waiting: list[cg.Pair] = []
-        for rec in st["pairs"].values():
+        unlike: list[str] = []
+        for pid, rec in st["pairs"].items():
             key, state = cg.pair_key(rec["a"], rec["b"]), rec.get("state")
             if state in ("open", "queued"):  # asked or found before, and not decided yet
                 skip.add(key)
                 if rec["a"] in index.notes and rec["b"] in index.notes:
                     why, shared = rec.get("why") or "name", rec.get("shared") or ""
-                    waiting.append(cg.Pair(rec["a"], rec["b"], why, rec.get("score") or 0, shared))
+                    p = now_alike(index, cg.Pair(rec["a"], rec["b"], why, rec.get("score") or 0, shared))
+                    if p:
+                        waiting.append(p)
+                    else:
+                        unlike.append(pid)
             elif not (state == "linked" and rec.get("until") and rec["until"] <= today):
                 skip.add(key)
         every = sorted(index.vec)
         cur = int(st.get("cursor") or 0) % max(1, len(every)) if every else 0
         focus = list(dict.fromkeys([*(st.get("fresh") or []), *every[cur : cur + SWEEP]]))
         found = cg.near_duplicates(index, skip, focus)
+        if unlike:
+            with ig.lock:
+                st = load(ig)
+                for pid in unlike:
+                    if (st["pairs"].get(pid) or {}).get("state") in ("open", "queued"):
+                        st["pairs"].pop(pid)
+                ig.save(FILE, st)
         if advance:
             with ig.lock:
                 st = load(ig)

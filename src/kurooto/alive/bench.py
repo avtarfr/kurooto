@@ -135,13 +135,16 @@ def folder(app: App, bid: str) -> Path:
 
 
 def step(app: App, brains: list[str]) -> str:
-    from kurooto.alive import think, walk
+    from kurooto.alive import roam, think, walk
 
     d = STORE.load(app)
     o, how = d["now"], HOW.format(libs=_libs())
     STORE.change(app, lambda d: d.update(last=time.time()))
     if not o:
-        mind = "\n".join(f"- {x}" for x in [*walk.on_mind(app, 4), *_doubts(app)]) or "- nothing in particular"
+        mind = (
+            "\n".join(f"- {x}" for x in [*walk.on_mind(app, 4), *roam.on_mind(app, 3), *_doubts(app)])
+            or "- nothing in particular"
+        )
         past = "\n".join(f"- {x['name']}: {x.get('verdict') or x['why']}" for x in d["past"][-15:]) or "- nothing yet"
         prompt = NEW.format(mind=mind, past=past, secs=RUN_S, how=how,
                             sparks=", ".join(cards.DICE.sample(think.SPARKS, 4)))  # fmt: skip

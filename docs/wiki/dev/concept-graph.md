@@ -387,12 +387,17 @@ Batch states: `pending`, `queued`, `checking`, `done`, `failed`. Failure handlin
   journal and Undo; a "Not merged" result leaves the pair to be asked). `clear()`: both notes `kurootos()`
   (`sources.agent_written` on their frontmatter: `made_by:` or `trust_tier: agent_written`), and `name`/`alias` with
   no vectors or a cosine of at least `NAME_FLOOR` 0.80 (homonyms across subjects are asked), or `meaning` with a
-  score of at least `auto_min()` (the setting, clamped to [`DUP_COSINE`, 1]). Why 0.97: 0.92 is where asking starts;
+  cosine, measured now, of at least `auto_min()` (the setting, clamped to [`DUP_COSINE`, 1]). Why 0.97: 0.92 is where asking starts;
   in 0.92 to about 0.96 sit neighbouring concepts the same AI wrote from the same pages; at 0.97+ the two texts say
   the same thing. The pair record gets `auto: True`; `dupes.json["auto"]` gets `{pid, ta, tb, why, day, told}`
   (200 kept). Where it runs: `Integrate.garden()` first (wrapped: a failure is a `module_failed` event, the pass goes
   on), `night()` first, `ask_now()` first (then "Merged ..." plus the question; Undo buttons ahead of the pair rows),
   and `/run all`'s Look-alike step. Event `integrate_auto_merged` (merged).
+- **A kept score is never trusted** (0.16.2). Before 0.10.7 threads sharing `VectorStore`'s connection read each other's
+  rows, so a question could be kept at "1.00" for two notes with nothing in common, and `settle()` merged on that number.
+  `now_alike()` measures each waiting `meaning` pair again (below `DUP_COSINE` its record is dropped, without vectors it
+  goes to the AI), and `mend()`, first in `settle()`, embeds the before-texts in the journal of each merge made by itself
+  on meaning: alike sets `checked`, unalike goes through the row's own Undo and is listed as "Took X out of Y again".
 - **The morning line**: `merged_section(ig, send=True)` → (one line naming each untold merge still in state `merge`,
   `[[("1 Undo", "dup:<pid>:undo"), ...]]` in rows of three); `send` marks them `told`. Carried by Dreaming's
   `report()` (in "While you slept", buttons appended) when Dreaming is on, else by `Integrate.summary()` (appended to
