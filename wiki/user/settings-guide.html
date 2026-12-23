@@ -3001,8 +3001,8 @@ body { font-size: 1.0625rem; line-height: 1.6; }
 <p>The 'not sure' band just below the threshold, at most 0.2 wide. Not sure always counts as not you.</p>
 <ul><li><strong>Values:</strong> 0 to 1. <strong>Default:</strong> <code>0.05</code>.</li><li><strong>Format:</strong> A number, with a point for decimals, such as <code>0.05</code>.</li><li><strong>When to change it:</strong> Widen it to be safer; narrow it if you're asked to repeat yourself too often.</li></ul>
 <h3 id="voicespeaker_idmin_speech_s"><a id="voicespeakeridminspeechs"></a><code>voice.speaker_id.min_speech_s</code></h3>
-<p>Speech shorter than this is too short to tell who it is, so it counts as not sure.</p>
-<ul><li><strong>Values:</strong> Any number above 0. <strong>Default:</strong> <code>1.0</code>.</li><li><strong>Format:</strong> A number, with a point for decimals, in seconds, such as <code>1.0</code>.</li><li><strong>When to change it:</strong> Raise it if quick one-word sounds get mistaken; lower it if your short answers are often 'not sure'.</li></ul>
+<p>Speech shorter than this counts as you only when it clearly sounds like you; otherwise not sure, never someone else.</p>
+<ul><li><strong>Values:</strong> Any number above 0. <strong>Default:</strong> <code>1.0</code>.</li><li><strong>Format:</strong> A number, with a point for decimals, in seconds, such as <code>1.0</code>.</li><li><strong>When to change it:</strong> Rarely. In strict mode nothing shorter than this is ever you, so there you can lower it.</li></ul>
 <h3 id="voicespeaker_idcarry"><a id="voicespeakeridcarry"></a><code>voice.speaker_id.carry</code></h3>
 <p>A short reply right after a turn it knew was you counts as you (not when the voice is clearly someone else).</p>
 <ul><li><strong>Values:</strong> On or off. <strong>Default:</strong> on.</li><li><strong>When to change it:</strong> Turn it off (or use strict) if guests could answer 'yes' for you.</li></ul>

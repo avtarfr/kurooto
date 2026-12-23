@@ -1,0 +1,25 @@
+{
+ "doc": {
+  "version": "0.16.4",
+  "notes": "The voice says what came of \"On it\", and a short \"Kurooto?\" counts as your voice.",
+  "created": 1798034731.4064617,
+  "files": {
+   "kurooto-0.16.4.tar.gz": {
+    "url": "https://avtarfr.github.io/kurooto/releases/0.16.4/kurooto-0.16.4.tar.gz",
+    "sha256": "1517fa1bf8d724e50423190f318245345a1c05e532a3c9fbebc9f364ab0f1da9",
+    "size": 17299093
+   }
+  },
+  "android": {
+   "file": "kurooto.apk",
+   "url": "https://avtarfr.github.io/kurooto/releases/0.16.4/kurooto.apk",
+   "sha256": "712be52747a10957713cb533ae03be5db5e4f7f71cbadb398cbc735112f671db",
+   "size": 7277151,
+   "versionCode": 160049,
+   "versionName": "0.16.4",
+   "cert_sha256": "bad55b2e9de40d31a40d19767bf6e53ac372fb9e8e67e63d01d21e3d3ef8d325",
+   "source": "5146996d63b787a88d9c5b40dde876517ec733765a99753c46bc1578a4a76ade"
+  }
+ },
+ "sig": "vajW41Rymn2c+eFu9+Xr87Fu7r1D7Q4hdH4aDr1IOhSlRsDnuvWUnC87jn6ECvcQijq3OESKm2wOKhz5prJbAg=="
+}
