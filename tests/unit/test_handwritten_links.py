@@ -225,6 +225,22 @@ def test_written_in_the_evening_it_is_that_days_class_and_a_real_title_stays(wor
     assert "written after the Physics of the Atmosphere class on Wed 21 Oct" in text
 
 
+def test_pages_filed_during_another_days_class_stay_with_their_own_day(tmp_path):
+    from kurooto.modules.handwritten_links import written_times
+
+    def times(name: str, saved: dt.datetime):
+        f = tmp_path / name
+        f.write_bytes(b"%PDF-1.4 fake")
+        os.utime(f, (saved.timestamp(), saved.timestamp()))
+        return written_times(f)
+
+    in_class = dt.datetime(2026, 12, 23, 10, 15)  # a Wednesday, during the class
+    assert times("notes 2026-10-21 19.30.pdf", in_class) == [dt.datetime(2026, 10, 21, 19, 30)]
+    same_day = dt.datetime(2026, 10, 21, 20, 0)
+    assert times("notes 2026-10-21 19.30.pdf", same_day) == [dt.datetime(2026, 10, 21, 19, 30), same_day]
+    assert times("pages.pdf", in_class) == [in_class]  # nothing better to go by
+
+
 def test_with_no_class_the_subject_comes_from_what_the_pages_say(world):
     env = world
     env.fake_ai.answer = answer()

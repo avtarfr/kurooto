@@ -120,7 +120,7 @@ def name_time(name: str) -> dt.datetime | dt.date | None:
 def written_times(f: Path | None, names: list[str] = ()) -> list[dt.datetime | dt.date]:
     """When the pages were written, best guess first: the PDF's own dates, a stamp in the scan's name (`names`: the
     names it came in with; a copy's own name starts with the day it was written out, so it isn't asked), the file's
-    time."""
+    time (0.16.2, a fix: not when the others say another day, or last night's pages filed in class became that class's)."""
     out: list[dt.datetime | dt.date] = []
     if f is None:
         return out
@@ -141,9 +141,11 @@ def written_times(f: Path | None, names: list[str] = ()) -> list[dt.datetime | d
         if t and t not in out:
             out.append(t)
     try:
-        out.append(dt.datetime.fromtimestamp(int(f.stat().st_mtime)))
+        saved = dt.datetime.fromtimestamp(int(f.stat().st_mtime))
     except OSError:
-        pass
+        return out
+    if not out or any((t.date() if isinstance(t, dt.datetime) else t) == saved.date() for t in out):
+        out.append(saved)  # saved on another day than it was written: that says nothing about the class
     return out
 
 

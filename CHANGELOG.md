@@ -11,6 +11,7 @@
 - **Fixed: notes with nothing in common were merged** ("Bagging into Column abundance"). A look-alike question from before
   0.10.7 could carry a wrong score, and sorting out by itself trusted it. Every pair is now measured again first, and
   merges made on a wrong score are taken apart by themselves at the next night's pass. A merge you pressed stays.
+- **Fixed: last night's handwritten pages, filed during a class,** were linked to that class instead of their own day's.
 
 ## 0.16.1 (2026-12-23)
 
