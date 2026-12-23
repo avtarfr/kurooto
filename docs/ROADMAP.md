@@ -12,14 +12,20 @@ signed updates when it's ready.
   markdown links instead of wikilinks for folders that use them.~~ (0.6.0: `notes.links` wiki or markdown, proposed
   by the Notes step; every reader takes both))
 
-- **Brain (Kurooto's mind), planned for 0.8.0.** One feature, off by default, with a switch for every part: a
+- **A wake word heard on this computer.** Say "Kurooto" and it's there at once, the way a phone listens for its own name:
+  a small model on this computer spots the word, and only what follows goes to Google. Today the name is found in the
+  words once your sentence is over. The slot exists (`voice.listen.wake_word`); a model trained for the name, and a
+  measure of misses and false alarms in a noisy room, don't yet.
+- **One decision from face and voice together:** "it's you, at the desk" from both, with its own switch.
+
+- ~~**Brain (Kurooto's mind), planned for 0.8.0.** One feature, off by default, with a switch for every part: a
   tamper-evident log of its own decisions and a separate scorekeeper; one gate every message passes through, which may
   only make a message quieter, later or gentler; a read of how your weeks go, scored before it's trusted; drives and
   named states that change what it does (it never claims to feel, and never rewards itself for your attention);
   autonomy earned per kind of action, with the always-ask list never unlocking; a journal checked line by line
   against the log; a hidden test set it can't see, so its improvement is measured; overnight experiments on your
   projects; skills from solved tasks; week plans; and forgetting that really forgets. Turned off, Kurooto behaves
-  exactly as 0.7.
+  exactly as 0.7.~~ (0.8.0 to 0.8.16)
 
 ## ~~Planned: the rest of "one place for every AI" (0.10)~~
 All three came in 0.10.3: ~~voice in the browser~~ (the Chat page's microphone, heard as a voice note,

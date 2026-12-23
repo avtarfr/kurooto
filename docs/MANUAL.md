@@ -1,8 +1,10 @@
 # Kurooto manual
 
-Kurooto is a personal assistant that runs on your own computer. You talk to it in its phone app or its dashboard (and, if you like, on
-Telegram); it reminds you of things, keeps track of deadlines, asks how your day went, searches your notes, and can
-call you. You choose which AI answers you, and every feature is off until you turn it on.
+Kurooto is a mind that lives on your own computer. You talk to it out loud, on the phone, in its app, on its dashboard or
+in a terminal (and, if you like, on Telegram), and it's the same Kurooto everywhere. It remembers you, can follow questions
+and interests of its own, and does the ordinary work: it reminds you of things, keeps track of deadlines, asks how your
+day went, searches your notes, and can call you. You choose which AI it borrows for thinking, and every feature is off
+until you turn it on.
 
 This manual covers everything, from installing to uninstalling. If you're in a hurry, read **Before you start**,
 **Install**, and **The setup wizard**; the rest is there when you need it.
@@ -12,6 +14,8 @@ This manual covers everything, from installing to uninstalling. If you're in a h
 - [The setup wizard](#the-setup-wizard)
 - [About you](#about-you)
 - [Your AI model](#your-ai-model)
+  - [Free limits: the reserve](#free-limits-the-reserve) · [What the AI can do](#what-the-ai-can-do-its-tools) ·
+    [Proposals and scratch folders](#proposals-and-scratch-folders)
 - [Features](#features)
   - [Telegram](#telegram) · [Questions and approvals](#questions-and-approvals) ·
     [Chat with your AI](#chat-with-your-ai) · [Reminders](#reminders) · [Check-ins](#check-ins) ·
@@ -19,7 +23,7 @@ This manual covers everything, from installing to uninstalling. If you're in a h
     [Exam mode](#exam-mode) · [Exam season](#exam-season) · [Start-by dates](#start-by-dates) ·
     [Subjects and timetable](#subjects-and-timetable) · [Class packs](#class-packs) · [Doubt queue](#doubt-queue) ·
     [Quiz](#quiz) · [Weekly summary](#weekly-summary) · [First-week quests](#first-week-quests)
-  - [Files into notes](#files-into-notes) · [Skills](#skills) · [Notes sorter](#notes-sorter) · [Quick notes and prompts](#quick-notes-and-prompts) ·
+  - [Files into notes](#files-into-notes) · [Skills](#skills) · [Notes sorter](#notes-sorter) · [Find files](#find-files) · [Quick notes and prompts](#quick-notes-and-prompts) ·
     [Hint ladder](#hint-ladder) · [Check my draft](#check-my-draft) ·
     [Notes brain](#notes-brain-gbrain) · [Local AI models](#local-ai-models) ·
     [The offline helper](#the-offline-helper) ·
@@ -29,7 +33,8 @@ This manual covers everything, from installing to uninstalling. If you're in a h
     [Wrong button and test cases](#wrong-button-and-test-cases)
   - [Phone calls](#phone-calls) · [Morning alarm](#morning-alarm) ·
     [Reminders with the lid shut](#reminders-with-the-lid-shut) · [Voice notes](#voice-notes) ·
-    [Voice: talk and listen](#voice-talk-and-listen) · [Face presence](#face-presence) ·
+    [Voice: talk and listen](#voice-talk-and-listen) ·
+    [Voice ID](#voice-id-only-your-voice-can-make-it-act) · [Face presence](#face-presence) ·
     [Stay awake on charger](#stay-awake-on-charger) · [Calendar](#calendar)
   - [Notes sync](#notes-sync) · [Sync everything](#sync-everything) · [Backups](#backups) ·
     [Space keeper](#space-keeper-cleaning-off-old-backups-and-leftovers) · [Profile sync](#profile-sync)
@@ -37,17 +42,26 @@ This manual covers everything, from installing to uninstalling. If you're in a h
     [Google: setting up your own sign-in](#google-setting-up-your-own-sign-in-step-by-step) ·
     [Classroom → notes](#classroom--notes) · [Mail digest](#mail-digest) ·
     [Email reply drafts](#email-reply-drafts) · [Agent plan calendar](#agent-plan-calendar) ·
-    [Google Calendar](#google-calendar) · [Mail digest by email](#mail-digest-by-email) · [Drive upload](#drive-upload)
+    [Google Calendar](#google-calendar) · [Mail digest by email](#mail-digest-by-email) · [Email in](#email-in) ·
+    [Drive upload](#drive-upload)
   - [Handwritten notes](#handwritten-notes) · [Books and PDFs](#books-and-pdfs) ·
     [Concept graph](#concept-graph-books-into-linked-notes) · [Study packs](#study-packs) ·
     [Course notes as one PDF](#course-notes-as-one-pdf) ·
-    [Study tracker](#study-tracker) · [Research](#research) · [Terminals](#terminals) ·
+    [Study notes from an upload](#study-notes-from-an-upload) ·
+    [Study tracker](#study-tracker) · [Commitments](#commitments) · [Research](#research) ·
+    [Help with your project](#help-with-your-project) ·
+    [Projects with their own context](#projects-with-their-own-context) ·
+    [Run everything now](#run-everything-now) · [Terminals](#terminals) ·
     [Kurooto Terminal](#kurooto-terminal) · [Your add-ons](#your-add-ons) · [Add-ons by link](#add-ons-by-link) ·
     [Official add-ons](#official-add-ons) ·
     [From a terminal or a script](#from-a-terminal-or-a-script) ·
     [The reserve](#the-reserve-markdown-copies-of-kurootos-state-for-ai-programs)
-- [Your phone](#your-phone)
-- [The dashboard](#the-dashboard)
+- [Your phone](#your-phone): [Android](#android-recommended) · [iPhone](#iphone) · [Without Telegram](#without-telegram)
+- [The dashboard](#the-dashboard): [Today](#today-altt)
+- [Alive: it reacts, follows through and thinks](#alive-it-reacts-follows-through-and-thinks)
+- [Build plugins: new abilities on request](#build-plugins-new-abilities-on-request)
+- [Project threads](#project-threads)
+- [Competition, ring mode and fresh chats](#competition-ring-mode-and-fresh-chats)
 - [Colours (Look)](#colours-look)
 - [Taking your laptop with you (battery, pause, off)](#taking-your-laptop-with-you-battery-pause-off)
 - [Starting at boot](#starting-at-boot)
@@ -62,6 +76,7 @@ This manual covers everything, from installing to uninstalling. If you're in a h
 - [Updates and going back](#updates-and-going-back)
 - [Moving to a new computer](#moving-to-a-new-computer)
 - [Your computer and Kurooto (hardware profiles)](#your-computer-and-kurooto-hardware-profiles)
+- [Brain, version by version](#brain-version-by-version): what each one added, with its Undo
 - [Your notes: layout and files](#your-notes-layout-and-files)
 - [Where things are](#where-things-are)
 - [Troubleshooting](#troubleshooting)
@@ -129,7 +144,8 @@ What it does, in order:
 
 Run the same line again any time to repair or update an installation.
 
-**Testers: the beta channel.** To try releases before everyone else, put `KUROOTO_CHANNEL=beta` in front of the
+**The beta channel, which this manual describes.** The lines above install the stable channel, still 0.2.1 from October.
+For everything here, and releases before everyone else, put `KUROOTO_CHANNEL=beta` in front of the
 installer. The install then keeps following beta (it saves `updates.channel` = `beta` in its settings), and its
 updates come from there too:
 
@@ -1423,6 +1439,12 @@ notes. Turn it on: Features → **Notes sorter** (off until you do).
 `sorter.ai`).
 
 *Leaves:* the AI request, as above. *Undo:* `/sort undo`; turn the feature off in Features.
+
+### Find files
+*0.8.0, off.* Features → Find files. Choose folders (Downloads, Documents) and Kurooto keeps a list of what's in them on this
+computer: names, dates and, for text, PDFs and Office files, their words. No AI. `/find thermodynamics quiz pdf` lists
+matches, each with a **Send** button that sends you that one file. *Leaves your computer:* only a file you tap Send on.
+*Undo:* turn the feature off; delete the `finder` folder in the state folder.
 
 ### Quick notes and prompts
 `/note <text>` saves it straight into your notes' inbox (`inbox/YYYY-MM-DD-<first words>.md`), as written; a photo or
@@ -4872,7 +4894,11 @@ whether the note belongs with a new concept, and orders them by the model's own 
 installed (no extra download) and costs no AI requests; where there's none, candidates keep their keyword and
 embedding order.
 
-## What 0.8.16 added to Brain
+## Brain, version by version
+
+What [Brain](#brain) and the dashboard gained in each 0.8 release, newest first, with how to undo it.
+
+### What 0.8.16 added to Brain
 
 - **`mind.act.more`** (on): its trust decides five things it proposes (a study block from the morning line, moving
   part of a slipping deadline's work to tomorrow, a revision pack the evening before an exam, keeping its night's quiz
@@ -4888,7 +4914,7 @@ embedding order.
 - The nightly voice learning waits for the machine like Brain's heavy work (with Brain on). **Undo:** `mind.yield.on`
   off.
 
-## What 0.8.14 added to Brain (one being)
+### What 0.8.14 added to Brain (one being)
 
 - **The status stream** (`mind.status.on`, on with Brain): focus, asleep, held, the uneasy item's id, its own mood band
   and arousal, enums and numbers only, pushed to the dashboard and copied to the phone's Views; add-ons listen with
@@ -4906,7 +4932,7 @@ embedding order.
 - **Setup's Inner life step** (optional, after Features) turns Brain on. **Undo:** Features → Brain off.
 - **Naming:** the AI that answers is the **AI model** (Settings → AI model); Brain is Kurooto's mind.
 
-## What 0.8.9 changed
+### What 0.8.9 changed
 
 - **The being** is the dashboard's board: Kurooto as one body on its live data, every part clickable, focused and
   editable (Dashboard → The being). **Undo:** `look.board` back to `three` (or `classic`), or the panes menu → board.
@@ -4919,7 +4945,7 @@ embedding order.
 - **The Waiting page** (0.9.1, `look.being_held_link`, on; Alt+W): click the being's held count to see every message
   Calm holds in full (why it waits, when), with Send now, and the "while you were away" card. **Undo:** turn it off.
 
-## What 0.8.7 added to Brain
+### What 0.8.7 added to Brain
 
 - **Brain's whole past** (`mind.backfill.on`, off; one switch per source, `mind.backfill.events`, `jobs`, `deadlines`,
   `checkins`, `quiz`, `calls`, `learning`, `study`, all on): `/mind backfill run` now also reads the AI request history,
@@ -4928,20 +4954,20 @@ embedding order.
   the model of you a starting point. **Undo:** `/mind backfill forget` (or `/mind backfill forget <source>`), then turn
   `mind.backfill.on` off; a source's own switch off stops it being read.
 
-## What 0.8.6 changed
+### What 0.8.6 changed
 
 - **`look.board`:** `three` (the default until 0.8.9, now `being`) or `classic`, the board from before 0.8.3. **Undo:** set it back.
 - **`look.brain_monitor`:** `shown` (default) or `drawer`. **Undo:** set it back.
 - **The BRAIN pane:** hide it from the panes menu (top right); hidden, it isn't loaded. **Undo:** tick it again.
 - **Fixes:** stopping and updating no longer wait for a long job; Brain's imported past keeps only deadline moves for the read.
 
-## What 0.8.2 added to Brain
+### What 0.8.2 added to Brain
 
 - **The Brain page:** Alt+B on the dashboard, a 3D model of the Brain you turn and click (see the user wiki, Brain). **Undo:** nothing
   to undo; it only shows the switches you already have, and a part's switch there is the same `mind.<part>.on`.
 - **Hardened mode after 0.8.1:** run `sudo tools/mind_harden.sh --apply` again (the scorekeeper changed); or turn `mind.hardened` off.
 
-## What 0.8.1 added to Brain
+### What 0.8.1 added to Brain
 
 - **Brain's past** (`mind.backfill.on`, off): `/mind backfill dry|run|status|forget`. **Undo:** `/mind backfill forget`, then turn
   the switch off.
@@ -4950,7 +4976,7 @@ embedding order.
 - **`mind.lab.in_repo`:** a project's `.kurooto` folder ignores itself in git.
 - **Fixes:** `/plan`'s pace caps a day at 14 hours; `kurooto doctor` waits for a call-line update's retries.
 
-## What 0.8.0 added to your notes and files
+### What 0.8.0 added to your notes and files
 
 - **Reading class documents** (`sorter.read_files`, off): PDF, Word, PowerPoint, notebook, text, rich-text and CSV files you
   drop in the scratch folder become Markdown notes next to them (originals untouched; `sorter.read_mb`, 25, is the size
@@ -4962,7 +4988,8 @@ embedding order.
   merge has Undo. Books: `books.duplicates` notices the same book twice by its file contents.
 - **Subjects with folders:** dashboard → Study → Subjects: add a subject with an optional notes folder (its own
   neighbourhood on the notes map) or remove one. **Undo:** remove it; the notes stay.
-- **Find files** (`/find`, module `finder`): see Features. **Undo:** turn the module off; delete `<state>/finder`.
+- **Find files** (`/find`): see [Find files](#find-files).
+- **Your rules in a study pack** (`studypack.extra`): lines added to the prompt in the pack. **Undo:** empty it.
 - **After turning a feature on,** the dashboard says what's left to set up; `/health setup` lists it for everything.
 - **`deadlines.skip_notes`:** notes or folders the deadline scan leaves alone.
 - **Settings** have drop-downs where the choices are known and a tooltip on every label.
@@ -5325,6 +5352,12 @@ your skills Kurooto put in agy and other agent programs are removed; skills you 
 
 ## FAQ
 
+**What is it, in one line?** A mind that lives on your own computer: it remembers you, does what you ask, and thinks and
+wanders on its own time if you let it. It isn't a person, and says so if you ask.
+
+**How much of my AI does its own thinking use?** None until you turn on `alive.think`. Then about 125 requests a day on
+Normal and 350 at MAX; yours always go first. See [Alive](#alive-it-reacts-follows-through-and-thinks).
+
 **Does it cost anything?** No, unless you pick a paid plan (a paid AI plan you already have, or a paid Gemini key).
 Cloudflare, Gemini (free tier), Telegram, GitHub and Google Cloud are used within their free plans.
 
@@ -5346,7 +5379,3 @@ Profile sync moves your setup to a new one (see [Moving to a new computer](#movi
 
 **Where is the code?** [github.com/avtarfr/kurooto](https://github.com/avtarfr/kurooto), Apache-2.0. What might come
 next is in [ROADMAP.md](ROADMAP.md).
-
-**Subjects with folders, and files in the inbox (0.8.0).** Study → Subjects adds or removes a subject and gives it a folder of your notes (Study mode and the notes map use it). With `sorter.read_files` on, PDFs, Word and slide files and text you drop in the scratch folder are read into notes (no AI); originals stay. Copies are asked about (Keep both / Merge / Leave it), and `studypack.extra` adds your rules to a pack's prompt. *Undo:* the switches; Undo under a merge.
-
-**Find files (`/find`, off).** Index chosen folders locally (names and text, no AI) and `/find <words>` lists matches with a Send button. *Undo:* turn the feature off; delete `finder/index.db` in the state folder.

@@ -3,9 +3,8 @@
 Bugs and features people have asked for, in one list. Done ones are struck through with the version that has them;
 the rest are open. (Ideas nobody has asked for yet are in [ROADMAP.md](ROADMAP.md).)
 
-To ask for something: open an issue on GitHub, or tell your own Kurooto on Telegram: "add to the requested list: …".
+To ask for something: open an issue on GitHub, or tell your own Kurooto in chat: "add to the requested list: …".
 
-## Open
 ## Always
 Standing plans, never struck through.
 - **The site keeps up with every release**: the landing page, changelog, both wikis, the feature list and screenshots
@@ -13,6 +12,10 @@ Standing plans, never struck through.
 - **Kurooto knows itself**: every feature, command and setting is in `/help` and the wikis the day it ships.
 
 ## Open
+- **A local wake word** (asked 2026-12-23): "why don't we give it a wake word powered on a local model and then let the rest
+  be sent to Google. Kurooto is not an everyday word." Planned; see [ROADMAP.md](ROADMAP.md).
+
+## Built since 0.8
 - ~~**Kurooto knows its owner's voice**: "I want a method so it can recognise my voice separately. So no one else can
   run it and only chat to it." With an entire enrolment and training process for my voice, all local.~~ (0.8.10: Voice
   ID: `voice.speaker_id.on`, the Your voice page `/voice-id` and `/voice enrol`; only your voice can make it act,
@@ -41,12 +44,13 @@ Standing plans, never struck through.
   look for duplicates among all your notes as it goes (the same text, the same title with most of the text, the same concept under two names), as many as
   `integrate.garden_per_day` allows, each one a Merge / Keep both / Add alias question with Undo, never merging or deleting anything without your tap. It covers **your old notes too**, not only what arrived
   lately: a one-time pass over every note you already have, then a steady pass over what's new.~~ (built in 0.8.0)
-- **Chat sessions in the phone app**: each chat a session with its own memory and context; a new chat starts fresh.
-- **The whole Brain visible from the phone app** (planned for 0.8.2, asked 2026-10-26): a Brain view next to Systems and the Notes map in the app's
+- ~~**Chat sessions in the phone app**: each chat a session with its own memory and context; a new chat starts fresh.~~
+  (0.8.10: the app opens on Chat, each chat with its own conversation, memory and context)
+- ~~**The whole Brain visible from the phone app**~~ (planned for 0.8.2, asked 2026-10-26): a Brain view next to Systems and the Notes map in the app's
   Views tab, read-only, live while you watch it: what it's thinking, what it did and why, its beliefs and their sources, experiments, proposals,
   skills, senses (counts only), its model of you, plans, what it forgot, stops and limits, the journal and story headings. Sealed with your phone's key.
   (0.8.10, the data side: the "brain" copy in `modules/calls/views.py`, sealed for each phone and sent only while watched, `calls.views_brain`; the
-  app's Brain choice in Views comes with the being part)
+  app's Brain choice in Views comes with the being part. Then the being's organ pages in Views, and the Brain console under More)
 - ~~**A guide to every single setting, and a tooltip on every single one**~~ (planned for 0.8.2, asked 2026-10-26): today each setting has a one-line tooltip
   taken from its comment (0.8.0) and the generated settings guide is one table. Add a proper guide as its own page (user wiki, in the app's help and on the site),
   one entry per setting: what it does in plain words, its values and default, when you would change it, what changes when you do, what it costs or sends
@@ -127,9 +131,8 @@ Standing plans, never struck through.
   editor (it's folded under "Change where each kind of note goes"), the daily message limit comes after the
   features, the hint beside Next has its own line on phones, the channel shown is the one picked, and the current
   step stays readable after a tap on phones)
-- **Wiki-level documentation**: a user wiki and a developer wiki (for people and for AI agents), each a page on
-  the site, covering every nook and cranny; one full read equips someone to use, develop and fix Kurooto (being
-  written for 0.5.8).
+- ~~**Wiki-level documentation**~~: a user wiki and a developer wiki (for people and for AI agents), each a page on
+  the site, covering every nook and cranny; one full read equips someone to use, develop and fix Kurooto. (0.5.8, and kept up with every release since)
 - ~~**Use GBrain more**: weekly checkup and contradiction reports in chat, entity and timeline pages for courses,
   queries during calls.~~ (0.6.0: `gbrain.checkup_line`, one weekly line from its doctor; its contradictions report
   in Dreaming's morning section; `gbrain.course_pages`, each course page's key concepts and dated timeline; on calls
@@ -146,6 +149,33 @@ Standing plans, never struck through.
   through Calm's rules, then Voice's conversation; never a lock)
 
 ## Done
+From 0.10.7 to 0.16.3 (December 2026):
+- ~~Reset and delete study times~~ (0.10.7: `/study delete …`, "reset my study times", with Undo)
+- ~~It doesn't realise when I really sleep~~ (0.10.7: old sleeping hours are dropped when the days say otherwise)
+- ~~Stop asking me about notes that might be the same; sort it out yourself~~ (0.10.7: `/tidied`, each with Undo)
+- ~~It doesn't call me any more: one call a day~~ (0.10.7: no daily limit on calls unless you set one)
+- ~~The senses don't work: phone readings and all~~ (0.10.7: unlocks and places reach the computer; `/senses` says which work)
+- ~~Kurooto without Telegram~~ (0.10.8)
+- ~~A visual overhaul of the add-ons, plugins and settings pages, with complete tooltips, A to Z~~ (0.10.9)
+- ~~Alive like a film's butler: it reacts, keeps its word, thinks on its own time; the loudest setting is called MAX~~ (0.11.0,
+  0.15.0)
+- ~~"Build XYZ into yourself", in a repository of its own~~ (0.12.0); ~~it asks for and makes what it wants for itself~~ (0.15.0)
+- ~~Competition: two AIs answer, a third judges; an agent ring; sub-agents; all of it in a running chat; `/help` with every
+  command~~ (0.12.1)
+- ~~Projects with threads and an agent, and a way to convert the old ones~~ (0.13.0)
+- ~~A terminal screen like the web page, to talk to Kurooto and not to its AI's program~~ (0.14.0)
+- ~~On calls it doesn't know who it is, and says it doesn't think~~ (0.14.1)
+- ~~No once-a-day limits; they make a feature weak~~ (0.15.0: `/alive limits`)
+- ~~A curiosity of its own: it wanders the web, partly around my work, and develops interests~~ (0.16.0); ~~wandering in the
+  notes that already exist~~ (0.16.2)
+- ~~Watching videos and Shorts~~ (0.16.0, with your Gemini key; not Instagram: it never signs in anywhere)
+- ~~A faster voice at the desk~~ (0.15.0: `voice.listen.live_early`)
+- ~~Live captions with the voice; readable messages; message buttons that fold; "Took in 11 new books" every morning; slow
+  calls; calendar TypeError~~ (0.16.1)
+- ~~The voice crackles and stops; the being's colours and hints don't stay; the camera thinks the screen is locked; removed
+  projects come back; a site that says what Kurooto is now~~ (0.16.3)
+
+Before that:
 - ~~**Set up from what it sees, not from settings**: one pass over chat and the journal creates projects with whoever
   they're with ("got a project under Prof X": the project, its supervisor, and meetings from then on), classes from
   "every Monday at 9 I have a lab", routines, a deadline's course, subject aliases; one line to say so, and

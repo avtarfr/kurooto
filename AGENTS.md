@@ -1,8 +1,9 @@
 # Helping someone with Kurooto (a guide for AI agents)
 
 You're an AI agent (Antigravity, Claude Code, or any other) helping a person install, set up, use or fix
-Kurooto on their own computer. Kurooto is a personal assistant: a background program plus a local web page, talking
-to its owner on Telegram and, optionally, by phone. The person may know very little about computers: explain in plain
+Kurooto on their own computer. Kurooto is a mind that lives on that computer: a background program plus a local web page,
+with one memory and character, talking to its owner in its phone app, out loud, on calls and, if they like, on Telegram.
+It borrows AIs like you for the thinking. The person may know very little about computers: explain in plain
 words, one step at a time, and let them do the clicking in their browser.
 
 ## A prompt the person can paste to you
@@ -25,7 +26,7 @@ words, one step at a time, and let them do the clicking in their browser.
 - **Ask first** before installing anything, before uninstalling, and before turning on a feature that sends data
   somewhere (see `docs/PRIVACY.md`).
 - **Nothing goes to anyone but the person.** Kurooto never sends mail or messages for them by itself; don't make it.
-  When they aren't watching and you need their OK, use `kurooto ask-approval` (it reaches their phone and Telegram)
+  When they aren't watching and you need their OK, use `kurooto ask-approval` (it reaches their phone, and Telegram if they use it)
   instead of guessing.
 - **Passphrases are theirs too:** Profile sync's passphrase is typed only by the person, never by you.
 
@@ -41,14 +42,15 @@ words, one step at a time, and let them do the clicking in their browser.
 | `kurooto doctor --fix ID` | runs the fix a `working: ...` line offers (Kurooto's own state only: a sync, timers, the call line link, the alarm, stuck messages) | yes |
 | `kurooto open` | opens the setup page or dashboard in the browser | yes |
 | `kurooto start` / `kurooto stop` | starts / stops the background program (it starts again at sign-in) | yes |
-| `kurooto pause [2h\|18:00]` / `kurooto resume` | pauses it (Telegram answers "paused" and keeps what's sent) / wakes it | yes |
+| `kurooto pause [2h\|18:00]` / `kurooto resume` | pauses it (it answers "paused" and keeps what's sent) / wakes it | yes |
 | `kurooto notify [--title T] TEXT` | sends the person a message through Kurooto (exit 2: not running, shown on the desktop only) | yes, when they asked to be told |
-| `kurooto ask-me "question" [--choices "a\|b"] [--wait [--timeout MIN]]` | asks the person something on Telegram, their phone or the next call; prints the id, or the answer with `--wait` | yes, when you need their input |
+| `kurooto ask-me "question" [--choices "a\|b"] [--wait [--timeout MIN]]` | asks the person something in the app's chat, on Telegram or on the next call; prints the id, or the answer with `--wait` | yes, when you need their input |
 | `kurooto ask-approval "question" [--timeout MIN]` | asks for Approve / Deny and waits: exit 0 yes, 1 no, 2 timeout or not running | yes; use it before anything that needs their OK |
-| `kurooto ask "plain English"` | the same as a message on Telegram; quick things answer at once, bigger ones go to their AI and print here | yes, for what they asked you to do |
+| `kurooto ask "plain English"` | the same as a message in its chat; quick things answer at once, bigger ones go to their AI and print here | yes, for what they asked you to do |
 | `kurooto ask --popup` / `kurooto ask --shortcut` | a small window to type one request in / a Quick ask entry in their app menu, which they bind to a key in their system's settings | yes; the key binding is theirs to set |
 | `kurooto call "reason" [--at TIME]` | rings their phone (needs Phone calls); waits out classes, holds and the night unless `--force` | yes, when they asked to be called |
-| `kurooto send FILE [--caption T]` | sends them a file on Telegram (up to 50 MB) | yes, a file they asked for |
+| `kurooto send FILE [--caption T]` | sends them a file in the app's chat, and on Telegram if they use it (up to 50 MB there) | yes, a file they asked for |
+| `kurooto home` | Kurooto's own screen in the terminal: its chat and the dashboard's pages | yes; it's for the person, not for you |
 | `kurooto note [--title T] TEXT` | saves a quick note in their notes' inbox (or what's piped in) | yes, when they asked |
 | `kurooto top --once` | one screen of the status board (this computer and Kurooto) | yes |
 | `kurooto face` / `kurooto face test-camera` / `kurooto face forget` | Face presence's status / opens the camera for 3 s and prints numbers only / deletes their face model | status yes; **ask first** for test-camera (it turns their camera on) and forget (it can't be undone) |
@@ -66,7 +68,7 @@ words, one step at a time, and let them do the clicking in their browser.
 | `kurooto project help on\|off NAME` / `kurooto project help NAME "what to do"` / `checks NAME [CMD\|off]` | lets the AI help with a project / asks for a change, which comes back as a proposal to apply / what runs after its changes | when they asked; never apply the proposal for them |
 | `kurooto ai accounts` / `kurooto ai test NAME` | their Claude accounts / a test reply from one AI | yes |
 | `kurooto ai add-claude [NAME]` / `rename-claude` / `remove-claude` | adds another Claude account (it signs in in this terminal) / renames / removes one | ask first; they sign in, not you |
-| `/sort` (on Telegram or the app's chat) | the notes sorter: what waits in the scratch folder; `/sort now` sorts it; `/sort undo` puts the last pass back | yes; it never deletes, and each pass has Undo |
+| `/sort` (in chat) | the notes sorter: what waits in the scratch folder; `/sort now` sorts it; `/sort undo` puts the last pass back | yes; it never deletes, and each pass has Undo |
 | `kurooto backup [--to FOLDER]` | makes a backup zip now | yes; ask before `--to` a folder they didn't pick |
 | `kurooto profile status` | what the encrypted profile holds and when it was saved | yes |
 | `kurooto profile save` | saves the profile now (the first time it asks for a repository and a passphrase) | yes, when set up; never type a passphrase for them |
@@ -79,9 +81,10 @@ words, one step at a time, and let them do the clicking in their browser.
 | `kurooto rotate [--yes]` | new keys for their call line (a lost phone, a backup with keys that got out); every paired phone has to pair again | **ask first**; they pair their phones, not you |
 | `kurooto uninstall [--keep-data] [--revoke]` | removes Kurooto; `--revoke` first deletes their call line and takes back Google's and the bot's access | **ask first**; explain what goes |
 
-Install (only if it isn't installed; ask first):
-- Windows PowerShell: `irm https://avtarfr.github.io/kurooto/install.ps1 | iex`
-- macOS / Linux: `curl -LsSf https://avtarfr.github.io/kurooto/install.sh | sh`
+Install (only if it isn't installed; ask first). This is the beta, which these docs describe; without the
+`KUROOTO_CHANNEL` part it's the stable channel, still 0.2.1:
+- Windows PowerShell: `$env:KUROOTO_CHANNEL = 'beta'; irm https://avtarfr.github.io/kurooto/install.ps1 | iex`
+- macOS / Linux: `curl -LsSf https://avtarfr.github.io/kurooto/install.sh | KUROOTO_CHANNEL=beta sh`
 
 Running the installer again repairs an installation.
 
@@ -124,8 +127,8 @@ Each line is `ok`, `--` (a note, not a problem) or `FAIL`, then what it checked 
 
 ## Common jobs
 
-- **"The bot doesn't answer":** `kurooto doctor`. Turned off (`off.json` in the state folder) → ask, then
-  `kurooto on`. Paused → `/resume` on Telegram or `kurooto resume`. Not running → `kurooto start`. The computer asleep → suggest the
+- **"It doesn't answer":** `kurooto doctor`. Turned off (`off.json` in the state folder) → ask, then
+  `kurooto on`. Paused → `/resume` in chat or `kurooto resume`. Not running → `kurooto start`. The computer asleep → suggest the
   "Stay awake on charger" feature. Chat off → free text needs the Chat feature.
 - **"It says I'm at my limit":** free AI tiers have daily limits. When both agy and Claude Code are set up (each has
   answered once, the setup page's Test counts), one stands in for the other at a limit by itself
@@ -139,7 +142,7 @@ Each line is `ok`, `--` (a note, not a problem) or `FAIL`, then what it checked 
   computer is on. "Turned off on your computer" means `calls.today` is off. A call line from before 0.6.0 says so on
   the screen; the computer updates it by itself.
 - **"Requests are waiting":** with no internet, Kurooto keeps requests and runs them when it's back (`kurooto jobs`
-  shows them as held); quick questions get a short answer from the offline helper if it's on (`/helper` on Telegram
+  shows them as held); quick questions get a short answer from the offline helper if it's on (`/helper` in chat
   shows its state and speed test). Nothing is dropped; don't resend them.
 - **"Add this add-on":** `kurooto addons add <git url>` and let the person read the card before they say yes. The
   five official ones (restic backups, desktop helpers, command words, handwriting from the cloud, night performance)
@@ -181,10 +184,16 @@ Each line is `ok`, `--` (a note, not a problem) or `FAIL`, then what it checked 
   folder are written only by its scorekeeper process: never edit or delete those files. `/mind` and `/mind verify`
   say how it is; deleting it is the person's tap after turning Brain off. `tools/mind_harden.sh` (optional hardened
   mode) needs sudo: ask first.
+- Alive (0.11.0, off until turned on; needs Brain) lets it speak up when something happens and, with `alive.think`, think,
+  read the web, wander the notes, build in a sandbox and bet on its own time. That uses the person's AI limits: say so
+  before turning it on. `/alive quiet|normal|max` sets how much; `/alive limits` what MAX lifts. Its stories come from
+  pages it really read: don't make any up for it.
+- Build plugins (0.12.0, off) writes a plugin the person asked for and adds it on their tap. If they want something
+  Kurooto can't do, that's the way, not editing the installed program.
 - With the concept graph on, `kurooto mcp` also offers read-only `graph_search`, `concept_card`, `graph_links` and
   `graph_status` (0.7.3): look concepts up there instead of reading the notes folder file by file.
 - Updates install themselves at night by default, signed and with automatic rollback.
-- On battery (`power.on_battery`, default `saver`) heavy work waits for the charger on purpose; Telegram keeps working.
+- On battery (`power.on_battery`, default `saver`) heavy work waits for the charger on purpose; chat keeps working.
 - The notes folder is plain Markdown files; Kurooto never deletes it, and its notes tools only create, add to and
   tick tasks. A change to the person's text, or to a project's files, is drafted by the AI in a scratch folder and
   reaches them only as a proposal (a diff) they apply with a tap (`/proposals`); never apply one for them. `about-me/how-to-help-me.md` there says how the person likes to be helped: follow it.

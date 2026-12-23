@@ -5,8 +5,12 @@ Short answers, with a link to the full story. Something not working? See [Troubl
 ## Before you install
 
 **What is Kurooto, in one line?**
-A personal assistant that runs on your own computer, talks to you in its phone app (or your own Telegram bot), and can ring your
-phone. See the [front page](index.md).
+A mind that lives on your own computer: it remembers you, does what you ask, thinks and wanders on its own time if you
+let it, and talks to you out loud, in its phone app and on the phone. See the [front page](index.md).
+
+**Is it alive? Is it a person?**
+No, and it says so if you ask. It's a program with one memory, a character and interests of its own; the AIs it borrows do
+the thinking. What it says it did or read, it really did: walks and finds are kept with their pages. See [Alive](alive.md).
 
 **Does it cost anything?**
 No, unless you choose a paid plan: a paid Gemini key, or an AI plan you already pay for (Claude Code needs a paid
@@ -63,6 +67,19 @@ one came. See [Messages Kurooto sends by itself](messages-it-sends.md).
 It never calls during a class on your timetable, a calendar event, the night (23:30 to 07:00 by default, or bedtime to
 your alarm), focus or another call. For a while: "no calls for 2 hours" or `/hold 2h`; `/calls` lifts it. See
 [Phone calls](calls.md).
+
+**How much of my AI does its own thinking use?**
+None until you turn it on (Settings → Alive → Let it think). Then about 125 requests a day on Normal and 350 at MAX, shared
+between your AIs; your requests always go first. `alive.think_min` makes it think less often. See
+[Alive](alive.md#thinking-on-its-own).
+
+**How do I make it more talkative, or less?**
+`/alive max`, `/alive normal` or `/alive quiet`. MAX lifts the small daily limits; `/alive limits` shows which. See
+[Alive](alive.md#how-much-it-speaks-up-quiet-normal-max).
+
+**Can it do something it can't do yet?**
+Ask it to: "build a water log into yourself". With Build plugins on, your AI writes it, it's tried in a sandbox, and you
+add it. See [Build plugins](selfbuild.md).
 
 **Can I pause it?**
 `/pause`, `/pause 2h` or `/pause until 18:00`. With Telegram, it still answers, keeps what you send and does it when you
@@ -144,7 +161,8 @@ Yes, at night (03:00 to 05:00) by default, only signed releases, and it goes bac
 keeps crashing. `updates.mode` = `ask` asks first. See [Updates and backups](updates-and-backups.md).
 
 **Can I try new versions early?**
-Yes, the beta channel. See [Getting started](getting-started.md).
+Yes, the beta channel, which is also what these pages describe: stable is still 0.2.1. See
+[Getting started](getting-started.md).
 
 ## Getting help
 

@@ -171,3 +171,11 @@ def test_phone_switches_say_on_or_off(gen):
     for key, e in entries.items():
         if key.startswith("app.") and e["default"] in ("on", "off"):
             assert e["values"] == "On or off.", key
+
+
+def test_the_links_work_on_github_and_on_the_site():
+    """(0.16.3) GitHub keeps the underscore in a heading's link; ours dropped it, so none with one worked."""
+    guide = (ROOT / "docs/wiki/user/settings-guide.md").read_text(encoding="utf-8")
+    ids = {re.sub(r"[^\w\s-]", "", h.lower()).replace(" ", "-") for h in re.findall(r"(?m)^#{1,6} (.+)$", guide)}
+    links = re.findall(r"settings-guide\.md#([^)\s]+)\)", (ROOT / "docs/SETTINGS_GUIDE.md").read_text(encoding="utf-8"))
+    assert len(links) > 1000 and not [a for a in links if a not in ids]

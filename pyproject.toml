@@ -1,7 +1,7 @@
 [project]
 name = "kurooto"
 version = "0.16.3"
-description = "A personal assistant that runs on your own computer and talks to you on Telegram, by phone and in a local dashboard."
+description = "A mind that lives on your own computer: it remembers you, thinks on its own time, talks out loud and can ring your phone. You choose the AI it borrows."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]

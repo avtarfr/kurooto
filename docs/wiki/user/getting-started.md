@@ -68,7 +68,8 @@ What the installer does, in order:
 
 Run the same line again any time to repair or update an installation.
 
-**The beta channel (testers).** To get releases before everyone else, put `KUROOTO_CHANNEL=beta` in front:
+**The beta channel: what these pages describe.** The lines above install the stable channel, still 0.2.1 from October,
+without most of what this wiki covers. For the version it describes, put `KUROOTO_CHANNEL=beta` in front:
 
 ```sh
 curl -LsSf https://avtarfr.github.io/kurooto/install.sh | KUROOTO_CHANNEL=beta sh

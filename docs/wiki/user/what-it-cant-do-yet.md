@@ -9,7 +9,9 @@ or works only partly, so you know before you rely on it. Ideas that aren't built
 - [iPhone](#iphone)
 - [Android](#android)
 - [Phone calls and voice](#phone-calls-and-voice)
+- [Face presence](#face-presence)
 - [The AI](#the-ai)
+- [Its own life](#its-own-life)
 - [Talking to it](#talking-to-it)
 - [Planned, not built](#planned-not-built)
 - [Telling us](#telling-us)
@@ -25,7 +27,8 @@ unusual Linux desktops and phones nobody has tried yet will turn up problems. If
 
 Kurooto runs on your computer, not on a server. While the computer is off or asleep:
 
-- it doesn't answer (Telegram messages wait about a day and are handled when it's back);
+- it doesn't answer (messages from the app wait on your call line, Telegram's for about a day; both are handled when it's
+  back);
 - AI requests, syncs, digests and check-ins wait;
 - only what lives on your call line keeps working: calls you scheduled, the wake-up alarm, questions in the phone app,
   and, on Android, [reminders with the lid shut](calls.md) and the app's [Today](phone-app.md#today-on-the-phone) as
@@ -52,11 +55,11 @@ If you need calls that really ring, use an Android phone. See [Phone app](phone-
 - The app isn't on the Play Store: it's installed from your own computer's pairing page, Android asks you to allow
   that, and Play Protect may warn first.
 - The home screen widgets show what's waiting for you, not what's due (that's Today, in the app).
-- Today, the phone's own copy of the wake-up alarm and Done / Snooze on notifications (0.6.0) are new and haven't been
-  tried on many real phones yet. The phone's alarm knows only the alarms your computer last sent: one you set while the
+- The app has been used on very few real phones. The phone's own copy of the wake-up alarm knows only the alarms your computer last sent: one you set while the
   phone was offline reaches it when it's back online, and alarms less than 5 minutes apart ring on the phone as one.
 - Today's list is read-only apart from Done and +1 on what's due (check-ins and quiz questions are cards under
-  Waiting for you); the rest of the dashboard is still on the computer.
+  Waiting for you); a project's instructions, files and memory are edited on
+  the dashboard.
 - Phone makers that close background apps hard can still delay rings; the app's checklist says what to change, but not
   every phone has been tried.
 - Bedside mode shows the calls due in the next day and (0.9.0) today's reminders and deadlines from the Today list,
@@ -70,6 +73,10 @@ If you need calls that really ring, use an Android phone. See [Phone app](phone-
   voice on calls is Gemini Live. Voice notes go through Gemini too.
 - On Gemini's free tier, Google may use what you send to improve its products, and people may read it. In the EEA, the
   UK and Switzerland you need a paid key. See [Privacy](privacy.md).
+- **At the desk,** hearing its name takes until your sentence is over: a wake word heard on this computer is planned, not
+  built. With Gemini Live on for the desk (`voice.listen.live`), the sound of your turns goes to Google; without it your
+  words are written out here.
+- **Live captions** show what Kurooto says, not what you say, and not on calls.
 - **Voice ID** knows whose voice it is, not whether it's live: a good recording or a cloned voice of you can pass (the
   AI's guarded actions still ask for your tap). It can't tell two voices apart inside one turn (overlapping speech is
   judged as a whole, usually "not sure"). A close relative may pass at normal strictness. See
@@ -86,7 +93,7 @@ If you need calls that really ring, use an Android phone. See [Phone app](phone-
 - **Infrared (Windows Hello) cameras** aren't used: they're skipped, and a grey picture recognises you poorly.
 - **The made-up impostor faces** that calibrate the threshold aren't shipped yet; until then it uses OpenCV's published
   threshold plus a margin.
-- Tested with fakes only so far: no real camera or face has been tried yet, and the quality limits are first guesses.
+- Used with one person's webcam so far. The quality limits are first guesses that fit that camera.
 
 ## The AI
 
@@ -98,12 +105,24 @@ If you need calls that really ring, use an Android phone. See [Phone app](phone-
 - The AI can be wrong. Kurooto never sends anything outward (mail, messages) without your tap, but check what it
   writes into your notes.
 
+## Its own life
+
+[Alive](alive.md) and [Brain](mind.md) are the newest parts, and off until you turn them on.
+
+- **It isn't a person and isn't alive,** and it says so if you ask. What it likes and thinks is worked out by the AIs it
+  borrows from things it really read; the memory of it stays on your computer.
+- **It costs your AI's limits.** Its own time is about 125 requests a day on Normal and 350 at MAX. It can't see how close
+  Claude is to its limit until Claude says so.
+- **It can't sign in anywhere:** no social media account, no page behind a login. It watches YouTube links and videos you
+  send as a file, with your Gemini key, not reels on sites that want a sign-in.
+- **It can be wrong about what's interesting,** and at MAX it's meant to be noisy. `/alive quiet` stops most of it.
+- The parts from 0.16 (walks, bets, the bench, "hold on" on calls) have been used by one person for a very short time.
+
 ## Talking to it
 
 - Its pages, messages and commands are in English. Calls follow the languages Gemini Live speaks.
-- Without Telegram, the phone app's chat can't carry files: they come as links (your Google Drive, or a sealed copy on
-  your call line for a day).
-- Telegram takes files up to 50 MB.
+- Files you send from the phone app's chat are up to 10 MB. One from Kurooto stays on your call line for a
+  day; a bigger one needs Drive upload. Telegram takes files up to 50 MB.
 - It's for one person. The bot answers only you; there are no shared accounts or teams. Friends in one course share
   deadlines through a calendar one of them keeps, subscribed by its link ([shared class
   calendars](classes-and-timetable.md#shared-class-calendars)), not through Kurooto.
@@ -114,12 +133,10 @@ If you need calls that really ring, use an Android phone. See [Phone app](phone-
 
 ## Planned, not built
 
-From [REQUESTED.md](../../REQUESTED.md) and [ROADMAP.md](../../ROADMAP.md), among others:
+From [REQUESTED.md](../../REQUESTED.md) and [ROADMAP.md](../../ROADMAP.md):
 
-- the phone app's Today screen, a local alarm and notification buttons (planned for 0.6.0).
-
-(A small local model for laptops without a graphics card, and quick answers while the internet is down, came in
-0.6.0: [the offline helper](your-computer.md#the-offline-helper).)
+- a wake word: "Kurooto" heard on this computer the moment you say it, so that nothing goes to Google before it;
+- one decision from face and voice together ("it's you, at the desk").
 
 ## Telling us
 

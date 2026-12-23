@@ -947,6 +947,8 @@ def test_the_site_has_a_privacy_page_made_from_privacy_md(tmp_path):
         assert who in landing
     # the converter escapes what isn't Markdown, and keeps links and code
     assert release._inline("say *to it* 2*3*4 *.py and * x *") == "say <em>to it</em> 2*3*4 *.py and * x *"
+    # GitHub's link to a heading, and the one installs from before 0.16.3 use
+    assert release.md_html("### `a.b_c`\n").startswith('<h3 id="ab_c"><a id="abc"></a>')
     out = release.md_html("Hi <b> & **you** `a|b` [x](https://example.org)\n\n- one\n  two\n- three\n")
     assert '<p>Hi &lt;b&gt; &amp; <strong>you</strong> <code>a|b</code> <a href="https://example.org">x</a></p>' in out
     assert "<ul><li>one two</li><li>three</li></ul>" in out

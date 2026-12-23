@@ -9,6 +9,7 @@ One line per folder or important file. Paths are relative to the repository root
 | `README.md` | the public front page: what Kurooto does, install, first steps, links to docs |
 | `AGENTS.md` | a guide for AI agents helping a **user** install, set up and fix Kurooto (not for developing it; that's [agents.md](agents.md)) |
 | `CHANGELOG.md` | user-facing changes per version, newest first, `(unreleased)` for work in progress |
+| `PRODUCT.md`, `DESIGN.md`, `.impeccable/` | what Kurooto is and for whom, and the public site's design system; read before changing the site or a page's look |
 | `LICENSE`, `NOTICE` | Apache-2.0 |
 | `pyproject.toml` | package metadata and **the version**, dependencies, the `kurooto` entry point (`kurooto.cli:main`), ruff and pytest config, hatch build (the APK as an artifact) |
 | `uv.lock` | the locked development environment (`uv sync --locked`) |
@@ -42,6 +43,13 @@ One line per folder or important file. Paths are relative to the repository root
 | `core/` | shared services: settings, secrets, paths, scheduler, jobs, events, notify, Calm, ask, availability, power, presence, quota, health, tools, MCP, places, layout, the concept graph's engine, ... ([core.md](core.md)) |
 | `providers/` | AI models: `base.py` (interface), `agy.py`, `claude.py`, `openai_compat.py`, `effort.py`, `context.py`, registry in `__init__.py` ([brains.md](brains.md)) |
 | `modules/` | one file (or package) per feature, `base.py` (the `Module` class), `catalog.py` (the list) ([modules.md](modules.md)) |
+| `alive/` | Alive: reacting, keeping its word, and its own time (thinking, walks, notes, views, bench, bets) ([alive.md](alive.md)) |
+| `mind/` | Brain: the log and its scorekeeper process, scores, trust, feelings, the gate, plans, forgetting ([mind.md](mind.md)) |
+| `crew/` | project threads and a project's agent ([threads.md](threads.md)) |
+| `arena/` | Competition, Ring mode and sub-agents ([arena.md](arena.md)) |
+| `selfbuild/` | Build plugins: from a request to a tested plugin, and the sandbox one of its own lives in ([selfbuild.md](selfbuild.md)) |
+| `modules/voice/` | the desk voice: hearing, the gate, Gemini Live, speaking, captions, Voice ID ([voice.md](voice.md)) |
+| `modules/face/` | Face presence: enrolment, the watcher, the greeting ([face.md](face.md)) |
 | `modules/telegram/` | the Telegram channel and a stdlib Bot API client (`api.py`) |
 | `modules/calls/` | phone calls: connector, deploy, fallback, crypto (`line.py`), phone app channel, post-call review ([calls-and-phone.md](calls-and-phone.md)) |
 | `modules/terminal/` | Kurooto Terminal (kitty, Windows Terminal, launchers, default terminal) |
@@ -64,7 +72,7 @@ One line per folder or important file. Paths are relative to the repository root
 |---|---|
 | `conftest.py` | the `env` fixture (a paired app with a fake Telegram), autouse isolation fixtures, the guard's pytest hooks |
 | `isolation.py` | the real-install guard: pretend home, stand-in programs, audit hook ([testing.md](testing.md#the-real-install-guard)) |
-| `unit/` | about a hundred test files, roughly one per feature or core service |
+| `unit/` | about 350 test files, roughly one per feature or core service |
 | `integration/` | the call line under `wrangler dev` with fakes (needs Node and the Worker's packages) |
 | `fakes/` | Telegram, OpenAI-style APIs, Ollama, agy, Claude Code, an MCP agent, Google, the cloud services the Worker uses |
 | `js/` | Node tests for the call page, its fallback logic and the Worker's crypto |
@@ -76,6 +84,12 @@ One line per folder or important file. Paths are relative to the repository root
 |---|---|
 | `release.py` | `keygen`, `build`, `sign`, `yank`, `publish` ([release-and-updates.md](release-and-updates.md)) |
 | `privacy_scan.py`, `privacy_allow.txt` | the scanner for secrets and personal data, and the paths exempt from its pattern layer |
+| `gen_ai_manual.py` | keeps `src/kurooto/data/ai-manual.md`, what Kurooto's own AI reads about it, true to the code (`--check` too; [self-manual.md](self-manual.md)) |
+| `dash_preview.py` | a working copy's dashboard on a running Kurooto's live data, without a release |
+| `gen_body_meshes.py`, `gen_tui_brain.py` | make the being's anatomy for the dashboard and its dots for the terminal |
+| `face_impostors.py`, `voiceid_bank.py`, `voiceid_eval.py` | make and measure the comparison sets for Face presence and Voice ID (maintainer only; nobody's own photos or recordings) |
+| `mind_harden.sh` | Brain's optional hardened mode: the scorekeeper as a system user of its own (needs sudo) |
+| `pytest_progress.py` | a progress bar for a long test run, from another window |
 | `gen_settings_guide.py` | writes the settings guide (the user wiki's page, `docs/SETTINGS_GUIDE.md`, the dashboard's and the app's help) from the code and `settings_guide/` (`--check` for CI and tests) |
 | `settings_guide/` | the settings guide's source: one TOML file per feature group, an entry per setting (0.8.10), and `names.toml` with each one's plain name and control |
 | `update_rehearsal.py` | installs, updates, rolls back and uninstalls with the real installer in a sandbox |
@@ -106,5 +120,5 @@ One line per folder or important file. Paths are relative to the repository root
 | `ROADMAP.md`, `REQUESTED.md` | ideas not built; requests from users (struck through when done) |
 | `friend-test.md` | a script for watching a first-time install |
 | `next/` | working notes from earlier branches (`books.md`, `rehearsal.md`); historical |
-| `media/` | screenshots and video for the README and site (left out of release builds) |
+| `media/` | screenshots and video for the README and site (left out of release builds); `media/site/` the site's own styles, script, fonts and pictures ([release-and-updates.md](release-and-updates.md)) |
 | `wiki/dev/` | this developer wiki |

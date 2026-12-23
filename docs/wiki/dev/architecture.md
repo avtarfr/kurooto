@@ -59,6 +59,27 @@ runs in threads: each AI job (`Jobs._start`, one thread per lane), each Telegram
 HTTP request (`ThreadingHTTPServer`), and the long scheduled jobs that start their own threads. Shared state is
 protected by `threading.Lock`s inside each service and by file locks across processes.
 
+## The packages around the core
+
+Each is a feature (or several) that outgrew one file in `modules/`. The module there stays the thin part: its card,
+commands, jobs and switches; the package does the work. All of them ask AIs through `core/jobs.py`, speak through
+`core/notify.py` and Calm, and may be off.
+
+| Package | What it is | Runs where | Page |
+|---|---|---|---|
+| `mind/` | Brain: the log, scores, trust, feelings, plans, the gate every message passes | the daemon reads (`mind/client.py`); a **process of its own** is the only one that writes the log and the scores (`mind/scorekeeper.py`) | [mind.md](mind.md) |
+| `alive/` | what happened and how to bring it up (`loop.py`, `choose.py`), promises (`follow.py`), its own time (`think.py`, `walk.py`, `roam.py`, `obsession.py`, `argue.py`, `bench.py`, `bets.py`, `looked.py`), calls (`oncall.py`) | the scheduler wakes it (`alive.think_min`); one step at a time, as background requests | [alive.md](alive.md) |
+| `crew/` | project threads: the main chat, threads, a project's agent | in the chats' own requests; one door for the dashboard and the app (`crew/acts.py`) | [threads.md](threads.md) |
+| `arena/` | Competition, Ring mode, sub-agents | several requests side by side (`jobs.per_brain`) | [arena.md](arena.md) |
+| `selfbuild/` | Build plugins: a card, the AI writes it, tests, Add | code it made runs only in a sandbox (`selfbuild/box.py`, bubblewrap) | [selfbuild.md](selfbuild.md) |
+| `modules/voice/` | the desk voice: microphone, gate, Gemini Live, the output stage, captions | threads of its own for the microphone and the speaker | [voice.md](voice.md) |
+| `modules/face/` | Face presence: the camera, a match, the greeting | a watcher thread that closes the camera when there's nothing to look for | [face.md](face.md) |
+| `tui/` | `kurooto home`, Kurooto's screen in a terminal | its **own process**, a client of the dashboard's API like a browser | [web.md](web.md) |
+
+One rule holds for all of them: what only a person may allow (sending outward, a change to their files, an alarm, a call
+placed by an AI) goes through `core/tap.py`, and the files that enforce it are protected from Kurooto itself
+(`mind/stops.py`, `tests/unit/test_protected_files.py`).
+
 ## A message, end to end
 
 What happens when the user types "what's due this week? and summarise my linear algebra notes" on Telegram.

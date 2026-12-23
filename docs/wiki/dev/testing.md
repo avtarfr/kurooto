@@ -100,6 +100,15 @@ Brains accept a list as their executable (`Agy(exe=[sys.executable, "tests/fakes
 `telegram.api_base` points the bot at the fake. Fixtures data: `tests/fixtures/call-vectors.json` (k1, t1, s1),
 `tests/fixtures/syscolors/`.
 
+## The whole suite in parts
+
+The suite takes about 14 minutes on a laptop. Split by file into three runs it can go side by side; run them from a
+checkout nobody is editing, since tests read the working tree. Leave `KUROOTO_NO_DESKTOP` unset for pytest: the fixtures
+already keep it off the desktop, and `test_line_down.py` checks what happens without it.
+
+`tests/unit/test_coursepdf.py::test_a_real_pdf` runs a real LaTeX build and can time out under that load; it counts when it
+fails alone too.
+
 ## Buttons
 
 `tests/unit/test_buttons.py` checks that every button the code sends (`("Label", "<prefix>:<ref>:<action>")`)

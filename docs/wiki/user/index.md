@@ -21,14 +21,14 @@ all of them.
 | **Phone calls** | Call Kurooto like a person, and let it call you for reminders, check-ins, deadlines, quizzes and the alarm. |
 | **Your notes folder** | Plain Markdown files (works with Obsidian): journal, course notes, book notes, everything Kurooto writes. |
 | **Out loud** | With Voice on, Kurooto speaks on this computer and can listen for you; see [Voice](voice.md). |
-| **A terminal** | `kurooto` commands for setup, repairs, scripts and a status board. Optional. |
+| **A terminal** | `kurooto home`: Kurooto's own screen, to talk to it and see the dashboard's pages, its brain turning beside the chat. Also `kurooto` commands for setup, repairs, scripts and a status board. Optional. |
 
 ## How the wiki is organised
 
 **Start here**
 - [Getting started](getting-started.md): install on Windows, macOS or Linux, the setup wizard, your first 15 minutes.
 - [What it can't do yet](what-it-cant-do-yet.md): what doesn't work, or only partly, said plainly: iPhone calls are
-  notifications, the computer has to be on, few real computers tested so far.
+  notifications, the computer has to be on, its own thinking costs your AI's limits, few real computers tested so far.
 - [AI models](ai-brains.md): which AI answers you, free limits, what the AI may do on your computer, and the run
   receipt under each answer.
 - [Talking to Kurooto](talking-to-kurooto.md): plain English, chat, questions and approvals, pause, focus, voice notes, sending files.
@@ -60,8 +60,9 @@ all of them.
 - [Project threads](threads.md): a project's main chat and its threads, several at work at once; the project's agent.
 - [Brain](mind.md): Kurooto's mind (0.8.0), off until you turn it on: a log of what it saw and decided that it can't
   quietly change, kept by a separate program the AI can't reach; each part it grows has its own switch.
-- [Alive](alive.md): Kurooto reacts when something happens, does what it said it would, talks like itself and can think
-  on its own time (0.11.0), off until you turn it on.
+- [Alive](alive.md): Kurooto reacts when something happens, does what it said it would, talks like itself (0.11.0) and has
+  a life of its own: questions it follows, walks on the web and through your notes, an obsession, views it stands by, small
+  things it builds, bets (0.16.0). Off until you turn it on.
 - [Build plugins](selfbuild.md): ask for something Kurooto can't do, and your AI writes it as a plugin of yours (0.12.0),
   off until you turn it on.
 - [Agents, competition and ring mode](arena.md): sub-agents that share a task, two AIs answer the same question for you to judge blind, or a panel of three

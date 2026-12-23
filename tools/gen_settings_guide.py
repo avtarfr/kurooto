@@ -364,7 +364,7 @@ def check_names(names: dict[str, dict], defaults: dict[str, object], boxes: set[
 
 def slug(title: str) -> str:
     """A heading's id, as the site's Markdown makes it (tools/release.py md_html) and GitHub does for these."""
-    return re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
+    return re.sub(r"[^a-z0-9_ -]", "", title.lower()).replace(" ", "-")
 
 
 def anchor(key: str) -> str:

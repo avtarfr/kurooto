@@ -5,6 +5,8 @@ phone, and keeps thinking when you stop. It also does the ordinary work: reminde
 the evening check-in, the morning alarm. Talk to it out loud, on the phone, in its app or in a terminal. You choose the AI
 it borrows for hard thinking, and every feature is off until you turn it on.
 
+**[It introduces itself on its site.](https://avtarfr.github.io/kurooto/)**
+
 ## Showcase
 
 ![What Kurooto looks like on its dashboard: an eye in two crossed rings of smaller eyes, a brain, a heart that beats with its work, and a cloud of notes, joined by thin threads.](docs/media/site/being.webp)
@@ -45,18 +47,26 @@ Linear Algebra, Organic Chemistry and Signals & Systems.
 
 ## Install
 
+This is the **beta**, which everything here describes; it follows the beta channel from then on.
+
 **Windows** (PowerShell):
 ```powershell
-irm https://avtarfr.github.io/kurooto/install.ps1 | iex
+$env:KUROOTO_CHANNEL = 'beta'; irm https://avtarfr.github.io/kurooto/install.ps1 | iex
 ```
 **macOS / Linux** (Terminal):
 ```sh
-curl -LsSf https://avtarfr.github.io/kurooto/install.sh | sh
+curl -LsSf https://avtarfr.github.io/kurooto/install.sh | KUROOTO_CHANNEL=beta sh
 ```
+
+Without the `KUROOTO_CHANNEL` part you get the stable channel. That's still 0.2.1 from October, without most of what's
+below.
 
 No admin password needed. It installs Kurooto for your user, checks the release's signature, starts it at sign-in and
 opens the setup page in your browser. A wizard then reads your computer (graphics card, memory, free space),
 recommends settings for it (★), installs whatever the features you pick need, and pairs your phone.
+
+The beta is used every day on one Linux laptop, and tested automatically on Windows, macOS and Linux. Few other real
+computers have tried it: [what it can't do yet](docs/wiki/user/what-it-cant-do-yet.md) is worth a look first.
 
 ## Your first 15 minutes
 1. Paste the line above; the setup page opens.
@@ -65,20 +75,27 @@ recommends settings for it (★), installs whatever the features you pick need, 
 3. Pick features: **★ Starter** is a good start.
 4. Pair the phone app (scan the QR code). Telegram works too: make a bot with @BotFather and tap Start.
 5. Send `/help` in chat. Try "remind me in 2 minutes to stretch".
+6. Want more than a helper? Turn on **Brain** and **Alive**, then its own thinking (Settings → Alive → Let it think).
 
 ## What it can do
 | | |
 |---|---|
-| **Talk** | the phone app's own chat (Telegram works too, if you like), plain English or commands; voice messages too; it asks you questions and waits for your OK before anything outward; every answer names the AI and model that gave it, and another AI stands in when yours hits its limit; a persona card you write sets how it talks |
-| **Remember** | reminders, check-ins into a journal, deadlines (also from Google Classroom and your calendar), recurring quizzes, how you like to be helped; an encrypted memory you can search and forget (`/memory`), and the threads you're in the middle of (`/threads`) |
-| **Phone** | call it like a phone call, and it calls you (never over a call you're already on) (reminders, check-in debriefs, deadline nudges, quizzes, a wake-up alarm that rings on silent), even with your computer off; the app opens on your day with widgets, Quick note and a bedside mode for an old phone; Android app from Android 6, iPhone as a Home Screen app and a Siri Shortcut; Views: the dashboard's systems and notes map on your phone, as a tab with the bar staying put |
-| **Notes** | search your notes by meaning (your AI can search your concept graph too), a scratch folder that sorts itself into your folders (never deleting, with Undo), skills like `/journal` and `/study-log`, revision packs as PDF, quick notes, files and handwritten pages into notes, sync to your private GitHub repository; books and class materials read into a concept graph of your notes; class documents in the scratch folder read into notes and your concept graph (off until you switch it on), copies noticed and merged only with your tap, subjects with folders of their own, and `/find` for any file on chosen folders |
-| **Study** | subjects, timetable and term dates, a spaced-repetition quiz with an exam mode, an exam-season card, after-class notes, a study-time tracker, a study mode for the dashboard |
+| **Think for itself** | with **Alive** on: it follows questions of its own, goes for walks on the web and through your notes, gets hooked on things, holds views and checks them when you object, builds small programs in a sandbox, bets with you, and tells you a good find once. Quiet, Normal or MAX sets how much. It uses your AI's limits: about 125 requests a day on Normal, 350 at MAX |
+| **Be around** | the same Kurooto everywhere: out loud at your desk with live captions, on the phone, in its app, on a dashboard where you see it, and in a terminal (`kurooto home`). It knows what the two of you were just on, says hello when you sit down (it can learn your face and your voice, on your computer only), and does what it said it would |
+| **Talk** | plain English or commands (`/help` lists them all), voice messages, files, pictures; it asks you questions and waits for your OK before anything outward; every answer names the AI and model that gave it, and another AI stands in when yours hits its limit |
+| **Remember** | reminders, check-ins into a journal, deadlines (also from Google Classroom and your calendar), recurring quizzes, how you like to be helped; an encrypted memory you can search and forget (`/memory`) |
+| **Phone** | call it like a person, and it calls you: reminders, check-ins, deadlines, quizzes, a wake-up alarm that rings on silent, even with your computer off. An Android app (6 and up) with chat, your day, widgets and a bedside mode; on iPhone a Home Screen app and a Siri Shortcut. Telegram works too, if you like |
+| **Work on things** | projects with their own instructions, files, memory and threads that work side by side, and an agent that moves them on if you let it; `/plan`, `/loop` and `/agents` for longer jobs. A change to your files is a proposal with its diff, applied by your tap, and `/rewind` winds back what a request did |
+| **Argue it out** | `/compete`: two AIs answer, you pick without seeing the names, a third judges. `/ring`: three AIs argue a question to one result |
+| **Grow** | "build a water log into yourself": your AI writes the plugin, it's tried in a sandbox, you add it, and its code is yours in a repository of your own. Official add-ons too, with one tap |
+| **Notes** | search by meaning, a scratch folder that sorts itself (never deleting, with Undo), skills like `/journal` and `/study-log`, handwritten pages and class documents into notes, books read into a concept graph, copies found and merged with Undo, `/find` for any file in folders you choose, sync to your private GitHub repository |
+| **Study** | subjects, timetable and term dates, a spaced-repetition quiz with an exam mode, revision packs as PDF, after-class notes, a study-time tracker, a study mode for the dashboard |
 | **Google** | Classroom materials into your notes, a mail digest that reads only what you choose, reply drafts you send with a tap, its own calendar for planned time |
-| **Research** | a digest of new papers in your fields (arXiv, bioRxiv, medRxiv, PubMed, any journal's feed), project notes from your code, experiment run logs, a message when a long job ends; minutes and action items for any recurring meeting; run compare, a nightly LaTeX build tracker and "check my draft" in the Research add-on |
-| **Your setup** | daily backups to a folder you pick; your setup encrypted in your private repository, so a new computer is ready in a minute; official add-ons (restic backups, desktop helpers, your own command words, handwriting from the cloud, night performance) with one tap |
-| **See it all** | a local dashboard (a calm new look, or the classic one a click away; named colour themes like Catppuccin and Nord; terminals if you like), a status board in any terminal, and a look back each night that suggests small improvements |
-| **Brain** | a mind that is off until you turn it on: it keeps a log it can't edit, runs small experiments on itself, learns skills, notices your phone's and computer's state (each sense its own switch), plans your week and forgets carefully; nothing outward happens without your tap |
+| **Research** | a digest of new papers in your fields (arXiv, bioRxiv, medRxiv, PubMed, any journal's feed), project notes from your code, experiment run logs, a message when a long job ends, minutes and action items for meetings |
+| **Your setup** | daily backups to a folder you pick; your setup encrypted in your private repository, so a new computer is ready in a minute |
+| **See inside** | **Brain**, its mind: a log of what it saw and decided that it can't edit, how it feels and why, its beliefs with their sources, small experiments on itself, each part with its own switch; `/why` for any message it sent; `/egress` for where requests went |
+
+Every feature is off until you turn it on.
 
 **AI, your choice:** Antigravity (agy) ★ (recommended) or Claude Code (both get the same reach: your notes, your
 tools, harmless commands, nothing else), a Gemini API key, local models through Ollama on computers that can run
@@ -90,12 +107,14 @@ them, or any OpenAI-compatible service.
 [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Docs
-- [docs/MANUAL.md](docs/MANUAL.md): everything, from install to uninstall, every feature, troubleshooting.
+- [User wiki](docs/wiki/user/index.md): start here; a page per subject, all the commands, every setting, a FAQ and troubleshooting.
+- [docs/MANUAL.md](docs/MANUAL.md): the same in one long page, from install to uninstall, with how to undo each thing.
 - [docs/SETTINGS_GUIDE.md](docs/SETTINGS_GUIDE.md): every setting with its default and what it does, and what an AI is allowed to do.
 - [docs/PRIVACY.md](docs/PRIVACY.md): what leaves your computer, per feature.
+- [What it can't do yet](docs/wiki/user/what-it-cant-do-yet.md), said plainly.
+- [Developer wiki](docs/wiki/dev/index.md): how it's built, for people and AI agents who change its code.
 - [AGENTS.md](AGENTS.md): for your own AI agent, if you ask one to help you set it up or fix it.
-- [docs/REQUESTED.md](docs/REQUESTED.md): what people asked for, open and done.
-- [docs/ROADMAP.md](docs/ROADMAP.md): ideas that aren't built yet.
+- [docs/REQUESTED.md](docs/REQUESTED.md): what people asked for, open and done. [docs/ROADMAP.md](docs/ROADMAP.md): ideas that aren't built yet.
 - [CHANGELOG.md](CHANGELOG.md) · [docs/RELEASING.md](docs/RELEASING.md) (for the maintainer)
 
 ## License

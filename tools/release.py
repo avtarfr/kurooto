@@ -711,8 +711,10 @@ def md_html(text: str, link=None) -> str:
         elif m := re.match(r"(#{1,6})\s+(.*)", s):
             flush()
             n, title = len(m[1]), m[2].strip()
-            slug = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
-            out.append(f'<h{n} id="{slug}">{_inline(title, link)}</h{n}>')
+            slug = re.sub(r"[^a-z0-9_ -]", "", title.lower()).replace(" ", "-")  # as GitHub makes it
+            # installs from before 0.16.3 link to their settings without the underscores
+            old = f'<a id="{slug.replace("_", "")}"></a>' if "_" in slug else ""
+            out.append(f'<h{n} id="{slug}">{old}{_inline(title, link)}</h{n}>')
         elif re.fullmatch(r"\s*(-{3,}|\*{3,}|_{3,})\s*", s):
             flush()
             out.append("<hr>")

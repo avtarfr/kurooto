@@ -75,14 +75,11 @@ uv run kurooto run                             # the daemon in the foreground; o
 
 ## Version
 
-Written against the 0.5.8 development tree (`pyproject.toml` still says 0.5.7). Changes landing in 0.5.8 that this wiki
-already reflects: calls get a post-call look back (`modules/calls/review.py`, `/lessons`); chat history records only
-Chat's own requests (`modules/chat.py:Chat.owns`, checked in `core/jobs.py:Jobs._deliver`). Also in 0.5.8:
-Attendance is removed (`core/upgrade.py:drop_retired`), Exam season is an add-on (`Module.extra`), topic study packs
-(`core/studypack.py`: class material ranked above books, never a whole book), `/help` lists everything and searches
-(`app.py:App.help`), and scheduled actions all take the payload (`tests/unit/test_scheduled_actions.py`). Learns from its own work
-(`modules/learning.py`, an add-on): a per-request tool log and `Jobs.watchers` (`core/jobs.py`), an FTS5 search index
-of past requests, skills and lessons learned with Undo, facts kept by the nightly look back.
+These pages describe 0.16.3 (2026-12-23). A part that came later than 0.5 says in which version, in brackets, where it's
+described; `CHANGELOG.md` has the order things came in. The largest since the first pages were written: Brain (0.8,
+`mind/`), projects with their own context (0.10, `core/projectspace.py`), Alive (0.11 and 0.16, `alive/`), Build plugins
+(0.12, `selfbuild/`), the arena and sub-agents (0.12.1, `arena/`), project threads (0.13, `crew/`) and the terminal screen
+(0.14, `tui/`). How they hang together: [architecture.md](architecture.md#the-packages-around-the-core).
 
 Pages about code end with the known problems found while writing them (verified against the code at the time of
 writing); they are worth fixing, each with a test.

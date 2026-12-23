@@ -17,6 +17,10 @@
 - **Fixed: a removed project came back** when Research or a LaTeX document still named its folder, and a repository that's
   gone from this computer was still a project. Removing says when Research still follows it.
 - **The site is new**, and says what Kurooto is now: https://avtarfr.github.io/kurooto/
+- **The README, the manual and both wikis are gone over**, so they describe Kurooto as it is: its own life first, the
+  manual's contents complete, a map of the newer packages for developers, what still doesn't work. Their install lines
+  lead with the beta, which is what they describe; stable is still 0.2.1.
+- **Fixed: links to a setting in the settings guide went nowhere on GitHub** (about 700 of them).
 
 ## 0.16.2 (2026-12-23)
 
