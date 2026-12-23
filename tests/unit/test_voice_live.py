@@ -177,7 +177,8 @@ class FakeLive:
         turnComplete, after the answer; on_it_never(_old): nothing comes after the result; promise: it says it will
         and calls nothing until it's told (promise_only: not even then). True: the answer follows."""
         promise = self.mode.startswith("promise")
-        await ws.send(sc(outputTranscription={"text": "Let me pull that up." if promise else "On it."}))
+        first = "Let me pull that up." if promise else "On it, looking" if self.mode == "on_it_bare" else "On it."
+        await ws.send(sc(outputTranscription={"text": first}))
         await ws.send(sound(LEAD))
         if promise:
             await ws.send(sc(turnComplete=True))
@@ -847,6 +848,12 @@ def test_what_it_looked_up_is_said_after_on_it(lv, monkeypatch, mode, takes):
     lv.out.got.clear()
     assert say(lv, "And next week?") == "On it. It's due Friday."  # the same session, nothing left over from before
     assert len(srv.setups) == 1 and len(heard(lv)) == said
+
+
+def test_its_two_turns_dont_run_into_one_word(lv, monkeypatch):
+    lv.fake("on_it_bare")
+    ran_tool(lv, monkeypatch)
+    assert say(lv) == "On it, looking It's due Friday."  # no full stop of its own there: at least a space
 
 
 @pytest.mark.parametrize("mode", ["on_it_never", "on_it_never_old"])

@@ -997,7 +997,7 @@ class Live:
             elif item[0] == "done":
                 if due.done():
                     return True
-                _space(said)
+                _space(said, over=True)
             elif item[0] in ("closed", "interrupted"):
                 return False
         return False
@@ -1034,7 +1034,7 @@ class Live:
                     if cue is not None:
                         cue.play(again=True)
             elif kind == "done" and not due.done():
-                _space(said)
+                _space(said, over=True)
             elif kind == "in":
                 heard.append(item[1])
             elif kind == "out":
@@ -1121,7 +1121,7 @@ class Live:
                     ended = True
                 else:
                     flush = bool(buf)
-                    _space(said)
+                    _space(said, over=True)
             elif kind == "late":
                 due.give_up(said)
                 ended = True
@@ -1417,9 +1417,10 @@ async def _start(sess: Session, coro) -> None:
     task.add_done_callback(sess.tasks.discard)
 
 
-def _space(said: list) -> None:
-    """(0.16.4) Between "On it." and what came of it (its words come in pieces, spaces and all, but none there)."""
-    if said and said[-1].endswith((".", "!", "?")):
+def _space(said: list, over: bool = False) -> None:
+    """(0.16.4) Between "On it." and what came of it (its words come in pieces, spaces and all, but none there). over:
+    that turn of its is over, so a word can't be cut in two."""
+    if said and (over or said[-1].endswith((".", "!", "?"))):
         said.append(" ")
 
 
