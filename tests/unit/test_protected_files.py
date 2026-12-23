@@ -19,7 +19,7 @@ SRC = Path(__file__).parents[2] / "src" / "kurooto"
 FREE = {
     "core": (
         "__init__ aboutyou actions agent_export assembler autostart availability brainview calm checkpoints "
-        "children choices clock commands compact conceptgraph config coursepdf dateoffers desktop dupes "
+        "children choices clock commands compact conceptgraph config coursepdf dateoffers desktop dress dupes "
         "endsession evals events finder fixme gists graphmerge graphwrite hardware health health_checks "
         "helper here hubs idle images inboxreader inchat infer inhibit integrate_ai jobs keep layout leave ledger "
         "lock loops meetings memorypage nearby nightread notedupes notesfit notify notinterested opener "

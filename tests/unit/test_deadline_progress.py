@@ -140,7 +140,7 @@ def test_a_reply_in_the_phone_apps_chat_and_its_plus_one(env):
     calls.connector.admin_later = lambda op, then=None, **kw: (then({"ok": True}) if then else None) or True
     dl, i = _ps3(env)
     chat = calls.chat
-    rem = next(m for m in reversed(chat._load()) if m["text"].startswith("Due in"))
+    rem = next(m for m in reversed(chat._load()) if m["text"].lstrip("*").startswith("Due in"))
     assert rem["reply"] and rem["buttons"][0] == {"label": "+1"}
 
     def take(mid, **f):

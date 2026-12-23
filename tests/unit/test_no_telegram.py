@@ -115,7 +115,7 @@ def test_a_settled_question_changes_its_message_in_the_app(nobot):
     assert ref.startswith("app:")
     app.ask.answer(qid, "Yes", "app")
     m = [x for x in said(nobot) if "app:" + x["id"] == ref][-1]
-    assert "Answered: Yes" in m["text"] and m["buttons"] == []
+    assert "**Answered:** Yes" in m["text"] and m["buttons"] == []
     op, kw = [o for o in nobot.ops if o[0] == "chat-say" and o[1]["msg"]["id"] == m["id"]][-1]
     assert kw["update"] is True  # a change, not a second message
 
@@ -152,7 +152,7 @@ def test_run_all_keeps_one_progress_message_in_the_app(nobot):
     watch = runall._telegram(app, msg, first)
     run = types.SimpleNamespace(finished=False, text=lambda: "1 of 3 done", results=[("x", "ok")])
     watch(run, True)
-    assert said(nobot)[-1]["text"] == "Run all:\n1 of 3 done" and "app:" + said(nobot)[-1]["id"] == first
+    assert said(nobot)[-1]["text"] == "**Run all**\n1 of 3 done" and "app:" + said(nobot)[-1]["id"] == first
     assert not replies
 
 
