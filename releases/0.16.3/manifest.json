@@ -1,0 +1,25 @@
+{
+ "doc": {
+  "version": "0.16.3",
+  "notes": "The voice no longer crackles or stops; the being keeps its colours and hints; a stuck screen locker isn't a locked screen; removed projects stay removed; the docs say what Kurooto is now.",
+  "created": 1798020968.6049762,
+  "files": {
+   "kurooto-0.16.3.tar.gz": {
+    "url": "https://avtarfr.github.io/kurooto/releases/0.16.3/kurooto-0.16.3.tar.gz",
+    "sha256": "b2b815708644a9778d767de6d1cbf0ef47d249f1b1282a5b17e70ae7491fa8a8",
+    "size": 17290640
+   }
+  },
+  "android": {
+   "file": "kurooto.apk",
+   "url": "https://avtarfr.github.io/kurooto/releases/0.16.3/kurooto.apk",
+   "sha256": "886ba5f3e997feec386cc0491e52e09d95c4e5f8bd89df0170ee513a669a7d02",
+   "size": 7277151,
+   "versionCode": 160039,
+   "versionName": "0.16.3",
+   "cert_sha256": "bad55b2e9de40d31a40d19767bf6e53ac372fb9e8e67e63d01d21e3d3ef8d325",
+   "source": "29ce7780e2ccaf6b8d2f5e96e3238d7b4aafac5711ddff5b87ce372e4d3aa928"
+  }
+ },
+ "sig": "E9eUH/WMxPC3kGAf3AUAlPZfHoNM+dNWlV4TCH6wcPHS6Ihe2tFX0OvzxhT+r/GAdMfftuQe6c4qBg89WZByBw=="
+}

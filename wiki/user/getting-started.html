@@ -86,7 +86,7 @@ body { font-size: 1.0625rem; line-height: 1.6; }
 <p>What the installer does, in order:</p>
 <ol><li>Checks there are at least 2 GB free.</li><li>Installs uv (a small Python manager) and Python 3.12, just for your user.</li><li>Downloads Kurooto, checks its signature and every file's checksum, and refuses anything that doesn't match.</li><li>Turns on start-at-sign-in, starts Kurooto, and opens <code>http://127.0.0.1:8770/setup</code>.</li></ol>
 <p>Run the same line again any time to repair or update an installation.</p>
-<p><strong>The beta channel (testers).</strong> To get releases before everyone else, put <code>KUROOTO_CHANNEL=beta</code> in front:</p>
+<p><strong>The beta channel: what these pages describe.</strong> The lines above install the stable channel, still 0.2.1 from October, without most of what this wiki covers. For the version it describes, put <code>KUROOTO_CHANNEL=beta</code> in front:</p>
 <pre><code>curl -LsSf https://avtarfr.github.io/kurooto/install.sh | KUROOTO_CHANNEL=beta sh</code></pre>
 <pre><code>$env:KUROOTO_CHANNEL = 'beta'; irm https://avtarfr.github.io/kurooto/install.ps1 | iex</code></pre>
 <p>The install then keeps following beta (the setting <code>updates.channel</code> becomes <code>beta</code>). To go back: Dashboard → Settings → updates → <code>updates.channel</code> = <code>stable</code>; you get the next stable release once it's newer than your beta.</p>
