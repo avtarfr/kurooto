@@ -217,7 +217,23 @@ def test_decide_rows():
     assert sid.decide(0.2, T, 3).decision == "guest"
     short = sid.decide(0.44, T, 2.0)  # short thresholds: accept 0.42
     assert short.decision == "owner" and short.short
-    assert sid.decide(0.9, T, 0.6).why == "too short to tell"
+
+
+def test_a_short_turn_is_held_to_the_same_bar():
+    """0.16.4: "Kurooto?" scored well over the bar and was "too short to tell": he was a stranger to it, and what he
+    said next in that talk was dropped. (tools/voiceid_eval.py: strangers pass this bar less often when it's short.)"""
+    v = sid.decide(0.43, T, 0.6)  # accept 0.42
+    assert v.decision == "owner" and v.why == "your voice" and v.short
+    assert sid.decide(0.9, T, 0.6, strict=True).why == "too short to tell"  # strict: as before
+    band = sid.decide(0.4, T, 0.6)
+    assert band.decision == "unsure" and band.why == "too short to tell"
+    alone = sid.Ctx(face_owner=True)
+    assert sid.decide(0.4, T, 0.6, alone, face_assist=True).assisted
+    assert sid.decide(0.4, T, 0.6, alone).decision == "unsure"  # face assist off
+    assert sid.decide(0.4, T, 0.6, alone, face_assist=True, strict=True).decision == "unsure"
+    # a low score that short is never "someone else"
+    assert sid.decide(0.1, T, 0.6, alone, face_assist=True).decision == "unsure"
+    assert sid.decide(0.9, T, 0.6, sid.Ctx(voices=2)).why == "two voices"
 
 
 def test_carry_only_in_the_same_session_within_carry_s_and_not_clearly_someone_else():
@@ -1053,3 +1069,16 @@ def test_enrolment_never_keeps_its_own_spoken_step_as_your_sample(vid, monkeypat
     sp.until = t.monotonic() - vid_mod.ECHO_TAIL_S - 0.1
     assert vid._echo(t.monotonic())
     close()
+
+
+def test_its_own_echo_is_not_someone_else_here(vid):
+    """0.16.4: what comes back into the microphone while it speaks doesn't sound like him. That was "someone else is
+    here": conversation mode, and for a minute it stayed out of his talk with it."""
+    from kurooto.core import biometric
+
+    enrol_owner(vid)
+    other = bytes(pcm(55, 3, seconds=3.0).pcm)
+    assert vid.v._barge_who(other, 3.0, {}).decision == "guest"
+    assert not vid._others and not biometric.voice_others(vid.app)
+    assert vid.check(other, 3.0).decision == "guest"  # the same voice while it's quiet: someone is
+    assert vid._others and biometric.voice_others(vid.app)

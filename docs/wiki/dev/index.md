@@ -75,7 +75,7 @@ uv run kurooto run                             # the daemon in the foreground; o
 
 ## Version
 
-These pages describe 0.16.3 (2026-12-23). A part that came later than 0.5 says in which version, in brackets, where it's
+These pages describe 0.16.4 (2026-12-23). A part that came later than 0.5 says in which version, in brackets, where it's
 described; `CHANGELOG.md` has the order things came in. The largest since the first pages were written: Brain (0.8,
 `mind/`), projects with their own context (0.10, `core/projectspace.py`), Alive (0.11 and 0.16, `alive/`), Build plugins
 (0.12, `selfbuild/`), the arena and sub-agents (0.12.1, `arena/`), project threads (0.13, `crew/`) and the terminal screen

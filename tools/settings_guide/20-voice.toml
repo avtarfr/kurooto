@@ -287,9 +287,9 @@ values = "0 to 1."
 when = "Widen it to be safer; narrow it if you're asked to repeat yourself too often."
 
 [s."voice.speaker_id.min_speech_s"]
-tip = "Speech shorter than this is too short to tell who it is, so it counts as not sure."
+tip = "Speech shorter than this counts as you only when it clearly sounds like you; otherwise not sure, never someone else."
 values = "Any number above 0."
-when = "Raise it if quick one-word sounds get mistaken; lower it if your short answers are often 'not sure'."
+when = "Rarely. In strict mode nothing shorter than this is ever you, so there you can lower it."
 
 [s."voice.speaker_id.carry"]
 tip = "A short reply right after a turn it knew was you counts as you (not when the voice is clearly someone else)."

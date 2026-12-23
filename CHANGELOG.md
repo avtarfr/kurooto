@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.16.4 (2026-12-23)
+
+- **Fixed: it said "On it" and then nothing.** With Gemini Live it did look the thing up, and the answer that came back was
+  thrown away: Google ends its turn when it asks for a tool, and Kurooto took that for the end of the answer. Now you
+  hear what came of it. If it says it will do something and doesn't, it's reminded once; if no answer comes at all, it
+  says so instead of going quiet. You can stop it while it looks.
+- **Fixed: Voice ID didn't know you when you said something short.** Anything under a second ("Kurooto?") was "too short to
+  tell", however much it sounded like you. It's held to the same bar as the rest now. Measured on 146 voices, that lets
+  fewer strangers through than a longer sentence does, not more. Strict mode is as it was.
+- **Fixed: it ignored you in your own conversation.** After a turn it wasn't sure of, your next one counted as someone
+  else's voice. And its own voice coming back into the microphone could count as "someone else is here", which kept it
+  out of your talk for a minute.
+- **Told how you feel, it answers that** instead of going through your calendar. It no longer makes up reasons when you ask
+  why it was slow or quiet.
+
 ## 0.16.3 (2026-12-23)
 
 - **Fixed: Kurooto's voice crackled and broke up** (since 0.16.1). Gemini Live's sound was levelled a third of a second at

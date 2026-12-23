@@ -245,11 +245,14 @@ class VoiceID:
 
     # -------------------------------------------------------------------------------------------- hearing
     def check(
-        self, pcm: bytes, speech_s: float, voices: int | None = None, adapt: bool = True, peek: bool = False
-    ) -> sid.Verdict:
+        self, pcm: bytes, speech_s: float, voices: int | None = None, adapt: bool = True, peek: bool = False,
+        over_it: bool = False,
+    ) -> sid.Verdict:  # fmt: skip
         """One stretch of speech: owner, unsure or guest. The sound isn't kept; the score never leaves here. adapt
         False: never learned from (a stretch spoken over Kurooto's own voice, barge.py). peek (0.15.0, sooner.py): a
-        look at a stretch still being said: nothing is counted, learned or noted from it."""
+        look at a stretch still being said: nothing is counted, learned or noted from it. over_it (0.16.4, a fix): it
+        was said while Kurooto spoke, so "someone else" may be its own voice coming back: not a sign that others are
+        here (that started conversation mode, and for a minute it stayed out of his talk with it)."""
         if not peek:
             self.last_above = False
         f = self._forced
@@ -285,7 +288,7 @@ class VoiceID:
             return v
         self.who[v.decision] = self.who.get(v.decision, 0) + 1
         self.last_word = v.word
-        if v.decision == sid.GUEST:
+        if v.decision == sid.GUEST and not over_it:
             self._others.append(time.monotonic())
             if self.v.setting("listen.conversation_mode"):
                 biometric.note_others(self.app, float(self.v.setting("listen.conversation_s") or 60))

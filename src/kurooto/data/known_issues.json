@@ -59,6 +59,36 @@
    ],
    "fix": "The page drew the being before your settings had come. Nothing was lost. Update to 0.16.3 or later.",
    "action": "update"
+  },
+  {
+   "id": "voice-on-it-silence",
+   "versions": ">=0.9.0,<0.16.4",
+   "seen": "Kurooto says \"On it\" out loud, and then nothing",
+   "checks": [],
+   "symptom": "",
+   "keywords": [
+    "says on it",
+    "on it nothing",
+    "never answers voice",
+    "voice no answer"
+   ],
+   "fix": "With Gemini Live it looked the thing up, and the answer that came back was thrown away. Update to 0.16.4 or later.",
+   "action": "update"
+  },
+  {
+   "id": "voice-short-not-recognised",
+   "versions": "<0.16.4",
+   "seen": "Voice doesn't know it's you when you say something short, or ignores what you say after it",
+   "checks": [],
+   "symptom": "",
+   "keywords": [
+    "doesn't recognise me",
+    "doesn't recognize me",
+    "not recognise voice",
+    "not recognize voice"
+   ],
+   "fix": "Anything under a second of speech was never taken for you, and the rest of that talk could be ignored. Update to 0.16.4 or later.",
+   "action": "update"
   }
  ]
 }

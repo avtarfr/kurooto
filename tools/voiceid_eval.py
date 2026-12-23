@@ -20,8 +20,8 @@ What it runs is Kurooto's own code, not a copy of it:
   every strictness, as Train does; each turn is decided by speakerid.Verifier.check, as Voice does.
 - turns: his other utterances (another chapter where he has one) and every other tested speaker's, each whole (up to
   8 s), and cut to 2 s, 1.5 s and 0.8 s from the middle; speech seconds come from an energy VAD on 512-sample frames.
-  The 0.8 s turns are decided twice: alone ("too short", never accepted) and as a short reply right after an
-  accepted turn of the owner (carry), which is the one place a short turn can pass.
+  The 0.8 s turns are decided twice: alone (since 0.16.4 held to the short bar; "too short" before, never accepted)
+  and as a short reply right after an accepted turn of the owner (carry), where the "not sure" band passes too.
 
 Honest limits: LibriSpeech is read audiobook speech, mostly clean, one microphone per chapter; real rooms, colds,
 other microphones and spontaneous speech score lower for the owner (more "not sure") and the simulated conditions

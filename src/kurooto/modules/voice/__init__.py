@@ -270,7 +270,8 @@ register_defaults(
             "strictness": "normal",  # relaxed, normal or strict (turns you away more often; strangers almost never)
             "threshold": 0.0,  # 0: worked out from your own samples; a number overrides it (held to 0.30 to 0.95)
             "margin": 0.05,  # the "not sure" band just below the threshold; not sure counts as not you
-            "min_speech_s": 1.0,  # shorter than this is too short to tell (it counts as not sure)
+            # shorter than this is never "someone else", only not sure when it isn't clearly you; strict: never you
+            "min_speech_s": 1.0,
             "carry": True,  # a short reply right after a turn it knew was you counts as you (not if clearly not)
             "carry_s": 15,  # how long after your last recognised turn a short reply may carry it
             "gate": True,  # check the voice before writing words out: others not calling it are never transcribed
@@ -1810,7 +1811,12 @@ class Voice(Module):
             word = "owner" if ctx.likely_owner else who.decision  # (0.9.3) his unsure turn is still his
             p = self.portal
             if p.open and p.last_who:  # the voice it answered last, and that opened the talk
-                ctx.same_speaker = word == p.last_who and word == p.opener
+                had = {p.last_who, p.opener}
+                ctx.same_speaker = had == {word}
+                # (0.16.4, a fix) his voice, in a talk whose earlier turns it wasn't sure of: those may well have been
+                # his. It was "another voice", so what he said next in his own talk was dropped
+                if not ctx.same_speaker and word == "owner" and had <= {"owner", "unsure"}:
+                    ctx.same_speaker = None
 
     def _likely_owner(self, who, view) -> bool:
         """(0.9.3, a fix) An "unsure" verdict whose score is at or above the guest line, with only his face or no face
@@ -2123,7 +2129,7 @@ class Voice(Module):
 
         if how.get("how") == barge_mod.VOICE:
             return Verdict(OWNER, barge_mod.OWN_WHY, how.get("score"), speech_s)
-        return self.voiceid.check(pcm, speech_s, adapt=False)
+        return self.voiceid.check(pcm, speech_s, adapt=False, over_it=True)
 
     def _owner_cut(self, who) -> bool:
         """(0.9.4, voice.listen.barge_owner_stops) The cut-in is known to be the owner's voice: it never resumes."""

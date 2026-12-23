@@ -2472,6 +2472,8 @@ that. Packages go into Kurooto's own folder, never your system.
   its own voice print, made once in memory) or speech clearly louder than its own echo stops it at once; "stop" just
   stops it, "wait" stops it and it listens, a question or a request is the next turn, and through anything else it talks
   on without a break (0.16.3). Its own echo never stops it.
+- **"On it", and then the answer** (0.16.4, a fix): with Gemini Live (`voice.listen.live`) it says so when it has to look
+  something up, and then tells you what came of it. A short "Kurooto?" counts as your voice when it sounds like you.
   When the voice was yours, it never carries on (0.9.4, `voice.listen.barge_owner_stops`, on): words it couldn't
   make out stop it too and it waits for your next words; *Undo:* turn it off.
 - **Speed** (0.8.16): a soft note the moment your turn goes to your AI (`voice.speak.ack`: `tone`, `word`, `off`);

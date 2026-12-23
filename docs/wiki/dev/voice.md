@@ -639,7 +639,25 @@ already going"), so `_acted()` waits for running tools up to `TOOL_WAIT_S` (15 s
 a set line (0.9.2; it returned their results, JSON included, until then) as the answer, said by the voice made here; the AI and the add-ons' intents never see the turn.
 Events: `voice_live` with `stage` `answered` (`turns`), or `connect`/`setup`/`send`/`first sound`/`no key`/`no calls`/
 `error` (`fallback: true` when that turn went the usual way; `fallback: false, tools: n` when its tools' results were
-said instead).
+said instead); (0.16.4) `held to it` and `no answer`.
+
+**A tool in the middle of an answer (0.16.4, a fix).** What Google sends (watched on 2026-12-23): `gemini-4-live` and
+`gemini-3.8-live` end their turn with the tool call: "On it" → `toolCall` → the rest of "On it" (even after the result
+has gone) → `turnComplete` → the answer → `turnComplete`. `gemini-3.1-flash-live-preview` and
+`gemini-2.5-flash-native-audio-latest` send one `turnComplete`, after the answer. `_first()` knew about the extra one
+only while it waited for the first sound; `_play()` took the first `turnComplete` for the end. So with `calls.say_first`
+(0.16.1) you heard "On it", the tool ran, and the answer was thrown away. Now one `Due` per turn goes through `_first()`,
+`_play()` and `_rest()`: `asked` (this turn of Live's called a tool: its `done` isn't the end), `owed` (that `done` came, the
+answer hasn't begun), `running`, and `by`, when it's given up on: `TOOL_RUN_S` while a tool runs, `FIRST_S` after its
+result. `ONE_TURN` names the models that answer in the same turn; with the others, should no second turn come,
+sound after the result counts as the answer unless it was under `TAIL_S` and all it said was a promise.
+`_tools()` queues `("tool_sent", n)` before it sends, so it's always ahead of the answer. While it waits `_play()` drains
+the speaker, shows "thinking" and looks for a stop or a hold every `WAIT_LOOK_S` (`_await()`). Nothing came:
+`NO_ANSWER` (`NO_ANSWER_RUNNING` with the tool still going) in its own voice, event `no answer`. Stopped or given up on
+while something is owed, the session is left (`_leave()`), so a late answer is never the next turn's; resumption brings
+the context back. A turn that ends on a promise with no tool call (`promised()`: its last sentence, English) gets one
+`NUDGE` as `realtimeInput.text` (`_hold_to_it()`, event `held to it`; never in a guest's session). `TOOL_RULES` also says:
+no tool for how they feel or their day, and never to make up why it was slow or wrong.
 
 **Everyone (0.9.2, `voice.listen.live_everyone`).** `Live.everyone()`: the switch and `on()`. `keep()` keeps any
 admitted turn's sound then. `ask_brain()`: an owner's verdict as before (`turn()` drops the `faced` need with the
@@ -898,8 +916,13 @@ within `conversation_follow_s` of its answer; rules 7 and 9 (open portal, local 
 ### `decide()` and `calibrate()`
 
 `decide(score, t, speech_s, ctx)`: missing / locked / model failed -> unsure; voices >= 2 -> unsure; short turns
-(< 2.5 s of speech) use `t.short`; under `min_speech_s`: owner only by carry (same portal session, within `carry_s`,
-score >= unsure; never in strict), else unsure; score >= accept -> owner; >= unsure -> unsure; else guest.
+(< 2.5 s of speech) use `t.short`; under `min_speech_s` (0.16.4): score >= accept -> owner; >= unsure -> owner with
+`face_assist` and only his face in view, or by carry (same portal session, within `carry_s`); else unsure, never guest;
+in strict always unsure. Otherwise score >= accept -> owner; >= unsure -> unsure; else guest. Until 0.16.3 a short turn
+was owner only by carry: "Kurooto?", however far over the bar, opened the talk as "unsure", and his next, sure turn was
+then "another voice" (`same_speaker` False) and dropped as chatter. Now `_moment()` gives None (can't tell) for a
+sure owner turn after unsure ones, and `Portal.take()` turns the `opener` from unsure to owner. `check(over_it=True)`
+(`_barge_who()`: a stretch from while it spoke, maybe its own echo) never notes "someone else is here".
 
 0.8.13, in the >= unsure band only and never in strict: `face_assist` and `ctx.face_owner` (`VoiceID.face_owner()`:
 `nearby.view()` says one face, the owner's, at most `VIEW_S` 5 s old; set from Face presence's watcher `view` emit
@@ -946,8 +969,18 @@ campplus-en, groups (12), 146 speakers, 4,668 own and 52,179 stranger trials per
 | normal | 0.439 (0.30-0.67) | 99.3 / 98.4 / 89.2 % | 0.56 / 0.62 / 0.43 % | 1.02 % | 91.6 / 0.83 % |
 | strict | 0.506 (0.33-0.71) | 98.9 / 97.3 / 87.2 % | 0.13 / 0.19 / 0.14 % | 0.26 % | 0 / 0 % |
 
-The four groupings alone, stranger passes on a long turn at normal: 0.90, 0.34, 0.46, 0.52 %; a 0.8 s turn alone is
-never "you" (min_speech_s). campplus-multi: normal 0.51 % (relaxed 1.17, strict 0.16), you 99.2 % on long turns.
+Under `min_speech_s`, held to the short accept (2026-12-23, 0.16.4; one draw of the groups, twice; seconds of speech; you
+accepted / a stranger passes):
+
+| strictness | 1.5 s | 0.8 s | 0.5 s | 0.3 s |
+|---|---|---|---|---|
+| relaxed | 99.3 / 1.28 % | 91.2 / 0.68 % | 73.1 / 0.32 % | 37.8 / 0.14 % |
+| normal | 98.4 / 0.48 % | 84.9 / 0.25 % | 60.1 / 0.08 % | 24.9 / 0.05 % |
+
+Short speech scores lower for everyone, so the same bar lets fewer strangers through, not more: that's why "too short to
+tell" went.
+
+The four groupings alone, stranger passes on a long turn at normal: 0.90, 0.34, 0.46, 0.52 %. campplus-multi: normal 0.51 % (relaxed 1.17, strict 0.16), you 99.2 % on long turns.
 Grades: 581 good, 3 fair at normal. Enrolment: every speaker finished; 116 samples rejected as too short (of 2,894
 tries), 2 as identical, 2 as not sounding like the rest. 30 of the 146 have one chapter only, so their own turns come
 from the chapter they enrolled from (an easier test for them).

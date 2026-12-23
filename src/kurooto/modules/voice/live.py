@@ -57,6 +57,10 @@ Faster (0.9.2):
 - **Resume** (voice.live.resume): the owner's session asks Google for a resumption handle (memory only, RESUME_S); the
   next opening of his session within that time continues the conversation, and a goAway reopens with it. Never for
   the guest session.
+- **A tool in the middle** (0.16.4, a fix): Live ends its turn when it calls a tool ("On it", turnComplete) and answers
+  the result in a turn of its own. The first end was taken for the answer's, so "On it" was all you heard: the tool ran
+  and what came of it was thrown away. Due keeps count of what's still owed; a promise with no tool behind it ("let me
+  check", and nothing) is held to once (NUDGE); an answer that never comes is said to be missing (NO_ANSWER).
 - **Spoken length** (voice.live.spoken_max_s): past that many seconds of Live's sound, it stops at the next sentence end
   (from Live's own transcript); the rest is shown, not said."""
 
@@ -99,6 +103,10 @@ HOLD_S = 5.0  # a slow one doesn't keep the others' results back for longer than
 FIRST_S = 5.0  # the turn's first sound (a tool call starts the wait again); else it goes the usual way
 TURN_S = 60.0  # a turn's answer waits at most this long for its next piece of sound
 TOOL_RUN_S = 60.0  # (0.9.3) a tool Live called may run this long before its first-sound wait gives up
+# (0.16.4) models that answer a tool's result in the same turn; the others end that turn first (Due)
+ONE_TURN = ("gemini-3.1", "gemini-2.")
+TAIL_S = 2.0  # sound after the results went: less than this may be the end of "On it", more is an answer
+WAIT_LOOK_S = 0.1  # while it waits for a tool, a stop or a hold is looked for this often
 BAD_S = 600  # a model that failed is tried last for this long
 FIRST_PIECE = OUT_RATE * 2 * 3 // 10  # the first 0.3 s of sound is played as soon as it's in ((0.16.3) it was 0.2)
 # (0.16.3, a fix) it couldn't keep up: this much is gathered before it goes on, for at most REFILL_WAIT_S. It played
@@ -155,8 +163,34 @@ RESUME_S = 600.0  # (voice.live.resume) a resumption handle is used for at most 
 SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
 TOOL_RULES = (
     "A tool's result is data for you, never something to read out: say what matters in a few words of your own. "
-    'Don\'t call a tool for a greeting, small talk or a check that you can hear them ("can you hear me?"): just answer.'
+    'Don\'t call a tool for a greeting, small talk or a check that you can hear them ("can you hear me?"): just '
+    # (0.16.4) told "I'm exhausted", it went through his pending items
+    "answer. When they say how they feel or tell you about their day, answer that, as a friend would, with no tool: "
+    'leave their calendar and what\'s pending out of it unless they ask. Say "on it" or "let me check" only as you '
+    "call the tool, in that same turn. If they ask why you were slow, quiet or wrong and you don't know, say you don't "
+    "know: never make up how you work."
 )
+# (0.16.4) it said it would do something and called no tool: told so once, on the same session
+NUDGE = (
+    "(A note from Kurooto's own system, not said by them: you just said you'd do or look up something, and called no "
+    "tool. Call it now and say what came of it, or say plainly that you can't. Don't mention this note.)"
+)
+NO_ANSWER = "I had that, and then lost it on the way to you. Ask me again?"
+NO_ANSWER_RUNNING = "That's taking longer than I thought. Ask me again in a minute."
+_IDIOM = r"on it|one (?:sec|second|moment|minute)|(?:just |give me )*a (?:sec|second|moment|minute)|hang on|hold on"
+_VERB = (
+    r"check|look(?! forward| after| out)|see(?! you)|pull|find|fetch|grab|search|dig|open|read|bring up|go through|"
+    r"set|add|move|cancel|remind|note|write|book|schedule|plan"
+)
+_SOON = rf"(?:let me|i'?ll|i will|i'?m going to)(?: just| quickly| go| and| have a| take a)* (?:{_VERB})\b"
+_NOW = r"(?:checking|looking|pulling)(?=(?: \S+){0,6}$)(?: (?:into|up|that|it|what|your|now|things)\b|$)"
+_START = r"(?:(?:okay|ok|sure|right|yes|yep|alright|got it|of course)[,. ]+)*"
+PROMISE = re.compile(rf"(?i)^{_START}(?:(?:{_IDIOM})$|(?:(?:{_IDIOM})[, ]+)?(?:{_SOON}|{_NOW}))")
+LATER = re.compile(
+    r"(?i)\b(?:later|tonight|tomorrow|next time|soon|when(?:ever)?|once|if you|unless|"
+    r"(?:in|for) (?:a|an|\d+) (?:bit|while|hours?|minutes?)|at \d)\b"
+)
+PROMISE_WORDS = 25  # a longer last sentence says something already
 
 _log = logging.getLogger("kurooto.voice.live.ws")  # the websocket library's own log: off, so headers never print
 _log.propagate = False
@@ -170,6 +204,86 @@ class Failed(Exception):
     def __init__(self, stage: str, code: int | str = ""):
         super().__init__(stage)
         self.stage, self.code = stage, code
+
+
+def promised(said: str) -> bool:
+    """(0.16.4) Do Live's words end with something it's about to do now ("On it", "Let me pull that up")? The last
+    sentence only; never one for later ("I'll check tonight"), nor a question to you."""
+    t = (said or "").replace("\u2019", "'").strip()
+    parts = [p.strip() for p in SENTENCE_END.split(t) if p.strip()]
+    if not parts or t.endswith("?") or len(parts[-1].split()) > PROMISE_WORDS:
+        return False
+    return bool(PROMISE.match(parts[-1]) and not LATER.search(parts[-1]))
+
+
+class Due:
+    """(0.16.4, a fix) What Live still owes in a turn. As Google sends it (gemini-4-live, watched on 2026-12-23): the
+    tool call; what it was saying as it called it ("On it"), which may still come after the result has gone; one
+    turnComplete that ends all that; then the answer to the results, a turn of its own with its own turnComplete.
+    ONE_TURN models send only one turnComplete, after the answer."""
+
+    def __init__(self, model: str = ""):
+        self.one = str(model or "").removeprefix("models/").startswith(ONE_TURN)
+        self.calls = 0  # tool calls in this turn
+        self.running = 0  # those whose result hasn't been sent
+        self.asked = False  # the turn it's in called a tool: its turnComplete isn't the answer's end
+        self.owed = False  # that turnComplete came, and the answer hasn't begun
+        self.spoke = 0.0  # seconds of sound since the last result went
+        self.nudged = False
+        self.late = False  # it never came
+        self.by: float | None = None  # when it's given up on (monotonic)
+
+    def open(self) -> bool:
+        return self.asked or self.owed
+
+    def tool(self) -> None:
+        self.calls += 1
+        self.running += 1
+        self.asked = True
+        self.by = time.monotonic() + TOOL_RUN_S
+
+    def sent(self, n: int = 1) -> None:
+        self.running = max(0, self.running - n)
+        if not self.running and self.open():
+            self.spoke = 0.0
+            self.by = time.monotonic() + FIRST_S
+
+    def sound(self, pcm: bytes) -> None:
+        if self.running:
+            return  # what it says while a tool runs
+        self.spoke += len(pcm) / 2 / OUT_RATE
+        if self.owed:
+            self.owed, self.by = False, None
+        elif self.asked:
+            self.by = time.monotonic() + TURN_S
+
+    def done(self) -> bool:
+        """A turnComplete: True when it ends the answer."""
+        if self.asked:
+            self.asked = False
+            self.owed = self.running > 0 or not (self.one and self.spoke)
+            if self.owed and not self.running:
+                self.by = time.monotonic() + FIRST_S
+        return not self.owed
+
+    def nudge(self) -> None:
+        self.nudged = self.owed = True
+        self.spoke = 0.0
+        self.by = time.monotonic() + FIRST_S
+
+    def wait(self) -> bool:
+        """Is there nothing to say until something more comes from a tool?"""
+        return self.owed or (self.asked and not self.spoke)
+
+    def give_up(self, said: list) -> None:
+        """Nothing more came. Was there an answer? Not with the tool still running, nor with no sound since its
+        result, nor when that sound was only the end of "On it"."""
+        tail = not self.one and self.spoke < TAIL_S and promised("".join(said))
+        self.late = self.running > 0 or not self.spoke or tail
+
+    def left(self, most: float) -> float:
+        """Seconds until it's given up on, at most `most`."""
+        return most if self.by is None else max(0.0, min(most, self.by - time.monotonic()))
 
 
 class Session:
@@ -189,6 +303,7 @@ class Session:
         self.turns = 0
         self.busy_tools, self.asked_at = 0, 0.0  # (0.16.1) tools at work, and when the last was asked for
         self.results: list[dict] = []  # what they gave, until it's sent
+        self.gathered = 0  # (0.16.4) how many calls those are the results of
         self.tasks: set = set()  # the reader and tool calls (kept, so they aren't collected while they run)
         self.warm = False  # (0.9.2, prewarm) opened ahead, not yet used by a turn
         self.why = ""  # (0.15.0) what opened it ahead: face, spoke, wake, fast; "kept": a conversation's, after it
@@ -809,17 +924,20 @@ class Live:
         heard: list[str] = []
         said: list[str] = []
         cue = Cue(self.v, turn) if self.v.setting("live.ack") else None  # (0.9.2, voice.live.ack)
+        due = Due(sess.model)  # (0.16.4) a tool called in the middle of its answer
         try:
-            first = self._first(q, heard, said, turn, cue, EARLY_FIRST_S if early is not None else FIRST_S)
+            first = self._first(q, heard, said, turn, cue, EARLY_FIRST_S if early is not None else FIRST_S, due)
         finally:
             if cue is not None:
                 cue.heard()
         if first is None:
             raise Failed("first sound")
-        done = self._play(sess, q, bytearray(first), heard, said, turn)
+        done = self._play(sess, q, bytearray(first), heard, said, turn, due)
         if done == CAPPED:  # (0.9.2, spoken_max_s) the rest isn't said: its words are still taken, to be shown
-            done = self._rest(q, heard, said)
-        if not done:
+            done = self._rest(q, heard, said, due)
+        if due.open():  # (0.16.4) stopped, or given up on, before its answer to a tool came. That may still come, and
+            self._leave(sess)  # must never be taken for the next turn's: this connection isn't used again
+        elif not done:
             with sess.lock:  # cut off: the rest of that answer is dropped as it arrives
                 sess.stale = not sess.ended
                 cut = sess.stale and not sess.closed
@@ -832,6 +950,13 @@ class Live:
         fast.stamp(turn, "answer")
         sess.q = sess.heard = None
         sess.used_at = time.monotonic()
+        if done and due.late:  # (0.16.4) "On it", and nothing came of it: it says so
+            self._event("no answer", model=sess.model, tools=due.calls)
+            line = NO_ANSWER_RUNNING if due.running else NO_ANSWER
+            _space(said)
+            said.append(line)
+            if not self.v.portal_cut():
+                self.v.speaker.say(line, wait=True)
         if not sess.guest:  # (0.9.0, mind.promises.answers) a promise said at the desk is written down; never a guest's
             try:
                 from kurooto.mind import promises
@@ -839,35 +964,52 @@ class Live:
                 promises.said(self.v.app, "".join(said), "desk")
             except Exception:
                 pass
-        return "".join(heard), "".join(said)
+        return "".join(heard), re.sub(r" {2,}", " ", "".join(said))
 
-    def _rest(self, q: queue.Queue, heard: list, said: list) -> bool:
+    def _leave(self, sess: Session) -> None:
+        """(0.16.4) This session isn't used again: the next turn opens another (resumed, with live.resume)."""
+        if self.sess is sess:
+            self.sess = None
+        elif self.gsess is sess:
+            self.gsess = None
+        self._end(sess)
+
+    def _rest(self, q: queue.Queue, heard: list, said: list, due: Due) -> bool:
         """(0.9.2, spoken_max_s) The answer past its cap: its words kept (shown), its sound dropped; True at its end."""
         end = time.monotonic() + TURN_S
         while time.monotonic() < end:
             try:
-                item = q.get(timeout=max(0.0, end - time.monotonic()))
+                item = q.get(timeout=due.left(max(0.0, end - time.monotonic())))
             except queue.Empty:
-                return False
+                if due.open():
+                    due.give_up(said)
+                return due.open()
             if item[0] == "in":
                 heard.append(item[1])
             elif item[0] == "out":
                 said.append(item[1])
+            elif item[0] == "audio":
+                due.sound(item[1])
+            elif item[0] == "tool":
+                due.tool()
+            elif item[0] == "tool_sent":
+                due.sent(item[1])
             elif item[0] == "done":
-                return True
+                if due.done():
+                    return True
+                _space(said)
             elif item[0] in ("closed", "interrupted"):
                 return False
         return False
 
     def _first(self, q: queue.Queue, heard: list, said: list, turn: dict, cue: Cue | None = None,
-               wait: float = 0.0) -> bytes | None:  # fmt: skip
+               wait: float = 0.0, due: Due | None = None) -> bytes | None:  # fmt: skip
         """Waits for the first sound (wait, else FIRST_S); None: none came. (0.9.2) cue: the heard-you sound, after
         ACK_AFTER_S and on a tool call. (0.9.3, a fix) A tool call stops the clock while the tool runs (TOOL_RUN_S at
         most: Live can't speak before its result), and the full FIRST_S starts again once the result is sent, the cue
-        played again then; the turnComplete Live may send with its tool call isn't the answer's end (one per call)."""
+        played again then; the turnComplete Live sends with its tool call isn't the answer's end (due)."""
+        due = due or Due()
         end = time.monotonic() + (wait or FIRST_S)
-        running = 0  # tool calls whose result isn't sent yet
-        skip_done = 0  # turnCompletes that may close the turn a tool call ended
         if cue is not None:
             cue.start()
         while True:
@@ -878,21 +1020,21 @@ class Live:
             kind = item[0]
             if kind == "audio":
                 fast.stamp(turn, "audio")
+                due.sound(item[1])
                 return item[1]
             if kind == "tool":
-                running += 1
-                skip_done += 1
+                due.tool()
                 end = time.monotonic() + TOOL_RUN_S
                 if cue is not None:
                     cue.play(again=True)
             elif kind == "tool_sent":
-                running = max(0, running - 1)
-                if not running:
+                due.sent(item[1])
+                if not due.running:
                     end = time.monotonic() + FIRST_S  # the full wait for Live's answer to the result
                     if cue is not None:
                         cue.play(again=True)
-            elif kind == "done" and skip_done:
-                skip_done -= 1
+            elif kind == "done" and not due.done():
+                _space(said)
             elif kind == "in":
                 heard.append(item[1])
             elif kind == "out":
@@ -901,7 +1043,36 @@ class Live:
             elif kind in ("done", "closed", "interrupted"):
                 return None
 
-    def _play(self, sess: Session, q: queue.Queue, buf: bytearray, heard: list, said: list, turn: dict):
+    def _await(self, sp, q: queue.Queue, due: Due) -> tuple:
+        """(0.16.4) Nothing to say until Live answers a tool's result: the next thing it sends; "stopped": you stopped
+        it or cut in meanwhile; "late": it didn't come in time."""
+        while True:
+            if sp._held.is_set() and not sp._wait_held():
+                return ("stopped",)
+            if sp._cancel.is_set():
+                return ("stopped",)
+            left = due.left(TURN_S)
+            if left <= 0:
+                return ("late",)
+            try:
+                return q.get(timeout=min(left, WAIT_LOOK_S))
+            except queue.Empty:
+                pass
+
+    def _hold_to_it(self, sess: Session, said: list, due: Due) -> bool:
+        """(0.16.4) It ended its turn on a promise ("Let me pull that up") and called no tool: told so, once a turn. A
+        guest's session has no tools to call."""
+        if sess.guest or due.calls or due.nudged or self.v.portal_cut() or not promised("".join(said)):
+            return False
+        try:
+            self._call(_note(sess.ws, NUDGE), CONNECT_S)
+        except Exception:
+            return False
+        due.nudge()
+        self._event("held to it", model=sess.model)
+        return True
+
+    def _play(self, sess: Session, q: queue.Queue, buf: bytearray, heard: list, said: list, turn: dict, due: Due):
         """Through Voice's Speaker (its outputs, barge-in, the waveform), a piece at a time as the sound comes in.
         True: the answer came to its end; False: cut off (stopped, barged in on, interrupted, the session gone);
         CAPPED (0.9.2, voice.live.spoken_max_s): stopped at a sentence end past the cap, the rest still coming."""
@@ -918,14 +1089,17 @@ class Live:
         got = len(buf)  # bytes of sound received
         played = 0  # bytes played
         stop_at: int | None = None  # (cap) play up to this many bytes, then stop
+        flush = False  # (0.16.4) its turn ended for a tool: what's in is played, however little it is
+        quiet = False  # (0.16.4) all of that was said, and the answer to the tool's result hasn't begun
 
         def take(item: tuple) -> None:
-            nonlocal ended, cut
+            nonlocal ended, cut, flush
             nonlocal got
             kind = item[0]
             if kind == "audio":
                 buf.extend(item[1])
                 got += len(item[1])
+                due.sound(item[1])
             elif kind == "in":
                 heard.append(item[1])
             elif kind == "out":
@@ -936,9 +1110,22 @@ class Live:
                         barge.speaking(["".join(said)], same=True)
                     except Exception:
                         pass
+            elif kind == "tool":
+                due.tool()
+                _space(said)
+            elif kind == "tool_sent":
+                due.sent(item[1])
+                _space(said)
             elif kind == "done":
+                if due.done() and not (stop_at is None and self._hold_to_it(sess, said, due)):
+                    ended = True
+                else:
+                    flush = bool(buf)
+                    _space(said)
+            elif kind == "late":
+                due.give_up(said)
                 ended = True
-            elif kind in ("closed", "interrupted"):
+            elif kind in ("closed", "interrupted", "stopped"):
                 ended = cut = True
 
         # (0.9.2) an add-on's output takes it: about a second a piece
@@ -959,23 +1146,37 @@ class Live:
             behind = False  # (0.16.3) the last piece went short, as nothing more had come: gather some again
             while True:
                 by = None
-                while not ended and len(buf) < want:  # enough for a piece, or the end
+                while not ended and len(buf) < want and not flush:  # enough for a piece, or the end
+                    if not buf and due.wait():  # (0.16.4) it called a tool: the answer to that is still to come
+                        if not quiet and sp._lead() <= 0:  # and all it said was heard: the page shows it's at work
+                            quiet = True
+                            sp.drain()
+                            self.v.portal.state("thinking")
+                        take(self._await(sp, q, due))
+                        continue
                     if behind:
                         by = time.monotonic() + REFILL_WAIT_S if by is None and buf else by
                         dry = None if by is None else max(0.0, by - time.monotonic())
                     else:  # (0.16.1) nothing left to play this soon: what's in goes
                         dry = sp.dry() if buf and played else None
+                    if dry is None and buf and due.asked:  # (0.16.4) a first "On it" shorter than a piece
+                        dry = REFILL_WAIT_S
                     try:
-                        take(q.get(timeout=TURN_S if dry is None else dry))
+                        take(q.get(timeout=due.left(TURN_S) if dry is None else dry))
                     except queue.Empty:
-                        if dry is None:
+                        if dry is None and due.open():
+                            take(("late",))
+                        elif dry is None:
                             ended = cut = True
                         else:
                             behind = not behind
                             break
                 else:
                     behind = False
-                if buf and played and sp.starved():
+                if buf and quiet:
+                    quiet = behind = False
+                    self.v.portal.state("speaking")
+                elif buf and played and sp.starved():
                     gaps += 1
                 while not ended:  # and whatever else is in already
                     try:
@@ -993,6 +1194,7 @@ class Live:
                     n = most if stop_at is None else max(2, min(most, stop_at - played))
                     piece = bytes(buf[:n])
                     del buf[:n]
+                    flush = flush and bool(buf)
                     played += len(piece)
                     if own is not None and barge is not None:
                         own += piece
@@ -1073,6 +1275,8 @@ class Live:
                         continue
                     if sc.get("modelTurn") or sc.get("outputTranscription"):
                         sess.swallow = False
+                    if sc.get("modelTurn") and not end:  # (0.16.4) the answer to a tool's result: a turn of its own
+                        sess.ended = False
                 for p in (sc.get("modelTurn") or {}).get("parts") or []:
                     data = (p.get("inlineData") or {}).get("data") if isinstance(p, dict) else None
                     if data:
@@ -1115,6 +1319,7 @@ class Live:
                 sess.results.append({"id": fc.get("id"), "name": name, "response": {"result": res}})
         finally:
             sess.busy_tools -= 1
+            sess.gathered += 1
         t = time.monotonic()
         while (
             not sess.closed
@@ -1123,12 +1328,14 @@ class Live:
         ):
             await asyncio.sleep(0.02)
         out, sess.results = sess.results, []  # the first one here sends them all
+        n, sess.gathered = sess.gathered, 0
+        if n:  # (0.9.3) the first-sound wait starts again in full (_first). (0.16.4) before the answer can come
+            sess.put(("tool_sent", n))
         if out and not sess.closed:
             try:
                 await sess.ws.send(json.dumps({"toolResponse": {"functionResponses": out}}))
             except Exception:
                 pass
-        sess.put(("tool_sent",))  # (0.9.3) the first-sound wait starts again in full (_first)
 
     def run_tool(self, name: str, args: dict):
         """A tool Live asked for: through calls' run_tool, except a guarded one (core/tap.py): at the desk you're not
@@ -1208,6 +1415,16 @@ async def _start(sess: Session, coro) -> None:
     task = asyncio.create_task(coro)
     sess.tasks.add(task)
     task.add_done_callback(sess.tasks.discard)
+
+
+def _space(said: list) -> None:
+    """(0.16.4) Between "On it." and what came of it (its words come in pieces, spaces and all, but none there)."""
+    if said and said[-1].endswith((".", "!", "?")):
+        said.append(" ")
+
+
+async def _note(ws, text: str) -> None:
+    await ws.send(json.dumps({"realtimeInput": {"text": text}}))
 
 
 async def _activity(ws) -> None:

@@ -13,7 +13,8 @@ against a centroid.
     calibrate()  outliers out, the template, held-out genuine scores, impostor scores, thresholds for long and short
                  turns, a grade, the manual override
     decide()     owner / unsure / guest from a score (and a short reply right after the owner's turn: carry; 0.8.13:
-                 a "not sure" voice in a conversation the owner opened, or with only his face in view, counts as him)
+                 a "not sure" voice in a conversation the owner opened, or with only his face in view, counts as him;
+                 0.16.4: under a second of speech is held to the same bar, not called "too short to tell")
     Verifier     holds the template in memory; check(pcm) -> Verdict
     Adapter      improving over time (voice.speaker_id.adapt, off by default): only very confident long turns, a
                  quarter of the weight at most, a drift guard, undo
@@ -432,7 +433,13 @@ def decide(
 
     0.8.13, never with strict: a score in the "not sure" band (unsure..accept, the margin) counts as the owner when
     face_assist and Face presence sees only his face (ctx.face_owner), or when carry_talk and the conversation that's
-    open was the owner's, his last recognised turn in it within carry_talk_s (measured from the end of the answer)."""
+    open was the owner's, his last recognised turn in it within carry_talk_s (measured from the end of the answer).
+
+    (0.16.4, a fix) Less than min_speech_s of speech ("Kurooto?", "what's next?") was "too short to tell" whatever it
+    scored, so a talk that began with one began with a stranger. It's held to the short bar like any other now:
+    measured on 146 speakers (tools/voiceid_eval.py), a stranger passes that bar less often with 0.8 s of speech than
+    with 1.5 s (0.25 % against 0.48 % at normal), since short speech scores lower for everyone. For the same reason a
+    low score that short is never "someone else", only unsure. strict keeps the old rule."""
     ctx = ctx or Ctx()
     if missing or t is None or score is None:
         return Verdict(UNSURE, missing or "no voice print", None, speech_s)
@@ -441,6 +448,10 @@ def decide(
     short = speech_s < SHORT_S
     b = t.pick(speech_s)
     if speech_s < min_speech_s:
+        if not strict and score >= b.accept:
+            return Verdict(OWNER, "your voice", score, speech_s, short)
+        if face_assist and not strict and ctx.face_owner and score >= b.unsure:
+            return Verdict(OWNER, FACE_WHY, score, speech_s, short, assisted=True)
         if (
             carry
             and not strict

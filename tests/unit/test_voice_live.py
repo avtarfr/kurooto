@@ -22,6 +22,7 @@ from tests.unit.test_voice import Engine, Speakers, voice  # noqa: F401 (pytest 
 KEY = "AIzaFAKE-desk-test-key-000"
 SOUND = bytes(range(256)) * 125  # 32000 bytes: one second at 16 kHz, standing for the stretch
 ANSWER = b"\x01\x02" * 12000  # half a second at 24 kHz
+LEAD = b"\x07\x01" * 2400  # a tenth of a second: a part of "On it"
 
 
 class FakeLive:
@@ -32,6 +33,8 @@ class FakeLive:
         self.mode, self.tool = mode, tool
         self.paths, self.keys, self.setups, self.turns, self.tool_responses = [], [], [], [], []
         self.closed = threading.Event()
+        self.notes = []  # (0.16.4) text sent into the session
+        self.noted = None
         self.starts = 0
         self.tasks = set()
         self.loop = asyncio.new_event_loop()
@@ -66,6 +69,8 @@ class FakeLive:
             return
         await ws.send(json.dumps({"setupComplete": {}}).encode())  # Google sends binary frames
         got = asyncio.Event()
+        self.noted = asyncio.Event()
+        mine = set()
         audio = bytearray()
         try:
             async for raw in ws:
@@ -74,6 +79,9 @@ class FakeLive:
                 if "audio" in ri:
                     assert ri["audio"]["mimeType"] == "audio/pcm;rate=16000"
                     audio += base64.b64decode(ri["audio"]["data"])
+                if "text" in ri:
+                    self.notes.append(ri["text"])
+                    self.noted.set()
                 if "activityStart" in ri:
                     self.starts += 1
                     busy = [t for t in self.tasks if not t.done()]
@@ -86,6 +94,7 @@ class FakeLive:
                     audio.clear()
                     t = asyncio.create_task(self._answer(ws, got))
                     self.tasks.add(t)
+                    mine.add(t)
                     t.add_done_callback(self.tasks.discard)
                 if "toolResponse" in m:
                     self.tool_responses.append(m["toolResponse"])
@@ -93,6 +102,8 @@ class FakeLive:
         except Exception:
             pass
         finally:
+            for t in mine:  # that connection is gone, and its answer with it
+                t.cancel()
             self.closed.set()
 
     async def _answer(self, ws, got):
@@ -106,6 +117,9 @@ class FakeLive:
         if self.mode == "silent":
             return
         await ws.send(sc(inputTranscription={"text": "what's due this week"}))
+        if self.mode.startswith(("on_it", "promise")):
+            if not await self._says_it_will(ws, got, sc, sound):
+                return
         if self.mode == "tools":  # (0.16.1) three at once, a message each, as Gemini 4 sends them
             for i, name in enumerate(("remove_blocks", "plan_block", "plan_block")):
                 await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": f"f{i}", "name": name, "args": {}}]}}))
@@ -156,6 +170,30 @@ class FakeLive:
         await ws.send(sc(outputTranscription={"text": "Friday."}))
         await ws.send(sound(ANSWER))
         await ws.send(sc(turnComplete=True))
+
+    async def _says_it_will(self, ws, got, sc, sound) -> bool:
+        """(0.16.4) It says something first, as Google sends it (watched on 2026-12-23). on_it: gemini-4 and 3.8, the
+        tool's turn ends with a turnComplete and the answer is a turn of its own; on_it_old: 3.1 and 2.5, one
+        turnComplete, after the answer; on_it_never(_old): nothing comes after the result; promise: it says it will
+        and calls nothing until it's told (promise_only: not even then). True: the answer follows."""
+        promise = self.mode.startswith("promise")
+        await ws.send(sc(outputTranscription={"text": "Let me pull that up." if promise else "On it."}))
+        await ws.send(sound(LEAD))
+        if promise:
+            await ws.send(sc(turnComplete=True))
+            await asyncio.wait_for(self.noted.wait(), 10)
+            if self.mode == "promise_only":
+                return False
+        got.clear()
+        name, args = self.tool
+        await ws.send(json.dumps({"toolCall": {"functionCalls": [{"id": "fc1", "name": name, "args": args}]}}))
+        if not self.mode.endswith("_old"):
+            await ws.send(sound(LEAD))  # the end of "On it": it may come after the result went
+            await asyncio.sleep(0.05)
+            await ws.send(sc(turnComplete=True))
+        await asyncio.wait_for(got.wait(), 10)
+        await asyncio.sleep(0.2)
+        return not self.mode.startswith("on_it_never")
 
 
 class Output:
@@ -770,6 +808,170 @@ def test_the_owner_s_garbled_cut_in_cancels_a_live_answer(lv, monkeypatch):
     assert srv.starts == 2 and lv.live.sess.active  # cut off: the turn's own activity, then the interruption
     assert lv.speaker._cancel.is_set()
     lv.out.block_s = 0
+
+
+# --------------------------------------------------------------------- 0.16.4: "On it", and then what came of it
+def heard(v) -> bytes:
+    return b"".join(pcm for pcm, _sr in v.out.got)
+
+
+def ran_tool(v, monkeypatch, takes=0.0):
+    ran = []
+
+    def run(name, args, since=""):
+        time.sleep(takes)
+        ran.append(name)
+        return "No calls until 18:00."
+
+    monkeypatch.setattr(v.app.modules["calls"], "run_tool", run)
+    return ran
+
+
+@pytest.mark.parametrize("mode", ["on_it", "on_it_old"])
+@pytest.mark.parametrize("takes", [0.0, 0.6])
+def test_what_it_looked_up_is_said_after_on_it(lv, monkeypatch, mode, takes):
+    """The turnComplete that comes with a tool call was taken for the answer's end: "On it" was all you heard, and the
+    answer to the tool's result was thrown away. Whichever way the model ends its turns, and however fast the tool."""
+    srv = lv.fake(mode)
+    if mode == "on_it_old":
+        lv.app.settings.set("calls.live_model", "gemini-2.5-flash-native-audio-latest")
+    ran = ran_tool(lv, monkeypatch, takes)
+    states = []
+    monkeypatch.setattr(lv.portal, "state", lambda state, why="": states.append(state))
+    assert say(lv) == "On it. It's due Friday."
+    said = (1 if mode == "on_it_old" else 2) * len(LEAD) + 2 * len(ANSWER)
+    assert len(heard(lv)) == said  # all of it, once
+    assert ran == ["hold_calls"] and len(srv.tool_responses) == 1 and lv.engine.said == [] and lv.text_way == []
+    if mode == "on_it" and takes:
+        assert "speaking thinking speaking" in " ".join(states)  # the page shows it's at work meanwhile
+    lv.out.got.clear()
+    assert say(lv, "And next week?") == "On it. It's due Friday."  # the same session, nothing left over from before
+    assert len(srv.setups) == 1 and len(heard(lv)) == said
+
+
+@pytest.mark.parametrize("mode", ["on_it_never", "on_it_never_old"])
+def test_an_answer_that_never_comes_is_said_to_be_missing(lv, monkeypatch, mode):
+    srv = lv.fake(mode)
+    if mode == "on_it_never_old":
+        lv.app.settings.set("calls.live_model", "gemini-2.5-flash-native-audio-latest")
+    monkeypatch.setattr(live_mod, "FIRST_S", 0.5)
+    ran_tool(lv, monkeypatch)
+    assert say(lv) == f"On it. {live_mod.NO_ANSWER}"
+    assert " ".join(lv.engine.said) == live_mod.NO_ANSWER and lv.text_way == []  # said here; not done a second time
+    assert events(lv, "voice_live")[-2]["stage"] == "no answer"
+    assert lv.live.sess is None and srv.closed.wait(5)  # should it still come, it's never the next turn's answer
+
+
+def test_a_tool_that_takes_too_long_is_owned_up_to(lv, monkeypatch):
+    lv.fake("on_it")
+    monkeypatch.setattr(live_mod, "TOOL_RUN_S", 0.4)
+    ran_tool(lv, monkeypatch, takes=1.5)
+    assert say(lv) == f"On it. {live_mod.NO_ANSWER_RUNNING}"
+    assert lv.live.sess is None
+
+
+def test_you_can_stop_it_while_it_looks_something_up(lv, monkeypatch):
+    srv = lv.fake("on_it")
+    ran_tool(lv, monkeypatch, takes=1.5)
+    threading.Timer(0.6, lv.speaker.stop).start()
+    t0 = time.monotonic()
+    assert say(lv) == "On it."
+    assert time.monotonic() - t0 < 1.4 and lv.live.sess is None  # at once, not when the tool is done
+    lv.out.got.clear()
+    srv.mode = "speak"
+    assert say(lv, "What's next?") == "It's due Friday."
+    assert heard(lv) == ANSWER * 2  # and what it had looked up isn't said now
+
+
+def test_a_cut_in_that_wasnt_for_it_doesnt_lose_the_answer(lv, monkeypatch):
+    lv.fake("on_it")
+    ran_tool(lv, monkeypatch, takes=0.8)
+    threading.Timer(0.4, lv.speaker.hold).start()
+    threading.Timer(0.6, lv.speaker.release).start()
+    assert say(lv) == "On it. It's due Friday."
+
+
+def test_stopped_in_the_middle_of_that_answer_the_rest_of_it_is_dropped(lv, monkeypatch):
+    """Its turn had ended once already (with the tool call), so nobody knew that more of the answer was coming."""
+    srv = lv.fake("on_it")
+    ran_tool(lv, monkeypatch)
+    seen = []
+    put = live_mod.Session.put
+    monkeypatch.setattr(live_mod.Session, "put", lambda s, item: (seen.append((item[0], s.ended)), put(s, item))[1])
+    say(lv)
+    after = seen[[k for k, _ in seen].index("done") + 1 :]
+    assert [e for k, e in after if k == "audio"] == [False, False] and srv.starts == 1
+
+
+def test_a_promise_with_no_tool_behind_it_is_held_to_once(lv, monkeypatch):
+    """ "I hear you. Let me pull up your pending items.", and then nothing: no tool was called."""
+    srv = lv.fake("promise")
+    ran = ran_tool(lv, monkeypatch)
+    assert say(lv) == "Let me pull that up. It's due Friday."
+    assert srv.notes == [live_mod.NUDGE] and ran == ["hold_calls"]
+    assert [e["stage"] for e in events(lv, "voice_live")][-2:] == ["held to it", "answered"]
+    lv.live.close()
+    srv = lv.fake("promise_only")
+    monkeypatch.setattr(live_mod, "FIRST_S", 0.5)
+    assert say(lv) == f"Let me pull that up. {live_mod.NO_ANSWER}" and len(srv.notes) == 1
+
+
+def test_past_its_cap_the_answer_to_a_tool_is_still_shown(lv, monkeypatch):
+    lv.fake("on_it")
+    lv.app.settings.set("voice.live.spoken_max_s", 0.05)
+    ran_tool(lv, monkeypatch, takes=0.3)
+    assert say(lv) == "On it. It's due Friday."
+    assert len(heard(lv)) < len(LEAD) * 2 + len(ANSWER)
+
+
+def test_an_answer_given_in_the_same_breath_is_enough():
+    """Should a newer model answer before its turnComplete after all, it isn't told that the answer got lost."""
+    second = b"\0" * (live_mod.OUT_RATE * 2)
+    due = live_mod.Due("gemini-4-live")
+    due.tool(), due.sent()
+    due.sound(second)
+    assert not due.done() and not due.done() and due.open()  # another may still come (an empty one isn't it)
+    due.give_up(["It's due ", "Friday."])
+    assert not due.late
+    due.give_up(["On it."])
+    assert due.late
+    due.sound(second * 2)
+    due.give_up(["Let me see."])  # its words lag behind: that much sound was more than that
+    assert not due.late
+    old = live_mod.Due("gemini-3.1-flash-live-preview")
+    old.tool(), old.sent()
+    old.sound(second)
+    assert old.done() and not old.open()
+
+
+def test_what_counts_as_a_promise():
+    for t in (
+        "On it.",
+        "One sec!",
+        "Okay, on it, checking what's on your mind.",
+        "I hear you. Let me pull up your pending items so we can see what really needs attention.",
+        "Good question. I'll look into that.",
+        "Let me have a look",
+        "Sure, let me just check.",
+        "Checking now.",
+        "Hang on.",
+    ):
+        assert live_mod.promised(t), t
+    for t in (
+        "",
+        "It's due Friday.",
+        "I'll check again tonight.",
+        "I'll remind you when it starts.",
+        "I'll look forward to it.",
+        "Let me know if you want it moved.",
+        "Hang on, that's not what it says.",
+        "Let me check: do you mean the one on Friday?",
+        "On it. It's due Friday.",
+        "I'll see you there.",
+        "Checking your list, there are two things left, the essay and the lab report.",
+        "That sounds draining. Take it easy tonight.",
+    ):
+        assert not live_mod.promised(t), t
 
 
 class Line:

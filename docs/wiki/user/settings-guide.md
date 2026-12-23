@@ -8822,12 +8822,11 @@ The 'not sure' band just below the threshold, at most 0.2 wide. Not sure always 
 
 ### `voice.speaker_id.min_speech_s`
 
-Speech shorter than this is too short to tell who it is, so it counts as not sure.
+Speech shorter than this counts as you only when it clearly sounds like you; otherwise not sure, never someone else.
 
 - **Values:** Any number above 0. **Default:** `1.0`.
 - **Format:** A number, with a point for decimals, in seconds, such as `1.0`.
-- **When to change it:** Raise it if quick one-word sounds get mistaken; lower it if your short answers are often 'not
-  sure'.
+- **When to change it:** Rarely. In strict mode nothing shorter than this is ever you, so there you can lower it.
 
 ### `voice.speaker_id.carry`
 

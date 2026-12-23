@@ -1264,7 +1264,7 @@
 "voice.speaker_id.guest_brain": "Who answers other voices: your AI (none of your data, no tools) or the model on this computer.",
 "voice.speaker_id.guest_per_hour": "At most this many answers to other voices an hour.",
 "voice.speaker_id.margin": "The 'not sure' band just below the threshold, at most 0.2 wide. Not sure always counts as not you.",
-"voice.speaker_id.min_speech_s": "Speech shorter than this is too short to tell who it is, so it counts as not sure.",
+"voice.speaker_id.min_speech_s": "Speech shorter than this counts as you only when it clearly sounds like you; otherwise not sure, never someone else.",
 "voice.speaker_id.mode": "What other voices get: a chat with no actions and none of your data, or just one line saying it only talks with you.",
 "voice.speaker_id.model": "The speaker model: campplus-en (English, the most accurate) or campplus-multi. Changing it means enrolling again.",
 "voice.speaker_id.on": "Voice ID: only your voice can make Kurooto act; others can only chat, with none of your data. Enrol first.",

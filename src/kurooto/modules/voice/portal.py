@@ -229,6 +229,8 @@ class Portal:
             self._set(True, d.why)
             self.opener = who.decision if who is not None else ""
         self.last_who = who.decision if who is not None else ""
+        if self.last_who == "owner" and self.opener == "unsure":  # (0.16.4) it was his talk all along
+            self.opener = "owner"
         self.answered = self.looked = self.tapped_open = False
         self.last = self.clock()
         if who is not None and who.decision == "owner":

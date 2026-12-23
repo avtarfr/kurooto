@@ -274,7 +274,7 @@ Limits:
 - **Speakerphone or a high volume:** its echo can drown you out. Speak up, come closer to the microphone, or turn it
   down. The same goes for the phone app playing its voice next to the computer: the computer's microphone hears that
   too, a little late, and it allows for that.
-- **A single short word** like "stop" is too short for the voice check: say it clearly louder than it, or say a
+- **A single short word** like "stop" is often too short for the voice check: say it clearly louder than it, or say a
   little more ("stop talking", "Kurooto, stop").
 - **A guest can't cut in by voice:** with Voice ID only your voice passes the voice check, so someone else has to be
   clearly louder than Kurooto (and what they then say goes through the usual guest rules).
@@ -386,6 +386,11 @@ sound and its words. Nothing is written to disk; events hold the model, the stag
 If Live fails partway through a turn (no answer in time, the connection gone), the usual way answers instead; but if
 Live already did something in that turn (started an order, set a reminder), Kurooto says so in its own voice (a set
 line, never the tool's raw result) and doesn't ask your AI again, so nothing is done twice (0.8.18; 0.9.2).
+
+**"On it", and then the answer** (0.16.4, a fix): when it has to look something up it says so, does it, and tells you what
+came of it. Until 0.16.3 it often stopped at "On it": the answer had come and was thrown away. If it says it will do
+something and then doesn't, it's reminded once. If nothing comes back at all, it says so instead of going quiet. You can
+stop it or go on talking while it looks.
 
 **How to turn it on:** it needs a Gemini key (Settings → AI model), Voice ID on and enrolled (only your voice goes,
 so without Voice ID it never does) and Face presence on and enrolled (only while you face it). Then turn on `voice.listen.live` in Settings. It uses the call
@@ -795,10 +800,17 @@ Strict is the one to use when strangers are around often.
 
 ### Short replies
 
-A "yes" is too short to tell. Right after a turn it knew was you, in the same conversation and within 15 seconds
-(`voice.speaker_id.carry_s`), a short reply counts as you unless it sounds clearly like someone else
-(`voice.speaker_id.carry`, off in strict mode). That's a deliberate weakness: someone saying "yes" just after you could
-pass.
+A short call ("Kurooto?", "what's next?") is held to the same bar as everything else (0.16.4, a fix). Before, anything
+under a second of speech was "too short to tell" however much it sounded like you, so a talk that began with "Kurooto?"
+began with a stranger: no history, no tools, and what you said next could be ignored. Measured on the same recordings, a
+stranger's short turn passes *less* often than a longer one: with 0.8 seconds of speech 0.7 % at relaxed and 0.25 % at
+normal, against 1.3 % and 0.5 % with 1.5 seconds. You pass with 91 % and 85 % of yours at 0.8 seconds, and 73 % and
+60 % at half a second. When it isn't clearly you it's "not sure", never "someone else". Strict mode keeps the old rule:
+nothing under a second (`voice.speaker_id.min_speech_s`) is ever you.
+
+Right after a turn it knew was you, in the same conversation and within 15 seconds (`voice.speaker_id.carry_s`), a
+"yes" it isn't sure of counts as you too, unless it sounds clearly like someone else (`voice.speaker_id.carry`, off in
+strict mode). That's a deliberate weakness: someone saying "yes" just after you could pass.
 
 **In a conversation you opened** (0.8.13, `voice.speaker_id.carry_talk`, on), it goes further: while the conversation
 that Voice ID knew you opened is open, any turn it's only "not sure" of (inside the margin, not clearly someone else,

@@ -462,3 +462,42 @@ def test_his_unsure_phone_turn_is_not_a_second_voice(voice, monkeypatch):
     ctx = gate_mod.Context()
     v._moment(ctx, Verdict("guest", "someone else", 0.1, 2.0))
     assert not ctx.likely_owner and ctx.unconfirmed()
+
+
+def test_his_voice_in_a_talk_it_wasnt_sure_of_is_not_another_voice(voice):
+    """(0.16.4, a fix) "Kurooto?" was too short to be sure of; his next words were clearly his, so "another voice" than
+    the one that opened the talk: chatter, dropped in his own talk."""
+    from kurooto.modules.voice import gate as gate_mod
+    from kurooto.modules.voice.speakerid import Verdict
+
+    v, p = voice, voice.portal
+    his, theirs = Verdict("owner", "your voice", 0.7, 3.0), Verdict("guest", "someone else", 0.1, 3.0)
+    p.open = True
+
+    def same(who, last, opener):
+        p.last_who, p.opener = last, opener
+        ctx = gate_mod.Context()
+        v._moment(ctx, who)
+        return ctx.same_speaker
+
+    assert same(his, "unsure", "unsure") is None  # can't tell: the conversation goes on
+    assert same(his, "unsure", "owner") is None and same(his, "owner", "unsure") is None
+    assert same(his, "owner", "owner") is True
+    assert same(his, "guest", "guest") is False and same(his, "guest", "owner") is False
+    assert same(theirs, "unsure", "unsure") is False and same(theirs, "owner", "owner") is False
+
+
+def test_a_talk_turns_out_to_be_his(voice):
+    from kurooto.modules.voice.gate import ADDRESSED, Decision, Heard
+    from kurooto.modules.voice.speakerid import Verdict
+
+    p = voice.portal
+    d = Decision(ADDRESSED, 0.9, "its name")
+    p.take(Heard(True, "Kurooto?"), d, who=Verdict("unsure", "not sure", 0.4, 0.6))
+    assert p.opener == "unsure"
+    p.take(Heard(True, "what's due this week"), d, who=Verdict("owner", "your voice", 0.7, 3.0))
+    assert p.opener == p.last_who == "owner"
+    p.close("done")
+    p.take(Heard(True, "Kurooto?"), d, who=Verdict("guest", "someone else", 0.1, 2.0))
+    p.take(Heard(True, "what's due this week"), d, who=Verdict("owner", "your voice", 0.7, 3.0))
+    assert p.opener == "guest"  # someone else did open that one
