@@ -175,7 +175,7 @@ class Eyes:
                     if ch == " ":  # the ring stops short of it
                         line.append((xi, yi, (" ", "")))
                         continue
-                    c = self.iris if ch in "()" else mix(self.dark, self.light, 0.95 if ch == "|" else 0.6)
+                    c = self.iris if ch in "(|)" else mix(self.dark, self.light, 0.6)
                     if left > 0:  # it's doing this now
                         ch, c = ch.replace("|", "O"), mix(c, colour, min(1.0, left * 1.6))
                     cells.append((xi, yi, (ch, c)))
