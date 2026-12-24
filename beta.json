@@ -1,9 +1,9 @@
 {
  "doc": {
-  "version": "0.16.4",
-  "manifest_url": "https://avtarfr.github.io/kurooto/releases/0.16.4/manifest.json",
-  "issued": 1798035144.9749284,
+  "version": "0.16.5",
+  "manifest_url": "https://avtarfr.github.io/kurooto/releases/0.16.5/manifest.json",
+  "issued": 1798110347.9399107,
   "channel": "beta"
  },
- "sig": "W6odZmKE+AdqnZQCJPtXY+lgoeI4a2y13xbLMvR7mpw8QCbhhSTSuPrkfaCdiXpu6Tx94lXNdy+3iN9G+nJ5BQ=="
+ "sig": "LN2WQ5mENKsbBTpdE+a9JZa8ST+lvYZZBNChtZXFgexThSa2LI5Skl+uUp6K9ClE850hi3GaBkpPBvi9IZT9Bg=="
 }

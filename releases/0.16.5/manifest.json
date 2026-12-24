@@ -1,0 +1,25 @@
+{
+ "doc": {
+  "version": "0.16.5",
+  "notes": "Kurooto's terminal screen: formulas laid out in characters, parts you can tell apart in every palette, its eyes, and the time in big figures.",
+  "created": 1798095445.2648172,
+  "files": {
+   "kurooto-0.16.5.tar.gz": {
+    "url": "https://avtarfr.github.io/kurooto/releases/0.16.5/kurooto-0.16.5.tar.gz",
+    "sha256": "87b679b442572c905160bfaaca6ca5ffccb402f60e11ae93201ae21d595557f3",
+    "size": 17326921
+   }
+  },
+  "android": {
+   "file": "kurooto.apk",
+   "url": "https://avtarfr.github.io/kurooto/releases/0.16.5/kurooto.apk",
+   "sha256": "8383bd5d996da1e8d23f4796a403f050ad83adb8b964cbdbe4bcf3b7173805d2",
+   "size": 7281247,
+   "versionCode": 160059,
+   "versionName": "0.16.5",
+   "cert_sha256": "bad55b2e9de40d31a40d19767bf6e53ac372fb9e8e67e63d01d21e3d3ef8d325",
+   "source": "7057009c03df287cbfc5f1a9e5c3423b271024d5766db27d590811a56d9c8f38"
+  }
+ },
+ "sig": "4p1ioFy0SL4zxjQXlcN24gYHt7h4VFQeHptUpuzFbldZem7YVkqTGBDdv1o4T0JgCZrgmkFvn6Wto1B0y0ANAA=="
+}
