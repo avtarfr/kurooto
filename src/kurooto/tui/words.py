@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import re
+import textwrap
 
 from markdown_it import MarkdownIt
 from textual.content import Content
@@ -54,7 +55,8 @@ class Formula(MarkdownBlock):
     def lines(self, width: int) -> list[str]:
         if getattr(self, "_at", None) != width:
             tex = self._token.content.strip()
-            self._at, self._lines = width, maths.display(tex, width) or tex.split("\n")
+            raw = [x for ln in tex.split("\n") for x in textwrap.wrap(ln, max(8, width)) or [""]]
+            self._at, self._lines = width, maths.display(tex, width) or raw
         return self._lines
 
     def get_content_width(self, container: Size, viewport: Size) -> int:

@@ -493,6 +493,13 @@ def test_a_formula_is_drawn_in_a_message():
         await settle(p)
         box = app.query_one("#m-f1 Formula")
         assert str(box.render()).split("\n") == [" a", "─── = c", " b"] and box.size.height == 3
+        odd = "\\frac{a}{ " + "wide " * 60 + "end"  # it can't be read: all of it is shown as it was written
+        app.live({"t": "chat", "kind": "msg", "msg": {"id": "f2", "from": "kurooto", "session": "main",
+                  "text": "$$" + odd + "$$"}})  # fmt: skip
+        await settle(p)
+        box = app.query_one("#m-f2 Formula")
+        lines = str(box.render()).split("\n")
+        assert " ".join(lines) == odd and box.size.height == len(lines) > 1
 
     drive(steps)
 
