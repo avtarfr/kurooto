@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.16.5 (2026-12-24)
+
+Kurooto's screen in the terminal (`kurooto home`, the first tab of Kurooto Terminal) is redone, so it can be read.
+
+- **LaTeX is laid out as formulas**, in characters: fractions, roots, sums with their limits, matrices, cases, lined-up
+  equations. In what you write too. One it can't read stays as LaTeX, and copying a message still gives you what was
+  written.
+- **Fixed: you couldn't tell its parts apart.** Panels were 1 to 2% lighter than the background, and with the Void palette
+  the window was drawn in the green one's colours. Messages, the list, the boxes and what's picked are now measurably
+  apart in every palette, and the smallest notes pass WCAG AA. A see-through `kitty.conf` no longer shows through:
+  `terminal.opacity` (1) sets it.
+- **Less on it.** One bar on top instead of three lines, and no more running list of internal events beside the chat
+  (they're on the activity page).
+- **Its eyes** (`terminal.screen_eyes`, on), drawn in plain characters. The big one follows your mouse and your typing, and
+  is shut while Kurooto sleeps or you focus. Ten small ones ride round it, each lit only when Kurooto does that kind of
+  work. Off brings its brain back.
+- **The time** in big figures with the day (`terminal.screen_clock`, on), or small in the top bar when the window is narrow.
+- **Ctrl+K** opens a box in the middle instead of across the whole window, and says which project a chat is in.
+- **The "system" palette and your own theme file** now reach the terminal's other tabs too.
+- Idle, it takes about half the processor time it did.
+
 ## 0.16.4 (2026-12-23)
 
 - **Fixed: it said "On it" and then nothing.** With Gemini Live it did look the thing up, and the answer that came back was

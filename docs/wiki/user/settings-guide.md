@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 55 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 58 settings
 - [Add-ons](#add-ons): 10 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
@@ -10783,21 +10783,44 @@ chat tab. `kurooto home` still opens the screen in any terminal.
 - **When to change it:** Turn it off if you'd rather start in Claude Code or agy.
 - **Depends on:** Kurooto Terminal.
 
-### `terminal.screen_brain`
+### `terminal.screen_eyes`
 
-Kurooto's brain on its terminal screen, drawn in dots; what it's doing lights up the part that does it.
+Kurooto's eyes on its terminal screen, drawn in plain characters: they follow your mouse and your typing.
+
+The big eye is shut while Kurooto sleeps or your focus time is on. Each of the ten small eyes is one kind of work, and
+lights up when Kurooto does it; the words under the eye say which. Off shows its brain instead, if
+`terminal.screen_brain` is on.
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off for a wider chat.
+- **When to change it:** Turn it off if you'd rather not be looked at.
 - **Depends on:** Kurooto's screen in the terminal.
+
+### `terminal.screen_brain`
+
+Kurooto's brain on its terminal screen, drawn in dots, when its eyes are off there.
+
+What it's doing lights up the part that does it. With this and `terminal.screen_eyes` both off, the column holds the
+time and your day only.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn its eyes off to see the brain; turn both off for a quieter screen.
+- **Depends on:** Kurooto's screen in the terminal, with `terminal.screen_eyes` off.
 
 ### `terminal.screen_motion`
 
-The brain on the terminal screen turns slowly while the window is in front.
+The eyes (or the brain) on the terminal screen move while the window is in front.
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn it off to keep it still, or to save a little battery.
-- **Depends on:** Kurooto's screen in the terminal, with its brain.
+- **When to change it:** Turn it off to keep them still, or to save a little battery.
+- **Depends on:** Kurooto's screen in the terminal, with its eyes or its brain.
+
+### `terminal.screen_clock`
+
+The time in big figures on Kurooto's terminal screen, with the day and the date.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you have a clock elsewhere: the time is then small, in the top bar.
+- **Depends on:** Kurooto's screen in the terminal.
 
 ### `terminal.top`
 
@@ -10823,6 +10846,15 @@ The Kurooto Terminal's font size.
 - **Format:** A whole number, such as `11`.
 - **When to change it:** Raise it on a high-resolution screen.
 - **Depends on:** Kurooto Terminal.
+
+### `terminal.opacity`
+
+How solid the Kurooto Terminal's background is in kitty: 1 hides what's behind the window.
+
+- **Values:** 0.2 to 1. For example `0.9`. **Default:** `1.0`.
+- **Format:** A number, with a point for decimals, such as `1.0`.
+- **When to change it:** Lower it to see your wallpaper through the window. Text gets harder to read as it goes down.
+- **Depends on:** Kurooto Terminal, with kitty (Linux and macOS).
 
 ### `terminal.kitty`
 

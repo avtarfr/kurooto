@@ -244,6 +244,25 @@ def test_kitty_conf_and_session(tmp_path):
     assert "map alt+" not in kitty.conf(mac, look.colours())  # Cmd+number already switches tabs there
 
 
+def test_the_window_has_your_palettes_own_colours_and_a_solid_background(tmp_path):
+    p = plan_for(tmp_path, settings={"look.palette": "void"}, kitty="/usr/bin/kitty")
+    assert p.colours["bg"] == "#000000" and look.palette("void")["accent"] == "#7c8cff"  # (0.16.5) it was kuro's green
+    c = look.scheme(p.colours)
+    assert "background              #000000" in look.kitty_theme(c)
+    conf = kitty.conf(p, c)
+    assert "background_opacity 1\n" in conf and "background_image none\n" in conf  # over what your kitty.conf says
+    for given, wrote in ((0.85, "0.85"), (0, "0.2"), (7, "1"), ("glass", "1")):
+        q = plan_for(tmp_path, settings={"terminal.opacity": given}, kitty="/usr/bin/kitty")
+        assert f"background_opacity {wrote}\n" in kitty.conf(q, c)
+
+
+def test_the_systems_own_colours_reach_the_terminal(tmp_path):
+    f = tmp_path / "colors.json"
+    f.write_text('{"special": {"background": "#101820", "foreground": "#f0f0f0"}, "colors": {"color4": "#66aaff"}}')
+    p = plan_for(tmp_path, settings={"look.palette": "system", "look.theme_file": str(f)}, kitty="/usr/bin/kitty")
+    assert p.colours["bg"] != look.palette("kuro")["bg"]
+
+
 def test_kitty_session_quotes_paths(tmp_path):
     t = Tab("agent", "agy", ["/opt/My Tools/agy"], "/home/you/My Notes", hold=True)
     line = kitty.session(Plan("linux", [t], version=(0, 49, 2))).splitlines()[2]

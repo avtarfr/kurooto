@@ -16,6 +16,7 @@ from pathlib import Path, PureWindowsPath
 
 from kurooto.core import proc
 from kurooto.core.state import jload
+from kurooto.modules.terminal.look import current
 
 TABS = ("home", "agent", "shell", "chat", "logs", "top")
 DEFAULT_TABS = ["home", "shell", "logs"]
@@ -57,6 +58,8 @@ class Plan:
     version: tuple = ()
     font_size: float = 11.0
     palette: str = "kuro"
+    colours: dict[str, str] = field(default_factory=dict)  # the palette's colours by name (look.current)
+    opacity: float = 1.0  # kitty's background: 1 is solid
     notes: list[str] = field(default_factory=list)  # what to tell you (something missing, a fallback)
 
 
@@ -260,6 +263,13 @@ def font_size(value) -> float:
     return size if 6 <= size <= 40 else 11.0
 
 
+def opacity(value) -> float:
+    try:
+        return min(1.0, max(0.2, float(value)))
+    except (TypeError, ValueError):
+        return 1.0
+
+
 def build(
     settings,
     app_dir: Path,
@@ -295,6 +305,8 @@ def build(
     plan = Plan(os_, [], shell=shell, terminal=kind, exe=exe, version=version, notes=notes)
     plan.font_size = font_size(s("font_size", 11))
     plan.palette = settings.get("look.palette") or "kuro"
+    plan.colours = current(settings)
+    plan.opacity = opacity(s("opacity", 1))
     if shell_note:
         plan.notes.append(shell_note)
 

@@ -21,7 +21,7 @@ all of them.
 | **Phone calls** | Call Kurooto like a person, and let it call you for reminders, check-ins, deadlines, quizzes and the alarm. |
 | **Your notes folder** | Plain Markdown files (works with Obsidian): journal, course notes, book notes, everything Kurooto writes. |
 | **Out loud** | With Voice on, Kurooto speaks on this computer and can listen for you; see [Voice](voice.md). |
-| **A terminal** | `kurooto home`: Kurooto's own screen, to talk to it and see the dashboard's pages, its brain turning beside the chat. Also `kurooto` commands for setup, repairs, scripts and a status board. Optional. |
+| **A terminal** | `kurooto home`: Kurooto's own screen, to talk to it and see the dashboard's pages, its eyes on you beside the chat. Also `kurooto` commands for setup, repairs, scripts and a status board. Optional. |
 
 ## How the wiki is organised
 

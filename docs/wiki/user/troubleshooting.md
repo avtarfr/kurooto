@@ -278,6 +278,8 @@ blanked out and none of your messages or notes. Look inside, then send it yourse
 | The Terminals tab says it's off, or a terminal won't type | Features → Terminals → Turn on. On Linux, a terminal from another user account is refused on purpose. |
 | Kurooto Terminal opens separate windows instead of tabs | kitty (Linux, macOS) or Windows Terminal isn't there: `kurooto term --install`, or Windows Terminal from the Microsoft Store. `kurooto term --print` says what it found. |
 | "kitty didn't start" | kitty needs OpenGL 3.3 (some virtual machines lack it); set `terminal.kitty` off to use your usual terminal. |
+| Formulas show as LaTeX in Kurooto Terminal, or its colours are green and hard to tell apart with the Void palette | Update to 0.16.5 or later, then close the window and open it again. A single formula that stays as LaTeX is one it can't lay out. |
+| Kurooto Terminal isn't see-through any more | Since 0.16.5 its background is solid, so text can be read. Set `terminal.opacity` below 1, for example `0.9`. |
 | Kurooto Terminal looks old in Windows Terminal | Close every Windows Terminal window and open it again. |
 | The system palette doesn't use my colours | Settings → Look shows what Kurooto found; changes show within half a minute. Point `look.theme_file` at a kitty theme or a matugen or pywal `colors.json`. |
 | Your add-ons: a problem in `kurooto doctor` | `/addons` shows which file and the error. Fix it, then restart Kurooto (`kurooto stop`, `kurooto start`). |

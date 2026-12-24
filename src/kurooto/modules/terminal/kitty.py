@@ -39,6 +39,8 @@ def conf(plan: Plan, colours: dict[str, str]) -> str:
         "# They're made again every time, so edits here don't last: use Kurooto's Settings (Kurooto Terminal).",
         f"font_size {plan.font_size:g}",
         "cursor_shape beam",
+        f"background_opacity {plan.opacity:g}",  # yours may be see-through: text on a wallpaper is hard to read
+        "background_image none",
         *(["cursor_trail 1"] if v >= TRAIL else []),
         "window_padding_width 6",
         "remember_window_size no",

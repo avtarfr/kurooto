@@ -1120,7 +1120,13 @@ arrives. 0.9.0: `busy(t0, until)` is the planned-block ledger for Start-by and R
   (0.14.0, `kurooto/tui/`, Textual): `client.py` talks to the running Kurooto over the dashboard's own API and its live
   stream, `pages.py` turns what the API says into rows, details and buttons (pure functions, no Textual), `app.py`
   draws them, `brain.py` draws the brain in braille from `brain.bin`, made from the dashboard's mesh by
-  `tools/gen_tui_brain.py`. It has no powers of its own: a page that needs more gets it from the API first. With
+  `tools/gen_tui_brain.py`. Since 0.16.5: `eyes.py` draws the eyes in ASCII (no Textual either: `rows(w, h, now)` gives
+  (text, colour) runs, like `Brain.rows`; the ten small eyes are `brain.WORK`), `words.py` is the Markdown widget with
+  maths in it, and `maths.py` lays LaTeX out in characters (`inline`, `display`, and `plugin` for markdown-it; both give
+  None for what they can't read, and the LaTeX is shown as written). `app.tones()` moves the palette's colours apart
+  until they can be read and told from each other, in every palette; its docstring has the ratios and
+  `test_everything_can_be_told_apart_in_every_palette` holds them. Legibility comes before how it looks: check a new
+  colour there first. It has no powers of its own: a page that needs more gets it from the API first. With
   `terminal.screen` off, `plan.py` gives the pre-0.14.0 window.
 - **research** (`modules/research.py`): a weekly papers digest (arXiv, bioRxiv, medRxiv, PubMed, feeds), daily
   project logs from git and `runs/`, and questions about idle projects. `papers()` collects with `mark_seen=False` and

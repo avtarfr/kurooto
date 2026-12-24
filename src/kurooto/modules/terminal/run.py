@@ -70,7 +70,7 @@ def running(ctx: Context) -> bool:
 
 
 def colours_for(plan: Plan) -> dict[str, str]:
-    return look.colours(plan.palette)
+    return look.scheme(plan.colours) if plan.colours else look.colours(plan.palette)  # colours: "system" too
 
 
 def tab_env() -> dict:

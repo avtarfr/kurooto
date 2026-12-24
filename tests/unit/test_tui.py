@@ -8,10 +8,12 @@ import time
 import pytest
 from textual.widgets import Button, Input, OptionList, Static
 
+from kurooto.core import palette
 from kurooto.tui import pages
-from kurooto.tui.app import Ask, Composer, Home, Page, Pick, Said, parts, pasted_file, soft
+from kurooto.tui.app import Ask, Composer, EyeView, Home, Page, Pick, Said, parts, pasted_file, soft, tones
 from kurooto.tui.brain import WORK, Brain, work_of
 from kurooto.tui.client import Client, Offline, guide
+from kurooto.tui.eyes import Eyes
 
 
 class Fake(Client):
@@ -380,10 +382,10 @@ def test_it_says_when_kurooto_is_not_running_and_comes_back():
 
 def test_the_brain_has_its_switches_and_narrow_windows_keep_the_chat():
     async def off(app, p):
-        assert not app.query("#brain")
+        assert not app.query("#brain, #eyes, #doing") and app.query("#clock")
         app.live({"t": "event", "kind": "job_done", "ts": "2026-12-22T10:00:00"})
         app.live({"t": "body", "jobs": [], "cells": [], "sys": {"cpu": 0.1}, "schedule": []})
-        assert "cpu 10%" in str(app.query_one("#brand", Static).render())
+        app.tick()
 
     async def still(app, p):
         view = app.query_one("#brain")
@@ -394,10 +396,105 @@ def test_the_brain_has_its_switches_and_narrow_windows_keep_the_chat():
     async def small(app, p):
         assert not app.query_one("#side").display and not app.query_one("#chats").display
         assert app.query_one("#log").size.width > 50
+        assert time.strftime("%H:") in str(app.query_one("#due", Static).render())  # the time is still there
 
-    drive(off, brain=False)
-    drive(still, motion=False)
+    drive(off, brain=False, eyes=False)
+    drive(still, motion=False, eyes=False)
     drive(small, size=(70, 24))
+
+
+def test_its_eyes_follow_you_and_shut_when_it_sleeps():
+    async def steps(app, p):
+        view = app.query_one(EyeView)
+        assert not app.query("#brain")
+        box = view.region
+        await p.hover("#chats", offset=(2, 30))
+        assert view.brain.tx < -0.3 and view.brain.ty > 0
+        await p.press(*"hey")  # what you type is down and to the left of it
+        assert view.brain.tx < -0.3 and view.brain.ty > 0.1
+        view.glance(box.right + 40, box.y)
+        assert view.brain.tx > 0.3 and view.brain.ty < 0
+        app.live({"t": "mind", "kind": "status", "on": True, "asleep": True, "look": {"status": True}})
+        app.draw_doing()
+        assert 0 < view.brain.want < 1  # someone's there: half open
+        view.seen = 0
+        app.draw_doing()
+        assert view.brain.want == 0 and "asleep" in str(app.query_one("#doing", Static).render())
+        app.live({"t": "mind", "kind": "status", "asleep": False})
+        app.live({"t": "event", "kind": "notes_synced"})
+        app.draw_doing()
+        assert view.brain.want == 1 and "notes, memory" in str(app.query_one("#doing", Static).render())
+
+    drive(steps)
+
+
+def drawn(eyes, w=44, h=20, now=100.0):
+    rows = eyes.rows(w, h, now)
+    assert len(rows) == h and all(len("".join(t for t, _ in r)) == w for r in rows)
+    return "\n".join("".join(t for t, _ in r) for r in rows)
+
+
+def test_the_eyes_are_drawn_in_plain_characters_at_every_size():
+    e = Eyes()
+    e.open, e.next_blink, e.born = 1.0, 1e12, 1.0
+    wide = drawn(e)
+    assert (
+        wide.isascii() and wide.count("( | )") >= len(WORK) - 2 and "@" in wide
+    )  # one small eye for each kind of work
+    e.gx = 1.0
+    assert "(  |)" in drawn(e)
+    for w in WORK:  # each one's light is seen, wherever the rings are
+        e.sparks = {w: 99.9}
+        for turn in range(12):
+            e.turn = turn / 2
+            assert "(  O)" in drawn(e), (w, turn)
+    e.sparks, e.open = {}, 0.0
+    assert "(---)" in drawn(e) and "@" not in drawn(e)
+    for w, h in ((10, 4), (24, 8), (60, 30), (3, 1)):
+        drawn(e, w, h)
+    e.gx, e.open = 0.0, 1.0
+    for _ in range(40):  # the rings go round the eye and never across it
+        e.turn += 0.3
+        assert all(line[21:23] == "  " for line in drawn(e).split("\n")[9:11])
+
+
+def test_the_eyes_rest_when_nothing_changes():
+    e = Eyes()
+    for i in range(60):
+        e.step(100.0 + i / 10, moving=False)
+    assert not any(e.step(106.0 + i / 10, moving=False) for i in range(50))
+    e.spark("act", 111.0)
+    assert e.step(111.1, moving=False)
+
+
+def test_the_time_in_big_figures():
+    assert pages.figures("10:47") == ["▀█  █▀█ ▄ █ █ ▀▀█", " █  █ █ ▄ ▀▀█   █", "▀▀▀ ▀▀▀     ▀   ▀"]
+
+
+@pytest.mark.parametrize("name", [n for n in palette.NAMES if n != "system"])
+def test_everything_can_be_told_apart_in_every_palette(name):
+    look = {k.lstrip("-"): v for k, v in palette.variables(name, "dark").items()}
+    t, c = tones(look), palette.contrast
+    assert c(t["fg"], t["bg"]) >= 7 and c(t["fg"], t["band"]) >= 7
+    assert (
+        min(c(t[n], t[b]) for n in ("dim", "you", "accent-text", "warn", "bad", "ok", "link") for b in ("bg", "band"))
+        >= 5
+    )
+    assert (
+        c(t["on-sel"], t["sel"]) >= 6 and c(t["dim"], t["sel"]) >= 4.5 and c(t["accent-contrast"], t["accent"]) >= 4.5
+    )
+    assert c(t["band"], t["bg"]) >= 1.29 and c(t["edge"], t["bg"]) >= 2.39 and c(t["sel"], t["bg"]) >= 1.89
+
+
+def test_a_formula_is_drawn_in_a_message():
+    async def steps(app, p):
+        app.live({"t": "chat", "kind": "msg", "msg": {"id": "f1", "from": "kurooto", "session": "main",
+                  "text": "So\n\n$$\\frac{a}{b} = c$$\n\nwith $x_i$."}})  # fmt: skip
+        await settle(p)
+        box = app.query_one("#m-f1 Formula")
+        assert str(box.render()).split("\n") == [" a", "─── = c", " b"] and box.size.height == 3
+
+    drive(steps)
 
 
 def test_colours_follow_the_dashboard():
@@ -421,3 +518,13 @@ def test_every_page_opens(page):
 
 def test_the_guide_is_read():
     assert guide()["settings"]["terminal.screen"]["name"] and json.dumps(guide())[:1] == "{"
+
+
+def test_ctrl_k_says_which_project_a_chat_is_in():
+    async def steps(app, p):
+        app.chat_rows = [pages.Row("h-ring", "Ring model", head=True), pages.Row("r1", "Main chat"),
+                         pages.Row("h-chats", "Chats", head=True), pages.Row("c1", "Glaciers")]  # fmt: skip
+        got = {c.title: c.help for c in app.get_system_commands(app.screen)}
+        assert got["Chat: Main chat"] == "Open this chat, in Ring model" and got["Chat: Glaciers"] == "Open this chat"
+
+    drive(steps)

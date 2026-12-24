@@ -10,7 +10,8 @@ Terminal" to your app menu.
     Windows        Windows Terminal: Kurooto adds its profiles and colours as a "fragment" (no admin). PowerShell.
 
 Settings (terminal.*): tabs (in order: home, agent, shell, chat, logs, top), screen (off: the window as it was before
-0.14.0, with your AI's program first), screen_brain and screen_motion (the brain on that screen, and its turning), top
+0.14.0, with your AI's program first), screen_eyes, screen_brain, screen_motion and screen_clock (what's on that screen
+beside the chat), opacity (kitty's background), top
 ("left": a column beside the first tab; "tab"; "off"), shell ("auto": fish if you have it, else yours; or a program,
 e.g. "zsh"), font_size, kitty (Linux and macOS: off uses your usual terminal, a window per tab), default (make Kurooto
 Terminal your default terminal:
@@ -32,8 +33,11 @@ register_defaults(
     {
         "tabs": ["home", "shell", "logs"],  # in order; also chat, top and agent (your AI's own program)
         "screen": True,  # the home tab: talk to Kurooto and use its pages (kurooto/tui); off: as before 0.14.0
-        "screen_brain": True,  # its brain in braille on that screen, lit by what it's doing
-        "screen_motion": True,  # the brain turns while the window is in front
+        "screen_eyes": True,  # its eyes in ASCII on that screen: they follow you and light up with what it's doing
+        "screen_brain": True,  # with the eyes off: its brain in braille there instead
+        "screen_motion": True,  # the eyes (or the brain) move while the window is in front
+        "screen_clock": True,  # the time in big figures, and the day
+        "opacity": 1.0,  # kitty's background, 0.2 to 1: solid, whatever your own kitty.conf says
         "top": "tab",  # kurooto top: "left" (a column beside the first tab), "tab" (a tab of its own) or "off"
         "shell": "auto",  # auto: fish if you have it, otherwise your own shell (PowerShell on Windows); or a name
         "font_size": 11,
@@ -42,7 +46,7 @@ register_defaults(
         "default_opens": "shell",  # as the default terminal, a launch opens: "shell" (one tab) or "layout" (all)
     },
 )
-WATCH = ("terminal.", "brain.main", "look.palette", "you.assistant_name", "you.workspace")
+WATCH = ("terminal.", "brain.main", "look.palette", "look.theme_file", "you.assistant_name", "you.workspace")
 
 
 class KurootoTerminal(Module):
@@ -167,7 +171,7 @@ class KurootoTerminal(Module):
         cmd = kurooto_argv("term", app_dir=p.app)
         wt_exe, wt_args = None, None
         if plan.os == "windows":
-            wt.write_fragment(plan, look.colours(plan.palette), home, env)
+            wt.write_fragment(plan, look.scheme(plan.colours), home, env)
             if plan.terminal == "wt":
                 wt_exe, wt_args = plan.exe, wt.args(plan, profiles=True)
         made = (plan.os, str(home), tuple(cmd), wt_exe, tuple(wt_args or ()))

@@ -55,6 +55,8 @@ def palette(name: str = "kuro", css: str | None = None) -> dict[str, str]:
 
     if name in pal.THEMES:
         return {**KURO, **pal.role_map(name, "dark")}
+    if css is None and name in pal.STATIC:  # void isn't in the style sheet (0.16.5: it came out as kuro's greens)
+        return {**KURO, **{k.lstrip("-"): v for k, v in pal.STATIC[name]["dark"].items()}}
     css = stylesheet() if css is None else css
     css = MEDIA.sub("", re.sub(r"/\*.*?\*/", "", css, flags=re.S))  # light-mode variants and comments out
     base, named = dict(KURO), {}
@@ -67,6 +69,16 @@ def palette(name: str = "kuro", css: str | None = None) -> dict[str, str]:
         elif f'data-palette="{name}"' in selector:
             named.update(tokens)
     return {**base, **named}
+
+
+def current(settings) -> dict[str, str]:
+    """The dashboard's colours as they are now, "system" (this computer's own) and your theme file's too."""
+    from kurooto.core import palette as pal
+
+    try:
+        return {**KURO, **{k.lstrip("-"): v for k, v in pal.current(settings, "dark").items()}}
+    except Exception:  # a terminal opens whatever the settings say
+        return palette(settings.get("look.palette") or "kuro")
 
 
 def _rgb(h: str) -> tuple[int, int, int]:

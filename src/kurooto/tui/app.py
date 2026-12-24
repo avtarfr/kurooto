@@ -1,9 +1,10 @@
-"""Kurooto's screen in the terminal (0.14.0, "kurooto home"): talk to it, and the dashboard's pages, with its brain in
-braille beside them. The first tab of Kurooto Terminal.
+"""Kurooto's screen in the terminal (0.14.0, "kurooto home"): talk to it, and the dashboard's pages, with its eyes on
+you (eyes.py; or its brain, brain.py), the time and today beside them. The first tab of Kurooto Terminal.
 
 Everything comes from the running Kurooto through the dashboard's own API and live stream (client.py); what the pages
-say is worked out in pages.py; this file draws and passes on what you press. The colours are the dashboard's
-(look.palette), and change with it.
+say is worked out in pages.py; what it writes is drawn by words.py; this file draws the rest and passes on your keys.
+The colours are the dashboard's (look.palette) and change with it, moved apart by tones() until everything can be read
+and told from what's next to it: that comes before how it looks.
 """
 
 from __future__ import annotations
@@ -22,7 +23,6 @@ from functools import partial
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
 
-from markdown_it import MarkdownIt
 from rich.segment import Segment
 from rich.style import Style
 from rich.text import Text
@@ -30,7 +30,9 @@ from textual import events, on, work
 from textual._ansi_sequences import ANSI_SEQUENCES_KEYS
 from textual.app import App, ComposeResult, SystemCommand
 from textual.binding import Binding
+from textual.command import CommandPalette
 from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.css.query import NoMatches
 from textual.message import Message as Msg
 from textual.screen import ModalScreen
 from textual.strip import Strip
@@ -43,24 +45,44 @@ from kurooto import __version__
 from kurooto.tui import pages
 from kurooto.tui.brain import STEPS, WORK, Brain, work_of
 from kurooto.tui.client import Client, Offline, guide
+from kurooto.tui.eyes import LONG, Eyes
+from kurooto.tui.words import Words, soft, typed
 
 SHOWN = 40  # messages of a chat drawn at first; "earlier messages" adds as many again
 FILE_MAX, PART = 20 * 2**20, 2 * 2**20  # as the dashboard's Chat page (web/chat_api.py)
-SIDE, LIST = 118, 78  # narrower than this, the brain's column goes; narrower still, the list of chats
+SIDE, LIST = 140, 90  # narrower than this, the right column goes; narrower still, the list of chats
+TALL, SHORT = 44, 32  # rows: lower than TALL, a smaller eye; lower than SHORT, none
 
 
-def soft(text: str) -> str:
-    """Kurooto's messages keep their line breaks (Markdown would join the lines)."""
-    out, fence, lines = [], False, str(text or "").split("\n")
-    for i, ln in enumerate(lines):
-        if ln.lstrip().startswith(chr(96) * 3):
-            fence = not fence
-        elif (
-            not fence and ln.strip() and i + 1 < len(lines) and lines[i + 1].strip() and not ln.lstrip().startswith("|")
-        ):
-            ln += "  "
-        out.append(ln)
-    return "\n".join(out)
+def tones(k: dict[str, str]) -> dict[str, str]:
+    """The palette as this screen uses it. Dashboards have shadows and hairlines to part one thing from the next; here
+    it's only colour, and a palette's own steps can be too small to see (Void's panels are 1% lighter than its black).
+    So each role is moved towards the text's colour, or lighter, until the contrast it needs is there:
+
+        band    behind the top line, your messages, code    1.3 to 1 against the background
+        edge    lines between areas, frames                 2.4 to 1
+        sel     the row you're on                           1.9 to 1, its text 7 to 1
+        dim     times, notes, hints                         5.5 to 1 on band, 4.5 on a picked row (WCAG AA is 4.5)
+        fg      what you read                               9 to 1 on band, or as far as the palette goes
+    """
+    from kurooto.core.palette import contrast, mix, readable
+
+    def away(start: str, to: str, ratio: float) -> str:
+        return next((c for i in range(0, 51) if contrast(c := mix(start, to, i / 50), k["bg"]) >= ratio), to)
+
+    out = dict(k)
+    out["band"] = away(k["panel"], k["fg"], 1.3)
+    out["edge"] = away(k["line"], k["fg"], 2.4)
+    out["button"] = away(out["band"], k["fg"], 1.8)
+    out["sel"] = away(mix(k["bg"], k["accent"], 0.3), k["accent"], 1.9)
+    on = [k["bg"], out["band"]]
+    out["fg"] = readable(k["fg"], on, 9.0)
+    out["dim"] = readable(readable(k["dim"], on, 5.5), [out["sel"], out["button"]], 4.5)  # a picked row's notes too
+    out["on-sel"] = readable(k["fg"], [out["sel"]], 7.0)
+    out["you"] = readable(k.get("peach") or k["warn"], on, 5.5)
+    for n in ("accent-text", "link", "ok", "warn", "bad"):
+        out[n] = readable(k[n], on, 5.5)
+    return out
 
 
 def parts(text: str) -> tuple[str, str]:
@@ -72,14 +94,6 @@ def parts(text: str) -> tuple[str, str]:
     last = lines[-1] if len(lines) > 1 else ""
     receipt = last if last.count(" · ") >= 2 and re.search(r" · [\d.]+ (s|min)\b", last) else ""
     return "\n".join(lines[:-1] if receipt else lines).strip(), receipt
-
-
-def parser() -> MarkdownIt:
-    """Markdown with tables; only a whole address is a link (notes.md is a file, not a site in Moldova)."""
-    md = MarkdownIt("gfm-like")
-    if md.linkify is not None:
-        md.linkify.set({"fuzzy_link": False, "fuzzy_email": False})
-    return md
 
 
 def pasted_file(text: str) -> Path | None:
@@ -140,6 +154,46 @@ class BrainView(Widget):
         return Strip([Segment(t, base + Style(color=c) if c else base) for t, c in self.frame[y]], self.size.width)
 
 
+class EyeView(Widget):
+    """The being's eyes: on your mouse, on what you type, and now and then elsewhere."""
+
+    can_focus = False
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.brain = Eyes()
+        self.turning, self.frame, self.seen = True, [], 0.0  # seen: when you last did something
+
+    def on_mount(self) -> None:
+        self.set_interval(1 / 12, self.tick)
+
+    def glance(self, x: int, y: int) -> None:
+        """Look at a place on the screen."""
+        r = self.region
+        dx, dy = (x - r.x - r.width / 2) / LONG, y - r.y - r.height / 2
+        far = (dx * dx + dy * dy) ** 0.5 + 6
+        self.brain.look(1.1 * dx / far, 1.1 * dy / far)
+        self.seen = time.time()
+
+    def tick(self) -> None:
+        now = time.time()
+        if not self.is_on_screen or not self.size.width:
+            return
+        if self.frame and not self.app.app_focus and not any(now - at < 8 for at in self.brain.sparks.values()):
+            return  # the window is behind another: nothing moves
+        if self.brain.step(now, self.turning, now - self.seen > 6):
+            self.draw_now()
+
+    def draw_now(self) -> None:
+        self.frame = self.brain.rows(self.size.width, self.size.height, time.time())
+        self.refresh()
+
+    def on_resize(self) -> None:
+        self.draw_now()
+
+    render_line = BrainView.render_line
+
+
 # ------------------------------------------------------------------------------------------------------- the chat
 class Said(Vertical):
     """One message of a chat."""
@@ -150,17 +204,17 @@ class Said(Vertical):
 
     def compose(self) -> ComposeResult:
         m, you = self.m, self.m.get("from") == "you"
-        head = Text("you" if you else self.who, style="bold")
+        head = Text("You" if you else self.who, style=f"bold {self.app.c('you' if you else 'accent-text')}")
         extra = [pages.clock(m.get("at") or 0)] + (["edited"] if m.get("edited") else [])
         head.append("  " + ", ".join(x for x in extra if x), style=self.app.c("dim"))
         yield Static(head, classes="who")
         if m.get("title") and m["title"] != self.who:
             yield Static(Text(m["title"], style="bold"), classes="title")
         if you:
-            yield Static(Text(str(m.get("text") or "")), classes="mine")
+            yield Static(Text(typed(m.get("text"))), classes="mine")
         else:
             text, receipt = parts(m.get("text"))
-            yield Markdown(soft(text), open_links=False, parser_factory=parser)
+            yield Words(soft(text))
             if receipt:
                 yield Static(Text(receipt, style=self.app.c("dim")), classes="receipt")
         for f in [m["file"]] if isinstance(m.get("file"), dict) else m.get("files") or []:
@@ -182,13 +236,18 @@ class Said(Vertical):
 class Live(Vertical):
     """The answer being written: what it's doing, then the text as it comes."""
 
+    def __init__(self, **kw):
+        super().__init__(classes="said", **kw)
+
     def compose(self) -> ComposeResult:
         yield Static("", classes="who")
-        yield Markdown("", open_links=False, parser_factory=parser)
+        yield Words()
 
     def say(self, doing: str, text: str) -> None:
         dots = "·" * (1 + int(time.time() * 2) % 3)
-        line = Text(self.app.who, style="bold").append(f"  {doing} {dots}", style=self.app.c("warn"))
+        line = Text(self.app.who, style=f"bold {self.app.c('accent-text')}").append(
+            f"  {doing} {dots}", style=self.app.c("warn")
+        )
         self.query_one(Static).update(line)
         if text != getattr(self, "text", None):
             self.text = text
@@ -308,7 +367,7 @@ class Page(Horizontal):
             yield Input(placeholder=f"Search {self.key}", classes="find")
             yield OptionList(classes="rows")
         with VerticalScroll(classes="detail"):
-            yield Markdown("", open_links=False, parser_factory=parser)
+            yield Words()
             yield Horizontal(classes="acts")
 
     def show(self, rows: list[pages.Row]) -> None:
@@ -378,77 +437,94 @@ class Today(VerticalScroll):
         super().__init__(id="page-today", classes="page")
 
     def compose(self) -> ComposeResult:
-        yield Markdown("", open_links=False, parser_factory=parser)
+        yield Words()
 
 
 # ----------------------------------------------------------------------------------------------------- the screen
 CSS = """
 Screen { background: $k-bg; color: $k-fg; layout: vertical; }
-#top { height: 1; padding: 0 2; margin-top: 1; }
-#brand { width: 1fr; } #due { width: auto; color: $k-warn; link-color: $k-warn; link-style: none; }
-#nav { height: 1; padding: 0 2; margin: 1 0 1 0; color: $k-dim; link-color: $k-dim; link-style: none;
-  link-color-hover: $k-fg; link-background-hover: $k-bg; link-style-hover: none; }
-#body { height: 1fr; padding: 0 1; }
+#top { height: auto; background: $k-band; }
+#brand { width: auto; padding: 0 2; }
+#due { width: auto; padding: 0 2; color: $k-dim; link-color: $k-warn; link-style: bold; }
+#nav { width: 1fr; height: auto; color: $k-dim; link-color: $k-dim; link-style: none;
+  link-color-hover: $k-on-sel; link-background-hover: $k-sel; link-style-hover: none; }
+#body { height: 1fr; }
 .page { display: none; height: 1fr; width: 1fr; }
 .page.on { display: block; }
 #page-chat.on, Page.on { layout: horizontal; }
-#chats, .list { background: $k-panel; padding: 1 1; height: 1fr; }
-#chats { width: 32; margin-right: 1; } .list { width: 2fr; min-width: 34; max-width: 72; margin-right: 1; }
+#chats, .list { padding: 1 1; height: 1fr; border-right: solid $k-edge; }
+#chats { width: 34; } .list { width: 2fr; min-width: 34; max-width: 72; }
 #talk { width: 1fr; height: 1fr; }
-#side { width: 46; height: 1fr; margin-left: 1; padding: 0 1; }
-#brain { height: 17; width: 1fr; } #doing { height: 2; } #next { height: auto; margin-top: 1; }
+#side { width: 50; height: 1fr; padding: 1 1 0 1; border-left: solid $k-edge; }
+#eyes, #brain { height: 20; width: 1fr; }
+.low #eyes, .low #brain { height: 13; } .flat #eyes, .flat #brain { display: none; }
+#doing { height: 1; text-align: center; margin-bottom: 1; }
+#clock { height: 3; padding: 0 1; } #next { height: auto; margin-top: 1; padding: 0 1; }
 OptionList { background: transparent; border: none; padding: 0; height: 1fr; scrollbar-size-vertical: 1; }
 OptionList:focus { border: none; background: transparent; }
+#chats:focus { border: none; border-right: solid $k-edge; }
 OptionList > .option-list--option { padding: 0 1; color: $k-fg; }
-OptionList > .option-list--option-highlighted { background: $k-line; color: $k-fg; text-style: none; }
-OptionList:focus > .option-list--option-highlighted { background: $k-sel; color: $k-fg; text-style: none; }
-OptionList > .option-list--option-hover { background: $k-line; }
+OptionList > .option-list--option-highlighted { background: $k-button; color: $k-fg; text-style: none; }
+OptionList:focus > .option-list--option-highlighted { background: $k-sel; color: $k-on-sel; text-style: none; }
+OptionList > .option-list--option-hover { background: $k-band; }
 OptionList > .option-list--option-disabled { color: $k-dim; text-style: none; }
-* { scrollbar-color: $k-line; scrollbar-color-hover: $k-accent; scrollbar-color-active: $k-accent;
+* { scrollbar-color: $k-edge; scrollbar-color-hover: $k-accent; scrollbar-color-active: $k-accent;
   scrollbar-background: $k-bg; scrollbar-background-hover: $k-bg; scrollbar-background-active: $k-bg; }
 VerticalScroll { scrollbar-size-vertical: 1; }
-#log { height: 1fr; padding: 0 2; }
-.said { height: auto; margin-bottom: 1; } #live { height: auto; margin-bottom: 1; }
+#log { height: 1fr; padding: 1 2 0 2; }
+.said { height: auto; margin-bottom: 1; max-width: 112; padding: 0 2 0 1; border-left: outer $k-accent; }
 .said .who, .title, .file, .receipt { height: auto; }
-.said.you { background: $k-panel; padding: 0 2 0 2; margin-left: 8; }
-.said .tools { height: 1; color: $k-bg; link-color: $k-bg; link-style: none; link-color-hover: $k-fg;
-  link-background-hover: $k-line; link-style-hover: none; }
-.said:hover .tools { link-color: $k-dim; } .said.you .tools { color: $k-panel; link-color: $k-panel; }
+.said.you { background: $k-band; border-left: outer $k-you; }
+.said .tools { height: 1; color: $k-bg; link-color: $k-bg; link-style: none; link-color-hover: $k-on-sel;
+  link-background-hover: $k-sel; link-style-hover: none; }
+.said:hover .tools { link-color: $k-dim; } .said.you .tools { color: $k-band; link-color: $k-band; }
 .said.you:hover .tools { link-color: $k-dim; }
 Markdown { background: transparent; padding: 0; margin: 0; height: auto; color: $k-fg; link-color: $k-link; }
 MarkdownBlock { color: $k-fg; } MarkdownParagraph { margin: 0 0 1 0; }
+MarkdownBlock > .code_inline { background: $k-button; color: $k-fg; }
 MarkdownH1, MarkdownH2, MarkdownH3, MarkdownH4, MarkdownH5, MarkdownH6 { content-align: left middle;
   color: $k-accent-text; text-style: bold; margin: 0 0 1 0; padding: 0; background: transparent; border: none; }
-MarkdownFence { background: $k-panel; margin: 0 0 1 0; } MarkdownBlockQuote { background: $k-panel; border-left: none; }
+MarkdownFence { background: $k-band; margin: 0 0 1 0; }
+MarkdownBlockQuote { background: transparent; border-left: outer $k-edge; padding: 0 1; }
 MarkdownBullet { color: $k-accent-text; }
-.acts { height: auto; margin-bottom: 1; }
-Button { background: $k-line; color: $k-fg; border: none; min-width: 6; width: auto; height: 1; padding: 0 2;
+Words > MarkdownBlock:last-child { margin-bottom: 0; }
+Formula { margin: 0 0 1 0; padding: 0 0 0 3; }
+.acts { height: auto; margin: 1 0; } .said .acts { margin-bottom: 0; } .receipt { margin-top: 1; }
+MarkdownList Vertical > MarkdownBlock:last-child { margin-bottom: 0; }
+Button { background: $k-button; color: $k-fg; border: none; min-width: 6; width: auto; height: 1; padding: 0 2;
   margin-right: 1; text-style: none; }
-Button:hover { background: $k-sel; color: $k-fg; }
+Button:hover { background: $k-sel; color: $k-on-sel; }
 Button:focus { background: $k-accent; color: $k-accent-contrast; text-style: bold; }
 Button:disabled { color: $k-dim; opacity: 1; }
-.detail { width: 3fr; padding: 1 2; }
-Input { background: $k-bg; color: $k-fg; border: none; height: 1; padding: 0 1; margin-bottom: 1; }
-Input:focus { border: none; background: $k-line; } Input > .input--placeholder { color: $k-dim; }
-#slash { display: none; height: auto; max-height: 12; background: $k-panel; margin: 0 2; }
+.detail { width: 3fr; padding: 1 3; }
+Input { background: $k-band; color: $k-fg; border: none; height: 1; padding: 0 1; margin-bottom: 1; }
+Input:focus { border: none; background: $k-button; } Input > .input--placeholder { color: $k-dim; }
+#slash { display: none; height: auto; max-height: 14; margin: 0 1; border: round $k-edge; }
 #extras { height: auto; padding: 0 3; color: $k-dim; display: none; }
-#write { height: auto; background: $k-panel; margin: 0 2; padding: 1 1 1 2; }
-#prompt { width: 2; height: 1; color: $k-accent-text; }
-Composer { background: $k-panel; color: $k-fg; border: none; height: auto; min-height: 1; max-height: 10; padding: 0; }
-Composer:focus { border: none; } Composer .text-area--cursor-line { background: $k-panel; }
+#write { height: auto; margin: 0 1; padding: 0 1; border: round $k-edge; border-subtitle-color: $k-dim;
+  border-subtitle-background: $k-bg; }
+#write:focus-within { border: round $k-accent; }
+#prompt { width: 2; height: 1; color: $k-accent-text; text-style: bold; }
+Composer { background: $k-bg; color: $k-fg; border: none; height: auto; min-height: 1; max-height: 10; padding: 0; }
+Composer:focus { border: none; } Composer .text-area--cursor-line { background: $k-bg; }
 Composer > .text-area--placeholder { color: $k-dim; }
 Composer > .text-area--cursor { background: $k-accent-text; color: $k-bg; }
-#keys { height: 1; padding: 0 3; margin: 0 0 1 0; color: $k-dim; }
 #say { height: auto; padding: 0 3; color: $k-accent-text; display: none; } #say.bad { color: $k-bad; }
-#caption { display: none; height: 2; margin: 0 2 1 2; padding: 0 1; color: $k-fg; }
-#off { display: none; height: auto; margin: 0 2 1 2; padding: 1 2; background: $k-panel; color: $k-warn; }
+#caption { display: none; height: 3; padding: 0 2; border-top: solid $k-edge; color: $k-fg; }
+#off { display: none; height: auto; padding: 1 2; background: $k-band; color: $k-warn; link-color: $k-warn; }
 #page-today { padding: 1 3; }
-.narrow #side { display: none; } .tiny #chats { display: none; } .tiny .detail { padding: 1 1; }
+.narrow #side { display: none; }
+.tiny #chats, .tiny #brand { display: none; } .tiny #nav { padding: 0 1; } .tiny .detail { padding: 1 1; }
 .nolist #chats { display: none; }
 ModalScreen { align: center middle; background: $k-bg 60%; }
-.box { width: 76; max-width: 90%; height: auto; max-height: 80%; background: $k-panel; padding: 1 2; }
+.box { width: 76; max-width: 90%; height: auto; max-height: 80%; padding: 1 2;
+  background: $k-bg; border: round $k-accent; }
 .box Input { margin: 1 0; } .box OptionList { height: auto; max-height: 20; margin-top: 1; } .hint { height: auto; }
-CommandPalette { background: $k-bg 60%; }
+CommandPalette { background: $k-bg 60%; } CommandPalette SearchIcon { display: none; }
+CommandPalette > Vertical { width: 84; max-width: 95%; background: $k-bg; }
+CommandPalette #--input, CommandPalette #--input.--list-visible { height: 3; border: round $k-accent; padding: 0 1; }
+CommandPalette CommandInput, CommandPalette CommandInput:focus { background: $k-bg; border: none; height: 1; }
+CommandPalette CommandList, CommandPalette CommandList:focus { border: round $k-edge; background: $k-bg; }
 """
 
 
@@ -457,7 +533,7 @@ class Home(App):
     TITLE = "Kurooto"
     ENABLE_COMMAND_PALETTE = True
     COMMAND_PALETTE_BINDING = "ctrl+k"
-    COLOURS = "bg fg dim line panel accent accent-text accent-contrast link ok warn bad".split()
+    COLOURS = "bg band edge button sel on-sel fg dim you accent accent-text accent-contrast link ok warn bad".split()
     BINDINGS = [
         *[Binding(f"alt+{k}", f"page('{key}')", says, show=False, priority=True) for key, says, k in pages.PAGES],
         Binding("alt+g", "page('projects')", show=False, priority=True),  # the dashboard's letters for these two
@@ -473,14 +549,23 @@ class Home(App):
     ]
 
     def __init__(
-        self, client: Client | None = None, colours: dict | None = None, brain: bool = True, motion: bool = True
+        self,
+        client: Client | None = None,
+        colours: dict | None = None,
+        brain: bool = True,
+        motion: bool = True,
+        eyes: bool = True,
+        clock: bool = True,
     ):
         from kurooto.modules.terminal.look import KURO
 
         self.k = {**KURO, **(colours or {})}
+        self.t = tones(self.k)
         super().__init__()
         self.client = client or Client()
-        self.with_brain, self.motion = brain, motion
+        self.being, self.motion, self.with_clock = "eyes" if eyes else "brain" if brain else "", motion, clock
+        self.mind: dict = {}  # asleep, focus (mind/status.py)
+        self.minute = ""
         self.page, self.sid, self.who, self.n = "chat", "main", "Kurooto", SHOWN
         self.list: dict = {}
         self.body: dict = {}
@@ -492,45 +577,44 @@ class Home(App):
         self.commands: list[dict] = []
         self.files: list[dict] = []
         self.reply_to = ""
-        self.happened: list[dict] = []
         self.up = True
 
     # ----------------------------------------------------------------------------------------------- colours
     def c(self, name: str) -> str:
-        return self.k.get(name, self.k["fg"])
+        return self.t.get(name, self.t["fg"])
 
     def get_css_variables(self) -> dict[str, str]:
-        from kurooto.tui.brain import mix
-
-        mine = {f"k-{n}": self.k[n] for n in self.COLOURS}
-        return {**super().get_css_variables(), **mine, "k-sel": mix(self.k["panel"], self.k["accent"], 0.42)}
+        return {**super().get_css_variables(), **{f"k-{n}": self.t[n] for n in self.COLOURS}}
 
     def paint(self, colours: dict) -> None:
         new = {k.lstrip("-"): v for k, v in colours.items() if re.fullmatch(r"#[0-9a-fA-F]{6}", str(v))}
         if not {**self.k, **new} == self.k:
             self.k.update(new)
+            self.t = tones(self.k)
             self.theme_now()
             self.draw_all()
 
     def theme_now(self) -> None:
-        k, dark = self.k, sum(int(self.k["bg"][i : i + 2], 16) for i in (1, 3, 5)) < 380
+        k, dark = self.t, sum(int(self.k["bg"][i : i + 2], 16) for i in (1, 3, 5)) < 380
         name = f"kurooto-{abs(hash(tuple(sorted(k.items()))))}"
         self.register_theme(
             Theme(name, primary=k["accent"], secondary=k["accent-text"], accent=k["accent-text"], foreground=k["fg"],
-                  background=k["bg"], surface=k["panel"], panel=k["panel"], success=k["ok"], warning=k["warn"],
+                  background=k["bg"], surface=k["band"], panel=k["band"], success=k["ok"], warning=k["warn"],
                   error=k["bad"], dark=dark)
         )  # fmt: skip
         self.theme = name
-        if self.with_brain:
+        if self.being == "eyes":
+            self.query_one(EyeView).brain.colours(k["edge"], k["fg"], k["accent-text"], k["bg"])
+        elif self.being:
             b = self.query_one(BrainView).brain
-            b.dark, b.light = k["line"], k["accent-text"]
+            b.dark, b.light = k["edge"], k["accent-text"]
 
     # ------------------------------------------------------------------------------------------------ layout
     def compose(self) -> ComposeResult:
         with Horizontal(id="top"):
             yield Static(id="brand")
+            yield Static(id="nav")
             yield Static(id="due")
-        yield Static(id="nav")
         yield Static("Kurooto isn't running. [@click=app.start]Start it[/], or run: kurooto start", id="off")
         with Horizontal(id="body"):
             with Horizontal(id="page-chat", classes="page on"):
@@ -543,21 +627,23 @@ class Home(App):
                     with Horizontal(id="write"):
                         yield Static("❯", id="prompt")
                         yield Composer(placeholder="Talk to Kurooto, or / for everything it can do", compact=True)
-                    yield Static("Enter sends   Shift+Enter new line   Ctrl+K go to   Ctrl+N new chat", id="keys")
             yield Today()
             for key, _, _ in pages.PAGES[2:]:
                 yield Page(key)
             with Vertical(id="side"):
-                if self.with_brain:
-                    yield BrainView(id="brain")
+                if self.being:
+                    yield EyeView(id="eyes") if self.being == "eyes" else BrainView(id="brain")
                     yield Static(id="doing")
+                if self.with_clock:
+                    yield Static(id="clock")
                 yield Static(id="next")
         yield Static(id="caption")
 
     def on_mount(self) -> None:
         self.theme_now()
-        if self.with_brain:
-            self.query_one(BrainView).turning = self.motion
+        if self.being:
+            self.view.turning = self.motion
+        self.query_one("#write").border_subtitle = "Enter sends · Shift+Enter new line · Ctrl+K go anywhere"
         self.query_one("#slash").can_focus = False
         self.query_one("#log").can_focus = False
         self.draw_nav()
@@ -572,16 +658,35 @@ class Home(App):
     def on_resize(self, e: events.Resize) -> None:
         self.screen.set_class(e.size.width < SIDE, "narrow")
         self.screen.set_class(e.size.width < LIST, "tiny")
+        self.screen.set_class(e.size.height < TALL, "low")
+        self.screen.set_class(e.size.height < SHORT, "flat")
         self.draw_nav()
+        self.draw_top()
+
+    async def on_event(self, event: events.Event) -> None:
+        if isinstance(event, events.MouseMove) and self.being == "eyes" and self.is_mounted:
+            for eyes in self.query(EyeView):
+                eyes.glance(event.screen_x, event.screen_y)
+        await super().on_event(event)
 
     def on_unmount(self) -> None:
         self.client.stop.set()
 
     def tick(self) -> None:
-        if self.query("#live"):
-            self.draw_live()
-        if self.with_brain:
-            self.draw_doing()
+        try:
+            if self.query("#live"):
+                self.draw_live()
+            if self.being:
+                self.draw_doing()
+            if self.minute != time.strftime("%H:%M"):
+                self.draw_clock()
+                self.draw_top()
+        except NoMatches:  # the screen is closing: some of it is gone already
+            pass
+
+    @property
+    def view(self) -> EyeView | BrainView:
+        return self.query_one(EyeView if self.being == "eyes" else BrainView)
 
     # ------------------------------------------------------------------------------------------------ asking
     async def ask(self, path: str, body: dict | None = None) -> dict:
@@ -599,6 +704,9 @@ class Home(App):
         if not got.get("offline"):
             self.board = got
             self.draw_side()
+        got = await self.ask("mind/status")
+        if not got.get("offline"):
+            self.mind = got
 
     @work(group="list", exclusive=True)
     async def load(self, thread: bool = False) -> None:
@@ -645,35 +753,44 @@ class Home(App):
         self.draw_nav()
         self.draw_top()
         self.draw_chats()
+        self.draw_clock()
         self.draw_side()
 
     def draw_nav(self) -> None:
-        out = []
+        """The pages: the one that's open filled in, each other one with the letter that opens it (Alt and it)."""
+        out, pad = [], " " if self.size.width >= SIDE else ""
         for key, says, k in pages.PAGES:
             i = says.index(k)
-            word = f"{says[:i]}[u]{says[i]}[/u]{says[i + 1 :]}"
-            out.append(
-                f"[bold {self.c('fg')}]{word}[/]" if key == self.page else f"[@click=app.page('{key}')]{word}[/]"
-            )
-        self.query_one("#nav", Static).update(("   " if self.size.width >= 104 else "  ").join(out))
+            word = f"{pad}{says[:i]}[u {self.c('accent-text')}]{says[i]}[/]{says[i + 1 :]}{pad}"
+            if key == self.page:
+                out.append(f"[bold {self.c('accent-contrast')} on {self.c('accent')}] {says} [/]")
+            else:
+                out.append(f"[@click=app.page('{key}')]{word}[/]")
+        self.query_one("#nav", Static).update(" ".join(out))
 
     def draw_top(self) -> None:
-        t = Text("✦ ", style=self.c("accent-text")).append(self.who, style=f"bold {self.c('fg')}")
-        t.append(f" {__version__}   ", style=self.c("dim"))
-        if self.body:
-            on_ = sum(1 for c in self.body.get("cells") or [] if c.get("on"))
-            busy = sum(1 for j in self.body.get("jobs") or [] if j.get("status") == "running")
-            cpu = round(100 * ((self.body.get("sys") or {}).get("cpu") or 0))
-            asks = f"{busy} AI request{'' if busy == 1 else 's'} running" if busy else "no AI request running"
-            t.append(f"{on_} features on, {asks}, cpu {cpu}%", style=self.c("dim"))
+        t = Text(self.who.upper(), style=f"bold {self.c('accent-text')}")
+        t.append(f" {__version__}", style=self.c("dim"))
         self.query_one("#brand", Static).update(t)
         n = len(self.list.get("waiting") or []) + int(self.held.get("proposals") or 0)
         due = f"[@click=app.page('waiting')]{n} wait{'s' if n == 1 else ''} for you[/]" if n else ""
+        if self.size.width < SIDE or not self.with_clock:  # no room for the big clock, or it's off
+            due += ("   " if due else "") + time.strftime("%H:%M")
         self.query_one("#due", Static).update(due)
+
+    def draw_clock(self) -> None:
+        """The time in big figures, with the day beside it."""
+        self.minute = time.strftime("%H:%M")
+        for box in self.query("#clock"):
+            t, day = Text(no_wrap=True), time.localtime()
+            says = (time.strftime("%A"), f"{day.tm_mday} " + time.strftime("%B"), "")
+            for i, line in enumerate(pages.figures(self.minute)):
+                t.append(line, style=self.c("fg")).append("   " + says[i] + "\n" * (i < 2), style=self.c("dim"))
+            box.update(t)
 
     def row_text(self, r: pages.Row, width: int) -> Text:
         if r.head:
-            return Text(r.title, style=f"bold {self.c('dim')}")
+            return Text(r.title, style=f"bold {self.c('accent-text')}")
         t = Text(no_wrap=True, overflow="ellipsis")
         if r.mark:
             t.append(r.mark + " ", style=self.c(r.tone))
@@ -699,11 +816,11 @@ class Home(App):
         box.clear_options()
         opts = []
         for i, r in enumerate(rows):
-            t = self.row_text(r, 28)
+            t = self.row_text(r, 29)
             if r.head and r.title:
                 t = Text("\n").append_text(t)
             if r.id == self.sid:
-                t.stylize(f"bold {self.c('accent-text')}")
+                t.stylize("bold")
             opts.append(Option(t, id=f"{r.id}" if not r.head else f"head-{i}", disabled=r.head))
         box.add_options(opts)
         box.highlighted = next((i for i, r in enumerate(rows) if r.id == self.sid), None)
@@ -784,24 +901,35 @@ class Home(App):
             self.call_after_refresh(self.query_one("#log", VerticalScroll).scroll_end, animate=False)
 
     def draw_doing(self) -> None:
-        """What the lights in the brain are."""
-        now, t = time.time(), Text()
-        sparks = sorted(self.query_one(BrainView).brain.sparks.items(), key=lambda kv: -kv[1])
-        for w, at in sparks:
-            if now - at < 7:
-                t.append("● ", style=WORK[w][1]).append(WORK[w][0] + "  ", style=self.c("dim"))
-        self.query_one("#doing", Static).update(t or Text("resting", style=self.c("dim")))
+        """What the lit eyes (or the lights in the brain) are; else what it's up to. The lids and the slit too."""
+        now, t, brain = time.time(), Text(no_wrap=True, overflow="ellipsis"), self.view.brain
+        lit = [w for w, at in sorted(brain.sparks.items(), key=lambda kv: -kv[1]) if now - at < 7]
+        busy = bool(self.list.get("working")) or any(j.get("status") == "running" for j in self.body.get("jobs") or [])
+        glance = (self.mind.get("look") or {}).get("status") is not False and self.mind.get("on") is not False
+        away = "asleep" if self.mind.get("asleep") else "your focus time, eyes shut" if self.mind.get("focus") else ""
+        for w in lit[:3]:
+            t.append("  " if t else "").append("● ", style=WORK[w][1]).append(WORK[w][0], style=self.c("fg"))
+        near = False
+        if self.being == "eyes":
+            near = now - self.view.seen < 6
+            brain.want = 1.0 if not (glance and away) else 0.45 if near else 0.0  # someone's there: half an eye
+            brain.want_wide = 0.36 if busy else 0.24
+        if not lit:
+            says = "not running" if not self.up else away if glance and away else "thinking" if busy else ""
+            t.append(says or ("watching" if near else "resting"), style=self.c("dim"))
+        self.query_one("#doing", Static).update(t)
 
     def draw_side(self) -> None:
-        t, dim, width = Text(), self.c("dim"), 42
-        head = f"bold {self.c('fg')}"
+        """What it's doing now and what's still to come today; everything that happened is on the activity page."""
+        t, dim, width = Text(), self.c("dim"), 45
 
         def group(name: str, rows: list[tuple[str, str]]) -> None:
             if not rows:
                 return
             if t:
                 t.append("\n")
-            t.append(name + "\n", style=head)
+            t.append(name + " ", style=f"bold {self.c('accent-text')}")
+            t.append("─" * (width - len(name) - 1) + "\n", style=self.c("edge"))
             for left, right in rows:
                 t.append(f"{left:<7}", style=dim).append(pages.clip(right, width - 8) + "\n", style=self.c("fg"))
 
@@ -809,8 +937,7 @@ class Home(App):
             t.append(textwrap.fill(str(self.board["won"]), width) + "\n", style=self.c("accent-text"))
         run = [j for j in self.body.get("jobs") or [] if j.get("status") in ("running", "queued")][:3]
         group("Now", [("◐" if j["status"] == "running" else "◌", j.get("title") or "") for j in run])
-        group("Today", [(str(i.get("at") or ""), i.get("what") or "") for i in pages.coming(self.board)[:5]])
-        group("Lately", [(str(e.get("ts") or "")[11:16], pages.event_line(e)) for e in reversed(self.happened[-8:])])
+        group("Today", [(str(i.get("at") or ""), i.get("what") or "") for i in pages.coming(self.board)[:6]])
         self.query_one("#next", Static).update(t)
 
     def say(self, text: str, bad: bool = False) -> None:
@@ -826,12 +953,12 @@ class Home(App):
     def from_line(self, m: dict) -> None:
         try:
             self.call_from_thread(self.live, m)
-        except RuntimeError:  # the screen is closing
+        except (RuntimeError, NoMatches):  # the screen is closing
             pass
 
     def spark(self, kind: str) -> None:
-        if self.with_brain:
-            self.query_one(BrainView).brain.spark(kind, time.time())
+        if self.being:
+            self.view.brain.spark(kind, time.time())
 
     def live(self, m: dict) -> None:
         t = m.get("t")
@@ -844,14 +971,13 @@ class Home(App):
             self.body = m
             if any(j.get("status") == "running" for j in m.get("jobs") or []):
                 self.spark("think")
-            self.draw_top()
             self.draw_side()
             if self.page in ("jobs", "schedule"):
                 self.query_one(f"#page-{self.page}", Page).show(getattr(pages, self.page)(m))
         elif t == "event":
-            self.happened = [*self.happened, m][-80:]
             self.spark(work_of(str(m.get("kind") or "")))
-            self.draw_side()
+        elif t == "mind" and m.get("kind") == "status":
+            self.mind = {**self.mind, **m}
         elif t == "chat":
             self.chat_event(m)
         elif t == "voice" and m.get("kind") == "voice_caption":
@@ -907,7 +1033,10 @@ class Home(App):
     # ------------------------------------------------------------------------------------------------- typing
     @on(TextArea.Changed)
     def typed(self) -> None:
-        text, menu = self.query_one(Composer).text, self.query_one("#slash", OptionList)
+        box, menu = self.query_one(Composer), self.query_one("#slash", OptionList)
+        text = box.text
+        if self.being == "eyes" and text:  # it watches what you type
+            self.view.glance(*box.cursor_screen_offset)
         m = re.fullmatch(r"/(\S*)", text)
         hits = []
         if m and self.commands:
@@ -919,7 +1048,7 @@ class Home(App):
         menu.clear_options()
         for c in hits:
             t = Text(no_wrap=True, overflow="ellipsis").append(f"/{c['name']:<14} ", style=self.c("accent-text"))
-            t.append(pages.clip(c["help"], max(20, menu.parent.size.width - 26)), style=self.c("dim"))
+            t.append(pages.clip(c["help"], max(20, menu.parent.size.width - 26)))
             menu.add_option(Option(t, id="/" + c["name"]))
         menu.display = bool(hits)
         if hits:
@@ -1217,6 +1346,10 @@ class Home(App):
         if r.returncode:
             self.call_from_thread(self.say, "It didn't start. Run: kurooto doctor", True)
 
+    def action_command_palette(self) -> None:
+        if not CommandPalette.is_open(self):
+            self.push_screen(CommandPalette(id="--command-palette", placeholder="Go to a page or a chat"))
+
     def get_system_commands(self, screen):
         """Ctrl+K: every page, chat and what else there is."""
         for key, says, k in pages.PAGES:
@@ -1224,11 +1357,13 @@ class Home(App):
         yield SystemCommand("New chat", "Start a chat (Ctrl+N)", self.action_new)
         yield SystemCommand("Fresh chat", "One that gets none of your notes or memory", partial(self.action_new, True))
         yield SystemCommand("Open the dashboard", "The web page, in your browser", partial(self.web, ""))
+        where = ""
         for r in getattr(self, "chat_rows", []):
-            if not r.head and r.id not in ("new", "fresh") and not r.id.startswith("boss:"):
-                yield SystemCommand(
-                    f"Chat: {pages.clip(r.title, 60)}", "Open this chat", partial(self.open_named, r.id)
-                )
+            if r.head:
+                where = "" if r.id == "h-chats" else pages.clip(r.title, 40)
+            elif r.id not in ("new", "fresh") and not r.id.startswith("boss:"):
+                says = f"Open this chat, in {where}" if where else "Open this chat"
+                yield SystemCommand(f"Chat: {pages.clip(r.title, 60)}", says, partial(self.open_named, r.id))
         yield SystemCommand("Close", "Close this screen; Kurooto keeps running (Ctrl+Q)", self.exit)
 
     def open_named(self, sid: str) -> None:
@@ -1245,14 +1380,16 @@ def plain_alt() -> None:
 def main() -> int:
     from kurooto.core.config import Settings
     from kurooto.core.paths import paths
-    from kurooto.modules.terminal.look import palette
+    from kurooto.modules.terminal.look import current
 
     s = Settings(paths().config)
     os.environ.setdefault("COLORTERM", "truecolor")
     plain_alt()
     Home(
-        colours=palette(s.get("look.palette") or "kuro"),
+        colours=current(s),
         brain=s.get("terminal.screen_brain") is not False,
         motion=s.get("terminal.screen_motion") is not False,
+        eyes=s.get("terminal.screen_eyes") is not False,
+        clock=s.get("terminal.screen_clock") is not False,
     ).run()
     return 0

@@ -261,15 +261,27 @@ what = "Off brings back the window as it was before 0.14.0: your AI's program fi
 when = "Turn it off if you'd rather start in Claude Code or agy."
 needs = "Kurooto Terminal."
 
-[s."terminal.screen_brain"]
-tip = "Kurooto's brain on its terminal screen, drawn in dots; what it's doing lights up the part that does it."
-when = "Turn it off for a wider chat."
+[s."terminal.screen_eyes"]
+tip = "Kurooto's eyes on its terminal screen, drawn in plain characters: they follow your mouse and your typing."
+what = "The big eye is shut while Kurooto sleeps or your focus time is on. Each of the ten small eyes is one kind of work, and lights up when Kurooto does it; the words under the eye say which. Off shows its brain instead, if `terminal.screen_brain` is on."
+when = "Turn it off if you'd rather not be looked at."
 needs = "Kurooto's screen in the terminal."
 
+[s."terminal.screen_brain"]
+tip = "Kurooto's brain on its terminal screen, drawn in dots, when its eyes are off there."
+what = "What it's doing lights up the part that does it. With this and `terminal.screen_eyes` both off, the column holds the time and your day only."
+when = "Turn its eyes off to see the brain; turn both off for a quieter screen."
+needs = "Kurooto's screen in the terminal, with `terminal.screen_eyes` off."
+
 [s."terminal.screen_motion"]
-tip = "The brain on the terminal screen turns slowly while the window is in front."
-when = "Turn it off to keep it still, or to save a little battery."
-needs = "Kurooto's screen in the terminal, with its brain."
+tip = "The eyes (or the brain) on the terminal screen move while the window is in front."
+when = "Turn it off to keep them still, or to save a little battery."
+needs = "Kurooto's screen in the terminal, with its eyes or its brain."
+
+[s."terminal.screen_clock"]
+tip = "The time in big figures on Kurooto's terminal screen, with the day and the date."
+when = "Turn it off if you have a clock elsewhere: the time is then small, in the top bar."
+needs = "Kurooto's screen in the terminal."
 
 [s."terminal.top"]
 tip = "Where `kurooto top` goes: a column beside the first tab, a tab of its own, or nowhere."
@@ -287,6 +299,12 @@ tip = "The Kurooto Terminal's font size."
 values = "6 to 40."
 when = "Raise it on a high-resolution screen."
 needs = "Kurooto Terminal."
+
+[s."terminal.opacity"]
+tip = "How solid the Kurooto Terminal's background is in kitty: 1 hides what's behind the window."
+values = "0.2 to 1. For example `0.9`."
+when = "Lower it to see your wallpaper through the window. Text gets harder to read as it goes down."
+needs = "Kurooto Terminal, with kitty (Linux and macOS)."
 
 [s."terminal.kitty"]
 tip = "Linux and macOS: use kitty (yours, or Kurooto's copy); off uses your usual terminal, a window per tab."

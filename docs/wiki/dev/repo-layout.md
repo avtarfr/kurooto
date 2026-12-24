@@ -53,7 +53,7 @@ One line per folder or important file. Paths are relative to the repository root
 | `modules/telegram/` | the Telegram channel and a stdlib Bot API client (`api.py`) |
 | `modules/calls/` | phone calls: connector, deploy, fallback, crypto (`line.py`), phone app channel, post-call review ([calls-and-phone.md](calls-and-phone.md)) |
 | `modules/terminal/` | Kurooto Terminal (kitty, Windows Terminal, launchers, default terminal) |
-| `tui/` | `kurooto home`, Kurooto's own screen in the terminal (Textual): `client.py`, `pages.py`, `app.py`, `brain.py` |
+| `tui/` | `kurooto home`, Kurooto's own screen in the terminal (Textual): `client.py`, `pages.py`, `app.py`, `words.py` (messages), `maths.py` (LaTeX in characters), `eyes.py`, `brain.py` |
 | `modules/curious.py` | not a feature: Dreaming's curious and resurfacing lines (rules only) and their buttons |
 | `modules/latex_tracker.py` | not a feature: the Research add-on's LaTeX tracker (build, log, words, BibTeX) |
 | `modules/consolidate.py` | not a feature: Dreaming's "Worth a look in what I remember" (duplicates and lines that disagree) and its buttons |

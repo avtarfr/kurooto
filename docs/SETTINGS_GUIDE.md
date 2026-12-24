@@ -1559,9 +1559,12 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `terminal.default_opens` | `"shell"` | Default launch opens | As your default terminal, what a launch opens: one shell tab, or the whole window. ([guide](wiki/user/settings-guide.md#terminaldefault_opens)) |
 | `terminal.font_size` | `11` | Text size in terminal | The Kurooto Terminal's font size. ([guide](wiki/user/settings-guide.md#terminalfont_size)) |
 | `terminal.kitty` | `true` | Use kitty terminal | Linux and macOS: use kitty (yours, or Kurooto's copy); off uses your usual terminal, a window per tab. ([guide](wiki/user/settings-guide.md#terminalkitty)) |
+| `terminal.opacity` | `1.0` | Terminal background opacity | How solid the Kurooto Terminal's background is in kitty: 1 hides what's behind the window. ([guide](wiki/user/settings-guide.md#terminalopacity)) |
 | `terminal.screen` | `true` | Kurooto's terminal screen | The terminal's first tab is Kurooto's own screen: talk to it there and use the dashboard's pages. ([guide](wiki/user/settings-guide.md#terminalscreen)) |
-| `terminal.screen_brain` | `true` | Brain on terminal screen | Kurooto's brain on its terminal screen, drawn in dots; what it's doing lights up the part that does it. ([guide](wiki/user/settings-guide.md#terminalscreen_brain)) |
-| `terminal.screen_motion` | `true` | Brain turns in terminal | The brain on the terminal screen turns slowly while the window is in front. ([guide](wiki/user/settings-guide.md#terminalscreen_motion)) |
+| `terminal.screen_brain` | `true` | Brain on terminal screen | Kurooto's brain on its terminal screen, drawn in dots, when its eyes are off there. ([guide](wiki/user/settings-guide.md#terminalscreen_brain)) |
+| `terminal.screen_clock` | `true` | Clock on terminal screen | The time in big figures on Kurooto's terminal screen, with the day and the date. ([guide](wiki/user/settings-guide.md#terminalscreen_clock)) |
+| `terminal.screen_eyes` | `true` | Eyes on terminal screen | Kurooto's eyes on its terminal screen, drawn in plain characters: they follow your mouse and your typing. ([guide](wiki/user/settings-guide.md#terminalscreen_eyes)) |
+| `terminal.screen_motion` | `true` | Movement on terminal screen | The eyes (or the brain) on the terminal screen move while the window is in front. ([guide](wiki/user/settings-guide.md#terminalscreen_motion)) |
 | `terminal.shell` | `"auto"` | Shell it runs | Which shell the terminal runs: fish if you have it, else yours, or one you name. ([guide](wiki/user/settings-guide.md#terminalshell)) |
 | `terminal.tabs` | `["home", "shell", "logs"]` | Tabs to open | The Kurooto Terminal's tabs, in order: Kurooto's own screen, your shell, the log, and others you add. ([guide](wiki/user/settings-guide.md#terminaltabs)) |
 | `terminal.top` | `"tab"` | Where top appears | Where `kurooto top` goes: a column beside the first tab, a tab of its own, or nowhere. ([guide](wiki/user/settings-guide.md#terminaltop)) |

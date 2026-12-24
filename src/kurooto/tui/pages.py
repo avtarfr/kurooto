@@ -101,6 +101,20 @@ def clock(at: float) -> str:
     return f"{t.tm_mday} " + time.strftime("%b ", t) + hm
 
 
+FIGURES = {
+    "0": "█▀█ █ █ ▀▀▀", "1": "▀█   █  ▀▀▀", "2": "▀▀█ █▀▀ ▀▀▀", "3": "▀▀█  ▀█ ▀▀▀", "4": "█ █ ▀▀█   ▀",
+    "5": "█▀▀ ▀▀█ ▀▀▀", "6": "█▀▀ █▀█ ▀▀▀", "7": "▀▀█   █   ▀", "8": "█▀█ █▀█ ▀▀▀", "9": "█▀█ ▀▀█ ▀▀▀",
+}  # fmt: skip
+
+
+def figures(hm: str) -> list[str]:
+    """14:05 in figures three lines high."""
+    rows = []
+    for i in range(3):
+        rows.append(" ".join(FIGURES[c][i * 4 : i * 4 + 3] if c in FIGURES else "▄▄ "[i] for c in hm))
+    return rows
+
+
 def match(rows: list[Row], q: str) -> list[Row]:
     """The rows with every word of q somewhere in them; headings go while you search."""
     ws = q.lower().split()

@@ -89,6 +89,22 @@
    ],
    "fix": "Anything under a second of speech was never taken for you, and the rest of that talk could be ignored. Update to 0.16.4 or later.",
    "action": "update"
+  },
+  {
+   "id": "terminal-latex-colours",
+   "versions": ">=0.14.0,<0.16.5",
+   "seen": "Kurooto Terminal shows formulas as LaTeX, has no eyes, or its parts are hard to tell apart",
+   "checks": [],
+   "symptom": "",
+   "keywords": [
+    "latex terminal",
+    "terminal contrast",
+    "terminal colours",
+    "terminal colors",
+    "eyes terminal"
+   ],
+   "fix": "Its screen couldn't lay out maths, and the window didn't know the Void palette and used the green one. Update to 0.16.5 or later, then close the window and open it again.",
+   "action": "update"
   }
  ]
 }

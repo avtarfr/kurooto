@@ -965,8 +965,15 @@ phone app, live: write in one and it's in all of them.
 - **Pages** along the top: today, activity, jobs, schedule, features, plugins, settings, projects, memory and what's
   waiting for you. Features turn on and off there, and each setting shows the values it takes and how to type them.
   What needs a card to read first (adding a plugin) or a diff (the AI's changes) opens on the dashboard.
-- **Its brain**, drawn in dots and turning slowly. As on the dashboard, a part lights up only when Kurooto does that kind of
-  work; the words under it say what. A window under 118 columns leaves it out, and one under 78 the list of chats too.
+- **Formulas** (0.16.5). LaTeX in a message is laid out in characters: fractions, roots, sums with their limits, matrices,
+  cases, lined-up equations. `$…$`, `$$…$$`, `\(…\)`, `\[…\]` and `\begin{align}` all work, in what you write too. One it
+  can't read stays as LaTeX. Copy gives you the message as it was written.
+- **Its eyes** (0.16.5), drawn in plain characters. The big one follows your mouse, and looks at the line while you type.
+  It's shut while Kurooto sleeps or your focus time is on. Each of the ten small ones is a kind of work and lights up
+  only when Kurooto does it; the words underneath say which. For its brain instead, turn off `terminal.screen_eyes`.
+- **The time** in big figures, with the day; under it what Kurooto is doing now and what's on today.
+- **A smaller window** gives the room to the chat: under 140 columns the eyes, clock and day go (the time moves to the top
+  bar), under 90 the list of chats too.
 
 | Key | Does |
 |---|---|
@@ -1007,8 +1014,11 @@ your Linux launcher) as **Kurooto Terminal**. If there's no terminal program at 
 |---|---|---|
 | `terminal.tabs` | `["home", "shell", "logs"]` | the tabs, in order: `home` (Kurooto's screen), `shell`, `logs`, `top`, `chat` (plain chat), `agent` (Claude Code or agy) |
 | `terminal.screen` | on | the first tab is Kurooto's own screen; off: the window as it was before 0.14.0, with your AI's program first and `kurooto top` beside it |
-| `terminal.screen_brain` | on | its brain on that screen |
-| `terminal.screen_motion` | on | the brain turns while the window is in front |
+| `terminal.screen_eyes` | on | its eyes on that screen |
+| `terminal.screen_brain` | on | with the eyes off: its brain there instead |
+| `terminal.screen_motion` | on | the eyes (or the brain) move while the window is in front |
+| `terminal.screen_clock` | on | the time in big figures; off: small, in the top bar |
+| `terminal.opacity` | `1` | kitty's background, 0.2 to 1. Solid by default, whatever your own `kitty.conf` says |
 | `terminal.top` | `tab` | `tab`: a tab of its own; `left`: a column beside the first tab; `off` |
 | `terminal.shell` | `auto` | fish if you have it, else yours; or a program such as `zsh` or `pwsh` |
 | `terminal.font_size` | `11` | the font size |
