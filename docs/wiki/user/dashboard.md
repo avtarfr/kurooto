@@ -969,7 +969,7 @@ phone app, live: write in one and it's in all of them.
   cases, lined-up equations. `$…$`, `$$…$$`, `\(…\)`, `\[…\]` and `\begin{align}` all work, in what you write too. One it
   can't read stays as LaTeX. Copy gives you the message as it was written.
 - **Its eyes** (0.16.5), drawn in plain characters. The big one follows your mouse, and looks at the line while you type.
-  It's shut while Kurooto sleeps or your focus time is on. Each of the ten small ones is a kind of work and lights up
+  It's shut while Kurooto sleeps, your focus time is on or Kurooto isn't running. Each of the ten small ones is a kind of work and lights up
   only when Kurooto does it; the words underneath say which. For its brain instead, turn off `terminal.screen_eyes`.
 - **The time** in big figures, with the day; under it what Kurooto is doing now and what's on today.
 - **A smaller window** gives the room to the chat: under 140 columns the eyes, clock and day go (the time moves to the top

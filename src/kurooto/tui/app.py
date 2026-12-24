@@ -389,7 +389,7 @@ class Page(Horizontal):
 
     def open(self, row: pages.Row | None) -> None:
         old, self.row = self.row, row
-        empty = "Nothing matches." if self.rows else pages.EMPTY.get(self.key, "")
+        empty = "Nothing matches." if self.rows else pages.EMPTY.get(self.key, "") if self.app.up else pages.AWAY
         text = row.detail if row else empty
         if old is None or row is None or old != row:
             self.query_one(Markdown).update(text)
@@ -913,6 +913,8 @@ class Home(App):
         if self.being == "eyes":
             near = now - self.view.seen < 6
             brain.want = 1.0 if not (glance and away) else 0.45 if near else 0.0  # someone's there: half an eye
+            if not self.up:  # it isn't running, so it isn't looking
+                brain.want = 0.0
             brain.want_wide = 0.36 if busy else 0.24
         if not lit:
             says = "not running" if not self.up else away if glance and away else "thinking" if busy else ""

@@ -6,7 +6,7 @@ import json
 import time
 
 import pytest
-from textual.widgets import Button, Input, OptionList, Static
+from textual.widgets import Button, Input, Markdown, OptionList, Static
 
 from kurooto.core import palette
 from kurooto.tui import pages
@@ -533,5 +533,21 @@ def test_ctrl_k_says_which_project_a_chat_is_in():
                          pages.Row("h-chats", "Chats", head=True), pages.Row("c1", "Glaciers")]  # fmt: skip
         got = {c.title: c.help for c in app.get_system_commands(app.screen)}
         assert got["Chat: Main chat"] == "Open this chat, in Ring model" and got["Chat: Glaciers"] == "Open this chat"
+
+    drive(steps)
+
+
+def test_its_eyes_shut_and_the_pages_say_so_when_it_isnt_running():
+    async def steps(app, p):
+        app.live({"t": "line", "up": False})
+        app.draw_doing()
+        assert app.view.brain.want == 0 and "not running" in str(app.query_one("#doing", Static).render())
+        page = Page("jobs")
+        await app.mount(page)
+        page.show([])
+        assert page.query_one(Markdown).source == pages.AWAY
+        app.up = True
+        page.open(None)
+        assert page.query_one(Markdown).source == pages.EMPTY["jobs"]
 
     drive(steps)

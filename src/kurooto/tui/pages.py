@@ -21,13 +21,14 @@ PAGES = (
     ("memory", "memory", "m"),
     ("waiting", "waiting", "w"),
 )
+AWAY = "Kurooto isn't running, so there's nothing to show here."
 EMPTY = {
     "activity": "Nothing has happened yet.",
     "jobs": "No AI requests yet. Ask something in chat.",
     "schedule": "Nothing is planned.",
     "features": "No features found.",
     "plugins": "No plugins yet. In chat: /build a dice roller into yourself",
-    "settings": "No setting has those words.",
+    "settings": "No settings to show.",
     "projects": "No projects yet. In chat: /project new Thesis",
     "memory": "Nothing kept about you yet.",
     "waiting": "Nothing waits for you.",
