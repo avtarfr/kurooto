@@ -403,10 +403,43 @@ def test_the_brain_has_its_switches_and_narrow_windows_keep_the_chat():
     drive(small, size=(70, 24))
 
 
+def test_the_brain_and_the_eyes_are_there_together_and_leave_room_for_your_day():
+    async def steps(app, p):
+        brain, eyes = app.query_one("#brain"), app.query_one("#eyes")
+        assert brain.display and eyes.display and brain.region.bottom <= eyes.region.y
+        assert brain.size.height >= 15 and eyes.size.height >= 12
+        app.live({"t": "event", "kind": "notes_synced"})
+        assert "memory" in brain.brain.sparks and "memory" in eyes.brain.sparks  # one light, in both
+        roomy = brain.size.height + eyes.size.height
+        run = [{"id": i, "title": f"Request {i}", "status": "running"} for i in range(3)]
+        app.board = {"today": {"items": [{"at": "23:59", "what": f"Thing {i}", "kind": "event"} for i in range(6)]}}
+        app.live({"t": "body", "jobs": run, "cells": [], "sys": {"cpu": 0.1}, "schedule": []})
+        await p.pause()
+        side, day = app.query_one("#side"), app.query_one("#next")
+        assert "Thing 5" in str(day.render()) and day.region.bottom <= side.region.bottom  # nothing is cut off
+        assert brain.display and brain.size.height + eyes.size.height < roomy
+        await p.resize_terminal(198, 38)  # too low for both with a day like that
+        await p.pause()
+        assert eyes.display and not brain.display
+        await p.resize_terminal(198, 30)
+        await p.pause()
+        assert not eyes.display and not brain.display
+        app.live({"t": "line", "up": False})
+        app.draw_doing()
+        assert not brain.turning  # it isn't running, so nothing turns
+
+    drive(steps, size=(198, 47))
+    drive(lambda app, p: alone(app, "#brain", "#eyes"), size=(198, 47), eyes=False)
+    drive(lambda app, p: alone(app, "#eyes", "#brain"), size=(198, 47), brain=False)
+
+
+async def alone(app, there, gone):
+    assert app.query_one(there).size.height == 20 and not app.query(gone)
+
+
 def test_its_eyes_follow_you_and_shut_when_it_sleeps():
     async def steps(app, p):
         view = app.query_one(EyeView)
-        assert not app.query("#brain")
         box = view.region
         await p.hover("#chats", offset=(2, 30))
         assert view.brain.tx < -0.3 and view.brain.ty > 0
@@ -437,25 +470,28 @@ def drawn(eyes, w=44, h=20, now=100.0):
 def test_the_eyes_are_drawn_in_plain_characters_at_every_size():
     e = Eyes()
     e.open, e.next_blink, e.born = 1.0, 1e12, 1.0
-    wide = drawn(e)
-    assert (
-        wide.isascii() and wide.count("( | )") >= len(WORK) - 2 and "@" in wide
-    )  # one small eye for each kind of work
+    for h in range(13, 21):  # wherever the ring is, all ten small eyes are whole, one for each kind of work
+        for turn in range(30):
+            e.turn = turn / 3
+            pic = drawn(e, 46, h)
+            assert pic.isascii() and pic.count("< (|) >") == len(WORK) and "@" in pic, (h, turn)
+            assert pic.count(".---.") == pic.count("'---'") == len(WORK)
     e.gx = 1.0
-    assert "(  |)" in drawn(e)
-    for w in WORK:  # each one's light is seen, wherever the rings are
+    assert drawn(e).count("<  (|)>") == len(WORK)
+    for w in WORK:  # each one's light is seen, wherever the ring is
         e.sparks = {w: 99.9}
         for turn in range(12):
             e.turn = turn / 2
-            assert "(  O)" in drawn(e), (w, turn)
+            assert drawn(e).count("(O)") == 1, (w, turn)
     e.sparks, e.open = {}, 0.0
-    assert "(---)" in drawn(e) and "@" not in drawn(e)
+    assert drawn(e).count("'-...-'") == len(WORK) and "@" not in drawn(e)
     for w, h in ((10, 4), (24, 8), (60, 30), (3, 1)):
         drawn(e, w, h)
     e.gx, e.open = 0.0, 1.0
-    for _ in range(40):  # the rings go round the eye and never across it
+    for _ in range(40):  # nothing crosses the slit, and there's no glint in the iris: only its threads
         e.turn += 0.3
-        assert all(line[21:23] == "  " for line in drawn(e).split("\n")[9:11])
+        rows = drawn(e).split("\n")[9:11]
+        assert all(line[21:23] == "  " and set(line[16:28]) <= set("-\\|/# ") for line in rows)
 
 
 def test_the_eyes_rest_when_nothing_changes():
@@ -541,7 +577,7 @@ def test_its_eyes_shut_and_the_pages_say_so_when_it_isnt_running():
     async def steps(app, p):
         app.live({"t": "line", "up": False})
         app.draw_doing()
-        assert app.view.brain.want == 0 and "not running" in str(app.query_one("#doing", Static).render())
+        assert app.query_one(EyeView).brain.want == 0 and "not running" in str(app.query_one("#doing", Static).render())
         page = Page("jobs")
         await app.mount(page)
         page.show([])

@@ -34,8 +34,8 @@ register_defaults(
         "tabs": ["home", "shell", "logs"],  # in order; also chat, top and agent (your AI's own program)
         "screen": True,  # the home tab: talk to Kurooto and use its pages (kurooto/tui); off: as before 0.14.0
         "screen_eyes": True,  # its eyes in ASCII on that screen: they follow you and light up with what it's doing
-        "screen_brain": True,  # with the eyes off: its brain in braille there instead
-        "screen_motion": True,  # the eyes (or the brain) move while the window is in front
+        "screen_brain": True,  # its brain in braille, above the eyes
+        "screen_motion": True,  # the brain and the eyes move while the window is in front
         "screen_clock": True,  # the time in big figures, and the day
         "opacity": 1.0,  # kitty's background, 0.2 to 1: solid, whatever your own kitty.conf says
         "top": "tab",  # kurooto top: "left" (a column beside the first tab), "tab" (a tab of its own) or "off"

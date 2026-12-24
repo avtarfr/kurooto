@@ -1121,7 +1121,8 @@ arrives. 0.9.0: `busy(t0, until)` is the planned-block ledger for Start-by and R
   stream, `pages.py` turns what the API says into rows, details and buttons (pure functions, no Textual), `app.py`
   draws them, `brain.py` draws the brain in braille from `brain.bin`, made from the dashboard's mesh by
   `tools/gen_tui_brain.py`. Since 0.16.5: `eyes.py` draws the eyes in ASCII (no Textual either: `rows(w, h, now)` gives
-  (text, colour) runs, like `Brain.rows`; the ten small eyes are `brain.WORK`), `words.py` is the Markdown widget with
+  (text, colour) runs, like `Brain.rows`; the ten small eyes are `brain.WORK`). Both are shown since 0.16.6: they share
+  `Home.sparks`, and `Home.share()` gives them the rows that the clock and today's list leave. `words.py` is the Markdown widget with
   maths in it, and `maths.py` lays LaTeX out in characters (`inline`, `display`, and `plugin` for markdown-it; both give
   None for what they can't read, and the LaTeX is shown as written). `app.tones()` moves the palette's colours apart
   until they can be read and told from each other, in every palette; its docstring has the ratios and

@@ -3754,15 +3754,15 @@ websites; on Linux it also checks that every request comes from your own user ac
 ### Kurooto Terminal
 Kurooto in a real terminal window of its own. The first tab is **Kurooto's own screen** (0.14.0, also `kurooto home` in any
 terminal): you talk to Kurooto there, in the same chats as the dashboard and the phone app, and use the dashboard's pages
-(today, activity, jobs, schedule, features, plugins, settings, projects, memory, waiting). Beside them are its eyes, which
-follow your mouse and your typing and light up with what it's doing, the time, and your day. LaTeX in a message is laid out
-as a formula, in characters (0.16.5).
+(today, activity, jobs, schedule, features, plugins, settings, projects, memory, waiting). Beside them are its brain
+and its eyes, which light up with what it's doing (the eyes follow your mouse and your typing), the time, and your day.
+LaTeX in a message is laid out as a formula, in characters (0.16.5).
 Alt and a page's underlined letter opens it, Ctrl+K goes anywhere, `/` lists every command, Ctrl+Q closes it (Kurooto
 keeps running). Then your shell, Kurooto's log and `kurooto top`, a tab each. Everything is in Kurooto's colours
 (Settings → `look.palette`).
 
-*To have the window as it was* (your AI's own program first, `kurooto top` beside it): `terminal.screen` off. *Its brain
-instead of its eyes:* `terminal.screen_eyes` off; with `terminal.screen_brain` off too, neither. *No big clock:*
+*To have the window as it was* (your AI's own program first, `kurooto top` beside it): `terminal.screen` off. *No
+brain, or no eyes:* `terminal.screen_brain` off, `terminal.screen_eyes` off. *No big clock:*
 `terminal.screen_clock` off. *A see-through window again, as in your own `kitty.conf`:* `terminal.opacity` below 1. *To add
 Claude Code or agy as a tab:* put `agent` in `terminal.tabs`. All its keys:
 [Dashboard, in the terminal](wiki/user/dashboard.md#kurootos-screen-in-the-terminal-0140).

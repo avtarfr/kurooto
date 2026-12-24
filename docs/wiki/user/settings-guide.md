@@ -10787,9 +10787,8 @@ chat tab. `kurooto home` still opens the screen in any terminal.
 
 Kurooto's eyes on its terminal screen, drawn in plain characters: they follow your mouse and your typing.
 
-The big eye is shut while Kurooto sleeps or your focus time is on. Each of the ten small eyes is one kind of work, and
-lights up when Kurooto does it; the words under the eye say which. Off shows its brain instead, if
-`terminal.screen_brain` is on.
+They're shut while Kurooto sleeps, your focus time is on or it isn't running. Each of the ten small eyes is one kind of
+work, and lights up when Kurooto does it; the words underneath say which.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you'd rather not be looked at.
@@ -10797,22 +10796,22 @@ lights up when Kurooto does it; the words under the eye say which. Off shows its
 
 ### `terminal.screen_brain`
 
-Kurooto's brain on its terminal screen, drawn in dots, when its eyes are off there.
+Kurooto's brain on its terminal screen, drawn in dots, above its eyes.
 
-What it's doing lights up the part that does it. With this and `terminal.screen_eyes` both off, the column holds the
-time and your day only.
+What it's doing lights up the part that does it. In a low window, or on a day with a long list, there's only room for
+the eyes; with those off, the brain gets the room. With both off, the column holds the time and your day.
 
 - **Values:** On or off. **Default:** on.
-- **When to change it:** Turn its eyes off to see the brain; turn both off for a quieter screen.
-- **Depends on:** Kurooto's screen in the terminal, with `terminal.screen_eyes` off.
+- **When to change it:** Turn it off for bigger eyes, or both for a quieter screen.
+- **Depends on:** Kurooto's screen in the terminal.
 
 ### `terminal.screen_motion`
 
-The eyes (or the brain) on the terminal screen move while the window is in front.
+The brain and the eyes on the terminal screen move while the window is in front.
 
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off to keep them still, or to save a little battery.
-- **Depends on:** Kurooto's screen in the terminal, with its eyes or its brain.
+- **Depends on:** Kurooto's screen in the terminal, with its brain or its eyes.
 
 ### `terminal.screen_clock`
 

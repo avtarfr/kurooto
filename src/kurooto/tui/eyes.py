@@ -1,6 +1,6 @@
-"""The being in a terminal, in ASCII (0.16.5): one big eye with a slit pupil, two rings turning round it, and ten small
-eyes riding on them, as on the dashboard and the site. It looks at your mouse, or at the line you're typing on; it
-blinks; it's shut while Kurooto sleeps or your focus time is on.
+"""The being's eyes in a terminal, in ASCII (0.16.5): one big eye with a slit pupil and ten small ones in a ring round
+it, going slowly round, as on the dashboard and the site. They look at your mouse, or at the line you're typing on; the
+big one blinks; all are shut while Kurooto sleeps or your focus time is on.
 
 Each small eye is one kind of Kurooto's work (brain.py WORK) and lights up in that work's colour when Kurooto does it,
 so nothing here moves to pretend: the words under the eye say what the light is.
@@ -16,6 +16,12 @@ import random
 from kurooto.tui.brain import SPARK_S, WORK, mix
 
 WHITE = " .,:;+*oO#@"  # from dark to bright: the ball of the eye
+SMALL = {  # a small eye, 7 by 3: looking left, at you, right; and shut, with its lashes
+    -1: (" .---. ", "<(|)  >", " '---' "),
+    0: (" .---. ", "< (|) >", " '---' "),
+    1: (" .---. ", "<  (|)>", " '---' "),
+    "shut": ("       ", "'-...-'", " ' ' ' "),
+}
 CHANCE = random.Random()  # noqa: S311 (where it looks and when it blinks, nothing secret)
 LONG = 2.05  # a character is about twice as high as it's wide
 
@@ -84,9 +90,10 @@ class Eyes:
     def rows(self, w: int, h: int, now: float) -> list[list[tuple[str, str]]]:
         grid: list[list[tuple[str, str] | None]] = [[None] * w for _ in range(h)]
         cx, cy = (w - 1) / 2, (h - 1) / 2
-        r = min(cy / 1.5, (w / 2 - 2.5) / LONG / 1.78)  # the big eye, in rows: the rings need the rest
-        rings, small = self.rings(w, h, cx, cy, r, now)
-        for x, y, cell in rings:
+        r = min(cy - 2.8, (w / 2 - 8) / LONG)  # the big eye, in rows: the ring needs the rest
+        r = max(r, min(cy, w / 2 / LONG) * 0.5, 0.5)
+        line, small = self.ring(w, h, cx, cy, r, now)
+        for x, y, cell in line:
             grid[y][x] = cell
         self.ball(grid, w, h, cx, cy, r, now)
         for x, y, cell in small:
@@ -122,10 +129,7 @@ class Eyes:
                     continue
                 ex, ey = dx - ix, dy - iy
                 e = math.hypot(ex, ey) / ir
-                shine = max(0.0, 1 - math.hypot(ex + ir * 0.42, ey + ir * 0.45) / (ir * 0.3))
-                if shine > 0 and e < 1:
-                    grid[y][x] = ("@" if shine > 0.35 else "o", self.light)
-                elif abs(ex) / (ir * self.wide) + abs(ey) / (ir * 0.92) < 1:  # the slit: nothing at all
+                if abs(ex) / (ir * self.wide) + abs(ey) / (ir * 0.92) < 1:  # the slit: nothing at all
                     grid[y][x] = (" ", "")
                 elif e < 1:
                     a = math.atan2(ey, ex)
@@ -139,44 +143,40 @@ class Eyes:
                     ch = WHITE[max(1, min(len(WHITE) - 1, round(light * (len(WHITE) - 1))))]
                     grid[y][x] = (ch, mix(self.dark, self.light, max(0.2, min(1.0, light))))
 
-    def rings(self, w: int, h: int, cx: float, cy: float, r: float, now: float) -> tuple[list, list]:
-        """Two tilted rings and the eyes on them. They go round the big eye and never across it: it always sees you."""
-        cells, eyes, lit, works = [], [], [], list(WORK)
-        shut = self.open < 0.35
-        for k in range(2):
-            far, tilt = r * (1.62 + 0.2 * k), (0.5, -0.55)[k] + 0.06 * math.sin(self.turn * (3 + k))
-            flat = 0.72 - 0.08 * k
-            at = self.turn * (1, -0.8)[k]
-
-            def spot(a: float, far=far, tilt=tilt, flat=flat) -> tuple[float, float, bool]:
-                u, v = far * math.cos(a), far * math.sin(a) * flat
-                x, y = u * math.cos(tilt) - v * math.sin(tilt), u * math.sin(tilt) + v * math.cos(tilt)
-                return cx + x * LONG, cy + y, math.sin(a) > 0
-
-            seen = set()
-            for i in range(240):
-                x, y, near = spot(i / 240 * math.tau)
-                xi, yi = round(x), round(y)
-                if not (0 <= xi < w and 0 <= yi < h) or (xi, yi, near) in seen:
-                    continue
-                seen.add((xi, yi, near))
-                bit = y - yi
-                ch = "." if bit > 0.18 else "'" if bit < -0.18 else "-"
-                cells.append((xi, yi, (ch, mix(self.dark, self.light, 0.4 if near else 0.1))))
-            for i in range(5):
-                x, y, near = spot(at + i / 5 * math.tau)
-                xi, yi, name = round(x), round(y), works[k * 5 + i]
-                if not (2 <= xi < w - 2 and 0 <= yi < h):
-                    continue
-                left = 1 - (now - self.sparks.get(name, -99.0)) / SPARK_S
-                look = max(-1, min(1, round(self.gx * 1.3)))
-                asleep = shut or now - self.born < 0.5 + 0.22 * ((k * 5 + i) * 7 % 10)
-                face = "(---)" if asleep and left <= 0 else ["(|  )", "( | )", "(  |)"][look + 1]
-                base = mix(self.dark, self.light, 0.92 if near else 0.5)
-                colour = mix(base, WORK[name][1], min(1.0, left * 1.6)) if left > 0 else base
-                if left > 0:  # it's doing this now
-                    face = face.replace("|", "O")
-                (lit if left > 0 else eyes).extend(
-                    (xi - 2 + n, yi, (c, colour if c != " " else "")) for n, c in enumerate(face)
-                )
-        return cells, eyes + lit  # what it's doing is never hidden behind another eye
+    def ring(self, w: int, h: int, cx: float, cy: float, r: float, now: float) -> tuple[list, list]:
+        """The ring round the big eye and the ten small eyes on it, evenly apart: none covers another or the big one."""
+        tall = 3 if h >= 12 and w >= 40 else 1  # no room for lids: only the iris and the slit
+        a, b = cx - 3, cy - (tall - 1) / 2
+        spots, far = [], [0.0]  # all the way round, and how far along each spot is, counted in small eyes
+        for i in range(361):
+            spots.append((cx + a * math.cos(math.radians(i)), cy + b * math.sin(math.radians(i))))
+            if i:
+                (x0, y0), (x1, y1) = spots[-2:]
+                far.append(far[-1] + math.hypot((x1 - x0) / 7.5, (y1 - y0) / tall))
+        line, seen = [], set()
+        for x, y in spots:
+            xi, yi = round(x), round(y)
+            if 0 <= xi < w and 0 <= yi < h and (xi, yi) not in seen:
+                seen.add((xi, yi))
+                ch = "." if y - yi > 0.18 else "'" if y - yi < -0.18 else "-"
+                line.append((xi, yi, (ch, mix(self.dark, self.light, 0.25))))
+        cells, look = [], max(-1, min(1, round(self.gx * 1.3)))
+        for i, (name, (_, colour, _)) in enumerate(WORK.items()):
+            at = (self.turn / 9 + i / len(WORK)) % 1 * far[-1]
+            x, y = spots[next(n for n, d in enumerate(far) if d >= at)]
+            left = 1 - (now - self.sparks.get(name, -99.0)) / SPARK_S
+            shut = left <= 0 and (self.open < 0.35 or now - self.born < 0.5 + 0.22 * (i * 7 % 10))
+            shape = SMALL["shut" if shut else look]
+            for dy, chars in enumerate(shape if tall == 3 else shape[1:2]):
+                for dx, ch in enumerate(chars):
+                    xi, yi = round(x) - 3 + dx, round(y) - tall // 2 + dy
+                    if not (0 <= xi < w and 0 <= yi < h):
+                        continue
+                    if ch == " ":  # the ring stops short of it
+                        line.append((xi, yi, (" ", "")))
+                        continue
+                    c = self.iris if ch in "()" else mix(self.dark, self.light, 0.95 if ch == "|" else 0.6)
+                    if left > 0:  # it's doing this now
+                        ch, c = ch.replace("|", "O"), mix(c, colour, min(1.0, left * 1.6))
+                    cells.append((xi, yi, (ch, c)))
+        return line, cells

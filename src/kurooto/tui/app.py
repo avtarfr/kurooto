@@ -1,5 +1,5 @@
-"""Kurooto's screen in the terminal (0.14.0, "kurooto home"): talk to it, and the dashboard's pages, with its eyes on
-you (eyes.py; or its brain, brain.py), the time and today beside them. The first tab of Kurooto Terminal.
+"""Kurooto's screen in the terminal (0.14.0, "kurooto home"): talk to it, and the dashboard's pages, with its brain
+(brain.py) and its eyes on you (eyes.py), the time and today beside them. The first tab of Kurooto Terminal.
 
 Everything comes from the running Kurooto through the dashboard's own API and live stream (client.py); what the pages
 say is worked out in pages.py; what it writes is drawn by words.py; this file draws the rest and passes on your keys.
@@ -51,7 +51,8 @@ from kurooto.tui.words import Words, soft, typed
 SHOWN = 40  # messages of a chat drawn at first; "earlier messages" adds as many again
 FILE_MAX, PART = 20 * 2**20, 2 * 2**20  # as the dashboard's Chat page (web/chat_api.py)
 SIDE, LIST = 140, 90  # narrower than this, the right column goes; narrower still, the list of chats
-TALL, SHORT = 44, 32  # rows: lower than TALL, a smaller eye; lower than SHORT, none
+SHORT = 32  # rows: lower than this, no brain and no eyes
+BOTH = 26  # rows the brain and the eyes need to be there together
 
 
 def tones(k: dict[str, str]) -> dict[str, str]:
@@ -125,23 +126,22 @@ class BrainView(Widget):
     def __init__(self, **kw):
         super().__init__(**kw)
         self.brain = Brain()
-        self.step, self.turning, self.frame = 10.0, True, []
+        self.step, self.turning, self.frame = 10, True, []
 
     def on_mount(self) -> None:
-        self.set_interval(1 / 5, self.tick)
+        self.set_interval(1 / 2.5, self.tick)
 
     def tick(self) -> None:
         if not self.is_on_screen or not self.size.width:
             return
         if self.turning and self.app.app_focus:
-            self.step = (self.step + 0.5) % STEPS
-        elif not any(time.time() - at < 8 for at in self.brain.sparks.values()):
-            if self.frame:
-                return
+            self.step = (self.step + 1) % STEPS
+        elif self.frame and not any(time.time() - at < 8 for at in self.brain.sparks.values()):
+            return
         self.draw_now()
 
     def draw_now(self) -> None:
-        self.frame = self.brain.rows(int(self.step), self.size.width, self.size.height, time.time())
+        self.frame = self.brain.rows(self.step, self.size.width, self.size.height, time.time())
         self.refresh()
 
     def on_resize(self) -> None:
@@ -456,8 +456,7 @@ Screen { background: $k-bg; color: $k-fg; layout: vertical; }
 #chats { width: 34; } .list { width: 2fr; min-width: 34; max-width: 72; }
 #talk { width: 1fr; height: 1fr; }
 #side { width: 50; height: 1fr; padding: 1 1 0 1; border-left: solid $k-edge; }
-#eyes, #brain { height: 20; width: 1fr; }
-.low #eyes, .low #brain { height: 13; } .flat #eyes, .flat #brain { display: none; }
+#eyes, #brain { width: 1fr; }
 #doing { height: 1; text-align: center; margin-bottom: 1; }
 #clock { height: 3; padding: 0 1; } #next { height: auto; margin-top: 1; padding: 0 1; }
 OptionList { background: transparent; border: none; padding: 0; height: 1fr; scrollbar-size-vertical: 1; }
@@ -563,7 +562,9 @@ class Home(App):
         self.t = tones(self.k)
         super().__init__()
         self.client = client or Client()
-        self.being, self.motion, self.with_clock = "eyes" if eyes else "brain" if brain else "", motion, clock
+        self.with_brain, self.with_eyes, self.motion, self.with_clock = brain, eyes, motion, clock
+        self.sparks: dict[str, float] = {}  # work -> when it last happened: the brain and the eyes light up together
+        self.rows, self.day = 0, 0  # the window's height; the lines today's list takes beside the chat (share())
         self.mind: dict = {}  # asleep, focus (mind/status.py)
         self.minute = ""
         self.page, self.sid, self.who, self.n = "chat", "main", "Kurooto", SHOWN
@@ -603,11 +604,10 @@ class Home(App):
                   error=k["bad"], dark=dark)
         )  # fmt: skip
         self.theme = name
-        if self.being == "eyes":
-            self.query_one(EyeView).brain.colours(k["edge"], k["fg"], k["accent-text"], k["bg"])
-        elif self.being:
-            b = self.query_one(BrainView).brain
-            b.dark, b.light = k["edge"], k["accent-text"]
+        for v in self.query(EyeView):
+            v.brain.colours(k["edge"], k["fg"], k["accent-text"], k["bg"])
+        for v in self.query(BrainView):
+            v.brain.dark, v.brain.light = k["edge"], k["accent-text"]
 
     # ------------------------------------------------------------------------------------------------ layout
     def compose(self) -> ComposeResult:
@@ -631,8 +631,11 @@ class Home(App):
             for key, _, _ in pages.PAGES[2:]:
                 yield Page(key)
             with Vertical(id="side"):
-                if self.being:
-                    yield EyeView(id="eyes") if self.being == "eyes" else BrainView(id="brain")
+                if self.with_brain:
+                    yield BrainView(id="brain")
+                if self.with_eyes:
+                    yield EyeView(id="eyes")
+                if self.with_brain or self.with_eyes:
                     yield Static(id="doing")
                 if self.with_clock:
                     yield Static(id="clock")
@@ -641,8 +644,8 @@ class Home(App):
 
     def on_mount(self) -> None:
         self.theme_now()
-        if self.being:
-            self.view.turning = self.motion
+        for v in self.views:
+            v.turning, v.brain.sparks = self.motion, self.sparks
         self.query_one("#write").border_subtitle = "Enter sends · Shift+Enter new line · Ctrl+K go anywhere"
         self.query_one("#slash").can_focus = False
         self.query_one("#log").can_focus = False
@@ -658,13 +661,26 @@ class Home(App):
     def on_resize(self, e: events.Resize) -> None:
         self.screen.set_class(e.size.width < SIDE, "narrow")
         self.screen.set_class(e.size.width < LIST, "tiny")
-        self.screen.set_class(e.size.height < TALL, "low")
-        self.screen.set_class(e.size.height < SHORT, "flat")
+        self.rows = e.size.height
+        self.share()
         self.draw_nav()
         self.draw_top()
 
+    def share(self) -> None:
+        """The brain and the eyes get what the clock, three requests and today's list leave of the column: nothing you
+        read is pushed off it. Too little for both: the eyes."""
+        rows, both = self.rows or self.size.height, self.with_brain and self.with_eyes
+        room = max(13, rows - 10 - 3 * self.with_clock - self.day)
+        for v in self.views:
+            brain = isinstance(v, BrainView)
+            if both and room >= BOTH:
+                v.styles.height = min(20, room // 2 if brain else room - room // 2)
+            else:
+                v.styles.height = min(20, room)
+            v.display = rows >= SHORT and not (brain and both and room < BOTH)
+
     async def on_event(self, event: events.Event) -> None:
-        if isinstance(event, events.MouseMove) and self.being == "eyes" and self.is_mounted:
+        if isinstance(event, events.MouseMove) and self.with_eyes and self.is_mounted:
             for eyes in self.query(EyeView):
                 eyes.glance(event.screen_x, event.screen_y)
         await super().on_event(event)
@@ -676,7 +692,7 @@ class Home(App):
         try:
             if self.query("#live"):
                 self.draw_live()
-            if self.being:
+            if self.views:
                 self.draw_doing()
             if self.minute != time.strftime("%H:%M"):
                 self.draw_clock()
@@ -685,8 +701,8 @@ class Home(App):
             pass
 
     @property
-    def view(self) -> EyeView | BrainView:
-        return self.query_one(EyeView if self.being == "eyes" else BrainView)
+    def views(self) -> list[BrainView | EyeView]:
+        return [*self.query(BrainView), *self.query(EyeView)]
 
     # ------------------------------------------------------------------------------------------------ asking
     async def ask(self, path: str, body: dict | None = None) -> dict:
@@ -901,21 +917,23 @@ class Home(App):
             self.call_after_refresh(self.query_one("#log", VerticalScroll).scroll_end, animate=False)
 
     def draw_doing(self) -> None:
-        """What the lit eyes (or the lights in the brain) are; else what it's up to. The lids and the slit too."""
-        now, t, brain = time.time(), Text(no_wrap=True, overflow="ellipsis"), self.view.brain
-        lit = [w for w, at in sorted(brain.sparks.items(), key=lambda kv: -kv[1]) if now - at < 7]
+        """What the lights in the brain and the eyes are; else what it's up to. The lids and the slit too."""
+        now, t = time.time(), Text(no_wrap=True, overflow="ellipsis")
+        lit = [w for w, at in sorted(self.sparks.items(), key=lambda kv: -kv[1]) if now - at < 7]
         busy = bool(self.list.get("working")) or any(j.get("status") == "running" for j in self.body.get("jobs") or [])
         glance = (self.mind.get("look") or {}).get("status") is not False and self.mind.get("on") is not False
         away = "asleep" if self.mind.get("asleep") else "your focus time, eyes shut" if self.mind.get("focus") else ""
         for w in lit[:3]:
             t.append("  " if t else "").append("● ", style=WORK[w][1]).append(WORK[w][0], style=self.c("fg"))
         near = False
-        if self.being == "eyes":
-            near = now - self.view.seen < 6
-            brain.want = 1.0 if not (glance and away) else 0.45 if near else 0.0  # someone's there: half an eye
+        for v in self.query(EyeView):
+            near = now - v.seen < 6
+            v.brain.want = 1.0 if not (glance and away) else 0.45 if near else 0.0  # someone's there: half an eye
             if not self.up:  # it isn't running, so it isn't looking
-                brain.want = 0.0
-            brain.want_wide = 0.36 if busy else 0.24
+                v.brain.want = 0.0
+            v.brain.want_wide = 0.36 if busy else 0.24
+        for v in self.query(BrainView):  # nor thinking
+            v.turning = self.motion and self.up
         if not lit:
             says = "not running" if not self.up else away if glance and away else "thinking" if busy else ""
             t.append(says or ("watching" if near else "resting"), style=self.c("dim"))
@@ -939,8 +957,14 @@ class Home(App):
             t.append(textwrap.fill(str(self.board["won"]), width) + "\n", style=self.c("accent-text"))
         run = [j for j in self.body.get("jobs") or [] if j.get("status") in ("running", "queued")][:3]
         group("Now", [("◐" if j["status"] == "running" else "◌", j.get("title") or "") for j in run])
-        group("Today", [(str(i.get("at") or ""), i.get("what") or "") for i in pages.coming(self.board)[:6]])
+        today = [(str(i.get("at") or ""), i.get("what") or "") for i in pages.coming(self.board)[:6]]
+        group("Today", today)
+        t.rstrip()
         self.query_one("#next", Static).update(t)
+        won = textwrap.wrap(str(self.board.get("won") or ""), width)
+        if self.day != (day := len(today) + bool(today) + len(won)):
+            self.day = day
+            self.share()
 
     def say(self, text: str, bad: bool = False) -> None:
         """A line above where you type (in chat), or a note in the corner (elsewhere). Empty clears it."""
@@ -959,8 +983,8 @@ class Home(App):
             pass
 
     def spark(self, kind: str) -> None:
-        if self.being:
-            self.view.brain.spark(kind, time.time())
+        if kind in WORK:
+            self.sparks[kind] = time.time()
 
     def live(self, m: dict) -> None:
         t = m.get("t")
@@ -1037,8 +1061,8 @@ class Home(App):
     def typed(self) -> None:
         box, menu = self.query_one(Composer), self.query_one("#slash", OptionList)
         text = box.text
-        if self.being == "eyes" and text:  # it watches what you type
-            self.view.glance(*box.cursor_screen_offset)
+        for eyes in self.query(EyeView) if text else ():  # it watches what you type
+            eyes.glance(*box.cursor_screen_offset)
         m = re.fullmatch(r"/(\S*)", text)
         hits = []
         if m and self.commands:

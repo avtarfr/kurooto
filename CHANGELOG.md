@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.6 (2026-12-24)
+
+- **Its brain is back** on Kurooto's screen in the terminal, above its eyes. 0.16.5 showed one or the other. What Kurooto
+  does now lights up both: the part of the brain that does it, and that work's small eye. `terminal.screen_brain` and
+  `terminal.screen_eyes` turn each off on its own.
+- **The ten small eyes look like eyes**, with lids, an iris and a slit, and lashes when they're shut. They ride on one ring
+  instead of two, so none covers another. The white glint in the big eye's iris is gone.
+- What you read comes first: with a full day the brain and the eyes get smaller, and in a low window the brain goes, before
+  a line of your day does.
+
 ## 0.16.5 (2026-12-24)
 
 Kurooto's screen in the terminal (`kurooto home`, the first tab of Kurooto Terminal) is redone, so it can be read.
