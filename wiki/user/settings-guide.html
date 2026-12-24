@@ -3616,15 +3616,15 @@ body { font-size: 1.0625rem; line-height: 1.6; }
 <ul><li><strong>Values:</strong> On or off. <strong>Default:</strong> on.</li><li><strong>When to change it:</strong> Turn it off if you'd rather start in Claude Code or agy.</li><li><strong>Depends on:</strong> Kurooto Terminal.</li></ul>
 <h3 id="terminalscreen_eyes"><a id="terminalscreeneyes"></a><code>terminal.screen_eyes</code></h3>
 <p>Kurooto's eyes on its terminal screen, drawn in plain characters: they follow your mouse and your typing.</p>
-<p>The big eye is shut while Kurooto sleeps or your focus time is on. Each of the ten small eyes is one kind of work, and lights up when Kurooto does it; the words under the eye say which. Off shows its brain instead, if <code>terminal.screen_brain</code> is on.</p>
+<p>They're shut while Kurooto sleeps, your focus time is on or it isn't running. Each of the ten small eyes is one kind of work, and lights up when Kurooto does it; the words underneath say which.</p>
 <ul><li><strong>Values:</strong> On or off. <strong>Default:</strong> on.</li><li><strong>When to change it:</strong> Turn it off if you'd rather not be looked at.</li><li><strong>Depends on:</strong> Kurooto's screen in the terminal.</li></ul>
 <h3 id="terminalscreen_brain"><a id="terminalscreenbrain"></a><code>terminal.screen_brain</code></h3>
-<p>Kurooto's brain on its terminal screen, drawn in dots, when its eyes are off there.</p>
-<p>What it's doing lights up the part that does it. With this and <code>terminal.screen_eyes</code> both off, the column holds the time and your day only.</p>
-<ul><li><strong>Values:</strong> On or off. <strong>Default:</strong> on.</li><li><strong>When to change it:</strong> Turn its eyes off to see the brain; turn both off for a quieter screen.</li><li><strong>Depends on:</strong> Kurooto's screen in the terminal, with <code>terminal.screen_eyes</code> off.</li></ul>
+<p>Kurooto's brain on its terminal screen, drawn in dots, above its eyes.</p>
+<p>What it's doing lights up the part that does it. In a low window, or on a day with a long list, there's only room for the eyes; with those off, the brain gets the room. With both off, the column holds the time and your day.</p>
+<ul><li><strong>Values:</strong> On or off. <strong>Default:</strong> on.</li><li><strong>When to change it:</strong> Turn it off for bigger eyes, or both for a quieter screen.</li><li><strong>Depends on:</strong> Kurooto's screen in the terminal.</li></ul>
 <h3 id="terminalscreen_motion"><a id="terminalscreenmotion"></a><code>terminal.screen_motion</code></h3>
-<p>The eyes (or the brain) on the terminal screen move while the window is in front.</p>
-<ul><li><strong>Values:</strong> On or off. <strong>Default:</strong> on.</li><li><strong>When to change it:</strong> Turn it off to keep them still, or to save a little battery.</li><li><strong>Depends on:</strong> Kurooto's screen in the terminal, with its eyes or its brain.</li></ul>
+<p>The brain and the eyes on the terminal screen move while the window is in front.</p>
+<ul><li><strong>Values:</strong> On or off. <strong>Default:</strong> on.</li><li><strong>When to change it:</strong> Turn it off to keep them still, or to save a little battery.</li><li><strong>Depends on:</strong> Kurooto's screen in the terminal, with its brain or its eyes.</li></ul>
 <h3 id="terminalscreen_clock"><a id="terminalscreenclock"></a><code>terminal.screen_clock</code></h3>
 <p>The time in big figures on Kurooto's terminal screen, with the day and the date.</p>
 <ul><li><strong>Values:</strong> On or off. <strong>Default:</strong> on.</li><li><strong>When to change it:</strong> Turn it off if you have a clock elsewhere: the time is then small, in the top bar.</li><li><strong>Depends on:</strong> Kurooto's screen in the terminal.</li></ul>

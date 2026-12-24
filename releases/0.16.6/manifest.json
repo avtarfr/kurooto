@@ -1,0 +1,25 @@
+{
+ "doc": {
+  "version": "0.16.6",
+  "notes": "Kurooto's brain is back on its terminal screen, above its eyes, and the ten small eyes look like eyes.",
+  "created": 1798112712.9910522,
+  "files": {
+   "kurooto-0.16.6.tar.gz": {
+    "url": "https://avtarfr.github.io/kurooto/releases/0.16.6/kurooto-0.16.6.tar.gz",
+    "sha256": "4fe01213e7d0ef5a9e12e8bc57559c7ee09279062d94f4eeac100a7a08c74158",
+    "size": 17327904
+   }
+  },
+  "android": {
+   "file": "kurooto.apk",
+   "url": "https://avtarfr.github.io/kurooto/releases/0.16.6/kurooto.apk",
+   "sha256": "f0abf8f1a703f324c61b5ffb1213b7ee88bd7e8f8fe8f625ea495f8a77a7123c",
+   "size": 7281247,
+   "versionCode": 160069,
+   "versionName": "0.16.6",
+   "cert_sha256": "bad55b2e9de40d31a40d19767bf6e53ac372fb9e8e67e63d01d21e3d3ef8d325",
+   "source": "70f075d57b54e914a3ed61292b126b5603cccca0f7ae36902438497ea078138e"
+  }
+ },
+ "sig": "4aOhn6Sf82lSHnrEsdwQ1PhmXuAA4KrfCXahu3LhFaD0snQ34ytm81oqLcu4B3K7bpwAhBtF0xNfDKNKmd3vBA=="
+}
