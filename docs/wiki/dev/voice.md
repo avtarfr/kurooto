@@ -369,8 +369,10 @@ from the switches, `Speaker.holding()`, `core/nearby.py:view()` and Voice ID's v
   off is decided before this, so it never needs a face. `_not_to_it` keeps `feats`; the turn then takes the usual
   not-addressed path (dropped, closes the portal, counts as chatter for careful calls).
 - **one voice** (0.16.9, `voice.speak.live_voice`, off): `reader.py`. `Voice.tts()` puts `LiveVoice` in front of the engine here
-  (`_tts_here()`, its `here`); `synth` sends the line to a session with no tools that only reads out, compares what it says
-  it said with the line (`alike`), and falls back to `here` for `REST_S`. `Voice.tts_key()` is the key for kept sounds and the
+  (`_tts_here()`, its `here`); `start` sends the line to a session with no tools that only reads out and hands back a `Line` once
+  its first 0.3 s of sound is in; `Speaker.say_made` plays it as it comes (Google makes it about as fast as it's said). What
+  it says it said is compared with the line (`alike`); a line that fails is said by `here`, and `FAILS` in a row rest it for
+  `REST_S`. `stop()` (after every answer) ends a line nobody will hear. `Voice.tts_key()` is the key for kept sounds and the
   own-voice print. `shape()` and `_warm_voice()` use `here`, so they send nothing.
 - **short phrases** (0.16.9, fixes): speech that began `ECHO_GONE_S` after its last sound, in the 0.4 s the microphone is held,
   goes from `Barge.leftover()` to the listener (it was dropped); a turn under `SHORT_S` of speech that Live gives no sound for

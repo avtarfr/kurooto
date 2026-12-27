@@ -8488,12 +8488,13 @@ Say everything in Gemini Live's voice, so Kurooto's voice doesn't change in the 
 
 Answers from Gemini Live come in Live's voice (`calls.voice`); greetings, "Yes?", reminders and answers from your usual
 AI are otherwise said by the voice made on this computer. On, those are read out by Gemini Live too. When Google can't
-be reached or is too slow, the voice here says it, and Live is left alone for a minute.
+be reached or is too slow, the voice here says that line; after two in a row, Live is left alone for a minute.
 
 - **Values:** `true`, `false` (default: the voice on this computer). **Default:** off.
 - **When to change it:** Turn it on if you talk through Gemini Live and want one voice.
 - **Costs and what leaves this computer:** The words of everything it says aloud go to Google with your key, notes and
-  reminders in them included. A line starts a little later than with the voice here, and voice.speak.rate doesn't apply.
+  reminders in them included. A line starts about half a second after it's asked for (a second, the first time), and
+  voice.speak.rate doesn't apply.
 - **Depends on:** A Gemini key, `voice.speak.on`, and the voice engine here set up (it's what speaks when Google can't).
 
 ### `voice.speak.rate`

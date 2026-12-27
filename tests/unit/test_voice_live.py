@@ -61,6 +61,7 @@ class FakeLive:
         self.loop.call_soon_threadsafe(self.loop.stop)
 
     async def _handler(self, ws):
+        self.ws = ws
         self.paths.append(ws.request.path)
         self.keys.append(ws.request.headers.get("x-goog-api-key"))
         setup = json.loads(await ws.recv())["setup"]

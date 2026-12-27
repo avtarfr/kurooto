@@ -1,6 +1,12 @@
 """0.16.9: one voice (voice.speak.live_voice, modules/voice/reader.py) and short phrases ("cool", "that's crazy")."""
 
 # ruff: noqa: F811 (the fixtures imported from the voice tests are taken as arguments)
+import asyncio
+import base64
+import json
+import threading
+import time
+
 import pytest
 
 from kurooto.modules.voice import audio
@@ -48,7 +54,68 @@ def test_an_answer_in_place_of_the_line_is_never_played(one):
     assert one.engine.said == ["Bus at six."] and len(one.srv.setups) == 2  # tried once more, then said here
     assert events(one, "voice_live")[-1]["stage"] == "reading"
     one.say("And another.", wait=True)
-    assert one.engine.said[-1] == "And another." and len(one.srv.setups) == 2  # left alone for a while
+    assert one.engine.said[-1] == "And another." and len(one.srv.setups) == 4  # one bad line isn't the end of it
+    one.say("And a third.", wait=True)
+    assert one.engine.said[-1] == "And a third." and len(one.srv.setups) == 4  # two are: left alone for a while
+
+
+class Slow:
+    """Google's side, sending a line's sound a piece at a time, on the test's word."""
+
+    def __init__(self, n):
+        self.n, self.sent, self.go = n, 0, threading.Event()
+
+    async def __call__(self, ws, text):
+        for i in range(self.n):
+            if i == 4:
+                await asyncio.get_running_loop().run_in_executor(None, self.go.wait, 5)
+            data = {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(b"\x05\x00" * 2400).decode()}
+            for sc in ({"outputTranscription": {"text": text if not i else ""}},
+                       {"modelTurn": {"parts": [{"inlineData": data}]}}):  # fmt: skip
+                await ws.send(json.dumps({"serverContent": sc}))
+            self.sent += 1
+        await ws.send(json.dumps({"serverContent": {"turnComplete": True}}))
+
+
+def slowly(one, monkeypatch, n):
+    slow = Slow(n)
+
+    async def note(ws, text):
+        one.srv.slow = asyncio.run_coroutine_threadsafe(slow(one.srv.ws, text), one.srv.loop)
+
+    monkeypatch.setattr(live_mod, "_note", note)
+    return slow
+
+
+def test_a_line_is_heard_before_all_of_it_is_made(one, monkeypatch):
+    slow = slowly(one, monkeypatch, 10)
+    t = threading.Thread(target=lambda: one.say("One long line about nothing at all.", wait=True))
+    t.start()
+    end = time.monotonic() + 5
+    while not one.out.got and time.monotonic() < end:
+        time.sleep(0.01)
+    assert one.out.got and slow.sent == 4  # the rest isn't made yet
+    slow.go.set()
+    t.join(5)
+    assert not t.is_alive() and sum(len(p) for p, _ in one.out.got) == 10 * 4800 and one.engine.said == []
+
+
+def test_a_stop_ends_the_line_and_the_next_one_is_read(one, monkeypatch):
+    slow = slowly(one, monkeypatch, 10)
+    t = threading.Thread(target=lambda: one.say("One long line about nothing at all.", wait=True))
+    t.start()
+    end = time.monotonic() + 5
+    while not one.out.got and time.monotonic() < end:
+        time.sleep(0.01)
+    one.speaker.stop()
+    slow.go.set()
+    t.join(6)
+    assert not t.is_alive()
+    while one.live.reader.now is not None and time.monotonic() < end:  # its connection closes on Live's own loop
+        time.sleep(0.01)
+    assert one.live.reader.now is None
+    n = len(one.out.got)
+    assert one.say("Then another line.", wait=True)[0] and len(one.out.got) > n and one.engine.said == []
 
 
 def test_without_a_connection_the_voice_here_speaks(one, monkeypatch):

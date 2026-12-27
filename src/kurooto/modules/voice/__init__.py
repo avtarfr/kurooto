@@ -461,22 +461,24 @@ class Speaker:
                 tts.rate = rate
             made = -1  # (0.9.2) the piece the engine failed to make, if it did
             try:
-                fut = pool.submit(tts.synth, out[0])
+                make = getattr(tts, "start", tts.synth)  # (0.16.9, live_voice) a line as it's made, not once it is
+                fut = pool.submit(make, out[0])
                 for i in range(len(out)):
                     made = i
                     pcm, sr = fut.result()
                     made = -1
                     fast.stamp(self._turn, "audio")
                     if i + 1 < len(out):
-                        fut = pool.submit(tts.synth, out[i + 1])
-                        pcm += pause_after(tts, out[i], sr)
+                        rest = pause_after(tts, out[i], sr)
+                        fut = pool.submit(make, out[i + 1])
+                        pcm = pcm + rest if rest else pcm
                     if self._cancel.is_set():
                         break
                     if i and self.v.gone():  # (0.9.0, stop_when_gone) you've left: an answer's rest waits for you
                         if self.v.spoken_why in ("", "voice.read_all"):  # not a greeting or an add-on's line
                             self.v.hold_answer(" ".join(p for p in out[i:] if p != "The rest is on screen."))
                         break
-                    if not self.say_piece(pcm, sr, out[i]):
+                    if not self.say_made(pcm, sr, out[i], " ".join(out[:i])):
                         break
             except Exception as e:
                 self.v.app.events.emit("voice_failed", part="speaking", error=f"{type(e).__name__}: {e}"[:300])
@@ -484,6 +486,7 @@ class Speaker:
                 if rest and self.v.engine_failed(tts):  # (0.9.2, voice.degrade.piper) the rest, by the next rung
                     self.v.after_failure = " ".join(rest)
             finally:
+                getattr(tts, "stop", lambda: None)()  # (0.16.9) a line still being made that nobody will hear
                 pool.shutdown(wait=False, cancel_futures=True)
                 if rate and base is not None:
                     tts.rate = base
@@ -509,6 +512,23 @@ class Speaker:
             self.busy = False
             self.until = time.monotonic() + 0.4
             self.lock.release()
+
+    def say_made(self, made, sr: int, text: str, before: str = "") -> bool:
+        """(0.16.9) A piece of speech, made (bytes) or still being made (reader.Line: played as it comes). before: what
+        was said of this answer already (the captions)."""
+        if isinstance(made, bytes | bytearray):
+            return self.say_piece(made, sr, text)
+        from kurooto.modules.voice.reader import CHARS_S
+
+        n, words = 0, f"{before} {text}".strip()
+        while pcm := made.take(self.dry):
+            n += len(pcm)
+            done = made.over and not made.buf
+            upto = len(text) if done else min(len(text), int(n / 2 / sr * CHARS_S))
+            self.v.captions.words(words, len(words) - len(text) + upto, len(pcm) / 2 / sr, self._lead())
+            if not self.say_piece(pcm, sr):
+                return False
+        return not self._cancel.is_set()
 
     def say_piece(self, pcm: bytes, sr: int, text: str = "") -> bool:
         """One piece of speech in a sentence loop (_speak, fast.Stream), its waveform shown as it plays, and its words

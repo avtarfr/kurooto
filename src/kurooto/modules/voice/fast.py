@@ -448,26 +448,30 @@ class Stream:
             pool = ThreadPoolExecutor(1, thread_name_prefix="voice-tts")
             try:
                 piece = self._next(first=True, block=True)
-                fut = pool.submit(tts.synth, piece) if piece else None
+                make = getattr(tts, "start", tts.synth)  # (0.16.9, live_voice) a line as it's made
+                before = ""
+                fut = pool.submit(make, piece) if piece else None
                 while fut is not None:
                     pcm, sr = fut.result()
                     stamp(self.turn, "audio")
                     nxt = self._next(first=False, block=False)
-                    fut = pool.submit(tts.synth, nxt) if nxt else None
-                    if nxt or not self.closed:  # more may come: the breath after it, as between pieces
-                        pcm += pause_after(tts, piece, sr)
+                    rest = pause_after(tts, piece, sr)
+                    fut = pool.submit(make, nxt) if nxt else None
+                    if rest and (nxt or not self.closed):  # more may come: the breath after it, as between pieces
+                        pcm = pcm + rest
                     if sp._cancel.is_set():
                         break
                     try:
                         sp.v.barge.speaking([piece])
                     except Exception:
                         pass
-                    if not sp.say_piece(pcm, sr, piece):  # cut in on: said again from its start, unless stopped
+                    if not sp.say_made(pcm, sr, piece, before):  # cut in on: said again from its start, unless stopped
                         break
+                    before = f"{before} {piece}".strip()
                     self.spoke += 1
                     if fut is None:
                         piece = self._next(first=False, block=True)
-                        fut = pool.submit(tts.synth, piece) if piece else None
+                        fut = pool.submit(make, piece) if piece else None
                     else:
                         piece = nxt
             except Exception as e:
@@ -477,6 +481,7 @@ class Stream:
                     with self.cond:
                         self.cut = True
                         self.pieces.clear()
+                getattr(tts, "stop", lambda: None)()
                 pool.shutdown(wait=False, cancel_futures=True)
                 sp.drain()
                 sp.v.captions.end()
