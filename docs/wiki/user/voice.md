@@ -165,6 +165,11 @@ Only the time of each look and how many faces were close and facing are kept, in
 the camera's light stays on while Voice listens, and on Linux a video call app can't use the camera then (`/voice
 mute` or `/face pause` frees it).
 
+**Your voice is enough** (0.16.8, `voice.listen.own_voice`, off). On, you needn't face the camera to call it by its name, to
+go on with a talk or to cut in: once you've spoken, Voice ID says it's you. It must be sure, and nobody else may have been
+heard or seen lately; a guess still needs your face. In the seconds after an answer it then also takes what you say on
+the phone.
+
 ### Look at it to talk
 
 With [Face presence](face.md) on and enrolled, you don't have to say its name: **look at the camera for about a
@@ -649,6 +654,7 @@ downloaded to your computer as separate programs, not part of Kurooto.
 | `voice.listen.need_face` | on | with Face presence on: answer only someone close to the camera and facing it |
 | `voice.listen.face_near` | 0.5 | close: at least this share of your usual face height at the desk |
 | `voice.listen.face_yaw_deg` | 35 | facing: turned at most this many degrees away |
+| `voice.listen.own_voice` | off | your recognised voice needs no face for its name, a talk going on or cutting in (0.16.8) |
 | `voice.listen.need_face_fallback` | `voice` | the camera can't see: `voice` (the voice rules) or `none` (nothing by voice) |
 | `voice.listen.look_to_talk` | on | with Face presence on: looking at the camera opens the conversation, no name needed |
 | `voice.listen.look_dwell_s` | 1 | looking at it this long opens it (a glance doesn't) |

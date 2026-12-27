@@ -96,6 +96,9 @@ from kurooto.modules.voice.captions import Captions
 from kurooto.modules.voice.gate import (
     ADDRESSED,
     CHATTER,
+    EXACT,
+    KNOWN,
+    LOOKED,
     NOISE,
     TAPPED,
     TOLD_OFF,
@@ -188,6 +191,9 @@ register_defaults(
             "need_face": True,  # with Face presence on: answer only someone close to the camera and facing it
             "face_near": 0.5,  # close: a face at least this share of your usual desk face height (0.5: twice as far)
             "face_yaw_deg": 35,  # facing: turned at most this many degrees away from the camera
+            # (0.16.8) your voice, when Voice ID is sure of it and nobody else is about, needs no face to call it by its
+            # name, to go on with a talk or to cut in: turn away, lean back, walk about
+            "own_voice": False,
             "need_face_fallback": "voice",  # the camera can't see (paused, covered, busy): voice (its rules) or none
             "look_to_talk": True,  # with Face presence on: looking at the camera opens the conversation, no name needed
             "look_dwell_s": 1.0,  # looking at it this long opens it (a glance doesn't)
@@ -339,6 +345,9 @@ NO_FACE = "no one facing it nearby"
 BLIND = "the camera can't see: not answering by voice"
 LOOK_FRESH_S = 4.0  # (look_to_talk) a look counts as now this long after its frame (1 s apart, 3 s on battery)
 FACE_FREE = ("the wake word", TAPPED)  # rules a face isn't needed for (told off never opens anything, so it needs none)
+# (0.16.8, voice.listen.own_voice) rules the owner's own voice is enough for
+VOICE_ENOUGH = (LOOKED, "right after it was called", "the conversation goes on", "it follows the conversation",
+                "an answer to what it said", "barged in")  # fmt: skip
 WARM = ("warm",)  # (warm_up) the hearing thread's own item: warm the transcriber there, never beside a turn
 WARM_BRAIN_S = 600  # (warm_brain) at most this often
 FAST_BRAINS = ("same", "local", "fastest")
@@ -1667,7 +1676,7 @@ class Voice(Module):
             rec.update(gate="told off", rule=TOLD_OFF, path="told off")
             self._told_off(h, audio)
             return None
-        d = self._timed_face_check(h, d, turn)
+        d = self._timed_face_check(h, d, turn, who)
         rec.update(gate=d.klass, rule=d.why, face=self._face_word)
         self.heard[d.klass] = self.heard.get(d.klass, 0) + 1
         if not d.addressed:
@@ -1676,9 +1685,11 @@ class Voice(Module):
             del audio
             h.text = ""  # dropped here: never stored, logged or sent
             was_open = self.portal.open
-            self.portal.take(h, d)
+            self.portal.take(h, d, who=who)
             if not was_open:
                 self.portal.state("listening", d.klass)
+            if d.klass == CHATTER and who is not None and who.decision == "owner":  # (0.16.8) the page can say why
+                self.publish("voice_ignored", why="no face" if d.why in (NO_FACE, BLIND) else "not to it")
             if not self.portal.open:  # how that turn went stays unknown: not learned from
                 self._pending = None
                 vid.take_face()
@@ -1792,6 +1803,8 @@ class Voice(Module):
         s = self.setting
         ctx.careful = bool(s("listen.careful_name"))
         ctx.chatter_s = float(s("listen.chatter_s") or 60)
+        ctx.own_chatter = ctx.since_others_s is None or ctx.since_others_s > ctx.chatter_s
+        ctx.own_voice = bool(s("listen.own_voice"))
         ctx.follow_window_s = float(s("listen.follow_s") or 0)
         ctx.told_off = bool(s("listen.told_off"))
         ctx.look_anyone = bool(s("listen.look_anyone"))
@@ -1869,7 +1882,24 @@ class Voice(Module):
         how = str(self.setting("listen.need_face_fallback") or "voice").strip().lower()
         return "none" if how == "none" else "voice"
 
-    def face_check(self, h: Heard, d: Decision) -> Decision:
+    def _voice_enough(self, d: Decision, who) -> bool:
+        """(0.16.8, voice.listen.own_voice) The owner's voice, sure by the voice alone and with nobody else about, needs
+        no face to call it by its name, to go on with a talk or to cut in. Anything vaguer (the local model's guess, a
+        name that only sounds like it) still does."""
+        if not self.setting("listen.own_voice") or who is None or who.decision != "owner" or who.assisted:
+            return False
+        if d.why not in VOICE_ENOUGH and not (d.why == "its name" and d.name in (EXACT, KNOWN)):
+            return False
+        ctx = self.portal.context()
+        if ctx.since_others_s is not None and ctx.since_others_s <= float(self.setting("listen.chatter_s") or 60):
+            return False
+        try:
+            seen = nearby.view(self.app)
+        except Exception:
+            seen = None
+        return seen is None or seen[0] < 2
+
+    def face_check(self, h: Heard, d: Decision, who=None) -> Decision:
         """An addressed turn stays addressed only when a face close to the camera and facing it was seen during the
         stretch or within FACE_AFTER_S of its end (core/nearby.py); else it's chatter. The wake word needs no face,
         and neither does the request right after it. When the camera can't see: need_face_fallback."""
@@ -1877,6 +1907,9 @@ class Voice(Module):
         if not d.addressed or d.why in FACE_FREE:
             return d
         if d.why == "right after it was called" and self.portal.opened_why in FACE_FREE:
+            return d
+        if self._voice_enough(d, who):
+            self._faced = True  # (voice.listen.live) as good as a face seen: his turns stay with Live
             return d
         state, _why = self.face_gate()
         self._face_word = trace.FACE_OFF if state == "off" else trace.FACE_BLIND
@@ -2187,13 +2220,13 @@ class Voice(Module):
             mine = self._owner_cut(who)
             means = cut_in(said)  # (0.16.3) "no, what about Sunday" is a question; "wait" stops it, a guest's aside
             waits = means == "wait" and (who is None or who.decision != "guest")
-            d = self._timed_face_check(h, Decision(ADDRESSED, 0.9, "barged in"), turn) if means == "asks" else None
+            d = self._timed_face_check(h, Decision(ADDRESSED, 0.9, "barged in"), turn, who) if means == "asks" else None
             if d is not None and not d.addressed:  # (need_face) nobody in front of it: chatter, it carries on
                 outcome = "no face"
                 self.speaker.stop() if mine else self.speaker.release()
                 self.heard[CHATTER] = self.heard.get(CHATTER, 0) + 1
                 h.text = ""
-                self.portal.take(h, d)
+                self.portal.take(h, d, who=who)
             elif d is not None:
                 outcome = "turn"
                 self.speaker.stop()  # the new turn is answered instead
@@ -2385,11 +2418,11 @@ class Voice(Module):
         return bool(self.setting("speak.on")) and (self.setting("speak.engine") or "kokoro") in ("kokoro", "piper")
 
     # ------------------------------------------------------------------------------------- 0.8.16: speed
-    def _timed_face_check(self, h: Heard, d: Decision, turn: dict) -> Decision:
+    def _timed_face_check(self, h: Heard, d: Decision, turn: dict, who=None) -> Decision:
         """face_check, with how long it took (it waits for a frame only when none that counts was seen yet)."""
         t0 = time.monotonic()
         self._faced = False
-        out = self.face_check(h, d)
+        out = self.face_check(h, d, who)
         if self._faced and out.addressed:
             turn["faced"] = 1  # (voice.listen.live) only such a turn may go to Live
         if d.addressed:

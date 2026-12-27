@@ -368,6 +368,14 @@ from the switches, `Speaker.holding()`, `core/nearby.py:view()` and Voice ID's v
   fallback: `need_face_fallback` "voice" keeps the decision, "none" -> chatter, why `BLIND`, `face_counts.blind`. Told
   off is decided before this, so it never needs a face. `_not_to_it` keeps `feats`; the turn then takes the usual
   not-addressed path (dropped, closes the portal, counts as chatter for careful calls).
+- **the owner's voice is enough** (0.16.8, `voice.listen.own_voice`, off): `_voice_enough(d, who)` in `face_check`: a
+  verdict of owner that isn't `assisted`, a rule in `VOICE_ENOUGH` or its name EXACT/KNOWN, no other voice within
+  `chatter_s` (`Portal._others_at`) and fewer than two faces in view. Such a turn counts as faced, so it may go to Live.
+- **whose talk it is** (0.16.8, a fix): a look, a tap or a greeting opens the portal before anyone has spoken, so
+  `opener` is empty; `Portal.take` fills it from the first turn's verdict. It stayed empty, `same_speaker` came out False
+  and every follow-up after the first answer fell through to the local model.
+- **own chatter** (0.16.8, a fix): `Context.own_chatter` is true when only the owner's voice was heard and not taken lately;
+  the look rule (5b) isn't careful then, and its name isn't either with `own_voice`.
 - **the hold**: `Voice.background()` calls `_face_hold()` each second: while listening (listener running, not
   `blocked_why`) and `_face()`, `Face.hold_watch(FACE_HOLD, FACE_HOLD_S=30, core=True)` renewed every
   `FACE_RENEW_S` (10 s); else, and in `_stop_listening`, `_face_release()` -> `release_watch(FACE_HOLD)`. `core=True`
@@ -510,6 +518,7 @@ unknown `t`, so a page that doesn't draw Voice is unaffected.
 | `voice_text` | `who`: `you` or `kurooto`; `text` | an addressed turn and its reply, `/voice say` and `POST /api/voice/say` |
 | `voice_speak` | `samples` (the piece's shape, `from_pcm`), `rate`: 50 | as each piece (a sentence, or short ones joined) starts playing |
 | `voice_caption` | `on`, `lines`: the last two lines said so far | (0.16.1) while it speaks, at most every 0.1 s; `on: false` 1.8 s after the end |
+| `voice_ignored` | `why`: `no face` or `not to it`; no words | (0.16.8) the owner's voice was heard and not taken |
 | `voice_heard` | `samples`: at most 120 numbers 0..1 (`shape.envelope`: one per 20 ms of the stretch on the `voice_level` scale, fewer and wider buckets for a long one), `addressed`: `false`; nothing else, no words | a stretch that wasn't a turn (chatter, noise, not to it, or someone else dropped by Voice ID's gate), from `Voice._heard_wave` on the `voice-hear` thread, while a page is in sight (`voice.listen.levels`) |
 
 Example: `{"t":"voice","kind":"voice_state","state":"thinking","portal":true,"listening":true,"why":""}`.

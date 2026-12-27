@@ -1036,6 +1036,7 @@
 "voice.listen.need_face" = { name = "Only answer someone facing it" }
 "voice.listen.face_near" = { name = "How close a face counts" }
 "voice.listen.face_yaw_deg" = { name = "Face turn allowed", unit = "degrees" }
+"voice.listen.own_voice" = { name = "Your voice is enough" }
 "voice.listen.need_face_fallback" = { name = "When camera can't see" }
 "voice.listen.look_to_talk" = { name = "Look to start talking" }
 "voice.listen.look_dwell_s" = { name = "Look this long first", unit = "seconds" }

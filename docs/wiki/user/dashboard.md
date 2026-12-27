@@ -978,7 +978,9 @@ phone app, live: write in one and it's in all of them.
   colour, Kurooto's in another), what you said and what it's saying. It goes a few seconds after the talk. **Alt+V** keeps
   it there, and then it also says when it's muted, or not listening and why. In it you can mute Kurooto or stop it
   talking. Your words appear when you've finished a sentence, not while you say it. Talk in the room that wasn't for
-  Kurooto moves the wave while the panel is open, but is never written.
+  Kurooto moves the wave while the panel is open, but is never written. When it heard you and didn't answer, it says why
+  (0.16.8): you weren't facing the camera, or it didn't sound meant for it. While it's muted the top bar says so, on every
+  page.
 - **The time** in big figures, with the day; under it what Kurooto is doing now and what's on today.
 - **A smaller window** gives the room to the chat: under 140 columns the brain, eyes, clock and day go (the time moves
   to the top bar), under 90 the list of chats too. In a low one the brain goes first, then the eyes; your day stays.
@@ -993,6 +995,7 @@ phone app, live: write in one and it's in all of them.
 | **Esc** | back to chat |
 | **Alt+X** | stop the answer being written |
 | **Alt+V** | keep the voice panel open, or put it away |
+| **Alt+Q** | mute or unmute the voice (0.16.8) |
 | **Ctrl+Q** | close the screen; Kurooto keeps running |
 
 **Turn it on:** Dashboard → Features → Kurooto Terminal. It then appears in your app menu (Start menu, Launchpad,

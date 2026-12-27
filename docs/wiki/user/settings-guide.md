@@ -43,7 +43,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Research, projects and proposals](#research-projects-and-proposals): 59 settings
 - [Teaching Kurooto and what it remembers](#teaching-kurooto-and-what-it-remembers): 68 settings
 - [Brain](#brain): 162 settings
-- [Voice and voice notes](#voice-and-voice-notes): 120 settings
+- [Voice and voice notes](#voice-and-voice-notes): 121 settings
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
@@ -9090,6 +9090,22 @@ How directly someone must face the camera: turned at most this many degrees away
 - **When to change it:** Raise it if it ignores you when you glance at a second screen; lower it if it answers people
   talking side-on.
 - **Depends on:** `voice.listen.need_face`.
+
+### `voice.listen.own_voice`
+
+Your recognised voice is enough: no need to face the camera to call it by name, go on with a talk or cut in.
+
+Whose voice it is is checked once you've spoken. When Voice ID is sure it's yours and nobody else has been heard or seen
+about, three things need no face: its name said properly, what you say next in a talk, and cutting in. A guess
+(something that only sounds like its name, or the local model's opinion) still needs your face, as does everyone else.
+Your own words that weren't for it don't make it careful with its name either.
+
+- **Values:** `true`, `false` (default: voice.listen.need_face as it says). **Default:** off.
+- **When to change it:** Turn it on if you walk about, lean back or look at another screen while you talk to it.
+- **Costs and what leaves this computer:** In the seconds after an answer, what you say to someone who isn't heard or
+  seen, on the phone say, is taken as meant for it. With Gemini Live on, the sound of those turns goes to Google as your
+  other turns do.
+- **Depends on:** `voice.listen.need_face`, Voice ID on and enrolled.
 
 ### `voice.listen.need_face_fallback`
 

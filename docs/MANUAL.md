@@ -2528,6 +2528,8 @@ the whole answer and a -3 dBFS limiter; a fix), and sound that comes late is gat
 **Quicker calls** (0.16.1): it says "on it" when something takes a moment (`calls.say_first`, on) and answers after half a
 second's pause (`calls.pause_ms`, 500). *Undo:* turn the first off; set the second to 800, as before.
 
+**Your voice is enough** (0.16.8, `voice.listen.own_voice`, off): Voice ID knowing you replaces facing the camera, for its
+name, a talk going on and cutting in. *Undo:* turn it off.
 **Live captions** (0.16.1, `voice.captions.on`, on): what it says aloud, word by word, low on every dashboard page and in the
 terminal; `voice.captions.desktop` (off, Linux) shows them as a desktop notification too. *Undo:* turn either off.
 *Undo:* `/voice mute` stops listening and speaking at once; `voice.listen.barge_in` off drops the microphone while it
@@ -3757,7 +3759,7 @@ terminal): you talk to Kurooto there, in the same chats as the dashboard and the
 (today, activity, jobs, schedule, features, plugins, settings, projects, memory, waiting). Beside them are its brain
 and its eyes, which light up with what it's doing (the eyes follow your mouse and your typing), the time, and your day.
 LaTeX in a message is laid out as a formula, in characters (0.16.5). While you talk to Kurooto aloud, a panel at the bottom
-shows whether it's listening, the sound as a wave, your words and its own (0.16.7); Alt+V keeps it open.
+shows whether it's listening, the sound as a wave, your words and its own (0.16.7); Alt+V keeps it open, Alt+Q mutes and unmutes.
 Alt and a page's underlined letter opens it, Ctrl+K goes anywhere, `/` lists every command, Ctrl+Q closes it (Kurooto
 keeps running). Then your shell, Kurooto's log and `kurooto top`, a tab each. Everything is in Kurooto's colours
 (Settings → `look.palette`).

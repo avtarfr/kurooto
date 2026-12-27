@@ -40,6 +40,7 @@ AT_ALL = "I only answer my owner's voice."
 AT_ALL_EVERY_S = 60
 
 UNADDRESSED_S = 60  # how far back "people have been talking nearby" looks
+COUGH_S = 0.5  # (0.16.8) less speech than this in a voice Voice ID can't tell isn't somebody else talking
 SORRY = "I couldn't get an answer just now."
 
 
@@ -89,6 +90,7 @@ class Portal:
         self.last_who = ""  # (voice id) the decision word of the turn it answered last
         self.answered = False  # its last words answered a turn in this conversation
         self._chatter_at: float | None = None  # speech that wasn't to it, last heard (a time only)
+        self._others_at: float | None = None  # (0.16.8) the same, in a voice that isn't known to be the owner's
         self.looked = False  # (0.8.17) opened by the owner looking at it, nothing said to it since
         self.turns = 0  # (0.9.0) turns answered since it opened (a greeting's outcome: answered or not)
         self.tapped_open = False  # (0.9.0) opened by a tap on a device (tapped()), nothing said to it since
@@ -106,6 +108,7 @@ class Portal:
             last_reply=self.last_reply,
             unaddressed=len(self._unaddressed),
             since_chatter_s=None if self._chatter_at is None else now - self._chatter_at,
+            since_others_s=None if self._others_at is None else now - self._others_at,
             answered=self.open and self.answered,
             since_open_s=None if not self.open or self.opened_at is None else now - self.opened_at,
             looked=self.open and self.looked,
@@ -210,6 +213,9 @@ class Portal:
             self._unaddressed.append(self.clock())
             if d.klass == "chatter":  # people talking, not to it: the gate is careful with its name for a while
                 self._chatter_at = self.clock()
+                cough = who is not None and who.decision == "unsure" and h.speech_s < COUGH_S
+                if not cough and (who is None or who.decision != "owner"):
+                    self._others_at = self._chatter_at
             self.close("not addressed")
             return None
         said = (h.text if text is None else text).strip()
@@ -228,6 +234,10 @@ class Portal:
         if not self.open:
             self._set(True, d.why)
             self.opener = who.decision if who is not None else ""
+        elif not self.opener and not self.turns and who is not None:
+            # (0.16.8, a fix) a look, a tap or a greeting opened it, and whose talk it is wasn't known till now. Left
+            # empty, the same voice counted as another one after the first answer, and what it said next was dropped
+            self.opener = who.decision
         self.last_who = who.decision if who is not None else ""
         if self.last_who == "owner" and self.opener == "unsure":  # (0.16.4) it was his talk all along
             self.opener = "owner"

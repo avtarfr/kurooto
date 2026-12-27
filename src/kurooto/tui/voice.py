@@ -36,6 +36,7 @@ class Talk:
         self.state, self.portal, self.listening, self.why = "off", False, False, ""
         self.said, self.by = "", "You"
         self.lines: list[str] = []
+        self.ignored, self.ignored_at = "", -99.0  # it heard you and didn't take it: why, when
         self.pinned = self.dismissed = False
         self.until = 0.0  # it stays on screen until then
         self.wave: deque[tuple[float, str]] = deque(maxlen=500)  # a column each: how loud, whose
@@ -72,6 +73,10 @@ class Talk:
             if m.get("on"):  # its last words stay until the panel goes or you speak
                 self.lines = [str(x) for x in m.get("lines") or []][-2:]
                 self.until = now + STAY_S
+        elif kind == "voice_ignored":
+            self.ignored, self.ignored_at = str(m.get("why") or ""), now
+            if self.ignored == "no face":  # you did call it: worth opening for
+                self.dismissed, self.until = False, now + STAY_S
         elif kind == "voice_speak":
             self.flow(now)  # a piece comes a little before the one before it ends: it goes on after that
             left, at = self.piece or ([], now)
@@ -125,6 +130,10 @@ class Talk:
             return "Thinking", "warn"
         if not self.listening:
             return "Not listening" + (f": {self.why}" if self.why else ""), "dim"
+        if self.state != "hearing" and now - self.ignored_at < STAY_S:
+            if self.ignored == "no face":
+                return "Heard you, but you weren't facing the camera", "warn"
+            return f'Heard you, but it didn\'t sound meant for {name}: say "{name}" first', "warn"
         if self.portal or self.state == "addressed":
             return ("Hearing you" if self.state == "hearing" else "Listening to you"), "you"
         return f'Waiting for "{name}"', "dim"
@@ -170,7 +179,7 @@ class VoiceView(Vertical):
         c, talk, width = self.app.c, self.talk, max(20, self.size.width - 4)
         says, colour = talk.says(now, self.app.who)
         self.put("#voice-state", Text(f"● {says}", style=f"bold {c(colour)}", no_wrap=True, overflow="ellipsis"))
-        keys = ["[@click=app.voice_mute]" + ("unmute" if talk.muted else "mute") + "[/]"] if talk.on else []
+        keys = ["[@click=app.voice_mute]" + ("unmute" if talk.muted else "mute") + "[/] Alt+Q"] if talk.on else []
         if talk.state == "speaking" or talk.piece is not None:
             keys.insert(0, "[@click=app.voice_stop]stop talking[/]")
         keys.append(f"[@click=app.voice]{'close' if talk.pinned else 'keep open'}[/] Alt+V")

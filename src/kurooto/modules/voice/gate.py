@@ -153,6 +153,9 @@ class Context:
     speaker_score: float | None = None  # (voice id) its score, for the learned veto only; never logged
     faces: int | None = None  # (face presence) faces in view just now; None when the camera isn't looking
     since_chatter_s: float | None = None  # seconds since speech here that wasn't to it (any voice)
+    since_others_s: float | None = None  # (0.16.8) the same, in a voice that isn't known to be the owner's
+    own_chatter: bool = False  # (0.16.8) all of that lately was the owner's own voice: nobody else is talking
+    own_voice: bool = False  # (0.16.8) voice.listen.own_voice: then its name isn't doubted either
     chatter_s: float = 60.0  # voice.listen.chatter_s: chatter this recent makes the gate careful with its name
     careful: bool = True  # voice.listen.careful_name
     answered: bool = False  # the conversation is open and Kurooto's last words answered a turn in it
@@ -169,11 +172,13 @@ class Context:
     # a microphone it knows less well (the phone's), never a second voice for the careful calls or conversation mode
     likely_owner: bool = False
 
-    def unconfirmed(self) -> bool:
-        """The speaker may not be the owner talking to it: the careful calls apply."""
+    def unconfirmed(self, own: bool = False) -> bool:
+        """The speaker may not be the owner talking to it: the careful calls apply. own: the owner's own words that
+        weren't taken don't count as people talking (always so for a look; for its name with voice.listen.own_voice)."""
         if self.speaker == "guest" or (self.speaker == "unsure" and not self.likely_owner):
             return True
-        if self.since_chatter_s is not None and self.since_chatter_s <= self.chatter_s:
+        mine = self.own_chatter and self.speaker != "" and (own or self.own_voice)
+        if not mine and self.since_chatter_s is not None and self.since_chatter_s <= self.chatter_s:
             return True
         return (self.faces or 0) >= 2
 
@@ -324,7 +329,8 @@ class Gate:
             return Decision(ADDRESSED, 0.9, "right after it was called", *n)
         if ctx.looked and (h.voices or 0) < 2 and (ctx.speaker != "guest" or ctx.look_anyone):  # stands in for its name
             named = ctx.look_company and (call.where in ("first", "last") or asks(call.rest))  # (0.8.18) misheard too
-            if not (careful or ctx.conversation) or asks(text) or named:
+            wary = ctx.careful and ctx.unconfirmed(own=True)  # (0.16.8, a fix) not wary of his own dropped words
+            if not (wary or ctx.conversation) or asks(text) or named:
                 return Decision(ADDRESSED, 0.9, LOOKED, *n)
         if ctx.tapped and (h.voices or 0) < 2:  # (0.9.0) a tap stands in for its name, as a look does
             return Decision(ADDRESSED, 0.9, TAPPED, *n)

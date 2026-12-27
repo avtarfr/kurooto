@@ -519,6 +519,6 @@ All of them: [the settings guide](../../SETTINGS_GUIDE.md).
 | "re-enrol needed (the recognition model changed)" | a new release brought another model: enrol again (old samples can't be compared with it) |
 | "template locked" | the keychain is locked (often right after boot); it waits and never makes a new key over your model |
 | No greeting | `/face` says why it's paused; the greeting needs Voice on and speaking, no call, focus or night, and 20 minutes away |
-| Voice ignores you ("no one facing it nearby") | face the camera when you talk; if you sit further back than usual, lower `voice.listen.face_near`; with a second screen beside you, raise `voice.listen.face_yaw_deg`; or turn `voice.listen.need_face` off |
+| Voice ignores you ("no one facing it nearby") | face the camera when you talk; if you sit further back than usual, lower `voice.listen.face_near`; with a second screen beside you, raise `voice.listen.face_yaw_deg`; or turn `voice.listen.own_voice` on (your recognised voice is enough), or `voice.listen.need_face` off |
 | Looking at the camera doesn't open Voice (by your eyes) | the Face page shows your last look's angles while Voice listens: calibrate again in your usual light, raise `voice.listen.look_gaze_yaw_deg` / `look_gaze_pitch_deg`, or turn `voice.listen.look_gaze` off (glasses' reflections can hide the irises) |
 | A video call app can't get the camera while Voice listens | `/voice mute` or `/face pause 1h` for the call, or turn `voice.listen.need_face` and `voice.listen.look_to_talk` off |

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.16.8 (2026-12-27)
+
+- **Fixed: it answered once and then ignored you.** When a look, a tap or its greeting opened the talk, Kurooto didn't note
+  whose talk it was, so your next words counted as somebody else's. Now it knows from your voice, once you've spoken.
+- **Fixed: being ignored made it ignore you more.** Your own words that it hadn't taken counted as people talking nearby, and
+  for a minute a look wasn't enough any more.
+- **Your voice is enough** (`voice.listen.own_voice`, off): turn away, lean back or walk about. When Voice ID is sure it's you
+  and nobody else is about, calling it, going on with a talk and cutting in need no face in front of the camera.
+- **It says when it heard you and didn't answer**, and why, in the terminal's voice panel.
+- **Alt+Q** mutes and unmutes the voice in the terminal, from any page, and the top bar says while it's muted.
+
 ## 0.16.7 (2026-12-27)
 
 - **Talking aloud, on the terminal's screen** (`terminal.screen_voice`, on). While you talk to Kurooto, a panel at the

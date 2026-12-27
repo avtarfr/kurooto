@@ -548,6 +548,7 @@ class Home(App):
         Binding("ctrl+b", "chats", "Show or hide the chats", show=False, priority=True),
         Binding("alt+x", "stop", "Stop the answer", show=False, priority=True),
         Binding("alt+v", "voice", "Keep the voice panel open", show=False, priority=True),
+        Binding("alt+q", "voice_mute", "Mute or unmute the voice", show=False, priority=True),
         Binding("escape", "back", "Back to typing", show=False),
         Binding("ctrl+q", "quit", "Close", show=False),
         Binding("pageup", "up", show=False),
@@ -572,7 +573,7 @@ class Home(App):
         super().__init__()
         self.client = client or Client()
         self.with_brain, self.with_eyes, self.motion, self.with_clock = brain, eyes, motion, clock
-        self.with_voice = voice
+        self.with_voice, self.muted = voice, False
         self.sparks: dict[str, float] = {}  # work -> when it last happened: the brain and the eyes light up together
         self.rows, self.day = 0, 0  # the window's height; the lines today's list takes beside the chat (share())
         self.mind: dict = {}  # asleep, focus (mind/status.py)
@@ -802,7 +803,9 @@ class Home(App):
         t.append(f" {__version__}", style=self.c("dim"))
         self.query_one("#brand", Static).update(t)
         n = len(self.list.get("waiting") or []) + int(self.held.get("proposals") or 0)
-        due = f"[@click=app.page('waiting')]{n} wait{'s' if n == 1 else ''} for you[/]" if n else ""
+        due = "[@click=app.voice_mute]voice muted[/] Alt+Q" if self.muted else ""
+        if n:
+            due += "   " * bool(due) + f"[@click=app.page('waiting')]{n} wait{'s' if n == 1 else ''} for you[/]"
         if self.size.width < SIDE or not self.with_clock:  # no room for the big clock, or it's off
             due += ("   " if due else "") + time.strftime("%H:%M")
         self.query_one("#due", Static).update(due)
@@ -1016,6 +1019,8 @@ class Home(App):
                 self.query_one(f"#page-{self.page}", Page).show(getattr(pages, self.page)(m))
         elif t == "event":
             self.spark(work_of(str(m.get("kind") or "")))
+            if m.get("kind") in ("voice_mute", "voice_listening"):  # here or anywhere else
+                self.look_voice()
         elif t == "mind" and m.get("kind") == "status":
             self.mind = {**self.mind, **m}
         elif t == "chat":
@@ -1034,9 +1039,13 @@ class Home(App):
     @work(group="voice", exclusive=True)
     async def look_voice(self) -> None:
         """Whether Voice is on, muted, listening: asked when the screen connects and when that may have changed."""
+        got = await self.ask("voice") if self.up else {}
+        if self.muted != (muted := bool(got.get("on") and got.get("muted"))):
+            self.muted = muted
+            self.draw_top()
         for view in self.query(VoiceView):
             if self.up:
-                view.talk.status(await self.ask("voice"))
+                view.talk.status(got)
             else:
                 view.talk.set({"state": "off", "why": "not running"})
             view.tick()
@@ -1384,12 +1393,16 @@ class Home(App):
 
     @work(group="voice-do")
     async def action_voice_mute(self) -> None:
-        for view in self.query(VoiceView):
-            got = await self.ask("voice/mute", {"on": not view.talk.muted})
-            if "muted" in got:
-                view.talk.muted = bool(got["muted"])
-            self.say(got.get("message") or got.get("note") or got.get("error") or "", got.get("ok") is not True)
-            self.look_voice()
+        """Alt+Q: Kurooto stops listening and speaking, or starts again; from any page, with the panel off too."""
+        got = await self.ask("voice/mute", {})  # flips it, whatever this screen thinks it is
+        if "muted" in got:
+            self.muted = bool(got["muted"])
+            for view in self.query(VoiceView):
+                view.talk.muted = self.muted
+                view.tick()
+            self.draw_top()
+        self.say(got.get("message") or got.get("note") or got.get("error") or "", got.get("ok") is not True)
+        self.look_voice()
 
     @work(group="voice-do")
     async def action_voice_stop(self) -> None:
@@ -1437,7 +1450,9 @@ class Home(App):
         yield SystemCommand("Fresh chat", "One that gets none of your notes or memory", partial(self.action_new, True))
         if self.with_voice:
             yield SystemCommand("Voice panel", "Keep it on screen, or put it away (Alt+V)", self.action_voice)
-            yield SystemCommand("Mute or unmute the voice", "Whether it listens and speaks", self.action_voice_mute)
+            yield SystemCommand(
+                "Mute or unmute the voice", "Whether it listens and speaks (Alt+Q)", self.action_voice_mute
+            )
         yield SystemCommand("Open the dashboard", "The web page, in your browser", partial(self.web, ""))
         where = ""
         for r in getattr(self, "chat_rows", []):

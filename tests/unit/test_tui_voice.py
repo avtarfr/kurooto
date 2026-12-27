@@ -152,7 +152,45 @@ def test_it_fits_a_small_window_and_mutes():
         await p.pause(0.2)
 
     drive(steps, fake, size=(70, 24))
-    assert ("voice/mute", {"on": True}) in fake.posts
+    assert ("voice/mute", {}) in fake.posts
+
+
+def test_it_says_when_you_were_heard_and_ignored():
+    t = Talk()
+    t.take(state("closed", portal=False), 0)
+    t.take(msg("voice_ignored", why="not to it"), 1)
+    assert not t.shown(1) and "meant for Kurooto" in t.says(1, "Kurooto")[0]  # you may have been on the phone
+    t.take(msg("voice_ignored", why="no face"), 20)
+    assert t.shown(20) and "facing the camera" in t.says(20, "Kurooto")[0]
+    assert t.says(20 + STAY_S, "Kurooto")[0].startswith("Waiting")
+
+
+def test_alt_q_mutes_from_any_page_and_the_top_bar_says_so():
+    class Voiced(Fake):
+        muted = False
+
+        def ask(self, path, body=None, timeout=30):
+            if path == "voice/mute":
+                self.muted = not self.muted
+                return {"ok": True, "muted": self.muted, "message": "Muted." if self.muted else "Listening."}
+            if path == "voice":
+                return {"on": True, "muted": self.muted, "state": "off" if self.muted else "closed"}
+            return super().ask(path, body, timeout)
+
+    async def steps(app, p):
+        app.action_page("jobs")
+        await settle(p)
+        assert "muted" not in text(app, "#due")
+        await p.press("alt+q")
+        await p.pause(0.2)
+        assert "voice muted" in text(app, "#due")
+        app.client.muted = False  # unmuted somewhere else
+        app.live({"t": "event", "kind": "voice_mute", "on": False})
+        await p.pause(0.2)
+        assert "muted" not in text(app, "#due")
+
+    drive(steps, Voiced())
+    drive(steps, Voiced(), voice=False)
 
 
 def test_off_leaves_the_captions_as_they_were():
