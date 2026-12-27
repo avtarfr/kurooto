@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.16.9 (2026-12-27)
+
+- **One voice** (`voice.speak.live_voice`, off): greetings, "Yes?", reminders and answers from your usual AI are said in Gemini
+  Live's voice too, so Kurooto's voice doesn't change in the middle of a talk. Their words then go to Google; when it can't
+  be reached, the voice on this computer speaks.
+- **Fixed: a quick word as it finished was lost.** "Cool", said just as Kurooto stopped talking, fell in the moment the
+  microphone is held and was thrown away.
+- **Fixed: a long silence after a short phrase.** When Gemini Live gives no answer to half a second of sound, it now gets the
+  words after 1.5 s; before, it was tried twice for 8 s and your usual AI answered.
+- **Fixed: a word too short to be written out ended the talk.** It keeps listening now.
+
 ## 0.16.8 (2026-12-27)
 
 - **Fixed: it answered once and then ignored you.** When a look, a tap or its greeting opened the talk, Kurooto didn't note

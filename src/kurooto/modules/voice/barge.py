@@ -59,6 +59,7 @@ RATE = 16000
 FRAME = 512  # the listener's frame (32 ms at 16 kHz)
 FRAME_S = FRAME / RATE
 START, STOP = 0.5, 0.35  # the listener's own speech thresholds
+TAIL_S = 0.4  # the microphone is held this long after its last sound (Speaker.until)
 END_MS = 700  # quiet that ends a stretch (as the listener)
 PRE_MS = 320
 MAX_S = 15
@@ -68,6 +69,7 @@ RECHECK_S = 0.5  # a stretch still going is checked again after this much more s
 SELF_MARGIN = 0.10  # closer to the owner's voice print than to Kurooto's own by at least this
 ECHO_LAG_S = 0.8  # the echo may come this late (a phone playing it, the room): the window of expected level
 ECHO_AHEAD_S = 0.05
+ECHO_GONE_S = 0.15  # (0.16.9) speech this long after its last sound isn't its echo (played on this computer)
 REMOTE_LAG_S = 2.0  # (0.9.2) played on an add-on's output (a phone): its echo may come back this late
 QUIET_MIN = 90  # (0.9.2) frames heard while it plays (~3 s) before "the echo is quiet" can be said
 QUIET_SHARE = 0.25  # and under this share of them held speech: echo cancelling at work
@@ -152,6 +154,7 @@ class Barge:
         self._sid = 0
         self._confirmed: dict | None = None  # {"sid", "how", "score"}: the stretch that barged in
         self._pending = 0  # checks in flight for the current stretch
+        self._left: tuple[bytes, bytes] | None = None  # (0.16.9) said as it finished, for the listener (leftover)
         self._reset_stretch()
 
     # ------------------------------------------------------------------------------------------- switches
@@ -255,8 +258,27 @@ class Barge:
             if self.v.speaker.holding() or busy:
                 return True
             if self._buf is not None:  # it stopped by itself mid-stretch: the stretch (echo in it) is dropped
+                self._left = self._after_it()
                 self._reset_stretch()
             return False
+
+    def _after_it(self) -> tuple[bytes, bytes] | None:
+        """(0.16.9, a fix; lock held) What of the stretch was said after Kurooto's last sound. "Cool" said just as it
+        finished fits in the 0.4 s the microphone is held after that, and was dropped whole."""
+        sp = self.v.speaker
+        if not getattr(sp, "_here", False):  # an add-on's output: its echo may come much later
+            return None
+        since = self.clock() - (sp.until - TAIL_S) - ECHO_GONE_S
+        n = min(len(self._flags), max(0, int(since / FRAME_S)))
+        if not n or not any(self._flags[-n:]):
+            return None
+        return bytes(self._buf[-n * FRAME * 2 :]), bytes(self._flags[-n:])
+
+    def leftover(self) -> tuple[bytes, bytes] | None:
+        """(0.16.9; the listener, once wants() said no) That sound and its speech flags, once."""
+        with self.lock:
+            left, self._left = self._left, None
+        return left
 
     def _is_confirmed(self) -> bool:
         return self._confirmed is not None and self._confirmed["sid"] == self._sid
@@ -460,7 +482,7 @@ class Barge:
     def _own_key(self) -> tuple:
         if self.voice and (live := (self.voice, self.v.voiceid.model())) in self._own:
             return live
-        return (tuple(self.v._tts_key), self.v.voiceid.model())
+        return (tuple(self.v.tts_key()), self.v.voiceid.model())
 
     def itself(self, pcm: bytes, sr: int) -> None:
         """(0.16.1, Gemini Live) The first seconds of its sound: its own voice print, once per voice. The one made with

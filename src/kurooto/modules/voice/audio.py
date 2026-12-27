@@ -908,7 +908,18 @@ class Listener:
                     continue
                 if barging:
                     barging = False
-                    self.vad.reset()
+                    left = self.barge.leftover() if not self.hold() else None
+                    if left is None:
+                        self.vad.reset()
+                    else:  # (0.16.9, a fix) said as Kurooto finished: the stretch goes on here, from where it began
+                        buf, flags, quiet = bytearray(left[0]), bytearray(left[1]), 0
+                        spoke = len(buf)
+                        if self.on_start:
+                            self.on_start()
+                        if self.sooner is not None:
+                            self.sooner.begin(b"")
+                            for i, f in enumerate(left[1]):
+                                self.sooner.frame(left[0][i * FRAME * 2 : (i + 1) * FRAME * 2], bool(f))
                 if self.hold():
                     self._let_go(buf)
                     pre.clear()

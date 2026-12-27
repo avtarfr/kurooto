@@ -135,6 +135,9 @@ register_defaults(
             "numbers_as_words": True,  # say times, dates, money, versions and units as a person would (only aloud)
             "join_sentences": True,  # short sentences spoken together (up to ~200 characters), not each on its own
             "ack": "tone",  # while the AI thinks, a soft sound says it heard you: tone, word ("Hmm.") or off
+            # (0.16.9) with a Gemini key: what's said here (greetings, "Yes?", reminders, answers from the usual AI) in
+            # Gemini Live's voice too (calls.voice), so it has one voice; those words go to Google (reader.py)
+            "live_voice": False,
             "stream": True,  # speak the answer a sentence at a time as the AI writes it (when the AI can stream)
             # (0.9.0) with Face presence's "stepped away" (face.away.on): stop reading an answer when it sees you've
             # left; the rest is on screen and offered when you're back (face.greet.say "answers")
@@ -983,7 +986,8 @@ class Voice(Module):
     def line(self) -> str:
         """One line for /health and /voice: what it does now."""
         engine = self.setting("speak.engine") or "kokoro"
-        speak = f"speaks with {engine.capitalize()}" if self.setting("speak.on") and engine != "off" else "silent"
+        whose = "Gemini Live's voice" if self.setting("speak.live_voice") else engine.capitalize()
+        speak = f"speaks with {whose}" if self.setting("speak.on") and engine != "off" else "silent"
         vid = self.voiceid.line()  # (voice id) its state, on the being's ear too
         tail = f"; {vid}" if vid else ""
         learned = self.learned_line()
@@ -1037,7 +1041,17 @@ class Voice(Module):
 
     # ------------------------------------------------------------------------------------------- engines
     def tts(self):
-        """The speech engine, loaded once: (engine, "") or (None, why not)."""
+        """The speech engine: (engine, "") or (None, why not). (0.16.9) With voice.speak.live_voice Gemini Live's voice,
+        the engine here behind it (reader.py)."""
+        here, why = self._tts_here()
+        return self.live.reader.over(here), why
+
+    def tts_key(self) -> tuple:
+        """Whose voice speaks now: what's kept of its sound goes by this."""
+        return (*self._tts_key, *self.live.reader.key())
+
+    def _tts_here(self):
+        """The speech engine on this computer, loaded once."""
         if not self.setting("speak.on"):
             return None, "speaking is off (voice.speak.on)"
         engine = self.setting("speak.engine") or "kokoro"
@@ -1189,6 +1203,7 @@ class Voice(Module):
                 "engine": s("speak.engine"),
                 "voice": s("speak.voice") or ("af_heart" if s("speak.engine") == "kokoro" else ""),
                 "rate": s("speak.rate"),
+                "live_voice": bool(s("speak.live_voice")),
                 "what": s("speak.what"),
                 "player": player,
                 "speaking": self.speaker.busy,
@@ -1276,6 +1291,7 @@ class Voice(Module):
         words = bool(self.setting("speak.numbers_as_words"))  # the shape of what's said, numbers and all
         if self.app.is_on(self.id):
             tts, _why = self.tts()
+            tts = getattr(tts, "here", tts)  # (0.16.9) an outline only: never sent to Google
             if tts is not None:
                 try:
                     pcm = b""
@@ -2499,7 +2515,7 @@ class Voice(Module):
         if how == "word":
             tts, _why = self.tts()
             if tts is not None:
-                key = ("word", *self._tts_key) if word == fast.ACK_WORD else ("word", word, *self._tts_key)
+                key = ("word", *self.tts_key()) if word == fast.ACK_WORD else ("word", word, *self.tts_key())
                 if key not in self._ack_sounds:
                     try:
                         self._ack_sounds[key] = tts.synth(word)
@@ -2543,6 +2559,7 @@ class Voice(Module):
         tts, _why = self.tts()
         if tts is None:
             return
+        tts = getattr(tts, "here", tts)  # (0.16.9) the one here is what needs warming: nothing is sent for it
         key = ("tts", *self._tts_key)
         if key in self._warmed or not self.speaker.lock.acquire(timeout=5):
             return
@@ -2990,6 +3007,7 @@ class Voice(Module):
             hooks.remove(self.spoken_message)
         self.portal.close("turned off")
         self.live.close()
+        self.live.reader.close()
         self.speaker.stop()
         self._stop_listening("turned off")
         self._tts = self._stt = None

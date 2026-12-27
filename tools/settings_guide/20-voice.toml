@@ -58,6 +58,16 @@ values = "A Kokoro voice name: `af_heart`, `af_bella`, `am_michael`, `bf_emma`, 
 when = "Try a few with `/voice say` and keep the one you like."
 needs = "`voice.speak.engine` = `kokoro`."
 
+[s."voice.speak.live_voice"]
+tip = "Say everything in Gemini Live's voice, so Kurooto's voice doesn't change in the middle of a talk."
+what = """Answers from Gemini Live come in Live's voice (`calls.voice`); greetings, "Yes?", reminders and answers from your
+usual AI are otherwise said by the voice made on this computer. On, those are read out by Gemini Live too. When Google
+can't be reached or is too slow, the voice here says it, and Live is left alone for a minute."""
+values = "`true`, `false` (default: the voice on this computer)."
+when = "Turn it on if you talk through Gemini Live and want one voice."
+cost = "The words of everything it says aloud go to Google with your key, notes and reminders in them included. A line starts a little later than with the voice here, and voice.speak.rate doesn't apply."
+needs = "A Gemini key, `voice.speak.on`, and the voice engine here set up (it's what speaks when Google can't)."
+
 [s."voice.speak.rate"]
 tip = "How fast it speaks: 1.0 is normal, 0.8 slower, 1.2 faster."
 values = "A number around 0.5 to 2."

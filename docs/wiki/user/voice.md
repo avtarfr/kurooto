@@ -78,6 +78,9 @@ faces looking, or a voice that isn't yours): it stays on screen, and a message o
   through Calm (`voice.messages.reminder`, `voice.messages.question`: Why? and Stop).
 - Pick a voice with `voice.speak.voice` (Kokoro: `af_heart`, the default, `af_bella`, `af_nicole`, `af_sarah`,
   `am_michael`, `am_adam`, `bf_emma`, `bf_isabella`, `bm_george`, `bm_lewis`), and the speed with `voice.speak.rate`.
+- **One voice** (0.16.9, `voice.speak.live_voice`, off): Gemini Live answers in its own voice (`calls.voice`), and the rest
+  (greetings, "Yes?", reminders, your usual AI's answers) in the one above, so the voice changes within a talk. On, Live
+  reads those out too. Their words go to Google; when it can't be reached, the voice here speaks.
 - Long answers are read up to `voice.speak.max_chars` (800 characters), then "The rest is on screen."
 - Code in an answer isn't read out ("code on screen"), and links are read as "a link".
 - Numbers are said as a person would (0.8.13): 21:31 as "nine thirty-one PM", 27/10/2026 as "the twenty-seventh of
@@ -632,7 +635,8 @@ downloaded to your computer as separate programs, not part of Kurooto.
 | `voice.speak.on` | on | speak at all |
 | `voice.speak.engine` | `kokoro` | `kokoro`, `piper` or `off` |
 | `voice.speak.voice` | (Kokoro's `af_heart`) | the voice |
-| `voice.speak.rate` | 1.0 | speed |
+| `voice.speak.live_voice` | off | everything it says in Gemini Live's voice (0.16.9); the words go to Google |
+| `voice.speak.rate` | 1.0 | speed (of the voice on this computer) |
 | `voice.speak.what` | `voice` | `voice` (answers to what you said aloud), `all` (every AI answer) or `off` |
 | `voice.captions.on` | on | what it says aloud, on screen word by word (0.16.1) |
 | `voice.captions.desktop` | off | the captions also as a desktop notification (Linux) |

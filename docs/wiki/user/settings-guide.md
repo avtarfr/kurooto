@@ -43,7 +43,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Research, projects and proposals](#research-projects-and-proposals): 59 settings
 - [Teaching Kurooto and what it remembers](#teaching-kurooto-and-what-it-remembers): 68 settings
 - [Brain](#brain): 162 settings
-- [Voice and voice notes](#voice-and-voice-notes): 121 settings
+- [Voice and voice notes](#voice-and-voice-notes): 122 settings
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
@@ -8481,6 +8481,20 @@ Which Kokoro voice it speaks in; empty is `af_heart`.
   empty.
 - **When to change it:** Try a few with `/voice say` and keep the one you like.
 - **Depends on:** `voice.speak.engine` = `kokoro`.
+
+### `voice.speak.live_voice`
+
+Say everything in Gemini Live's voice, so Kurooto's voice doesn't change in the middle of a talk.
+
+Answers from Gemini Live come in Live's voice (`calls.voice`); greetings, "Yes?", reminders and answers from your usual
+AI are otherwise said by the voice made on this computer. On, those are read out by Gemini Live too. When Google can't
+be reached or is too slow, the voice here says it, and Live is left alone for a minute.
+
+- **Values:** `true`, `false` (default: the voice on this computer). **Default:** off.
+- **When to change it:** Turn it on if you talk through Gemini Live and want one voice.
+- **Costs and what leaves this computer:** The words of everything it says aloud go to Google with your key, notes and
+  reminders in them included. A line starts a little later than with the voice here, and voice.speak.rate doesn't apply.
+- **Depends on:** A Gemini key, `voice.speak.on`, and the voice engine here set up (it's what speaks when Google can't).
 
 ### `voice.speak.rate`
 

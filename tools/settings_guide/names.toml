@@ -977,6 +977,7 @@
 "voice.speak.on" = { name = "Speak out loud" }
 "voice.speak.engine" = { name = "Voice engine", options = [["kokoro", "Kokoro (natural)"], ["piper", "Piper (lighter)"], ["off", "Off"]] }
 "voice.speak.voice" = { name = "Kokoro voice" }
+"voice.speak.live_voice" = { name = "One voice (Gemini Live's)" }
 "voice.speak.rate" = { name = "Speaking speed" }
 "voice.speak.what" = { name = "What gets read aloud", options = [["voice", "Answers to spoken questions"], ["all", "Every AI answer"], ["off", "Nothing"]] }
 "voice.speak.max_chars" = { name = "Longest answer read", unit = "characters" }

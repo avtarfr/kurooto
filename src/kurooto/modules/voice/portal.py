@@ -40,6 +40,7 @@ AT_ALL = "I only answer my owner's voice."
 AT_ALL_EVERY_S = 60
 
 UNADDRESSED_S = 60  # how far back "people have been talking nearby" looks
+SHORT_S = 1.0  # (0.16.9) a word or two
 COUGH_S = 0.5  # (0.16.8) less speech than this in a voice Voice ID can't tell isn't somebody else talking
 SORRY = "I couldn't get an answer just now."
 
@@ -210,6 +211,11 @@ class Portal:
         with the wake word taken out); anything else closes an open portal at once. Returns the reply, if any.
         who: Voice ID's verdict (speakerid.Verdict), None when it's off."""
         if not d.addressed:
+            if (d.klass == "noise" and self.open and self.answered and who is not None and who.decision == "owner"
+                    and h.speech_s < SHORT_S):  # fmt: skip
+                # (0.16.9, a fix) a word of yours too short to be written out ended the talk
+                self.state("addressed", "waiting for more")
+                return None
             self._unaddressed.append(self.clock())
             if d.klass == "chatter":  # people talking, not to it: the gate is careful with its name for a while
                 self._chatter_at = self.clock()

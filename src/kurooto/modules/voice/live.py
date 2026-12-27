@@ -81,6 +81,7 @@ from typing import TYPE_CHECKING
 from kurooto.core import egress, nearby, tap
 from kurooto.core.clock import now
 from kurooto.modules.voice import fast
+from kurooto.modules.voice.reader import Reader
 from kurooto.modules.voice.sooner import FIRST_S as EARLY_FIRST_S
 from kurooto.modules.voice.sooner import Sooner, Stretch
 
@@ -101,6 +102,9 @@ CONNECT_S = 5.0  # connecting and Google's answer to the setup
 GATHER_S = 0.2  # after the last one was asked for, this long for another
 HOLD_S = 5.0  # a slow one doesn't keep the others' results back for longer than this
 FIRST_S = 5.0  # the turn's first sound (a tool call starts the wait again); else it goes the usual way
+SHORT_S, SHORT_FIRST_S = 1.0, 1.5  # (0.16.9) a turn with less speech than this, sent early: its first sound by then
+AROUND_S = 1.0  # (the quiet kept before and after the speech in a stretch)
+WORDS_FIRST_S = 4.0  # (0.16.9) and the same turn's words, sent after its sound got no answer
 TURN_S = 60.0  # a turn's answer waits at most this long for its next piece of sound
 TOOL_RUN_S = 60.0  # (0.9.3) a tool Live called may run this long before its first-sound wait gives up
 # (0.16.4) models that answer a tool's result in the same turn; the others end that turn first (Due)
@@ -127,7 +131,10 @@ DESK = (
     "This is not a phone call: they're at their computer and talk to you aloud; you hear each turn they say to you "
     "and answer through its speakers. Keep it to one to three short spoken sentences; what needs a screen is on the "
     "computer in front of them. Every turn you hear reached you because Voice ID recognised their voice and Face "
-    "presence recognised their face close to the camera, facing it; you never see the camera's pictures."
+    "presence recognised their face close to the camera, facing it; you never see the camera's pictures. "
+    # (0.16.9)
+    'A few words from them ("cool", "that\'s crazy", "no way") are part of the talk: answer in a few words, as a '
+    "friend would, and never ask what they meant by it."
 )
 # (0.8.17) never at the desk: an approval is answered by their tap, not by the AI that asked for it
 DESK_NEVER = frozenset({"answer_approval"})
@@ -358,6 +365,7 @@ class Live:
         self._probing = False
         self._handle: tuple[str, float] | None = None  # (resume) Google's handle for his session, and when
         self.sooner = Sooner(self)  # (0.15.0, voice.listen.live_early)
+        self.reader = Reader(self)  # (0.16.9, voice.speak.live_voice)
 
     def on(self) -> bool:
         return bool(self.v.setting("listen.live"))
@@ -631,14 +639,18 @@ class Live:
             try:
                 heard, said = self._answer(sess, pcm, turn, early)
             except Failed as e:
-                if early is None or e.stage != "first sound" or ran:
+                speech = early.speech if early is not None else len(pcm) / 2 / IN_RATE - AROUND_S
+                words = text.strip() if speech < SHORT_S else ""
+                if e.stage != "first sound" or ran or (early is None and not words) or self.v.portal_cut():
                     raise
-                # (0.15.0) nothing came of it (it made nothing of what came last, say): sent whole after all
-                self._event("early late", model=sess.model)
+                # (0.15.0) nothing came of it (it made nothing of what came last, say): sent whole after all. (0.16.9)
+                # Of a word or two its words, written out here: Live said nothing to half a second of sound, sent twice,
+                # and the usual AI answered 15 s later in another voice
+                self._event("early late" if early is not None else "sent as words", model=sess.model)
                 self.close()
                 turn.pop("live_early", None)
                 sess = self._session(key, calls, turn)
-                heard, said = self._answer(sess, pcm, turn)
+                heard, said = self._answer(sess, pcm, turn, words=words)
         except Exception as e:  # never silence: the usual way answers (and is timed as usual)
             self.close()
             for k in set(turn) - before:
@@ -907,16 +919,20 @@ class Live:
         return ws
 
     # ----------------------------------------------------------------------------------------------- a turn
-    def _answer(self, sess: Session, pcm: bytes, turn: dict, early: Stretch | None = None) -> tuple[str, str]:
-        """Sends the turn (early: it went while you said it), plays the answer as it comes; (what Live heard, what it
-        said)."""
+    def _answer(self, sess: Session, pcm: bytes, turn: dict, early: Stretch | None = None,
+                words: str = "") -> tuple[str, str]:  # fmt: skip
+        """Sends the turn (early: it went while you said it; words: these in place of its sound), plays the answer as
+        it comes; (what Live heard, what it said)."""
         q: queue.Queue = queue.Queue() if early is None else early.q
         sess.q = q
         if early is None:
             with sess.lock:
                 sess.ended = False
             try:
-                self._call(_send_turn(sess, pcm, start=not sess.active), CONNECT_S)
+                if words:
+                    self._call(_note(sess.ws, words), CONNECT_S)
+                else:
+                    self._call(_send_turn(sess, pcm, start=not sess.active), CONNECT_S)
             except Exception:
                 raise Failed("send") from None
             sess.active = False
@@ -925,8 +941,11 @@ class Live:
         said: list[str] = []
         cue = Cue(self.v, turn) if self.v.setting("live.ack") else None  # (0.9.2, voice.live.ack)
         due = Due(sess.model)  # (0.16.4) a tool called in the middle of its answer
+        wait = WORDS_FIRST_S if words else FIRST_S
+        if early is not None:
+            wait = SHORT_FIRST_S if early.speech < SHORT_S else EARLY_FIRST_S
         try:
-            first = self._first(q, heard, said, turn, cue, EARLY_FIRST_S if early is not None else FIRST_S, due)
+            first = self._first(q, heard, said, turn, cue, wait, due)
         finally:
             if cue is not None:
                 cue.heard()

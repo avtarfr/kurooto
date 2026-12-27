@@ -35,6 +35,7 @@ class FakeLive:
         self.closed = threading.Event()
         self.notes = []  # (0.16.4) text sent into the session
         self.noted = None
+        self.reads = None  # (0.16.9) text sent in -> what it says for it (None: nothing)
         self.starts = 0
         self.tasks = set()
         self.loop = asyncio.new_event_loop()
@@ -82,6 +83,12 @@ class FakeLive:
                 if "text" in ri:
                     self.notes.append(ri["text"])
                     self.noted.set()
+                    said = self.reads(ri["text"]) if self.reads is not None else None
+                    if said is not None:
+                        data = {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(ANSWER).decode()}
+                        sound = {"modelTurn": {"parts": [{"inlineData": data}]}}
+                        for sc in ({"outputTranscription": {"text": said}}, sound, {"turnComplete": True}):
+                            await ws.send(json.dumps({"serverContent": sc}))
                 if "activityStart" in ri:
                     self.starts += 1
                     busy = [t for t in self.tasks if not t.done()]
@@ -373,6 +380,7 @@ def test_no_key_falls_back(lv, monkeypatch):
 def test_no_first_sound_in_time_falls_back(lv, monkeypatch):
     srv = lv.fake("silent")
     monkeypatch.setattr(live_mod, "FIRST_S", 0.3)
+    monkeypatch.setattr(live_mod, "WORDS_FIRST_S", 0.3)  # (0.16.9) a short one is sent once more, as words
     t0 = time.monotonic()
     assert say(lv) == "The usual way."
     assert time.monotonic() - t0 < 4

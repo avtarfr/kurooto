@@ -368,6 +368,14 @@ from the switches, `Speaker.holding()`, `core/nearby.py:view()` and Voice ID's v
   fallback: `need_face_fallback` "voice" keeps the decision, "none" -> chatter, why `BLIND`, `face_counts.blind`. Told
   off is decided before this, so it never needs a face. `_not_to_it` keeps `feats`; the turn then takes the usual
   not-addressed path (dropped, closes the portal, counts as chatter for careful calls).
+- **one voice** (0.16.9, `voice.speak.live_voice`, off): `reader.py`. `Voice.tts()` puts `LiveVoice` in front of the engine here
+  (`_tts_here()`, its `here`); `synth` sends the line to a session with no tools that only reads out, compares what it says
+  it said with the line (`alike`), and falls back to `here` for `REST_S`. `Voice.tts_key()` is the key for kept sounds and the
+  own-voice print. `shape()` and `_warm_voice()` use `here`, so they send nothing.
+- **short phrases** (0.16.9, fixes): speech that began `ECHO_GONE_S` after its last sound, in the 0.4 s the microphone is held,
+  goes from `Barge.leftover()` to the listener (it was dropped); a turn under `SHORT_S` of speech that Live gives no sound for
+  is sent again as its words (`_answer(words=)`), not as sound; the owner's stretch with no words in it no longer closes an
+  answered talk (`Portal.take`).
 - **the owner's voice is enough** (0.16.8, `voice.listen.own_voice`, off): `_voice_enough(d, who)` in `face_check`: a
   verdict of owner that isn't `assisted`, a rule in `VOICE_ENOUGH` or its name EXACT/KNOWN, no other voice within
   `chatter_s` (`Portal._others_at`) and fewer than two faces in view. Such a turn counts as faced, so it may go to Live.

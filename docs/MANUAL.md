@@ -2528,6 +2528,8 @@ the whole answer and a -3 dBFS limiter; a fix), and sound that comes late is gat
 **Quicker calls** (0.16.1): it says "on it" when something takes a moment (`calls.say_first`, on) and answers after half a
 second's pause (`calls.pause_ms`, 500). *Undo:* turn the first off; set the second to 800, as before.
 
+**One voice** (0.16.9, `voice.speak.live_voice`, off): greetings, reminders and your usual AI's answers in Gemini Live's voice
+too; their words go to Google. *Undo:* turn it off.
 **Your voice is enough** (0.16.8, `voice.listen.own_voice`, off): Voice ID knowing you replaces facing the camera, for its
 name, a talk going on and cutting in. *Undo:* turn it off.
 **Live captions** (0.16.1, `voice.captions.on`, on): what it says aloud, word by word, low on every dashboard page and in the
