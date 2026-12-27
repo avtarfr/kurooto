@@ -487,7 +487,8 @@ cite the read). `record_turn` cuts both lines from the history.
 `words(text, upto, secs, lead)` (Live, whose transcript grows beside its sound: `upto` is the share of it the sound so far
 covers) put spans on a clock; a thread that lives as long as the answer turns them into `voice_caption` messages. `cut()`
 drops what wasn't said, `end()` closes the answer. Line breaks are counted from the answer's start, so a word never moves
-once shown. Drawn by `caption()` in `home.js` and in `tui/app.py`; `voice.captions.desktop` goes through
+once shown. Drawn by `caption()` in `home.js` and by `tui/voice.py` (`caption()` in `tui/app.py` with
+`terminal.screen_voice` off); `voice.captions.desktop` goes through
 `core/desktop.py:caption` (`notify-send`, one id replaced, transient). Never logged or kept.
 
 **Live's own voice and Barge** (0.16.1). Live's transcript came as scraps faster than they're said, and Barge keeps twelve

@@ -973,6 +973,12 @@ phone app, live: write in one and it's in all of them.
   sleeps, your focus time is on or Kurooto isn't running. Each of the ten small ones is a kind of work and lights up only
   when Kurooto does it; the words underneath say which. Each has its switch: `terminal.screen_brain`,
   `terminal.screen_eyes`.
+- **Talking aloud** (0.16.7, `terminal.screen_voice`, with [Voice](voice.md) on). When a talk starts, a panel opens at the
+  bottom of whatever page you're on: whether it's listening, thinking or speaking, the sound as a wave (yours in one
+  colour, Kurooto's in another), what you said and what it's saying. It goes a few seconds after the talk. **Alt+V** keeps
+  it there, and then it also says when it's muted, or not listening and why. In it you can mute Kurooto or stop it
+  talking. Your words appear when you've finished a sentence, not while you say it. Talk in the room that wasn't for
+  Kurooto moves the wave while the panel is open, but is never written.
 - **The time** in big figures, with the day; under it what Kurooto is doing now and what's on today.
 - **A smaller window** gives the room to the chat: under 140 columns the brain, eyes, clock and day go (the time moves
   to the top bar), under 90 the list of chats too. In a low one the brain goes first, then the eyes; your day stays.
@@ -986,6 +992,7 @@ phone app, live: write in one and it's in all of them.
 | **/** · **Enter** (on a page) | search it · do the first button (turn on, change) |
 | **Esc** | back to chat |
 | **Alt+X** | stop the answer being written |
+| **Alt+V** | keep the voice panel open, or put it away |
 | **Ctrl+Q** | close the screen; Kurooto keeps running |
 
 **Turn it on:** Dashboard → Features → Kurooto Terminal. It then appears in your app menu (Start menu, Launchpad,
@@ -1020,6 +1027,7 @@ your Linux launcher) as **Kurooto Terminal**. If there's no terminal program at 
 | `terminal.screen_brain` | on | its brain on that screen |
 | `terminal.screen_motion` | on | the brain and the eyes move while the window is in front |
 | `terminal.screen_clock` | on | the time in big figures; off: small, in the top bar |
+| `terminal.screen_voice` | on | the voice panel while you talk aloud; off: only the captions |
 | `terminal.opacity` | `1` | kitty's background, 0.2 to 1. Solid by default, whatever your own `kitty.conf` says |
 | `terminal.top` | `tab` | `tab`: a tab of its own; `left`: a column beside the first tab; `off` |
 | `terminal.shell` | `auto` | fish if you have it, else yours; or a program such as `zsh` or `pwsh` |

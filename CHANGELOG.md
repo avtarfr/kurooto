@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.7 (2026-12-27)
+
+- **Talking aloud, on the terminal's screen** (`terminal.screen_voice`, on). While you talk to Kurooto, a panel at the
+  bottom of every page shows whether it's listening, thinking or speaking, the sound as a wave in plain characters (yours
+  and its own in different colours), what you said and what it's saying. It goes a few seconds after the talk; **Alt+V**
+  keeps it open. It has mute and stop talking in it. Off: only the captions, as before.
+
 ## 0.16.6 (2026-12-24)
 
 - **Its brain is back** on Kurooto's screen in the terminal, above its eyes. 0.16.5 showed one or the other. What Kurooto

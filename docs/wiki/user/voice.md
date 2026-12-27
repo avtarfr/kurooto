@@ -43,7 +43,8 @@ Turn listening on with `voice.listen.on` in Settings, then **Set up** again: it 
 through the microphone is no longer taken for you cutting in.
 
 **Live captions** (0.16.1, `voice.captions.on`, on). What Kurooto says aloud is on screen word by word as it says it: two
-lines low on every page of the dashboard, and at the bottom of the terminal. If you cut it off, the caption stops at the
+lines low on every page of the dashboard, and at the bottom of the terminal (there with the sound as a wave and your own
+words, 0.16.7: [the terminal's screen](dashboard.md#kurootos-screen-in-the-terminal-0140)). If you cut it off, the caption stops at the
 word it got to. `voice.captions.desktop` (off, Linux) also shows them as one notification that changes as it speaks, for
 when none of Kurooto's pages is in front. They stay on this computer's screen: nothing is stored or sent.
 

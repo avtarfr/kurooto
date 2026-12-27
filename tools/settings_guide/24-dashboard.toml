@@ -283,6 +283,12 @@ tip = "The time in big figures on Kurooto's terminal screen, with the day and th
 when = "Turn it off if you have a clock elsewhere: the time is then small, in the top bar."
 needs = "Kurooto's screen in the terminal."
 
+[s."terminal.screen_voice"]
+tip = "While you talk to Kurooto aloud, its terminal screen shows whether it's listening, the sound as a wave, your words and its own."
+what = "The panel comes when a talk starts and goes a few seconds after it; Alt+V keeps it there. Your words appear once you've finished a sentence. Its words need live captions (`voice.captions.on`). Nothing is stored or sent. Off: only the captions, as before 0.16.7."
+when = "Turn it off if you only want the captions."
+needs = "Kurooto's screen in the terminal, and Voice."
+
 [s."terminal.top"]
 tip = "Where `kurooto top` goes: a column beside the first tab, a tab of its own, or nowhere."
 needs = "Kurooto Terminal."

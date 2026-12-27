@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 58 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 59 settings
 - [Add-ons](#add-ons): 10 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
@@ -10820,6 +10820,19 @@ The time in big figures on Kurooto's terminal screen, with the day and the date.
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you have a clock elsewhere: the time is then small, in the top bar.
 - **Depends on:** Kurooto's screen in the terminal.
+
+### `terminal.screen_voice`
+
+While you talk to Kurooto aloud, its terminal screen shows whether it's listening, the sound as a wave, your words and
+its own.
+
+The panel comes when a talk starts and goes a few seconds after it; Alt+V keeps it there. Your words appear once you've
+finished a sentence. Its words need live captions (`voice.captions.on`). Nothing is stored or sent. Off: only the
+captions, as before 0.16.7.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off if you only want the captions.
+- **Depends on:** Kurooto's screen in the terminal, and Voice.
 
 ### `terminal.top`
 

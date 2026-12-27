@@ -77,7 +77,8 @@ If you need calls that really ring, use an Android phone. See [Phone app](phone-
 - **At the desk,** hearing its name takes until your sentence is over: a wake word heard on this computer is planned, not
   built. With Gemini Live on for the desk (`voice.listen.live`), the sound of your turns goes to Google; without it your
   words are written out here.
-- **Live captions** show what Kurooto says, not what you say, and not on calls.
+- **Live captions** show what Kurooto says, and not on calls. What you say is only on the terminal's screen, once you've
+  finished a sentence.
 - **Voice ID** knows whose voice it is, not whether it's live: a good recording or a cloned voice of you can pass (the
   AI's guarded actions still ask for your tap). It can't tell two voices apart inside one turn (overlapping speech is
   judged as a whole, usually "not sure"). A close relative may pass at normal strictness. See

@@ -2,7 +2,8 @@
 (brain.py) and its eyes on you (eyes.py), the time and today beside them. The first tab of Kurooto Terminal.
 
 Everything comes from the running Kurooto through the dashboard's own API and live stream (client.py); what the pages
-say is worked out in pages.py; what it writes is drawn by words.py; this file draws the rest and passes on your keys.
+say is worked out in pages.py; what it writes is drawn by words.py; talking aloud is voice.py; this file draws the rest
+and passes on your keys.
 The colours are the dashboard's (look.palette) and change with it, moved apart by tones() until everything can be read
 and told from what's next to it: that comes before how it looks.
 """
@@ -46,6 +47,7 @@ from kurooto.tui import pages
 from kurooto.tui.brain import STEPS, WORK, Brain, work_of
 from kurooto.tui.client import Client, Offline, guide
 from kurooto.tui.eyes import LONG, Eyes
+from kurooto.tui.voice import VoiceView
 from kurooto.tui.words import Words, soft, typed
 
 SHOWN = 40  # messages of a chat drawn at first; "earlier messages" adds as many again
@@ -448,7 +450,7 @@ Screen { background: $k-bg; color: $k-fg; layout: vertical; }
 #due { width: auto; padding: 0 2; color: $k-dim; link-color: $k-warn; link-style: bold; }
 #nav { width: 1fr; height: auto; color: $k-dim; link-color: $k-dim; link-style: none;
   link-color-hover: $k-on-sel; link-background-hover: $k-sel; link-style-hover: none; }
-#body { height: 1fr; }
+#body { height: 1fr; } #main { width: 1fr; height: 1fr; }
 .page { display: none; height: 1fr; width: 1fr; }
 .page.on { display: block; }
 #page-chat.on, Page.on { layout: horizontal; }
@@ -510,6 +512,11 @@ Composer > .text-area--placeholder { color: $k-dim; }
 Composer > .text-area--cursor { background: $k-accent-text; color: $k-bg; }
 #say { height: auto; padding: 0 3; color: $k-accent-text; display: none; } #say.bad { color: $k-bad; }
 #caption { display: none; height: 3; padding: 0 2; border-top: solid $k-edge; color: $k-fg; }
+#voice { display: none; height: auto; padding: 0 2; border-top: solid $k-edge; }
+#voice-top { height: 1; } #voice-state { width: 1fr; }
+#voice-keys { width: auto; color: $k-dim; link-color: $k-dim; link-color-hover: $k-on-sel;
+  link-background-hover: $k-sel; link-style-hover: none; }
+#voice-wave { height: 3; } #voice-words { height: 3; }
 #off { display: none; height: auto; padding: 1 2; background: $k-band; color: $k-warn; link-color: $k-warn; }
 #page-today { padding: 1 3; }
 .narrow #side { display: none; }
@@ -540,6 +547,7 @@ class Home(App):
         Binding("ctrl+n", "new", "New chat", show=False, priority=True),
         Binding("ctrl+b", "chats", "Show or hide the chats", show=False, priority=True),
         Binding("alt+x", "stop", "Stop the answer", show=False, priority=True),
+        Binding("alt+v", "voice", "Keep the voice panel open", show=False, priority=True),
         Binding("escape", "back", "Back to typing", show=False),
         Binding("ctrl+q", "quit", "Close", show=False),
         Binding("pageup", "up", show=False),
@@ -555,6 +563,7 @@ class Home(App):
         motion: bool = True,
         eyes: bool = True,
         clock: bool = True,
+        voice: bool = True,
     ):
         from kurooto.modules.terminal.look import KURO
 
@@ -563,6 +572,7 @@ class Home(App):
         super().__init__()
         self.client = client or Client()
         self.with_brain, self.with_eyes, self.motion, self.with_clock = brain, eyes, motion, clock
+        self.with_voice = voice
         self.sparks: dict[str, float] = {}  # work -> when it last happened: the brain and the eyes light up together
         self.rows, self.day = 0, 0  # the window's height; the lines today's list takes beside the chat (share())
         self.mind: dict = {}  # asleep, focus (mind/status.py)
@@ -617,19 +627,22 @@ class Home(App):
             yield Static(id="due")
         yield Static("Kurooto isn't running. [@click=app.start]Start it[/], or run: kurooto start", id="off")
         with Horizontal(id="body"):
-            with Horizontal(id="page-chat", classes="page on"):
-                yield OptionList(id="chats")
-                with Vertical(id="talk"):
-                    yield VerticalScroll(id="log")
-                    yield OptionList(id="slash")
-                    yield Static(id="extras")
-                    yield Static(id="say")
-                    with Horizontal(id="write"):
-                        yield Static("❯", id="prompt")
-                        yield Composer(placeholder="Talk to Kurooto, or / for everything it can do", compact=True)
-            yield Today()
-            for key, _, _ in pages.PAGES[2:]:
-                yield Page(key)
+            with Vertical(id="main"):
+                with Horizontal(id="page-chat", classes="page on"):
+                    yield OptionList(id="chats")
+                    with Vertical(id="talk"):
+                        yield VerticalScroll(id="log")
+                        yield OptionList(id="slash")
+                        yield Static(id="extras")
+                        yield Static(id="say")
+                        with Horizontal(id="write"):
+                            yield Static("❯", id="prompt")
+                            yield Composer(placeholder="Talk to Kurooto, or / for everything it can do", compact=True)
+                yield Today()
+                for key, _, _ in pages.PAGES[2:]:
+                    yield Page(key)
+                if self.with_voice:
+                    yield VoiceView(self.motion)
             with Vertical(id="side"):
                 if self.with_brain:
                     yield BrainView(id="brain")
@@ -992,6 +1005,7 @@ class Home(App):
             if m["up"] and not self.up:
                 self.load(True)
             self.up = bool(m["up"])
+            self.look_voice()
             self.query_one("#off").display = not self.up
         elif t == "body":
             self.body = m
@@ -1006,8 +1020,26 @@ class Home(App):
             self.mind = {**self.mind, **m}
         elif t == "chat":
             self.chat_event(m)
+        elif t == "voice" and self.with_voice:
+            self.query_one(VoiceView).take(m)
+            if m.get("kind") == "voice_text" and m.get("who") == "you":
+                self.spark("hear")
+            elif m.get("kind") == "voice_caption" and m.get("on"):
+                self.spark("speak")
+            elif m.get("kind") == "voice_state" and m.get("state") == "off":
+                self.look_voice()  # muted, or why not
         elif t == "voice" and m.get("kind") == "voice_caption":
             self.caption(m)
+
+    @work(group="voice", exclusive=True)
+    async def look_voice(self) -> None:
+        """Whether Voice is on, muted, listening: asked when the screen connects and when that may have changed."""
+        for view in self.query(VoiceView):
+            if self.up:
+                view.talk.status(await self.ask("voice"))
+            else:
+                view.talk.set({"state": "off", "why": "not running"})
+            view.tick()
 
     def caption(self, m: dict) -> None:
         """(0.16.1, voice.captions.on) What it says aloud, as it says it: the line before (dim) and the one it's on."""
@@ -1344,6 +1376,27 @@ class Home(App):
         if job:
             self.do(pages.Act("Stop", "jobs/cancel", {"id": job}))
 
+    def action_voice(self) -> None:
+        for view in self.query(VoiceView):
+            view.talk.toggle()
+            view.tick()
+            self.look_voice()
+
+    @work(group="voice-do")
+    async def action_voice_mute(self) -> None:
+        for view in self.query(VoiceView):
+            got = await self.ask("voice/mute", {"on": not view.talk.muted})
+            if "muted" in got:
+                view.talk.muted = bool(got["muted"])
+            self.say(got.get("message") or got.get("note") or got.get("error") or "", got.get("ok") is not True)
+            self.look_voice()
+
+    @work(group="voice-do")
+    async def action_voice_stop(self) -> None:
+        got = await self.ask("voice/stop", {})
+        if got.get("ok") is not True:
+            self.say(got.get("note") or got.get("error") or "That didn't work.", True)
+
     def action_copy(self, mid: str) -> None:
         m = next((x for x in self.msgs if x["id"] == mid), None)
         if m:
@@ -1382,6 +1435,9 @@ class Home(App):
             yield SystemCommand(says.capitalize(), f"The {says} page (Alt+{k.upper()})", partial(self.action_page, key))
         yield SystemCommand("New chat", "Start a chat (Ctrl+N)", self.action_new)
         yield SystemCommand("Fresh chat", "One that gets none of your notes or memory", partial(self.action_new, True))
+        if self.with_voice:
+            yield SystemCommand("Voice panel", "Keep it on screen, or put it away (Alt+V)", self.action_voice)
+            yield SystemCommand("Mute or unmute the voice", "Whether it listens and speaks", self.action_voice_mute)
         yield SystemCommand("Open the dashboard", "The web page, in your browser", partial(self.web, ""))
         where = ""
         for r in getattr(self, "chat_rows", []):
@@ -1417,5 +1473,6 @@ def main() -> int:
         motion=s.get("terminal.screen_motion") is not False,
         eyes=s.get("terminal.screen_eyes") is not False,
         clock=s.get("terminal.screen_clock") is not False,
+        voice=s.get("terminal.screen_voice") is not False,
     ).run()
     return 0

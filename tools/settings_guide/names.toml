@@ -1195,6 +1195,7 @@
 "terminal.screen_brain" = { name = "Brain on terminal screen" }
 "terminal.screen_motion" = { name = "Movement on terminal screen" }
 "terminal.screen_clock" = { name = "Clock on terminal screen" }
+"terminal.screen_voice" = { name = "Voice on terminal screen" }
 "terminal.top" = { name = "Where top appears" }
 "terminal.shell" = { name = "Shell it runs" }
 "terminal.font_size" = { name = "Text size in terminal", unit = "points" }

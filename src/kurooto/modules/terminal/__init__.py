@@ -10,8 +10,8 @@ Terminal" to your app menu.
     Windows        Windows Terminal: Kurooto adds its profiles and colours as a "fragment" (no admin). PowerShell.
 
 Settings (terminal.*): tabs (in order: home, agent, shell, chat, logs, top), screen (off: the window as it was before
-0.14.0, with your AI's program first), screen_eyes, screen_brain, screen_motion and screen_clock (what's on that screen
-beside the chat), opacity (kitty's background), top
+0.14.0, with your AI's program first), screen_eyes, screen_brain, screen_motion, screen_clock and screen_voice
+(what's on that screen beside the chat), opacity (kitty's background), top
 ("left": a column beside the first tab; "tab"; "off"), shell ("auto": fish if you have it, else yours; or a program,
 e.g. "zsh"), font_size, kitty (Linux and macOS: off uses your usual terminal, a window per tab), default (make Kurooto
 Terminal your default terminal:
@@ -37,6 +37,7 @@ register_defaults(
         "screen_brain": True,  # its brain in braille, above the eyes
         "screen_motion": True,  # the brain and the eyes move while the window is in front
         "screen_clock": True,  # the time in big figures, and the day
+        "screen_voice": True,  # while you talk aloud: is it listening, a wave, your words and its own (Alt+V keeps it)
         "opacity": 1.0,  # kitty's background, 0.2 to 1: solid, whatever your own kitty.conf says
         "top": "tab",  # kurooto top: "left" (a column beside the first tab), "tab" (a tab of its own) or "off"
         "shell": "auto",  # auto: fish if you have it, otherwise your own shell (PowerShell on Windows); or a name

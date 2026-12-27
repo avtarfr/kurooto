@@ -1127,7 +1127,9 @@ arrives. 0.9.0: `busy(t0, until)` is the planned-block ledger for Start-by and R
   None for what they can't read, and the LaTeX is shown as written). `app.tones()` moves the palette's colours apart
   until they can be read and told from each other, in every palette; its docstring has the ratios and
   `test_everything_can_be_told_apart_in_every_palette` holds them. Legibility comes before how it looks: check a new
-  colour there first. It has no powers of its own: a page that needs more gets it from the API first. With
+  colour there first. `voice.py` (0.16.7) is the voice panel: `Talk` turns the stream's `{"t": "voice"}` messages
+  ([voice.md](voice.md#events-and-the-live-stream)) into what's shown (no Textual), `VoiceView` draws it inside
+  `#main`, so the brain and the eyes keep their size. It has no powers of its own: a page that needs more gets it from the API first. With
   `terminal.screen` off, `plan.py` gives the pre-0.14.0 window.
 - **research** (`modules/research.py`): a weekly papers digest (arXiv, bioRxiv, medRxiv, PubMed, feeds), daily
   project logs from git and `runs/`, and questions about idle projects. `papers()` collects with `mark_seen=False` and

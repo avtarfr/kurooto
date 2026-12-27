@@ -3756,14 +3756,15 @@ Kurooto in a real terminal window of its own. The first tab is **Kurooto's own s
 terminal): you talk to Kurooto there, in the same chats as the dashboard and the phone app, and use the dashboard's pages
 (today, activity, jobs, schedule, features, plugins, settings, projects, memory, waiting). Beside them are its brain
 and its eyes, which light up with what it's doing (the eyes follow your mouse and your typing), the time, and your day.
-LaTeX in a message is laid out as a formula, in characters (0.16.5).
+LaTeX in a message is laid out as a formula, in characters (0.16.5). While you talk to Kurooto aloud, a panel at the bottom
+shows whether it's listening, the sound as a wave, your words and its own (0.16.7); Alt+V keeps it open.
 Alt and a page's underlined letter opens it, Ctrl+K goes anywhere, `/` lists every command, Ctrl+Q closes it (Kurooto
 keeps running). Then your shell, Kurooto's log and `kurooto top`, a tab each. Everything is in Kurooto's colours
 (Settings → `look.palette`).
 
 *To have the window as it was* (your AI's own program first, `kurooto top` beside it): `terminal.screen` off. *No
 brain, or no eyes:* `terminal.screen_brain` off, `terminal.screen_eyes` off. *No big clock:*
-`terminal.screen_clock` off. *A see-through window again, as in your own `kitty.conf`:* `terminal.opacity` below 1. *To add
+`terminal.screen_clock` off. *No voice panel, only the captions:* `terminal.screen_voice` off. *A see-through window again, as in your own `kitty.conf`:* `terminal.opacity` below 1. *To add
 Claude Code or agy as a tab:* put `agent` in `terminal.tabs`. All its keys:
 [Dashboard, in the terminal](wiki/user/dashboard.md#kurootos-screen-in-the-terminal-0140).
 
@@ -3783,7 +3784,7 @@ program at all. `kurooto term -e CMD` opens one window in Kurooto's colours runn
 
 **Settings** (Settings → Kurooto Terminal, once it's on): `tabs` (in order; any of `home`, `shell`, `logs`,
 `top`, `chat`, `agent`), `screen` (Kurooto's own screen; off: the window as before 0.14.0), `screen_eyes`,
-`screen_brain`, `screen_motion`, `screen_clock`, `opacity` (kitty's background, 0.2 to 1), `top` (`tab`: a tab of its own; `left`: a column beside the first tab; `off`), `shell` (`auto`, or a program
+`screen_brain`, `screen_motion`, `screen_clock`, `screen_voice`, `opacity` (kitty's background, 0.2 to 1), `top` (`tab`: a tab of its own; `left`: a column beside the first tab; `off`), `shell` (`auto`, or a program
 such as `zsh` or `pwsh`), `font_size`, `kitty` (Linux and macOS; off: your usual terminal, a window per tab),
 `default`, and `default_opens` (what opening "a terminal" gives you while Kurooto is your default: `shell`, just your
 shell in Kurooto's colours, or `layout`, the whole window; `kurooto term` always opens the whole window).
