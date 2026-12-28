@@ -104,6 +104,15 @@ def builder(app: App) -> str:
     return next((b.id for b in fallback.candidates(app, {main}) if b.id in programs), "")
 
 
+def _on(app: App, b: dict, brain: str) -> dict:
+    """Which AI a request of this build runs on. One Kurooto wants for itself runs on the AI picked for its own time
+    (0.16.10, alive.brain), and on no other."""
+    from kurooto.alive import think
+
+    only = think.pinned(app) if b.get("want") else ""
+    return {"brain": only, "alone": True} if only else {"brain": brain or None}
+
+
 def guide() -> str:
     out = [(DATA / "plugin-guide.md").read_text(encoding="utf-8").strip()]
     for rel in EXAMPLE:
@@ -178,7 +187,7 @@ def _plan(app: App, b: dict, said: str = "") -> None:
     jid = app.jobs.submit(
         plan.prompt(app, b["request"], b["name"] if b.get("update") else "", said, _own(app, b)),
         title=f"Plan a plugin: {b['request']}"[:80], quiet=True, text_only=True, then=PLANNED,
-        then_payload={"id": b["id"]}, brain=builder(app) or None, background=bool(b.get("want")),
+        then_payload={"id": b["id"]}, background=bool(b.get("want")), **_on(app, b, builder(app)),
     )  # fmt: skip
     store.change(app, b["id"], status="planning", job=jid)
 
@@ -319,7 +328,8 @@ def _build(app: App, b: dict, problems: str = "") -> str:
         text = BUILD.format(request=b["request"], card=card, now=now, name=b["name"], version=version, guide=guide())
     jid = app.jobs.submit(
         text + (BOX if b.get("boxed") else ""), title=f"Build a plugin: {b['title']}"[:80], effort="high", quiet=True,
-        then=BUILT, then_payload={"id": b["id"]}, scratch=sc.id, brain=brain, background=bool(b.get("want")),
+        then=BUILT, then_payload={"id": b["id"]}, scratch=sc.id, background=bool(b.get("want")),
+        **_on(app, b, brain),
     )  # fmt: skip
     scratch.attach(app, sc, jid)
     store.change(app, b["id"], status="building", job=jid, tries=int(b.get("tries") or 0) + 1, checking=False)

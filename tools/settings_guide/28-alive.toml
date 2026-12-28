@@ -62,6 +62,12 @@ when = "Mostly about the world, one at most around your work; another AI tries t
 cost = "Up to 72 requests a day at 20 minutes, and web searches, from your AIs' limits. Never your health, money, mood, chat exports or other people's details."
 needs = "Claude Code or Antigravity for web searches."
 
+[s."alive.brain"]
+tip = "The one AI all of its own time runs on: thinking, walks, digs, bets, the bench and plugins it wants for itself."
+values = "An AI's id, like `agy` or `claude`. Empty: your AIs, in turns."
+when = "Set it to keep its own time off a plan you need for yourself. No other AI steps in: when this one is at its limit or signed out, its own time waits. Your requests, promises it made you and other background work (note links, digests) still use your main AI. `/alive ai agy` does it from chat."
+needs = "Let it think by itself, and that AI set up."
+
 [s."alive.think_min"]
 tip = "At least this many minutes between two steps of its own thinking."
 values = "Minutes, 5 or more."

@@ -4311,6 +4311,7 @@ nobody drew, with its reason, when it's sure), gets hooked on things (`/obsessio
 check when you object (`/views`), builds small things in a sandbox (`/bench`), makes bets (`/bets`), reads the code of runs
 that died (`/looked`), watches videos with your Gemini key, and tells a good find once. On calls: "hold on", "go on", and now
 and then you catch it at something. All of it: the wiki's Alive page.
+(0.16.10, `alive.brain`) `/alive ai agy` keeps its own time on one AI, with no other stepping in; `/alive ai all` undoes it.
 **Undo:** `/alive normal` brings every limit back at once; turn Alive off, or one part in Settings → Alive (`alive.think` off stops all of its own time at once); Delete on the Alive page removes one walk, view, bet or memory; `alive.roam` or `alive.roam_links` off keeps it out of your notes or from drawing links (each drawn link has Undo in `/tidied`); delete `alive*.json` in the state folder.
 
 ## Build plugins: new abilities on request

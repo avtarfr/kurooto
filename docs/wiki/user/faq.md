@@ -70,7 +70,8 @@ your alarm), focus or another call. For a while: "no calls for 2 hours" or `/hol
 
 **How much of my AI does its own thinking use?**
 None until you turn it on (Settings → Alive → Let it think). Then about 125 requests a day on Normal and 350 at MAX, shared
-between your AIs; your requests always go first. `alive.think_min` makes it think less often. See
+between your AIs; your requests always go first. `alive.think_min` makes it think less often, and `/alive ai agy`
+(0.16.10) keeps it on one AI. See
 [Alive](alive.md#thinking-on-its-own).
 
 **How do I make it more talkative, or less?**

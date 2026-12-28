@@ -68,6 +68,7 @@ More: [Talking to Kurooto](talking-to-kurooto.md).
 | Command | What it does |
 |---|---|
 | `/alive` | how much Kurooto speaks up by itself, the last things it brought up and why, and what it keeps for later |
+| `/alive ai agy`, `/alive ai all` | which AI its own time runs on: one only, or all in turns (0.16.10) |
 | `/alive quiet`, `/alive normal`, `/alive max` | set how much it speaks up ("go to MAX" works too) |
 | `/where` | where Kurooto thinks you are now, and why |
 | `/thoughts` | what it has been thinking about on its own |

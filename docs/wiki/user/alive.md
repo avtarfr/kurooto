@@ -203,6 +203,9 @@ step: looks one thing up, or works one thing out. Your requests always go first.
 (0.16.0) is three to six, one through your notes (0.16.2) up to five. With everything on, count on about 125 requests a
 day on Normal and 350 at MAX. It can't see how close Claude is to its limit until Claude says so; then it uses your other AI until the reset. Raise `alive.think_min` to use less.
 
+**On one AI only** (0.16.10, `alive.brain`, empty): `/alive ai agy` runs all of its own time on Antigravity, and `/alive ai all`
+goes back to your AIs in turns. No other AI steps in: when that one is at its limit or signed out, its own time waits.
+
 **Never in these requests or searches:** your health, money, mood, chat exports, or other people's details. A question
 that looks like one is dropped, and searches may not name you.
 

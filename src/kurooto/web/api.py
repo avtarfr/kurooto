@@ -1467,6 +1467,9 @@ class Api:
             "fallback": [["", "none"], *[[k, v] for k, v in providers.choices(self.app).items()]],
             "classify": [["rules", "rules: no AI"], ["main", "main: your AI"], ["ollama", "ollama: a local model"]],
         },
+        "alive": lambda self: {
+            "brain": [["", "your AIs, in turns"], *[[k, v] for k, v in providers.choices(self.app).items()]],
+        },
         "updates": lambda self: {
             "mode": [
                 ["night", "night: installs between the window's hours"],

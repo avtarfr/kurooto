@@ -39,7 +39,8 @@ The user's view (choosing an AI, limits, fallbacks): [../user/ai-brains.md](../u
   (work)"). Use it instead of `CHOICES.get`. `choices(app)`: `CHOICES` with the extra accounts after `claude` (the
   setup page's and Settings' lists, `POST /api/brain`'s check).
 - `AGENT_PROGRAMS = ("agy", "claude")`: the CLI brains, in preference order. `agent_programs(app)` adds the extra
-  Claude accounts after `claude` (the queue's pinned stand-in and `_last_resort`).
+  Claude accounts after `claude` (the queue's pinned stand-in and `_last_resort`). A job
+  submitted with `alone=True` (0.16.10) has neither: its `brain` or none.
 - `RETIRED = {"codex": "Codex"}` and `drop_retired(app)`: clears `brain.main`/`brain.fallback` naming a retired brain
   at startup (`App.__init__`), emitting `brain_retired`.
 - `build(app, which)`: constructs a brain from settings and secrets and attaches the quota meter

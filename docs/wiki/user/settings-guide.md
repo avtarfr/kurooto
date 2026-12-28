@@ -51,7 +51,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Add-ons](#add-ons): 10 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
-- [Alive](#alive): 34 settings
+- [Alive](#alive): 35 settings
 - [Competition and ring mode](#competition-and-ring-mode): 13 settings
 - [Project threads](#project-threads): 17 settings
 
@@ -11951,6 +11951,16 @@ Let it follow up to five questions of its own, one step at a time, day and night
 - **Costs and what leaves this computer:** Up to 72 requests a day at 20 minutes, and web searches, from your AIs'
   limits. Never your health, money, mood, chat exports or other people's details.
 - **Depends on:** Claude Code or Antigravity for web searches.
+
+### `alive.brain`
+
+The one AI all of its own time runs on: thinking, walks, digs, bets, the bench and plugins it wants for itself.
+
+- **Values:** An AI's id, like `agy` or `claude`. Empty: your AIs, in turns. **Default:** empty.
+- **When to change it:** Set it to keep its own time off a plan you need for yourself. No other AI steps in: when this
+  one is at its limit or signed out, its own time waits. Your requests, promises it made you and other background work
+  (note links, digests) still use your main AI. `/alive ai agy` does it from chat.
+- **Depends on:** Let it think by itself, and that AI set up.
 
 ### `alive.think_min`
 

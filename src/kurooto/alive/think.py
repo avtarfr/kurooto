@@ -218,8 +218,16 @@ def _work(d: dict) -> int:
 
 
 # ------------------------------------------------------------------------------------------------------ steps
+def pinned(app: App) -> str:
+    """(0.16.10, alive.brain) The one AI all of its own time runs on, or "" for your AIs in turns."""
+    return str(app.settings.get("alive.brain") or "").strip()
+
+
 def brains(app: App) -> list[str]:
-    """The AIs it may think with: your main one, and the other agent program set up (Claude Code, Antigravity)."""
+    """The AIs it may think with: the one you picked for it (alive.brain), else your main one, and the other agent
+    program set up (Claude Code, Antigravity)."""
+    if pinned(app):
+        return [pinned(app)]
     from kurooto import providers
     from kurooto.providers import fallback
 
@@ -234,9 +242,12 @@ def brains(app: App) -> list[str]:
 
 
 def submit(app: App, prompt: str, title: str, payload: dict, brain: str = "", text_only=False) -> str:
+    only = pinned(app)  # (0.16.10) also for the next page of a walk begun on another AI; and no other stands in
+    brain = only or brain
     jid = app.jobs.submit(
         prompt, title=title[:80], quiet=True, background=True, then=THEN, then_payload=payload, why="alive.think",
-        **({"brain": brain} if brain else {}), **({"text_only": text_only} if text_only else {}),
+        **({"brain": brain} if brain else {}), **({"alone": True} if only else {}),
+        **({"text_only": text_only} if text_only else {}),
     )  # fmt: skip
     _change(app, lambda d: d.update(busy={"job": jid, "at": time.time(), "id": payload.get("id")}, last=time.time()))
     return jid

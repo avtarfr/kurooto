@@ -108,6 +108,7 @@ link from Kurooto's own list, each at the commit it pins; `addons.official_updat
 | `alive.bench` | `true` | Build for fun | It builds small programs for the fun of it, to see something or because it doubts it, and runs them in a sandbox. ([guide](wiki/user/settings-guide.md#alivebench)) |
 | `alive.bets` | `true` | Make bets | It takes a side on something real that will be settled on a public page, and offers you the other side. ([guide](wiki/user/settings-guide.md#alivebets)) |
 | `alive.bets_call` | `false` | Bets may call | How a bet ended may come as a call, when Alive would call for it. ([guide](wiki/user/settings-guide.md#alivebets_call)) |
+| `alive.brain` | `""` | AI for its own time | The one AI all of its own time runs on: thinking, walks, digs, bets, the bench and plugins it wants for itself. ([guide](wiki/user/settings-guide.md#alivebrain)) |
 | `alive.calls` | `true` | May call about it | Let what happens make it call you, when it can't wait and you can do something about it now. ([guide](wiki/user/settings-guide.md#alivecalls)) |
 | `alive.character` | `true` | Talk like itself | Kurooto talks like itself, on calls too: calm, dry, warm, a bit curious, and it says so when you're wrong. ([guide](wiki/user/settings-guide.md#alivecharacter)) |
 | `alive.cold_open` | `true` | Calls may find it busy | Now and then a call you start finds it in the middle of something of its own, and it says what. ([guide](wiki/user/settings-guide.md#alivecold_open)) |

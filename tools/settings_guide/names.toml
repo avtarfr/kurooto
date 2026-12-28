@@ -1326,6 +1326,7 @@
 "alive.current" = { name = "Remember the current thing" }
 "alive.character" = { name = "Talk like itself" }
 "alive.think" = { name = "Let it think" }
+"alive.brain" = { name = "AI for its own time" }
 "alive.think_min" = { name = "Between thinking steps", unit = "minutes" }
 "alive.asks" = { name = "May ask you for things" }
 "alive.share" = { name = "Bring its thoughts along" }

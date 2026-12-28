@@ -354,6 +354,7 @@ class Jobs:
             ("model_req", "text"),
             ("deep", "text"),
             ("bump", "integer default 0"),
+            ("alone", "integer default 0"),
         ):
             if col not in have:  # the lane; the agent program running it; the last sign of life; a try's deadline;
                 # the AI it was pinned to; the run receipt; what picked its effort and your words when you said its
@@ -391,6 +392,7 @@ class Jobs:
         audience: str = "",
         project: str = "",
         model: str | None = None,
+        alone: bool = False,
     ) -> str:
         """Queue an AI request. background=True: work nobody is waiting for, which waits for the charger when the
         laptop is on battery. text_only=True: the answer is just text (agent programs are told to use no tools);
@@ -401,6 +403,7 @@ class Jobs:
         work goes in "bg".
         brain: run it on this AI (agy, claude, gemini, ...) instead of the main one; another AI program takes over if
         it can't.
+        alone: (0.16.10) with `brain`: that AI or none. No other AI stands in, at a limit or signed out either.
         offline: the internet is down and the caller told you it waits (modules/chat.py): it waits from now.
         images: pictures it looks at (paths): an API brain gets them with the request; the prompt says where they are
         for agent programs, which open them.
@@ -466,6 +469,8 @@ class Jobs:
             )
             if model and brain and audience != "guest":  # (0.10.1) a model of the AI it's pinned to
                 self._db.execute("update jobs set model_req=? where id=?", (str(model)[:120], jid))
+            if alone and brain:
+                self._db.execute("update jobs set alone=1 where id=?", (jid,))
             if deep and audience != "guest" and not forced:
                 self._db.execute("update jobs set deep=? where id=?", (deep, jid))
         self.app.events.emit("job_queued", job=jid, chars=len(prompt_clean), lane=lane)
@@ -1083,6 +1088,9 @@ class Jobs:
                 )
                 main, fallback = pinned, other or fallback
                 fallbacks = [other] if other is not None else fallbacks
+        alone = bool(want and (self._read("select alone from jobs where id=?", (jid,)) or (0,))[0])
+        if alone:  # (0.16.10) the AI it was given or none: gone meanwhile, nothing answers
+            main, fallbacks, fallback = providers.build(self.app, want), [], None
         fresh = self.audience(jid) == "fresh"  # (0.12.1) you, with none of your notes or memory (modules/chat.py)
         guest = self.audience(jid) == "guest"  # (voice id) someone else's voice: a sealed run (core/guest.py)
         if guest:  # only the AI it was given (the local model with guest_brain: local), never a stand-in
@@ -1193,11 +1201,11 @@ class Jobs:
                 chain.append(b)
         if not want and fallback is not None and level in (s.get("brain.fallback_first") or []):
             chain = [fallback, *[b for b in chain if b is not fallback]]  # tuned while dreaming (core/tuning.py)
-        last = None if guest else self._last_resort(main)
+        last = None if guest or alone else self._last_resort(main)
         if last is not None and last.id not in {b.id for b in chain}:
             chain.append(last)
         # none picked: at a limit (brain.fallback_on) the automatic order takes over (providers/fallback.py)
-        auto = [] if chosen or guest else providers.fallback.candidates(self.app, {b.id for b in chain})
+        auto = [] if chosen or guest or alone else providers.fallback.candidates(self.app, {b.id for b in chain})
         chain += auto
         auto_ids = {b.id for b in auto}
         on = providers.fallback.triggers(self.app)

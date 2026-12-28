@@ -44,7 +44,8 @@ gap doubles for each failure in a row (`fails`, up to `REST_MAX_S`), and `MISS_M
 limit, a sign-in or a cancel isn't counted against it. A check that failed waits its turn, so it can't block the rest.
 Questions: `SPARKS` are dealt at random with each request for new ones, `ground()` gives projects and courses only, and
 `WORK_MAX` open ones at most are around your work. The queue keeps the reserve; a limit Kurooto only learned by counting
-doesn't hold it back (`quota.soft`), so it goes on until that AI says no, then uses the other one. `clean()` drops anything about health, money, mood or people, on what goes in and on
+doesn't hold it back (`quota.soft`), so it goes on until that AI says no, then uses the other one. (0.16.10) `alive.brain` pins it all: `think.pinned()` wins in `brains()` and `think.submit`, and in
+`selfbuild.make._on` for a build with `want`; they pass `alone=True` to `jobs.submit`, so no stand-in answers. `clean()` drops anything about health, money, mood or people, on what goes in and on
 what comes out.
 
 ## Its own time (0.16.0)

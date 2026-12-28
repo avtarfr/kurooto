@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.10 (2026-12-29)
+
+- **Pick the AI for its own time** (`alive.brain`, empty: your AIs in turns): thinking, walks, digs, bets, the bench and plugins
+  Kurooto wants for itself run on that AI only. When it can't answer, they wait; no other AI steps in. `/alive ai agy` in chat.
+
 ## 0.16.9 (2026-12-27)
 
 - **One voice** (`voice.speak.live_voice`, off): greetings, "Yes?", reminders and answers from your usual AI are said in Gemini

@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 import threading
 
-from kurooto import alive
+from kurooto import alive, providers
 from kurooto.alive import (
     argue,
     bench,
@@ -47,6 +47,7 @@ register_defaults(
         "current": True,  # "that file" works wherever you say it: the desk, the phone, a call
         "character": True,  # opinions, curiosity, dry humour; feelings show in how it talks, not in messages
         "think": False,  # it follows its own questions with your AIs, day and night (this uses their limits)
+        "brain": "",  # (0.16.10) the one AI all of its own time runs on, e.g. "agy" ("": your AIs, in turns)
         "think_min": 20,  # minutes at least between two steps of its thinking
         "no_limits": True,  # (0.15.0) at MAX the limits that only keep it quiet or small are lifted (core/limits.py)
         "asks": True,  # (0.15.0) while it thinks it may ask you for something it wants or needs
@@ -194,7 +195,7 @@ class Alive(Module):
         return [
             Command("where", "where Kurooto thinks you are now, and why", self._where),
             Command("alive", "how much Kurooto speaks up by itself, and what it did lately", self._cmd,
-                    usage="[quiet|normal|max|limits]"),
+                    usage="[quiet|normal|max|limits|ai <name>]"),
             Command("thoughts", "what Kurooto has been thinking about on its own", lambda m, a: think.text(self.app)),
             Command("wants", "what Kurooto would like for itself, and what came of it",
                     lambda m, a: wants.text(self.app)),
@@ -260,11 +261,13 @@ class Alive(Module):
         if want in ("limits on", "limits off"):
             self.app.settings.set(limits.SWITCH, want.endswith("on"))
             return "At MAX I'll lift them." if want.endswith("on") else "They're back, at MAX too."
+        if want.split()[:1] == ["ai"]:
+            return self._ai(want[2:].strip())
         if want in loop.choose.LEVELS:
             self.app.settings.set("alive.level", want)
             return f"Set to {name_of(want)}. {SAYS[want]}"
         if want:
-            return "It's /alive quiet, /alive normal, /alive max or /alive limits."
+            return "It's /alive quiet, /alive normal, /alive max, /alive limits or /alive ai."
         lv = loop.level(self.app)
         out = [f"{name_of(lv)}: {SAYS[lv]}"]
         out += [f"- {r['text']}\n  ({r['why']})" for r in loop.log(self.app, 5)]
@@ -273,6 +276,19 @@ class Alive(Module):
             out.append("Kept for when we next talk:")
             out += [f"- {k['text']}" for k in kept]
         return "\n".join(out)
+
+    def _ai(self, want: str) -> str:
+        """(0.16.10) /alive ai: which AI its own time runs on. /alive ai agy; /alive ai all."""
+        have = providers.choices(self.app)
+        if want in ("all", "any"):
+            self.app.settings.set("alive.brain", "")
+            return "My own time runs on your AIs again, in turns."
+        if want in have:
+            self.app.settings.set("alive.brain", want)
+            return f"My own time runs on {have[want]} only now. When it can't, I wait; no other AI steps in."
+        now = think.pinned(self.app)
+        on = f"{have.get(now, now)} only" if now else "your AIs, in turns"
+        return f"My own time runs on {on}. Change it with /alive ai <name>: {', '.join(have)}, or all."
 
     def intents(self):
         rx = re.compile(r"(?i)^\s*(?:(?:set|put|turn|go)\s+)?(?:yourself\s+|alive\s+)?(?:to|on)\s+(quiet|normal|max)"
