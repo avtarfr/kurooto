@@ -67,6 +67,8 @@ body { font-size: 1.0625rem; line-height: 1.6; }
   <article class="prose">
 <h1>What's new</h1>
 <p>Every version of Kurooto, newest first. A new version arrives by itself at night (on the beta channel first, then stable); <code>kurooto update --now</code> gets it at once.</p>
+<h2 id="01611-2027-01-02">0.16.11 (2027-01-02)</h2>
+<ul><li><strong>Fixed: chats emptied after a week.</strong> The Chat page and the terminal showed only the last 7 days of each chat, so older project chats looked cleared. Nothing leaving that week is dropped now.</li><li><strong>Older messages load as you scroll up</strong> (<code>dashboard.chat_history</code>, on): a chat opens at its latest 50 messages, on the dashboard and in the terminal. Search and export cover all of them; deleting a chat or a message removes it there too.</li></ul>
 <h2 id="01610-2026-12-29">0.16.10 (2026-12-29)</h2>
 <ul><li><strong>Pick the AI for its own time</strong> (<code>alive.brain</code>, empty: your AIs in turns): thinking, walks, digs, bets, the bench and plugins Kurooto wants for itself run on that AI only. When it can't answer, they wait; no other AI steps in. <code>/alive ai agy</code> in chat.</li></ul>
 <h2 id="0169-2026-12-27">0.16.9 (2026-12-27)</h2>
