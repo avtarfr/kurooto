@@ -61,6 +61,7 @@
   .cp .log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:26px;min-height:0;max-height:none;margin:0;padding:18px max(20px,calc((100% - var(--col))/2)) 28px;font:inherit;color:var(--fg);white-space:normal}
   body .cp div.log{font-size:inherit;line-height:inherit;font-family:var(--cf)!important;letter-spacing:normal;color:var(--fg)} /* home-new.css sets .log in #ov-body monospace (an id outranks any class here) */
   .cp .day{align-self:center;color:var(--soft);font-size:12px;font-weight:500;margin:4px 0 -10px}
+  .cp .older{align-self:center;background:none;border:0;color:var(--soft);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
   .cp .m{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:14px;align-items:start}
   .cp .m:not(.you)::before{content:"";grid-row:1/span 12;width:26px;height:26px;margin-top:1px;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--accent-text),var(--accent) 62%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.18)}
   .cp .m:not(.you)>*{grid-column:2}
@@ -333,11 +334,24 @@
     if (!S.page || !S.page.on || !S.page.overview || !ovOpen()) return "";
     return `<aside class="ov" aria-label="Threads"><div class="oh"><b>${S.page.slug ? esc(S.page.title) : "Agent"}</b><button class="ib" data-ov="0" title="Hide the overview" aria-label="Hide the overview">×</button></div>${window.THREADS.panel(S.page, { sid: S.sid, ...(S.tnote || {}) })}</aside>`;
   }
-  async function openThread(sid, draw = true) {
+  // (0.16.11, dashboard.chat_history) a chat opens at its latest messages; the ones before come as you scroll up
+  async function older() {
+    if (!S.more || S.loading || !S.msgs.length) return;
+    S.loading = true;
+    const sid = S.sid, first = S.msgs[0].id;
+    let r; try { r = await S.api(`chat/thread?session=${encodeURIComponent(sid)}&before=${encodeURIComponent(first)}`); } catch { r = null; }
+    S.loading = false;
+    if (!r || !r.ok || S.sid !== sid || !S.msgs.length || S.msgs[0].id !== first) return; // another chat meanwhile
+    const have = new Set(S.msgs.map((m) => m.id));
+    S.msgs = [...r.msgs.filter((m) => !have.has(m.id)), ...S.msgs];
+    S.more = !!r.more;
+    render();
+  }
+  async function openThread(sid, draw = true, around = "") {
     S.sid = sid; S.reply = null; S.inspect = null; S.art = null;
     try { localStorage.setItem("kurooto.chat.session", sid); } catch { /* fine */ }
-    let r; try { r = await S.api(`chat/thread?session=${encodeURIComponent(sid)}`); } catch { r = null; }
-    S.msgs = (r && r.msgs) || []; S.tnote = null;
+    let r; try { r = await S.api(`chat/thread?session=${encodeURIComponent(sid)}${around ? `&around=${encodeURIComponent(around)}` : ""}`); } catch { r = null; }
+    S.msgs = (r && r.msgs) || []; S.more = !!(r && r.more); S.tnote = null;
     await overview();
     if (draw) render();
     markRead();
@@ -467,7 +481,7 @@
     }
     const sofar = S.streams[S.sid];
     if (sofar) h += `<div class="m streaming"><div class="tx${mdOn() ? " md" : ""}">${mdOn() ? md(sofar) : rich(sofar)}</div><div class="meta"><span>writing…</span></div></div>`;
-    if (h) return h;
+    if (h) return (S.more ? '<button type="button" class="older" data-older="1">Earlier messages</button>' : "") + h;
     // (0.10.1) nothing yet: a greeting, and a few of your prompts to start from (the / picker's library)
     if (S.prompts === undefined && promptsOn()) { S.prompts = null; S.api("chat/prompts").then((r) => { S.prompts = (r && r.ok && r.prompts) || []; if (!S.msgs.length) render(); }).catch(() => { S.prompts = []; }); }
     const sugg = (S.prompts || []).slice(0, 4).map((p) => `<button data-prompt="${esc(p.name)}" title="${esc(p.description || "")}">${esc(p.title || p.name)}</button>`).join("");
@@ -525,6 +539,7 @@
     for (const [sel, y] of [[".cp .ov", ovTop], [".cp .ss", ssTop]]) { const el = y && S.body.querySelector(sel); if (el) el.scrollTop = y; }
     const log = S.body.querySelector(".cp .log");
     S.drawnSid = S.sid;
+    log.addEventListener("scroll", () => { if (log.scrollTop < 200) older(); }, { passive: true });
     if (S.pin) { S.pin.disconnect(); S.pin = null; }
     if (atEnd || !old) {
       log.scrollTop = log.scrollHeight;
@@ -911,9 +926,10 @@
     }
     return false;
   }
-  function upsert(m) {
+  function upsert(m, update) {
     if (!m || !m.id || (m.session || "main") !== S.sid) return false;
     const i = S.msgs.findIndex((x) => x.id === m.id);
+    if (i < 0 && update && S.more) return false; // a change to one further up, not loaded here
     if (i >= 0) S.msgs[i] = m; else S.msgs.push(m);
     return true;
   }
@@ -1005,7 +1021,7 @@
     }
     if (d.hit) { // (0.10.0) a search match: its chat opens at that message
       S.flash = d.mid || ""; S.hits = null; S.find = "";
-      await openThread(d.hit);
+      await openThread(d.hit, true, S.flash);
       const el = S.body.querySelector(`.cp .m[data-id="${window.CSS.escape(S.flash)}"]`); if (el) el.scrollIntoView({ block: "center" });
       setTimeout(() => { S.flash = ""; const x = S.body.querySelector(".cp .m.flash"); if (x) x.classList.remove("flash"); }, 2500);
       return;
@@ -1021,14 +1037,16 @@
       let r; try { r = await S.api("chat/keep", { session: S.sid }); } catch { r = null; }
       say((r && r.note) || "Couldn't keep it.", !(r && r.ok)); return;
     }
+    if (d.older) { older(); return; }
     if (d.print) { // (0.10.1) a print view, formatted as here (maths too), for the browser's Print or Save as PDF
+      const w = window.open("", "_blank"); // before any waiting, or the browser blocks it
+      while (S.more) { const n = S.msgs.length; await older(); if (S.msgs.length === n) break; } // the whole chat
       const s = session(), title = (s && s.title) || "Chat";
       const body = S.msgs.filter((m) => !m.deleted).map((m) => {
         const you = m.from === "you", who = you ? "You" : S.list.name;
         const text = !you && mdOn() ? md(m.text || "") : rich(m.text || "");
         return `<section class="${you ? "y" : "k"}"><h4>${esc(who)} <small>${esc(dayOf(m.at || 0))} ${esc(hhmm(m.at || 0))}</small></h4><div class="tx">${text}</div></section>`;
       }).join("");
-      const w = window.open("", "_blank");
       if (!w) { say("The browser blocked the print view; allow pop-ups for this page.", true); return; }
       w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="${location.origin}/static/vendor/katex/katex.min.css"><style>body{font:14px/1.5 system-ui,sans-serif;max-width:46em;margin:2em auto;color:#111}h1{font-size:1.4em}section{border-top:1px solid #ddd;padding:.4em 0}section.y{background:#f6f6f6;padding-left:.6em}h4{margin:.2em 0;font-size:.95em}small{color:#777;font-weight:normal}pre{background:#f3f3f3;padding:.5em;white-space:pre-wrap}.cbh button,.cbh [data-art]{display:none}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 6px}</style></head><body><h1>${esc(title)}</h1>${body}</body></html>`);
       w.document.close();
@@ -1119,7 +1137,7 @@
       if (m.msg.from !== "you") delete S.streams[m.msg.session || "main"];
       // (0.10.3, dashboard.chat_speak) the answer to what you just said, read aloud (not the "Heard: …" line)
       if (S.spoke && m.msg.from !== "you" && m.msg.re === S.spoke && !/^Heard:/.test(m.msg.text || "") && (S.list.tools || {}).speak && !m.msg.edited) { speak(m.msg.text || ""); S.spoke = null; }
-      if (upsert(m.msg)) { render(); markRead(); }
+      if (upsert(m.msg, m.update)) { render(); markRead(); }
       soon();
     } else if (m.kind === "status" && S.list) {
       const w = new Set(S.list.working || []);

@@ -174,6 +174,11 @@ what = "Archived chats wait under \"archived (n)\" at the foot of the list, with
 when = "Turn it off if you don't want the button."
 needs = "`look.chat_page` on."
 
+[s."dashboard.chat_history"]
+tip = "Keeps chat messages older than a week; the Chat page and the terminal load them as you scroll up."
+what = "The phone app's chat file holds the last 100 messages of each chat for 7 days. With this on, what leaves it moves to a database on this computer (calls/chat-older.db in Kurooto's state) and loads 50 at a time as you scroll up. Search and export cover it too. Deleting a chat or a message removes it from there as well."
+when = "Turn it off to see only the last week, as before. What was already kept stays on disk and comes back when you turn it on."
+
 [s."dashboard.chat_voice"]
 tip = "On the Chat page, a microphone: click, say your message, click again; it's heard as a voice note and answered."
 what = "The browser asks once for the microphone; it's used only between your two clicks (at most 2 minutes). What you said is recorded on this computer as a short WAV and goes the way a phone's voice note does: Voice notes hears it with your Gemini key, \"Heard: …\" shows in the chat, and the words go to the chat's AI."

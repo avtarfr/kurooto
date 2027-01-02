@@ -569,6 +569,9 @@ first to compare). *Leaves:* the message again, to the AI of that chat. *Undo:* 
 **Search, export and archive chats** (0.10.0): on the dashboard's Chat page, search every chat, download one as
 Markdown, archive one out of the list. *Leaves:* nothing. *Undo:* `dashboard.chat_search`, `dashboard.chat_export`,
 `dashboard.chat_archive` = `false`; unarchive from **archived (n)**.
+**Older chat messages** (0.16.11): a chat on the dashboard or in the terminal loads earlier messages as you scroll up;
+they're no longer dropped after a week. *Leaves:* nothing. *Undo:* `dashboard.chat_history` = `false` (what was kept
+stays in `calls/chat-older.db`; delete that file, with Kurooto stopped, to remove it).
 **Add to a running request** (0.10.0): **Add to it** under a running request on the AI jobs page. *Leaves:* your
 words, to that request's AI with its next step. *Undo:* `jobs.nudge` = `false` (`jobs.live_steps` = `false` hides the
 steps).

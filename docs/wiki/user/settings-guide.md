@@ -47,7 +47,7 @@ This page is written by `tools/gen_settings_guide.py` from Kurooto's code and th
 - [Privacy and what it keeps](#privacy-and-what-it-keeps): 6 settings
 - [Updates, backups and upkeep](#updates-backups-and-upkeep): 29 settings
 - [This computer](#this-computer): 12 settings
-- [Dashboard and terminal](#dashboard-and-terminal): 59 settings
+- [Dashboard and terminal](#dashboard-and-terminal): 60 settings
 - [Add-ons](#add-ons): 10 settings
 - [The phone app's own settings](#the-phone-apps-own-settings): 25 settings
 - [Face presence](#face-presence): 55 settings
@@ -10660,6 +10660,18 @@ Kurooto's own chat and the Desk chat stay in the list. The phone app still lists
 - **Values:** On or off. **Default:** on.
 - **When to change it:** Turn it off if you don't want the button.
 - **Depends on:** `look.chat_page` on.
+
+### `dashboard.chat_history`
+
+Keeps chat messages older than a week; the Chat page and the terminal load them as you scroll up.
+
+The phone app's chat file holds the last 100 messages of each chat for 7 days. With this on, what leaves it moves to a
+database on this computer (calls/chat-older.db in Kurooto's state) and loads 50 at a time as you scroll up. Search and
+export cover it too. Deleting a chat or a message removes it from there as well.
+
+- **Values:** On or off. **Default:** on.
+- **When to change it:** Turn it off to see only the last week, as before. What was already kept stays on disk and comes
+  back when you turn it on.
 
 ### `dashboard.chat_voice`
 

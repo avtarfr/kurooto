@@ -17,9 +17,10 @@ and gets a picture as a picture (modules/chat.py: Task.images). Limits as Telegr
 a message. A picture is told by its first bytes, not its name: it's saved with the suffix of what it really is, and a
 file named like a picture that isn't one is refused.
 
-GET chat: {on, name, sessions (with unread and, 0.10.0, project and project_title), working, waiting, switches, attach,
-projects: [{slug, title}] (the projects a chat can be in; none with projects.chat.on off)}. GET chat/thread?session=ID:
-{session, msgs}. POST chat/send {session, text, reply?, files?: [id]}, chat/upload {part, parts, size, name, data
+GET chat: {on, name, sessions (with unread and, 0.10.0, project and project_title), working, waiting, switches,
+attach, projects: [{slug, title}] (the projects a chat can be in; none with projects.chat.on off)}. GET
+chat/thread?session=ID[&limit=N] [&before=MSG][&around=MSG]: {session, msgs, more} (more: older ones can be asked for
+with before=). POST chat/send {session, text, reply?, files?: [id]}, chat/upload {part, parts, size, name, data
 (base64), id (after the first part)}, chat/button {msg, n}, chat/answer {item, answer | button | dismiss}, chat/op
 {op, ...} (the app's session and message ops: read, session.new / rename / delete / pin / project, msg.edit / delete /
 pin; session.new takes `project`, session.project sets or clears one)."""
@@ -40,6 +41,7 @@ from kurooto import crew
 from kurooto.core.clock import now
 from kurooto.core.places import chat_files
 from kurooto.core.state import owner_only
+from kurooto.modules.calls.chat import PAGE
 from kurooto.providers.openai_compat import PICTURE_TYPES
 
 if TYPE_CHECKING:
@@ -142,7 +144,13 @@ def get(app: App, path: str, q: dict) -> tuple[int, dict]:
         sid = ss.norm(q.get("session"))
         if sid is None or ss.get(sid) is None:
             return 404, {"ok": False, "note": "There's no such chat."}
-        return 200, {"ok": True, "session": sid, "msgs": pc.thread(sid)}
+        # (0.16.11, dashboard.chat_history) a page at a time: before=ID for the ones before it, around=ID to one found
+        try:
+            limit = min(max(int(q.get("limit") or PAGE), 1), 2000)
+        except ValueError:
+            limit = PAGE
+        msgs, more = pc.page(sid, limit, str(q.get("before") or ""), str(q.get("around") or ""))
+        return 200, {"ok": True, "session": sid, "msgs": msgs, "more": more}
     by: dict[str, list[dict]] = {}
     for m in pc._load():
         by.setdefault(m.get("session") or "main", []).append(m)
@@ -192,7 +200,7 @@ def search(app: App, pc, ss, query: str) -> tuple[int, dict]:
         return 200, {"ok": True, "hits": []}
     titles = {r["id"]: r.get("title") or "" for r in ss.listing()}
     hits = []
-    for m in reversed(pc._load()):
+    for m in reversed(pc.everything()):
         text = str(m.get("text") or "")
         low = text.lower()
         sid = m.get("session") or "main"
@@ -364,7 +372,7 @@ def export(app: App, pc, ss, session) -> tuple[int, dict]:
         return 404, {"ok": False, "note": "There's no such chat."}
     title = row.get("title") or (app.name or "Kurooto")
     out = [f"# {title}", ""]
-    for m in pc.thread(sid):
+    for m in pc.history(sid):
         if m.get("deleted"):
             continue
         who = "You" if m.get("from") == "you" else (app.name or "Kurooto")

@@ -55,14 +55,17 @@ from kurooto.core.notify import counts
 from kurooto.core.state import jload, jsave
 from kurooto.modules.base import Incoming
 from kurooto.modules.calls import line
+from kurooto.modules.calls.older import Older
 from kurooto.modules.calls.sessions import DESK, MAIN
 
 if TYPE_CHECKING:
     from kurooto.core.notify import Message
     from kurooto.modules.calls import Calls
 
-KEEP = 100  # messages kept here, for buttons and replies
-KEEP_S = 7 * 86400
+KEEP = 100  # messages of a chat kept in chat.json, for buttons and replies
+KEEP_S = 7 * 86400  # ...for this long; then they move to calls/older.py (dashboard.chat_history)
+PAGE = 50  # (0.16.11) messages the Chat page and the terminal load at a time
+AROUND = 10  # (0.16.11) messages shown before one that was searched for
 HELD_S = 3 * 86400  # (0.10.8) what didn't reach the call line is sent again for this long: the line keeps it as long
 WAITING_FILES = 10  # (0.10.8) files that wait for the line, at most
 PAUSED_OK = re.compile(r"/(resume|pause|status|help|start)\b")  # answered even while paused (as on Telegram)
@@ -136,6 +139,7 @@ class PhoneChat:
         self.calls = calls
         self.app = calls.app
         self.file = calls.dir / "chat.json"
+        self.older = Older(calls.dir)  # (0.16.11) what has left chat.json
         self.working: dict[str, tuple[str, float]] = {}  # AI requests running for a chat: job -> (session, since)
         self._api = None  # the dashboard's own handlers, for the being's requests (web/api.py)
         # (0.9.1) the board's talk box: its AI requests still running (job -> what you typed, when), and the answers
@@ -151,9 +155,64 @@ class PhoneChat:
     def _lock(self):
         return Lock(self.app.paths.state, "calls-chat")
 
+    def _raw(self) -> list[dict]:
+        """Everything in chat.json, what's past its time included."""
+        return [m for m in (jload(self.file, {}) or {}).get("msgs") or [] if isinstance(m, dict)]
+
     def _load(self) -> list[dict]:
-        t, msgs = time.time(), (jload(self.file, {}) or {}).get("msgs") or []
-        return [m for m in msgs if isinstance(m, dict) and t - m.get("at", 0) < KEEP_S]
+        t = time.time()
+        return [m for m in self._raw() if t - m.get("at", 0) < KEEP_S]
+
+    def keeps_history(self) -> bool:
+        return self.app.settings.get("dashboard.chat_history") is not False
+
+    def _write(self, msgs: list[dict], gone: str = "") -> None:
+        """Save chat.json (hold the lock). What leaves it, by age or by count, moves to the older messages first;
+        gone: a deleted chat, whose messages just go."""
+        keep = self._trim(msgs)
+        if self.keeps_history():
+            have = {m.get("id") for m in keep}
+            out = {m.get("id"): m for m in [*self._raw(), *msgs] if m.get("id") not in have}
+            left = [m for m in out.values() if (m.get("session") or MAIN) != gone]
+            try:
+                self.older.keep(sorted(left, key=lambda m: m.get("at", 0)))
+            except Exception as e:  # a full or damaged disk: leave them where they are rather than lose them
+                self.app.events.emit("chat_history_failed", error=type(e).__name__[:80])
+                keep = sorted([*left, *keep], key=lambda m: m.get("at", 0))
+        jsave(self.file, {"msgs": keep})
+
+    def page(self, sid: str, limit: int = PAGE, before: str = "", around: str = "") -> tuple[list[dict], bool]:
+        """(0.16.11) One chat's messages, oldest first, as the phones get them: the latest `limit`, or the `limit`
+        before the message `before`, or everything from a little before the message `around`. And whether there are
+        older ones still."""
+        if not self.keeps_history():
+            return ([], False) if before else (self.thread(sid), False)
+        here = {m["id"]: m for m in self._raw() if (m.get("session") or MAIN) == sid and m.get("id")}
+        keys = [k for k in self.older.keys(sid) if k[1] not in here]
+        keys += [(int(m.get("at") or 0), mid) for mid, m in here.items()]
+        ids = [mid for _, mid in sorted(keys, key=lambda k: k[0])]  # stable: the order they were said in
+        end = len(ids)
+        if before:
+            end = ids.index(before) if before in ids else 0
+        start = max(0, end - max(1, limit))
+        if around and around in ids:
+            start = min(start, max(0, ids.index(around) - AROUND))
+        want = ids[start:end]
+        found = self.older.some([i for i in want if i not in here])
+        msgs = [here.get(i) or found.get(i) for i in want]
+        return [self.public(m) for m in msgs if m], start > 0
+
+    def history(self, sid: str) -> list[dict]:
+        """The whole of one chat, oldest first."""
+        return self.page(sid, limit=10**9)[0]
+
+    def everything(self) -> list[dict]:
+        """Every chat's messages, oldest first."""
+        if not self.keeps_history():
+            return self._load()
+        here = self._raw()
+        have = {m.get("id") for m in here}
+        return sorted([*(m for m in self.older.all() if m.get("id") not in have), *here], key=lambda m: m.get("at", 0))
 
     @staticmethod
     def _trim(msgs: list[dict]) -> list[dict]:
@@ -171,7 +230,7 @@ class PhoneChat:
         with self._lock():
             msgs = self._load()
             msgs.append(m)
-            jsave(self.file, {"msgs": self._trim(msgs)})
+            self._write(msgs)
         self.live("msg", msg=self.public(m))
 
     def live(self, kind: str, **fields) -> None:
@@ -186,26 +245,37 @@ class PhoneChat:
             pass
 
     def _find(self, mid: str) -> dict | None:
-        return next((m for m in self._load() if m["id"] == mid), None) if mid else None
+        if not mid:
+            return None
+        got = next((m for m in self._load() if m["id"] == mid), None)
+        if got is None and self.keeps_history():
+            got = next((m for m in self._raw() if m.get("id") == mid), None) or self.older.get(mid)
+        return got
 
     def _update(self, mid: str, change) -> dict | None:
         """Change one message in place (change(m) edits it); the message, or None if it isn't here."""
         with self._lock():
-            msgs = self._load()
-            m = next((x for x in msgs if x["id"] == mid), None)
-            if m is None:
-                return None
-            change(m)
-            m.pop("pushed", None)  # the call line hears the change (flush sends it again if it doesn't)
-            jsave(self.file, {"msgs": msgs})
+            msgs = self._raw() if self.keeps_history() else self._load()
+            m = next((x for x in msgs if x.get("id") == mid), None)
+            if m is not None:
+                change(m)
+                m.pop("pushed", None)  # the call line hears the change (flush sends it again if it doesn't)
+                self._write(msgs)
+            else:  # (0.16.11) an older one
+                m = self.older.get(mid) if self.keeps_history() else None
+                if m is None:
+                    return None
+                change(m)
+                self.older.keep([m])
         self.live("msg", msg=self.public(m), update=True)
         return m
 
     def drop_session(self, sid: str) -> None:
         """A chat was deleted: its messages here go."""
         with self._lock():
-            msgs = self._load()
-            jsave(self.file, {"msgs": [m for m in msgs if (m.get("session") or MAIN) != sid]})
+            msgs = [m for m in self._load() if (m.get("session") or MAIN) != sid]
+            self._write(msgs, gone=sid)
+            self.older.forget(sid)  # with chat history off too: deleted is deleted
         self.live("sessions")
 
     def _session_of(self, mid: str) -> str:
@@ -563,7 +633,7 @@ class PhoneChat:
             for m in msgs:
                 if m["id"] == mid:
                     m["pushed"] = True
-                    jsave(self.file, {"msgs": msgs})
+                    self._write(msgs)
                     return
 
     def flush(self) -> int:
@@ -992,7 +1062,8 @@ class PhoneChat:
         if m is None or m.get("deleted"):
             return no("That message isn't on this computer any more.", 404)
         src = m.get("session") or MAIN
-        upto, msgs = [], [x for x in self._load() if (x.get("session") or MAIN) == src]
+        upto = []
+        msgs = [x for x in self.everything() if (x.get("session") or MAIN) == src]
         for x in msgs:
             upto.append(x)
             if x.get("id") == m["id"]:
@@ -1024,7 +1095,7 @@ class PhoneChat:
         with self._lock():
             all_ = self._load()
             all_.extend(copied)
-            jsave(self.file, {"msgs": self._trim(all_)})
+            self._write(all_)
         chat = self.app.modules.get("chat")
         if chat is not None and hasattr(chat, "session_file") and history:
             jsave(chat.session_file(new_sid), history[-SESSION_KEEP:])

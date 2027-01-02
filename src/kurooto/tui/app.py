@@ -584,6 +584,7 @@ class Home(App):
         self.held: dict = {}
         self.board: dict = {}
         self.msgs: list[dict] = []
+        self.more, self.first, self.fetching = False, "", False  # (0.16.11) older messages still on the computer
         self.streams: dict[str, str] = {}
         self.jobs: dict[str, str] = {}
         self.commands: list[dict] = []
@@ -661,6 +662,8 @@ class Home(App):
         for v in self.views:
             v.turning, v.brain.sparks = self.motion, self.sparks
         self.query_one("#write").border_subtitle = "Enter sends · Shift+Enter new line · Ctrl+K go anywhere"
+        log = self.query_one("#log", VerticalScroll)
+        self.watch(log, "scroll_y", self.scrolled, init=False)
         self.query_one("#slash").can_focus = False
         self.query_one("#log").can_focus = False
         self.draw_nav()
@@ -768,7 +771,9 @@ class Home(App):
         got = await self.ask(f"chat/thread?session={quote(sid)}")
         if self.sid != sid or got.get("offline"):
             return
-        self.msgs = [m for m in got.get("msgs") or [] if not m.get("deleted")]
+        page = got.get("msgs") or []
+        self.more, self.first = bool(got.get("more")), page[0]["id"] if page else ""
+        self.msgs = [m for m in page if not m.get("deleted")]
         await self.draw_log()
         self.draw_chats()
         self.read()
@@ -858,20 +863,25 @@ class Home(App):
         box.highlighted = next((i for i, r in enumerate(rows) if r.id == self.sid), None)
         box.scroll_to(y=top, animate=False)
 
-    async def draw_log(self) -> None:
+    async def draw_log(self, keep: str = "") -> None:
+        """The open chat's last `n` messages; keep: a message to hold in view (else its end)."""
         log = self.query_one("#log", VerticalScroll)
         with self.batch_update():
             await log.remove_children()
             more = len(self.msgs) - self.n
             parts: list[Widget] = []
-            if more > 0:
-                parts.append(Static(f"[@click=app.earlier]{more} earlier messages[/]", classes="hint", id="earlier"))
+            if more > 0 or self.more:
+                says = f"{more} earlier messages" if more > 0 and not self.more else "earlier messages"
+                parts.append(Static(f"[@click=app.earlier]{says}[/]", classes="hint", id="earlier"))
             if not self.msgs:
                 parts.append(Static(Text(self.hello(), style=self.c("dim")), id="hello"))
             parts += [Said(m, self.who) for m in self.msgs[-self.n :]]
             await log.mount(*parts)
         self.draw_live()
-        self.call_after_refresh(log.scroll_end, animate=False)
+        if keep and self.query(f"#m-{keep}"):
+            self.call_after_refresh(log.scroll_to_widget, self.query_one(f"#m-{keep}"), animate=False, top=True)
+        else:
+            self.call_after_refresh(log.scroll_end, animate=False)
 
     def hello(self) -> str:
         if self.sid == "main":
@@ -883,7 +893,7 @@ class Home(App):
         return log.max_scroll_y - log.scroll_y < 4
 
     @work(group="msgs")
-    async def upsert(self, m: dict) -> None:
+    async def upsert(self, m: dict, update: bool = False) -> None:
         """A message that's new, or that changed."""
         log, end = self.query_one("#log", VerticalScroll), self.near_end()
         at = next((i for i, x in enumerate(self.msgs) if x["id"] == m["id"]), None)
@@ -892,6 +902,8 @@ class Home(App):
             self.msgs = [x for x in self.msgs if x["id"] != m["id"]]
             await old.remove()
             return
+        if at is None and update and (self.more or len(self.msgs) > self.n):
+            return  # a change to one further up that isn't drawn
         if at is None:
             self.msgs.append(m)
             await self.query("#hello").remove()
@@ -1077,7 +1089,7 @@ class Home(App):
                 self.streams.pop(sid, None)
             self.spark("hear" if msg.get("from") == "you" else "speak")
             if sid == self.sid:
-                self.upsert(msg)
+                self.upsert(msg, bool(m.get("update")))
         elif kind == "status":
             busy = set(self.list.get("working") or [])
             if m.get("state") == "working":
@@ -1371,14 +1383,38 @@ class Home(App):
             self.query_one(f"#page-{self.page} .find", Input).focus()
 
     def action_up(self) -> None:
-        self.query_one("#log" if self.page == "chat" else f"#page-{self.page} .detail, #page-today").scroll_page_up()
+        box = self.query_one("#log" if self.page == "chat" else f"#page-{self.page} .detail, #page-today")
+        if self.page == "chat" and box.scroll_y <= 0:
+            self.run_worker(self.action_earlier())
+        box.scroll_page_up()
 
     def action_down(self) -> None:
         self.query_one("#log" if self.page == "chat" else f"#page-{self.page} .detail, #page-today").scroll_page_down()
 
     async def action_earlier(self) -> None:
-        self.n += SHOWN
-        await self.draw_log()
+        """More of the chat above: what's here already, and the page before it from the computer (0.16.11)."""
+        if self.fetching:
+            return
+        self.fetching = True
+        try:
+            sid, top = self.sid, self.msgs[-self.n :][0]["id"] if self.msgs else ""
+            if self.more and len(self.msgs) < self.n + SHOWN:
+                got = await self.ask(f"chat/thread?session={quote(sid)}&before={quote(self.first)}")
+                if self.sid != sid or got.get("offline") or not got.get("ok"):
+                    return
+                page = got.get("msgs") or []
+                self.more, self.first = bool(got.get("more")), page[0]["id"] if page else self.first
+                have = {m["id"] for m in self.msgs}
+                self.msgs = [m for m in page if not m.get("deleted") and m["id"] not in have] + self.msgs
+            self.n += SHOWN
+            await self.draw_log(keep=top)
+        finally:
+            self.fetching = False
+
+    def scrolled(self, old: float, new: float) -> None:
+        """(0.16.11) Scrolled to the top of a chat: bring the messages before."""
+        if new <= 0 < old and (self.more or len(self.msgs) > self.n):
+            self.run_worker(self.action_earlier())
 
     def action_stop(self) -> None:
         job = self.jobs.get(self.sid)

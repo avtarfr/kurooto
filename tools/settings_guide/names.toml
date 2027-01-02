@@ -1178,6 +1178,7 @@
 "dashboard.chat_branch" = { name = "Branch a chat" }
 "dashboard.chat_again" = { name = "Ask a message again" }
 "dashboard.chat_archive" = { name = "Archive chats" }
+"dashboard.chat_history" = { name = "Keep older chat messages" }
 "dashboard.chat_voice" = { name = "Speak your message" }
 "dashboard.chat_speak" = { name = "Read spoken answers aloud" }
 "look.new_pages" = { name = "New Settings and Features pages" }

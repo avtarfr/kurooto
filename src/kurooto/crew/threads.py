@@ -585,13 +585,13 @@ def bring_in(app: App, slug: str, sid: str) -> tuple[str, str]:
     """An existing chat as a thread: a copy of it, with its context; the chat itself stays. (the thread, what to say)"""
     calls = _calls(app)
     row = calls.sessions.get(sid)
-    if row is None or sid == "main" and not calls.chat.thread(sid):
+    if row is None or sid == "main" and not calls.chat.history(sid):
         return "", "There's no such chat."
     if row.get("fresh"):
         return "", "A fresh chat has no notes or memory, so it can't be a thread."
     if not crew.active(app, slug):
         return "", f"{crew.title(app, slug)} has no threads yet: convert it first."
-    msgs = [m for m in calls.chat._load() if (m.get("session") or "main") == sid and not m.get("deleted")]
+    msgs = [m for m in calls.chat.history(sid) if not m.get("deleted")]
     if not msgs:
         return "", "That chat has nothing in it yet."
     new = uuid.uuid4().hex[:16]

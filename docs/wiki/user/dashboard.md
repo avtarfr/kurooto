@@ -569,8 +569,14 @@ it the page says so.
 **What is and isn't shown:** what the app's chat holds: everything you wrote in the app or on this page, the answers
 to them, and Kurooto's own messages when they go to the app's chat (always without Telegram; with Telegram, when
 `notify.app_chat` is on). What you send on Telegram, say to Voice, or type in the talk box or the terminal isn't kept
-in the chat, so it isn't here (an answer to it is, when it goes to the app's chat too). The chat keeps each chat's last
-100 messages for 7 days.
+in the chat, so it isn't here (an answer to it is, when it goes to the app's chat too).
+
+**Older messages** (0.16.11, `dashboard.chat_history`, on): a chat opens at its latest 50 messages, and the ones
+before load as you scroll up (or with **Earlier messages** at the top); the terminal does the same. They're kept on this
+computer. Search and export cover all of them, and deleting a chat or a message removes it there too. A button on an
+old message is gone (what it did has expired); links stay. Off: each chat shows its last 100 messages of the past 7
+days, as before. The phone app keeps its own last 300 of each chat and isn't changed. Messages that were already
+dropped before 0.16.11 don't come back by themselves.
 
 Nothing new leaves your computer: the page is behind the dashboard's key like every other page, and what you write or
 tap reaches your phones through your call line, as when you use the app. A file you attach goes to the AI you picked,

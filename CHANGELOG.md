@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.11 (2027-01-02)
+
+- **Fixed: chats emptied after a week.** The Chat page and the terminal showed only the last 7 days of each chat, so older
+  project chats looked cleared. Nothing leaving that week is dropped now.
+- **Older messages load as you scroll up** (`dashboard.chat_history`, on): a chat opens at its latest 50 messages, on the
+  dashboard and in the terminal. Search and export cover all of them; deleting a chat or a message removes it there too.
+
 ## 0.16.10 (2026-12-29)
 
 - **Pick the AI for its own time** (`alive.brain`, empty: your AIs in turns): thinking, walks, digs, bets, the bench and plugins

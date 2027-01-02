@@ -469,7 +469,8 @@ that `config_template` puts in the call's instructions.
 **The chat.** `modules/calls/chat.py:PhoneChat`. A message typed in the app reaches `PhoneChat.take`, which builds
 `Incoming(text, via="app", message_id="app:<id>", respond=...)` and calls `App.handle`: commands, intents and Chat as
 on Telegram (`core/turnon.py` already offers its buttons for `via` `app`). `respond` and later answers go through
-`PhoneChat.say`, which keeps the buttons' data in `<state>/calls/chat.json` (last 100, 7 days) and sends
+`PhoneChat.say`, which keeps the buttons' data in `<state>/calls/chat.json` (last 100, 7 days; what leaves it moves to
+`calls/chat-older.db`, below) and sends
 `admin_later("chat-say", msg=...)`; failed pushes are sent again from `state_message` (`flush`, last hour). (0.8.17) Past `BUTTONS_MAX`
 (6), the rest go in follow-up messages (`MORE` text, six each, same `mapped` and session), so nothing is dropped;
 `core/calm.py:Calm.bundle` sends each held message by itself unless `notify.calm.bundle_one`.
@@ -754,7 +755,12 @@ isn't there), `chat-sessions {rev, sessions, commands, switches, quiet}`, `chat-
 
 `<state>/calls/sessions.json` (`Sessions`): `{rev, sessions: {id: {id, title, created, updated, pinned, last, read,
 named}}}`, at most 100 chats; `named`: `fixed` (main), `you`, `words`, `ai`. `<state>/calls/chat.json` keeps the last
-100 messages of each chat (7 days) for buttons, replies and changes. `modules/chat.py`: `main` and Telegram share
+100 messages of each chat (7 days) for buttons, replies and changes. (0.16.11, `dashboard.chat_history`) Nothing is
+dropped from it any more: `PhoneChat._write`, the only thing that saves it, first moves what leaves to
+`calls/chat-older.db` (`modules/calls/older.py`: one SQLite table; `_data` and callback buttons stripped), and keeps it
+in `chat.json` if that fails. `PhoneChat.page(sid, limit, before, around)` merges the two; `GET chat/thread` serves it
+(50 by default, `more` while there are older ones), and `chat.js` `older()` and the terminal's `action_earlier` ask for
+the page before on scrolling up. `history` / `everything` are for search, export and branching. `modules/chat.py`: `main` and Telegram share
 `chat/history.json` (6 turns from the last 2 hours, as before); each other chat has `chat/sessions/<id>.json` (80
 turns since 0.10.3, each side 4000 characters), and its newest turns up to 16 000 characters go with every request,
 however old; (0.10.3, `chat.compact`) the turns before them are folded into `chat/sessions/<id>.summary.json` and sent

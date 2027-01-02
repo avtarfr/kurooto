@@ -257,6 +257,7 @@
 "dashboard.chat_compare": "On the Chat page, compare under your message asks two or three AIs and shows their answers side by side.",
 "dashboard.chat_export": "On the Chat page, export downloads the open chat as Markdown, PDF opens a print view, keep saves it in your files.",
 "dashboard.chat_handoff": "On the Chat page, terminal carries the chat on in agy or Claude Code, in a terminal tab here.",
+"dashboard.chat_history": "Keeps chat messages older than a week; the Chat page and the terminal load them as you scroll up.",
 "dashboard.chat_markdown": "On the Chat page, answers show formatted: headings, lists, tables, code blocks with Copy, and maths typeset.",
 "dashboard.chat_prompts": "On the Chat page, / and a few letters in an empty message box offers your prompt library.",
 "dashboard.chat_search": "On the Chat page, a box above the chats searches every chat's messages; a match opens its chat at that message.",
